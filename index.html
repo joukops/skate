@@ -2118,7 +2118,7 @@ const TREEDEF=[
  {k:'manty',trunk:{h:16,r0:.32,r1:.15,bend:.6,limbs:5,reach:3},crown:()=>clumps([[0,17.2,0,2.6,1.3],...[0,1,2,3,4].map(k=>{const a=k/5*6.28+.7+TVO,y=16*(.72+.2*(k%2));return[Math.cos(a)*3,y+2.4+.4,Math.sin(a)*3,1.9,.95]})],70),leaf:'#3e5f34',needles:true,photo:'manty',photoHi:'manty_hi',split:.5,r:.32},
  {k:'kuusi',trunk:{h:7,r0:.34,r1:.2},spruce:[21,3.8],leaf:'#2a4a2e',photo:'kuusi',r:.34},
  {k:'koivu',trunk:{h:13.5,r0:.22,r1:.09,bend:.3,limbs:5,reach:2},crown:()=>clumps([[0,12.2,0,2.7,4],[1.6,10.4,.8,1.7,2.4],[-1.5,10.8,-.9,1.7,2.4],[.3,15.2,.2,1.5,1.8]],62,true),leaf:'#8db552',photo:'koivu',r:.24},
- {k:'leppa',trunk:{h:8,r0:.2,r1:.11,bend:.3,limbs:2,reach:1.3},crown:()=>({cards:crownCards(2.5,3.4,8.2,mobile?60:85),core:coreBlob(1.7,2.4,8.1)}),leaf:'#3e6232',r:.22},
+ {k:'leppa',trunk:{h:13,r0:.27,r1:.12,bend:.12,limbs:4,reach:1.8},crown:()=>clumps([[0,14.4,0,2.5,4.3],[1.4,11.8,.7,1.6,2.3],[-1.3,12.2,-.7,1.6,2.3],[.2,17.4,.1,1.4,1.7]],64),leaf:'#3a5e33',photo:'leppa',r:.27},
  {k:'paju',trunk:{h:4,r0:.13,r1:.07,multi:4,lean:.22},crown:()=>clumps([[0,4.6,0,2.6,1.8],[1.7,3.8,.8,1.6,1.3],[-1.5,4,-.7,1.6,1.3]],55),leaf:'#7d9466',r:.2},
  {k:'haapa',trunk:{h:15.5,r0:.26,r1:.12,bend:.12,limbs:4,reach:1.8},crown:()=>clumps([[0,16.6,0,2.4,3.6],[1.4,14.6,.6,1.5,2],[-1.3,15,-.7,1.5,2]],64),leaf:'#6f9a45',photo:'haapa',r:.26},
  {k:'tuomi',trunk:{h:4.5,r0:.12,r1:.07,multi:3,lean:.16},crown:()=>clumps([[0,5.6,0,2.7,2.1],[1.4,4.6,-.6,1.5,1.4]],60),leaf:'#355c2c',r:.18},

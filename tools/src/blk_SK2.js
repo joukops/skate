@@ -35,18 +35,21 @@ const torso=new THREE.Group();pelvis.add(torso);
  const hood=add(new THREE.SphereGeometry(.11,16,10,0,Math.PI*2,0,Math.PI*.6),jacket2,torso,0,.53,.1);hood.scale.set(1.2,.55,.7);hood.rotation.x=-.9;
  }
 const head=new THREE.Group();head.position.y=.6;torso.add(head);
-add(taper(.09,[.046,.05,.052],12),skin,head,0,.09,0);   /* neck */
-{const sk2=add(new THREE.SphereGeometry(.098,24,18),skin,head,0,.16,-.005);sk2.scale.set(.86,1.08,.98);
- add(new THREE.SphereGeometry(.07,16,12),skin,head,0,.1,-.03).scale.set(1.05,.8,1);   /* jaw */
- add(new THREE.ConeGeometry(.016,.04,8),skin,head,0,.15,-.1).rotation.x=-Math.PI/2;    /* nose */
- for(const s of [-1,1]){add(new THREE.SphereGeometry(.024,10,8),skin,head,s*.085,.155,0).scale.set(.45,1,.75);
-   add(new THREE.SphereGeometry(.011,8,6),eyeM,head,s*.033,.175,-.083)}
- add(new THREE.SphereGeometry(.1,18,10,0,Math.PI*2,0,Math.PI*.42),hairM,head,0,.17,.015).scale.set(.9,1,1);
- /* brown hair showing under a burnt-clay cap: tufts over the ears and at the nape */
- for(const[x,y,z,sx,sy,sz]of [[-.075,.13,.03,.5,.9,1],[.075,.13,.03,.5,.9,1],[0,.12,.075,1.05,.75,.6],[-.05,.11,.06,.6,.7,.7],[.05,.11,.06,.6,.7,.7]])add(new THREE.SphereGeometry(.06,12,10),hairM,head,x,y,z).scale.set(sx,sy,sz);
- {const cap=add(new THREE.SphereGeometry(.108,28,14,0,Math.PI*2,0,Math.PI*.5),capM,head,0,.175,.005);cap.scale.set(.93,.82,1.02);
-  const br=add(new THREE.CylinderGeometry(.085,.085,.008,24,1,false,Math.PI*.5,Math.PI),capM,head,0,.18,-.06);br.scale.set(1,1,.75);br.rotation.x=.12;   /* brim */
-  add(new THREE.TorusGeometry(.099,.005,6,32),capB,head,0,.178,.005).rotation.x=Math.PI/2;add(new THREE.SphereGeometry(.009,8,6),capM,head,0,.264,.005)}}
+add(taper(.085,[.041,.044,.047],12),skin,head,0,.085,0);   /* neck */
+/* head: one lathe-turned skull (chin, cheeks, temples, crown), a nose bridge and tip, set-in eyes under brows, small ears,
+   a mouth line; short brown hair round the back and sides under a burnt-clay cap */
+{const pr=[[.001,.083],[.022,.086],[.045,.096],[.062,.112],[.074,.132],[.083,.156],[.089,.182],[.09,.205],[.087,.228],[.078,.25],[.06,.267],[.034,.277],[.001,.28]].map(([r,y])=>new THREE.Vector2(r,y));
+ const sk2=add(new THREE.LatheGeometry(pr,28),skin,head,0,0,.004);sk2.scale.set(.9,1,1.1);
+ {const nb=add(new THREE.BoxGeometry(.018,.05,.03),skin,head,0,.178,-.09);nb.rotation.x=-.25;const nt=add(new THREE.SphereGeometry(.016,10,8),skin,head,0,.158,-.1);nt.scale.set(1.1,.9,1)}
+ for(const sx of [-1,1]){const e=add(new THREE.SphereGeometry(.013,10,8),M({color:lin('#f3f1ec'),roughness:.3}),head,sx*.032,.19,-.079);e.scale.set(1.2,.8,.6);add(new THREE.SphereGeometry(.0075,8,6),eyeM,head,sx*.032,.19,-.087);
+   const br=add(new THREE.BoxGeometry(.03,.007,.01),hairM,head,sx*.033,.207,-.086);br.rotation.z=-sx*.12;
+   const ear=add(new THREE.SphereGeometry(.02,10,8),skin,head,sx*.079,.18,.008);ear.scale.set(.4,1.1,.75);
+   const ck=add(new THREE.SphereGeometry(.03,10,8),skin,head,sx*.045,.15,-.065);ck.scale.set(1,.8,.7)}
+ add(new THREE.BoxGeometry(.03,.004,.006),M({color:lin('#8a4a3e'),roughness:.6}),head,0,.124,-.085);
+ {const hr=add(new THREE.SphereGeometry(.094,24,12,-.2*Math.PI,1.4*Math.PI,.36*Math.PI,.3*Math.PI),hairM,head,0,.19,.01);hr.scale.set(.98,1.05,1.12)}
+ {const cap=add(new THREE.SphereGeometry(.1,28,14,0,Math.PI*2,0,Math.PI*.5),capM,head,0,.198,.006);cap.scale.set(.93,.85,1.05);
+  const brm=add(new THREE.CylinderGeometry(.08,.08,.007,24,1,false,Math.PI*.5,Math.PI),capM,head,0,.2,-.058);brm.scale.set(1,1,.72);brm.rotation.x=.1;
+  add(new THREE.TorusGeometry(.093,.005,6,32),capB,head,0,.2,.006).rotation.x=Math.PI/2;add(new THREE.SphereGeometry(.008,8,6),capM,head,0,.283,.006)}}
 function limb(par,x,y,l1,l2,r1,r2,m1,m2,arm){const a=new THREE.Group();a.position.set(x,y,0);par.add(a);
   add(taper(l1,arm?[r1*1.15,r1*1.05,r1*.9,r1*.78]:[r1*1.18,r1*1.08,r1*.95,r1*.8,r1*.72]),m1,a);
   const b=new THREE.Group();b.position.y=-l1;a.add(b);
@@ -176,6 +179,6 @@ function kickModel(brand,withRider){const g=new THREE.Group(),c=MAT(BRANDS[brand
   return{g,ws,rider}}
 /* switch rides; 'board' | 'wolt' | 'kick' */
 let RIDE='board';
-function setRide(r,brand){RIDE=r;WOLT.on=r==='wolt';KICK.on=r==='kick';wolt.visible=WOLT.on;rollI.visible=r==='board';for(const t of TRK)t.visible=r==='board';
+function setRide(r,brand){try{if(!SK0.vmax)Object.assign(SK0,SK);Object.assign(SK,SK0);if(r==='wolt')SK.vmax=12.5;if(r==='walk')Object.assign(SK,{vmax:3.4,P:900,F:650,brake:9,pivot:4,rmin:.25,vback:1.2,maxLean:.15})}catch(e){}RIDE=r;WOLT.on=r==='wolt';KICK.on=r==='kick';wolt.visible=WOLT.on;rollI.visible=r==='board'||r==='walk';board.visible=r==='board';for(const t of TRK)t.visible=r==='board';
   if(KICK.on){kick.clear();const m=kickModel(brand||'Voi',true);kick.add(m.g);KICK.wheels=m.ws;KICK.rider=m.rider;KICK.brand=brand}kick.visible=KICK.on}
 function setWolt(on){setRide(on?'wolt':'board');try{localStorage.setItem('skh-wolt',on?1:0)}catch(e){}}

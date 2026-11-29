@@ -1235,22 +1235,36 @@ function stopFurniture(sx,LINES){const gr=M({color:lin('#1e4d3c'),roughness:.45,
     g.font=`700 ${h*.11}px 'Inter Tight',sans-serif`;g.textAlign='right';g.fillText(sx.code,x+w*.96,h*.62);g.textAlign='left';g.fillStyle='#1f6fbf';g.font=`800 ${h*.08}px 'Inter Tight',sans-serif`;g.fillText('HSL',x+w*.06,h*.93);
     g.beginPath();g.arc(x+w*.88,h*.89,h*.075,0,7);g.fill();g.fillStyle='#fff';g.textAlign='center';g.fillText(sx.zone,x+w*.88,h*.92);g.textAlign='left'};
   for(const{g:G0,sd}of sx.sides){const D=sd,ends=[...new Set(sx.lines)].map(n=>{const L=LINES.find(q=>q.num===n),dd=D*(sx.dirs[n]||1);return[n,dd>0?L.ends[1]:L.ends[0],dd]});
-    /* shelter */
-    const sh=new THREE.Group();sh.position.set(0,.25,4);G0.add(sh);const bx=(w,h,d,x,y,z,m)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m||gr);o.position.set(x,y,z);o.castShadow=true;sh.add(o);return o};
-    for(const z of [-2.4,-.8,.8,2.4])bx(.07,2.45,.07,-sd*1.05,1.22,z);for(const z of [-2.4,2.4])bx(.07,2.45,.07,sd*.2,1.22,z);
-    bx(1.75,.06,5.3,-sd*.35,2.5,0);bx(.06,.24,5.3,sd*.5,2.4,0);bx(.06,.24,5.3,-sd*1.2,2.4,0);
-    bx(.03,2.0,4.8,-sd*1.07,1.25,0,glass);for(const z of [-2.42,2.42])bx(1.2,2.0,.03,-sd*.45,1.25,z,glass);
-    bx(.45,.06,2.2,-sd*.8,.48,-.6);bx(.05,.4,.05,-sd*.8,.26,-1.5);bx(.05,.4,.05,-sd*.8,.26,.3);bx(.06,.35,2.2,-sd*1.0,.72,-.6);
-    {const bin=new THREE.Mesh(new THREE.CylinderGeometry(.22,.2,.9,14),gr);bin.position.set(-sd*.6,.45,3.4);sh.add(bin)}
-    const num=cv(128,48,(g)=>{g.fillStyle='#1e4d3c';g.fillRect(0,0,128,48);g.fillStyle='#fff';g.font="700 30px 'Inter Tight',sans-serif";g.fillText(sx.code.slice(1),16,36)});{const n=new THREE.Mesh(new THREE.PlaneGeometry(.5,.19),num.m);n.position.set(sd*.535,2.41,1.9);n.rotation.y=sd*Math.PI/2;sh.add(n)}
+    /* shelter, from photos: two 4.8 m units side by side, dark green steel, glass back and end panes in frames with a mid rail, two benches,
+       a lit digital ad screen at each end (films now showing, changing every 20 s), a bin outside; the stop number on the roof fascia */
+    const SL=9.6,sh=new THREE.Group();sh.position.set(0,.25,2.5);G0.add(sh);const bx=(w,h,d,x,y,z,m)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m||gr);o.position.set(x,y,z);o.castShadow=true;sh.add(o);return o};
+    const bk=-sd*1.07;for(let k=0;k<=6;k++){const z=-SL/2+k*SL/6;bx(.07,2.45,.07,bk,1.22,z)}for(const z of [-SL/2,SL/2])bx(.07,2.45,.07,sd*.25,1.22,z);
+    bx(1.95,.05,SL+.5,-sd*.35,2.5,0);bx(.05,.24,SL+.5,sd*.62,2.42,0);bx(.05,.24,SL+.5,-sd*1.32,2.42,0);for(const z of [-(SL+.5)/2,(SL+.5)/2])bx(1.95,.24,.05,-sd*.35,2.42,z);
+    for(let k=0;k<6;k++){const z=-SL/2+(k+.5)*SL/6;bx(.02,2.05,SL/6-.08,bk,1.22,z,glass);bx(.04,.04,SL/6,bk,1.0,z)}   /* glass panes with a mid rail */
+    for(const z of [-SL/2,SL/2]){bx(1.25,2.05,.02,-sd*.42,1.22,z,glass);bx(1.3,.04,.04,-sd*.42,1.0,z)}
+    for(const zb of [-2.3,1.4]){bx(.42,.05,1.9,-sd*.82,.47,zb);bx(.05,.42,.05,-sd*.82,.24,zb-.8);bx(.05,.42,.05,-sd*.82,.24,zb+.8)}   /* benches */
+    {const bin=new THREE.Mesh(new THREE.CylinderGeometry(.22,.2,.9,14),gr);bin.position.set(-sd*.6,.45,SL/2+.8);sh.add(bin)}
+    const num=cv(128,48,(g)=>{g.fillStyle='#1e4d3c';g.fillRect(0,0,128,48);g.fillStyle='#fff';g.font="700 30px 'Inter Tight',sans-serif";g.fillText(sx.code.slice(1),16,36)});{const n=new THREE.Mesh(new THREE.PlaneGeometry(.5,.19),num.m);n.position.set(sd*.655,2.42,SL/2-.6);n.rotation.y=sd*Math.PI/2;sh.add(n)}
+    /* digital ad screens: framed, lit, standing inside the end of the back wall, readable from the platform and from behind */
+    for(const za of [-SL/2+.9,SL/2-.9]){const fr=bx(.16,1.95,1.25,bk+sd*.12,1.22,za);const ad=adScreen();for(const ry of [sd*Math.PI/2,-sd*Math.PI/2]){const q=new THREE.Mesh(new THREE.PlaneGeometry(1.08,1.72),ad.m);q.position.set(bk+sd*.12+(ry===sd*Math.PI/2?.085:-.085)*sd,1.24,za);q.rotation.y=ry;sh.add(q)}}
     const sign=cv(640,192,(g,w,h)=>{yellow(g,0,w*.5,h);g.fillStyle='#f6f7f8';g.fillRect(w*.5,0,w*.5,h);g.fillStyle='#ccd';for(let k=1;k<4;k++)g.fillRect(w*.5,k*h/4,w*.5,2);
       g.fillStyle='#111';ends.forEach(([n,dst],k)=>{g.font=`700 ${h*.16}px 'Inter Tight',sans-serif`;g.fillText(n,w*.52,(k+.78)*h/4);g.font=`500 ${h*.11}px 'Inter Tight',sans-serif`;g.fillText(dst,w*.62,(k+.7)*h/4);g.font=`400 ${h*.08}px 'Inter Tight',sans-serif`;g.fillText(SV.sv[dst]||'',w*.62,(k+.95)*h/4)})});
     const scr=()=>{const s2=cv(512,256,()=>{});STOPSCR.push({sx,D,ends,s2,x:G0.position.x,z:G0.position.z});return s2};
     /* at both ends of the shelter: the yellow-and-white sign on the roof, the blue screen hanging under it; both read from the track side and from the back */
-    for(const zE of [-2.05,2.05]){const s2=scr();bx(.05,.5,.05,-sd*.35,2.78,zE-.75);bx(.05,.5,.05,-sd*.35,2.78,zE+.75);bx(.06,.06,2.2,-sd*.35,3.38,zE);bx(.06,.06,2.2,-sd*.35,2.72,zE);
+    for(const zE of [-SL/2+.35,SL/2-.35]){const s2=scr();bx(.05,.5,.05,-sd*.35,2.78,zE-.75);bx(.05,.5,.05,-sd*.35,2.78,zE+.75);bx(.06,.06,2.2,-sd*.35,3.38,zE);bx(.06,.06,2.2,-sd*.35,2.72,zE);
       for(const ry of [sd*Math.PI/2,-sd*Math.PI/2]){const q=new THREE.Mesh(new THREE.PlaneGeometry(2.1,.63),sign.m);q.position.set(-sd*.35+(ry===sd*Math.PI/2?.032:-.032)*sd,3.05,zE);q.rotation.y=ry;sh.add(q)}
       bx(.12,.58,1.0,-sd*.12,2.08,zE);bx(.04,.16,.04,-sd*.12,2.43,zE-.35);bx(.04,.16,.04,-sd*.12,2.43,zE+.35);
       for(const ry of [sd*Math.PI/2,-sd*Math.PI/2]){const q=new THREE.Mesh(new THREE.PlaneGeometry(.92,.5),s2.m);q.position.set(-sd*.12+(ry===sd*Math.PI/2?.062:-.062)*sd,2.08,zE);q.rotation.y=ry;sh.add(q)}}}}
+/* films in Finnish cinemas now (late November 2026); plain title cards, no studio artwork */
+const ADS=[['Wild Horse Nine','Ensi-ilta 6.11.','#1d2a44','#e8b04a'],['Järki ja tunteet','Sense and Sensibility','#3d2a3a','#f3d9c0'],['Uusin painajainen perheessä','Focker In-Law','#20403a','#ffd34d'],['The Running Man','Elokuvateattereissa nyt','#2b1414','#ff6a3d']];
+const ADSCR=[];let ADT=0,ADI=0;
+function drawAd(c,k){const g=c.getContext('2d'),w=c.width,h=c.height,[t,sub,bg,fg]=ADS[k%ADS.length];const gr=g.createLinearGradient(0,0,w,h);gr.addColorStop(0,bg);gr.addColorStop(1,'#000');g.fillStyle=gr;g.fillRect(0,0,w,h);
+  g.globalAlpha=.25;for(let i=0;i<7;i++){g.fillStyle=fg;g.beginPath();g.arc(w*(.2+.13*i),h*(.25+.08*((i*37)%5)),w*(.12+.03*(i%3)),0,7);g.fill()}g.globalAlpha=1;
+  g.fillStyle='rgba(255,255,255,.85)';g.font="600 22px 'Inter Tight',sans-serif";g.fillText('NYT ELOKUVISSA',26,48);g.fillStyle=fg;let size=70;g.font=`800 ${size}px 'Inter Tight',sans-serif`;
+  const words=t.split(' ');let lines=[],L='';for(const wd of words){const tt=L?L+' '+wd:wd;if(g.measureText(tt).width>w-52&&L){lines.push(L);L=wd}else L=tt}lines.push(L);lines.forEach((ln,i)=>g.fillText(ln,26,h*.55+i*size*1.05-(lines.length-1)*size*.5));
+  g.fillStyle='rgba(255,255,255,.8)';g.font="500 24px 'Inter Tight',sans-serif";g.fillText(sub,26,h-60)}
+let ADN=0;function adScreen(){const k0=ADN++%2;if(ADSCR[k0])return ADSCR[k0];const c=document.createElement('canvas');c.width=320;c.height=512;const k=k0*2;drawAd(c,k);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const m=new THREE.MeshBasicMaterial({map:t,toneMapped:false});m.color.setScalar(.9);const o={c,t,m,k};ADSCR[k0]=o;return o}   /* two shared screens' worth of content: cheap to update */
+function adsUpdate(dt){if((ADT+=dt)<20)return;ADT=0;ADI++;for(const a of ADSCR){if(Math.hypot(a.x||0,0)<0)continue;drawAd(a.c,a.k+ADI);a.t.needsUpdate=true}}
 /* minutes until each line's tram reaches this stop going this way (it runs end to end and back) */
 function tramEta(R,name,D){const i=R.STOPX.findIndex(q=>q.name===name);if(i<0)return null;const N=R.stopS.length,S=R.stopS,V=8.5,DW=15;
   if(R.state==='dwell'&&R.at_===i){const nd=(R.next>=N||R.next<0)?-R.dir:R.dir;if(nd===D)return 0}
@@ -2419,7 +2433,7 @@ function faceHead(par,skinM,hairM,capM,capB,opt={}){const g=new THREE.Group();pa
   geo.computeVertexNormals();const sk=new THREE.Mesh(geo,skinM);sk.castShadow=true;g.add(sk);
   const A=(geo2,m,x,y,z)=>{const o=new THREE.Mesh(geo2,m);o.position.set(x,y,z);o.castShadow=true;g.add(o);return o};
   /* nose: bridge, tip and wings */
-  {const nb=A(new THREE.BoxGeometry(.016,.045,.02),skinM,0,.178,-.088);nb.rotation.x=-.32;const tip=A(new THREE.SphereGeometry(.013,12,10),skinM,0,.153,-.098);tip.scale.set(1.15,.95,1);
+  {const nb=A(new THREE.BoxGeometry(.016,.045,.02),skinM,0,.178,-.088);nb.rotation.x=-.32;const tip=A(new THREE.SphereGeometry(.0105,12,10),skinM,0,.153,-.098);tip.scale.set(1.15,.95,1);
    for(const s2 of [-1,1]){const w=A(new THREE.SphereGeometry(.009,10,8),skinM,s2*.011,.152,-.09);w.scale.set(1,.8,.9)}}
   /* lips */
   {const lipM=M({color:lin('#a8695e'),roughness:.6});const up=A(new THREE.CapsuleGeometry(.0032,.022,4,8),lipM,0,.127,-.085);up.rotation.z=Math.PI/2;up.scale.set(1,1,.6);const lo=A(new THREE.CapsuleGeometry(.0038,.018,4,8),lipM,0,.12,-.083);lo.rotation.z=Math.PI/2;lo.scale.set(1,1,.6)}
@@ -2433,10 +2447,10 @@ function faceHead(par,skinM,hairM,capM,capB,opt={}){const g=new THREE.Group();pa
   {const hg=new THREE.SphereGeometry(1,36,20,-.45,Math.PI+.9,Math.PI*.18,Math.PI*.44),hp=hg.attributes.position;for(let i=0;i<hp.count;i++){v.fromBufferAttribute(hp,i);hp.setXYZ(i,v.x*RX*1.06,v.y*RY*1.03+C.y,v.z*RZ*1.12)}   /* sides and back only: the face stays clear */hg.computeVertexNormals();
    const h=new THREE.Mesh(hg,hairM);h.castShadow=true;g.add(h);
    /* the parts of hair in front would cover the face: clip them by scaling inward under the skin */}
-  if(capM){const cg=new THREE.SphereGeometry(1,36,16,0,Math.PI*2,0,Math.PI*.46),cp=cg.attributes.position;for(let i=0;i<cp.count;i++){v.fromBufferAttribute(cp,i);cp.setXYZ(i,v.x*RX*1.12,v.y*RY*1.08+C.y+.012,v.z*RZ*(v.z>0?1.24:1.08))}cg.computeVertexNormals();
+  if(capM){const cg=new THREE.SphereGeometry(1,36,16,0,Math.PI*2,0,Math.PI*.46),cp=cg.attributes.position;for(let i=0;i<cp.count;i++){v.fromBufferAttribute(cp,i);cp.setXYZ(i,v.x*RX*1.12,v.y*RY*1.08+C.y+.024,v.z*RZ*(v.z>0?1.24:1.08))}cg.computeVertexNormals();
     const cap=new THREE.Mesh(cg,capM);cap.castShadow=true;cap.rotation.x=.08;g.add(cap);
-    const brim=new THREE.Mesh(new THREE.CylinderGeometry(.078,.078,.006,28,1,false,Math.PI*.55,Math.PI*.9),capM);brim.scale.set(1,1,.78);brim.position.set(0,C.y+.03,-.066);brim.rotation.x=.16;brim.castShadow=true;g.add(brim);
-    if(capB){const band=new THREE.Mesh(new THREE.TorusGeometry(1,.06,6,36),capB);band.scale.set(RX*1.12,RZ*1.12,.12);band.rotation.x=Math.PI/2;band.position.y=C.y+.018;g.add(band);const bt=new THREE.Mesh(new THREE.SphereGeometry(.008,8,6),capM);bt.position.set(0,C.y+RY*1.08+.014,.0);g.add(bt)}}
+    const brim=new THREE.Mesh(new THREE.CylinderGeometry(.078,.078,.006,28,1,false,Math.PI*.55,Math.PI*.9),capM);brim.scale.set(1,1,.78);brim.position.set(0,C.y+.042,-.066);brim.rotation.x=.16;brim.castShadow=true;g.add(brim);
+    if(capB){const band=new THREE.Mesh(new THREE.TorusGeometry(1,.06,6,36),capB);band.scale.set(RX*1.12,RZ*1.12,.12);band.rotation.x=Math.PI/2;band.position.y=C.y+.03;g.add(band);const bt=new THREE.Mesh(new THREE.SphereGeometry(.008,8,6),capM);bt.position.set(0,C.y+RY*1.08+.024,.0);g.add(bt)}}
   return g}
 add(taper(.085,[.041,.044,.047],12),skin,head,0,.085,0);   /* neck */
 faceHead(head,skin,hairM,capM,capB);
@@ -2895,7 +2909,7 @@ function frame(now){
   const dt=clamp((now-last)/1000,0,.05);last=Math.max(last,now);tAll+=dt;
   try{
     stepWeather(dt);CLOUDT+=dt*cur.wind;cloudMat.uniforms.uTime.value=CLOUDT;
-    ferryUpdate(dt);tramUpdate(dt);stopScreens(dt);switchUpdate(dt);carSwitchUpdate(dt);carsAnimate(dt);carUi();sndUpdate(dt);walkUi();tankUpdate(dt);if(state==='play'&&FERRY.state!=='helm'&&!TRAM.on){updatePlayer(dt);recordHist(dt)}
+    ferryUpdate(dt);tramUpdate(dt);stopScreens(dt);adsUpdate(dt);switchUpdate(dt);carSwitchUpdate(dt);carsAnimate(dt);carUi();sndUpdate(dt);walkUi();tankUpdate(dt);if(state==='play'&&FERRY.state!=='helm'&&!TRAM.on){updatePlayer(dt);recordHist(dt)}
     if(!isFinite(Pl.x+Pl.z+Pl.y+Pl.v+Pl.yaw))spawn(lastStart);
     animateSkater(state==='pause'?0:dt);updateCamera(dt,state!=='play'&&state!=='pause');ferryCam();tramCam();carCam(dt);if(CAR.on||CAR.sw&&!sk.visible)sk.visible=CAR.sw?sk.visible:false;updateRain(dt);
     if(LAMPMAT)LAMPMAT.emissiveIntensity=lerp(LAMPMAT.emissiveIntensity,cur.el<4?2:weather==='golden'?1.6:weather==='rain'?1.3:weather==='cloudy'?.4:0,Math.min(1,dt*2));

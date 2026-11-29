@@ -1061,20 +1061,20 @@ function articMats(){if(AM.ok)return AM;AM.ok=1;
   AM.glass=M({color:lin('#40525a'),roughness:.04,metalness:.3,transparent:true,opacity:.32});AM.glass.depthWrite=false;
   AM.lamp=M({color:lin('#fffbe6'),emissive:lin('#fff2cc'),emissiveIntensity:1.6});AM.tail=M({color:lin('#ff2a1a'),emissive:lin('#ff1a0a'),emissiveIntensity:.9});
   AM.iwall=I('#d7d9d5');AM.CEIL=M({color:0xffffff,vertexColors:true,roughness:.6,side:THREE.DoubleSide});try{AM.CEIL.emissiveNode=TSL.attribute('color','vec3').mul(.3)}catch(e){}AM.ceil={m:AM.CEIL,c:lin('#eceeeb')};AM.iceil=I('#e8e9e6');AM.strip=M({color:lin('#fffdf4'),emissive:lin('#fff8e8'),emissiveIntensity:2.2});
-  AM.floor=I('#2d2f31');AM.plinth=I('#c4c6c3');AM.red=I('#c81f2b');AM.steel=I('#cfd2d4');AM.btn=I('#f6c400');AM.cab=I('#3a3d40');
+  AM.FLOOR=M({color:0xffffff,vertexColors:true,roughness:.8,map:(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.fillStyle='#8a8d90';g.fillRect(0,0,128,128);for(let i=0;i<1600;i++){g.fillStyle=Math.random()<.5?'rgba(255,255,255,.12)':'rgba(0,0,0,.14)';g.fillRect(Math.random()*128,Math.random()*128,1.5,1.5)}g.fillStyle='rgba(0,0,0,.18)';for(let x=0;x<128;x+=16)g.fillRect(x,0,2,128);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(3,8);return t})()});try{AM.FLOOR.emissiveNode=TSL.attribute('color','vec3').mul(.1)}catch(e){}AM.floor={m:AM.FLOOR,c:lin('#4a4d50')};AM.plinth=I('#c4c6c3');AM.red=I('#c81f2b');AM.steel=I('#cfd2d4');AM.btn=I('#f2b800');AM.redb=I('#d8202a');AM.bin=I('#4a4d50');AM.cab=I('#3a3d40');
   /* seat backs: grey wool with the red tram network and HELSINKI / HELSINGFORS */
   AM.back=M({color:lin('#ffffff'),roughness:.9,emissive:lin('#2a2a2a'),map:tex(128,160,(g,w,h)=>{g.fillStyle='#6f7377';g.fillRect(0,0,w,h);for(let i=0;i<900;i++){g.fillStyle=Math.random()<.5?'#7c8084':'#63676b';g.fillRect(Math.random()*w,Math.random()*h,2,2)}
     g.strokeStyle='#c8202a';g.lineWidth=2;for(let k=0;k<7;k++){g.beginPath();let x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);for(let s=0;s<5;s++){Math.random()<.5?x+=(Math.random()-.5)*60:y+=(Math.random()-.5)*60;g.lineTo(x,y)}g.stroke()}
     g.fillStyle='#c8202a';for(let i=0;i<22;i++)g.fillRect(Math.random()*w,Math.random()*h,4,5);g.fillStyle='#c8202a';g.font='bold 11px sans-serif';g.fillText('HELSINKI',30,140);g.save();g.translate(14,120);g.rotate(-Math.PI/2);g.fillText('HELSINGFORS',0,0);g.restore()})});AM.back.emissiveMap=AM.back.map;
   return AM}
 /* one tram: five sections, cabs at both ends; returns [{g,l,seats:[{x,z,f,win}]}] with signs on secs.signs */
-function buildArtic(SEC,W,num,sign,fleet){const A=articMats(),hw=W/2,secs=[],signs=[],noCast=new Set([A.INT,A.CEIL,A.strip,A.back]);
+function buildArtic(SEC,W,num,sign,fleet){const A=articMats(),hw=W/2,secs=[],signs=[],noCast=new Set([A.INT,A.CEIL,A.FLOOR,A.strip,A.back]);
   const lbl=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return new THREE.MeshBasicMaterial({map:t,transparent:true})};
   const logo=lbl(256,96,(g)=>{g.fillStyle='#fff';g.font="700 26px 'Inter Tight',sans-serif";g.fillText('HSL',58,40);g.fillText('HRT',58,70);g.beginPath();g.arc(30,46,18,0,7);g.lineWidth=4;g.strokeStyle='#fff';g.stroke();g.fillStyle='#f3b800';g.font="800 34px 'Inter Tight',sans-serif";g.fillText(String(fleet),150,60)});
   const numM=lbl(96,96,(g)=>{g.fillStyle='#111';g.fillRect(0,0,96,96);g.fillStyle='#fff';g.font="800 64px 'Inter Tight',sans-serif";g.textAlign='center';g.textBaseline='middle';g.fillText(num,48,52)});
   const DOORS=[[-1.7],[],[-2.6,2.6],[],[1.7]];
   for(let i=0;i<SEC.length;i++){const l=SEC[i],cab=i===0?-1:i===SEC.length-1?1:0,g=new THREE.Group(),K=boxKit(),seats=[];
-    const doors=DOORS[i].map(z=>[z-.65,z+.65]);
+    const doors=DOORS[i].map(z=>[z-.65,z+.65]),DL=[];
     /* along each side: green below the sill, yellow sill line, windows (or glass doors), yellow cant line, dark vent band */
     const cuts=[-l/2,...doors.flat(),l/2];
     for(const sx of [-1,1]){const xo=sx*(hw-.025),xi=sx*(hw-.075);
@@ -1082,7 +1082,7 @@ function buildArtic(SEC,W,num,sign,fleet){const A=articMats(),hw=W/2,secs=[],sig
         if(!isDoor){K.box(A.green,.05,.9,L,xo,.6,m);K.box(A.green2,.06,.1,L,xo,.2,m);K.box(A.yel,.055,.12,L,xo,1.11,m);K.box(A.glass,.02,1.14,L,sx*(hw-.03),1.74,m);
           K.box(A.blk,.06,.05,L,xo,1.19,m);K.box(A.blk,.06,.05,L,xo,2.3,m);const n=Math.max(1,Math.round(L/1.55));for(let k=0;k<=n;k++)K.box(A.blk,.06,1.14,.07,xo,1.74,a+k*L/n);
           K.box(A.iwall,.03,.76,L,xi,.76,m);0}
-        else{for(const z of [a,m,b])K.box(A.blk,.07,1.98,.08,xo,1.33,z);K.box(A.blk,.07,.06,L,xo,2.3,m);K.box(A.glass,.02,1.9,L,sx*(hw-.03),1.34,m);K.box(A.under,.06,.14,L,xo,.27,m);
+        else{for(const z of [a,b])K.box(A.blk,.07,1.98,.08,xo,1.33,z);K.box(A.blk,.07,.06,L,xo,2.3,m);DL.push({sx,a,b});K.box(A.under,.06,.14,L,xo,.27,m);
           K.box(A.yel,.03,.9,.04,sx*(hw-.1),1.0,a+.05);K.box(A.yel,.03,.9,.04,sx*(hw-.1),1.0,b-.05)}}
       K.box(A.yel,.055,.07,l,xo,2.36,0);K.box(A.vent,.055,.36,l,xo,2.575,0);K.box(A.iwall,.03,.2,l,xi,2.4,0);
       K.box(A.strip,.16,.02,l-.3,sx*.52,2.462,0);K.geo(A.iwall,new THREE.CylinderGeometry(.045,.045,l,10).rotateX(Math.PI/2),sx*(hw-.1),1.15,0);
@@ -1116,11 +1116,17 @@ function buildArtic(SEC,W,num,sign,fleet){const A=articMats(),hw=W/2,secs=[],sig
       K.geo(A.steel,new THREE.TorusGeometry(.15,.013,6,16,Math.PI),x,1.53,z-f*.3);seats.push({x,z,f,win:Math.abs(x)>.8})};
     for(const[a,b]of free){const nb=Math.floor((b-a)/1.7);if(nb<1)continue;const s0=a+(b-a-nb*1.7)/2;
       for(let k=0;k<nb;k++){const s=s0+k*1.7;for(const[x]of [[-.88],[-.42],[.88]]){seat(x,s+.36,1);seat(x,s+1.34,-1)}
-        for(const x of [-.19,.63]){K.cyl(A.steel,.02,2.12,x,1.44,s+.06);K.box(A.btn,.05,.09,.05,x,1.3,s+.06)}}}
-    for(const[a,b]of doors){K.cyl(A.steel,.022,2.12,0,1.44,(a+b)/2);K.box(A.btn,.06,.1,.06,0,1.3,(a+b)/2)}
+        for(const x of [-.19,.63]){K.cyl(A.steel,.02,2.12,x,1.44,s+.06);K.rbox(A.btn,.062,.1,.05,.012,x,1.3,s+.06);K.cyl(A.redb,.014,.012,x,1.31,s+.06-.028,Math.PI/2,0,0);K.cyl(A.redb,.014,.012,x,1.31,s+.06+.028,Math.PI/2,0,0)}}}
+    for(const[a,b]of doors){const m=(a+b)/2;K.cyl(A.steel,.022,2.12,0,1.44,m);K.rbox(A.btn,.07,.11,.06,.014,0,1.3,m);for(const q of [-1,1])K.cyl(A.redb,.016,.012,0,1.31,m+q*.033,Math.PI/2,0,0);
+      for(const sx of [-1,1])K.rbox(A.bin,.22,.42,.2,.04,sx*(hw-.2),.6,b+.28)}   /* a bin by each door */
     for(const x of [-.25,.58])K.cyl(A.steel,.018,l-.5,x,2.2,0,Math.PI/2,0,0);
     if(cab){const zc=cab*l/2;seats.push({x:.3,z:zc-cab*1.0,f:cab,win:true,stand:true})}   /* standing place behind the driver's cab, looking out through the windscreen */
-    K.build(g,noCast);scene.add(g);secs.push({g,l,seats})}
+    /* sliding plug doors: each leaf steps out and slides along the side */
+    const leaves=[];for(const d of DL){const L=d.b-d.a,m=(d.a+d.b)/2;for(const h of [-1,1]){const lg=new THREE.Group();lg.position.set(d.sx*(hw-.03),1.34,m+h*L/4);g.add(lg);
+        const gl=new THREE.Mesh(new THREE.BoxGeometry(.02,1.9,L/2-.02),A.glass);lg.add(gl);const fr=new THREE.Mesh(new THREE.BoxGeometry(.045,1.92,.06),A.blk.m);fr.material=AM.DOORF||(AM.DOORF=M({color:lin('#141618'),roughness:.3,metalness:.3}));fr.position.z=-h*(L/4-.03);lg.add(fr);
+        const st=new THREE.Mesh(new THREE.BoxGeometry(.04,1.6,.035),AM.DOORY||(AM.DOORY=M({color:lin('#f3b800'),roughness:.4})));st.position.set(-d.sx*.02,-.1,h*(L/4-.04));lg.add(st);
+        leaves.push({lg,sx:d.sx,h,L,z0:m+h*L/4,x0:d.sx*(hw-.03)})}}
+    K.build(g,noCast);scene.add(g);secs.push({g,l,seats,leaves})}
   secs.signs=signs;return secs}
 /* the seat view: sit by any window, look anywhere; tap or click a window seat to move to it */
 function tramSit(R,i,k){const st=R.secs[i].seats[k];R.seat={i,k};{const L=tramSeatList(R),sl=$('seatSl');if(sl){sl.max=L.length-1;sl.value=L.findIndex(q=>q[0]===i&&q[1]===k)}}R.lookP=st.stand?-.08:-.05;R.lookY=st.stand?0:Math.asin(.55*Math.sign(st.x)*st.f)}
@@ -1239,9 +1245,11 @@ function stopFurniture(sx,LINES){const gr=M({color:lin('#1e4d3c'),roughness:.45,
     const sign=cv(640,192,(g,w,h)=>{yellow(g,0,w*.5,h);g.fillStyle='#f6f7f8';g.fillRect(w*.5,0,w*.5,h);g.fillStyle='#ccd';for(let k=1;k<4;k++)g.fillRect(w*.5,k*h/4,w*.5,2);
       g.fillStyle='#111';ends.forEach(([n,dst],k)=>{g.font=`700 ${h*.16}px 'Inter Tight',sans-serif`;g.fillText(n,w*.52,(k+.78)*h/4);g.font=`500 ${h*.11}px 'Inter Tight',sans-serif`;g.fillText(dst,w*.62,(k+.7)*h/4);g.font=`400 ${h*.08}px 'Inter Tight',sans-serif`;g.fillText(SV.sv[dst]||'',w*.62,(k+.95)*h/4)})});
     const scr=()=>{const s2=cv(512,256,()=>{});STOPSCR.push({sx,D,ends,s2,x:G0.position.x,z:G0.position.z});return s2};
-    {const e=new THREE.Group();e.position.set(-sd*.6,.25,-16.8*D);G0.add(e);const pole=new THREE.Mesh(new THREE.CylinderGeometry(.06,.07,1.8,10),gr);pole.position.y=.9;e.add(pole);const stub=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.26,8),gr);stub.position.y=2.53;e.add(stub);
-     const s2=scr();const box=new THREE.Mesh(new THREE.BoxGeometry(1.06,.62,.12),gr);box.position.y=2.1;e.add(box);const fr=new THREE.Mesh(new THREE.BoxGeometry(2.18,.72,.06),gr);fr.position.y=3.05;e.add(fr);
-     for(const ry of [0,Math.PI]){const o=ry?-1:1;const p=new THREE.Mesh(new THREE.PlaneGeometry(.92,.5),s2.m);p.position.set(0,2.1,.065*o);p.rotation.y=ry;e.add(p);const q=new THREE.Mesh(new THREE.PlaneGeometry(2.1,.63),sign.m);q.position.set(0,3.05,.035*o);q.rotation.y=ry;e.add(q)}}}}
+    /* at both ends of the shelter: the yellow-and-white sign on the roof, the blue screen hanging under it; both read from the track side and from the back */
+    for(const zE of [-2.05,2.05]){const s2=scr();bx(.05,.5,.05,-sd*.35,2.78,zE-.75);bx(.05,.5,.05,-sd*.35,2.78,zE+.75);bx(.06,.06,2.2,-sd*.35,3.38,zE);bx(.06,.06,2.2,-sd*.35,2.72,zE);
+      for(const ry of [sd*Math.PI/2,-sd*Math.PI/2]){const q=new THREE.Mesh(new THREE.PlaneGeometry(2.1,.63),sign.m);q.position.set(-sd*.35+(ry===sd*Math.PI/2?.032:-.032)*sd,3.05,zE);q.rotation.y=ry;sh.add(q)}
+      bx(.12,.58,1.0,-sd*.12,2.08,zE);bx(.04,.16,.04,-sd*.12,2.43,zE-.35);bx(.04,.16,.04,-sd*.12,2.43,zE+.35);
+      for(const ry of [sd*Math.PI/2,-sd*Math.PI/2]){const q=new THREE.Mesh(new THREE.PlaneGeometry(.92,.5),s2.m);q.position.set(-sd*.12+(ry===sd*Math.PI/2?.062:-.062)*sd,2.08,zE);q.rotation.y=ry;sh.add(q)}}}}
 /* minutes until each line's tram reaches this stop going this way (it runs end to end and back) */
 function tramEta(R,name,D){const i=R.STOPX.findIndex(q=>q.name===name);if(i<0)return null;const N=R.stopS.length,S=R.stopS,V=8.5,DW=15;
   if(R.state==='dwell'&&R.at_===i){const nd=(R.next>=N||R.next<0)?-R.dir:R.dir;if(nd===D)return 0}
@@ -1258,7 +1266,11 @@ function stopScreens(dt){if((stopScreens.t=(stopScreens.t||0)-dt)>0)return;stopS
     S2.s2.t.needsUpdate=true}}
 function tramPlace(R){for(let i=0;i<5;i++){const c=R.s+R.dir*R.offs[i],a=R.at(c-R.secs[i].l*.45,R.dir),b=R.at(c+R.secs[i].l*.45,R.dir),g=R.secs[i].g;
     g.position.set((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2);g.rotation.set(0,0,0);const f=R.dir>0?b:a;g.lookAt(f[0],f[1],f[2])}}   /* each section pitches with the track; the joints take up the angle */
-function tramStep(R,dt,quiet){
+function tramDoors(R,dt){const want=R.state==='dwell'&&R.dwell>2&&R.dwell<13.5?1:0;const o=R.doorT||0,n=clamp(o+(want?dt/1.2:-dt/1.4),0,1);R.doorT=n;if(n===o&&!R.doorsDirty)return;R.doorsDirty=false;
+  const side=-R.dir;   /* sections face their travel direction, so the platform (right of travel) is local -x */
+  for(const sc of R.secs)for(const lf of sc.leaves||[]){const k=lf.sx===-1?n:0,step=Math.min(1,k*3),slide=clamp((k-.25)/.75,0,1);lf.lg.position.x=lf.x0+lf.sx*.07*step;lf.lg.position.z=lf.z0+lf.h*slide*lf.L*.48}
+  if(o<.02&&n>=.02&&typeof sfx==='function')sfx('doorOpen',R);if(o>.98&&n<=.98&&typeof sfx==='function')sfx('doorClose',R)}
+function tramStep(R,dt,quiet){if(!quiet)tramDoors(R,dt);
   if(R.state==='dwell'){R.dwell-=dt;if(R.dwell<=0){if(R.next>=R.stopS.length||R.next<0){R.dir=-R.dir;R.next=R.at_+R.dir;for(const m of R.secs.signs)m.material=R.dir>0?R.sgF:R.sgB}R.state='run'}}
   else{const tgt=R.stopS[R.next],rem=(tgt-R.s)*R.dir;let lim=1e9;
     if(!quiet){const f=R.at(R.s+R.dir*17.5,R.dir),f2=R.at(R.s+R.dir*19.5,R.dir),hx=f2[0]-f[0],hz=f2[2]-f[2],hl=Math.hypot(hx,hz)||1;

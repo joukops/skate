@@ -1233,10 +1233,14 @@ function buildTram(ways){try{
       const key=nm0;const ex=builtStops.get(key);if(ex&&Math.hypot(ex.x-c[0],ex.z-c[2])<40){ex.lines.push(L.num);ex.dirs[L.num]=ux*ex.ux+uz*ex.uz>=0?1:-1;return{...ex,nx,nz}}
       const sx={x:c[0],z:c[2],y:c[1],nx,nz,ux,uz,name:nm0,lines:[L.num],dirs:{[L.num]:1},code:'H'+String(4000+((nm0.length*137+Math.abs(Math.round(c[0]*7+c[2]*3)))%900)),zone:c[0]>1500?'B':'A',sides:[]};builtStops.set(key,sx);STOPLIST.push(sx);
       const clr=sd=>{let passed=false;for(let d=0;d<14;d+=.1){const x=c[0]+nx*sd*d,z=c[2]+nz*sd*d;if(nearTram(x,z,1))passed=true;else if(passed&&!nearTram(x,z,2.65))return d}return gapAt(s0)/2+2.75};   /* platform edge 1.35 m from the rail centre, outside every track */
-      sx.off={};for(const sd of [-1,1]){const off=clr(sd);sx.off[sd]=off;const g=new THREE.Group(),px=c[0]+nx*sd*off,pz=c[2]+nz*sd*off;g.position.set(px,c[1]-.07,pz);g.rotation.y=Math.atan2(ux,uz);scene.add(g);
+      sx.off={};for(const sd of [-1,1]){const off=clr(sd);sx.off[sd]=off;const g=new THREE.Group(),px=c[0]+nx*sd*off,pz=c[2]+nz*sd*off;g.userData.cull=true;g.position.set(px,c[1]-.07,pz);g.rotation.y=Math.atan2(ux,uz);scene.add(g);
         const pl=new THREE.Mesh(new THREE.BoxGeometry(2.6,.25,36),plat);pl.position.y=.12;pl.receiveShadow=true;g.add(pl);
         const edge=new THREE.Mesh(new THREE.BoxGeometry(.3,.02,36),M({color:lin('#e9e6dc'),roughness:.8}));edge.position.set(sd*1.12,.255,0);g.add(edge);sx.sides.push({g,sd});
         addDeck([[px-ux*18,pz-uz*18],[px+ux*18,pz+uz*18]],[c[1]+.18,c[1]+.18],2.6,nm0+' tram stop');DECKS[DECKS.length-1].step=true;
+        /* the back edge slopes gently down to the pavement along its whole length, so you can walk on anywhere (four shallow invisible steps under one sloped face) */
+        {const top=c[1]+.18,ox=nx*sd,oz=nz*sd,ex=px+ox*2.1,ez=pz+oz*2.1,gy=Math.min(top,(T(ex-ux*12,ez-uz*12)+T(ex,ez)+T(ex+ux*12,ez+uz*12))/3+.02),dh=top-gy;
+         if(dh>.05){for(let k=1;k<=4;k++){const o=1.3+k*.2-.1,h=top-dh*k/5;addDeck([[px+ox*o-ux*18,pz+oz*o-uz*18],[px+ox*o+ux*18,pz+oz*o+uz*18]],[h,h],.22,nm0+' tram stop');DECKS[DECKS.length-1].step=true}
+           const w=Math.hypot(.85,dh),sl=new THREE.Mesh(new THREE.BoxGeometry(w,.06,36),plat);sl.position.set(px+ox*1.72,(top+gy)/2-.03,pz+oz*1.72);sl.rotation.order='YZX';sl.rotation.y=Math.atan2(ux,uz);sl.rotation.z=sd*Math.atan2(dh,.85);sl.receiveShadow=true;scene.add(sl)}}
         /* ramps down to the street at both ends (about 1:10), as on real platforms */
         for(const e of [-1,1]){const ex=px+ux*18*e,ez=pz+uz*18*e,top=c[1]+.18,fx=ex+ux*e*4.5,fz=ez+uz*e*4.5,gy=Math.min(top,T(fx,fz)+.02);if(top-gy<.06)continue;
           addDeck([[ex,ez],[fx,fz]],[top,gy],2.6,nm0+' tram stop');DECKS[DECKS.length-1].step=true;
@@ -1281,8 +1285,13 @@ function stopFurniture(sx,LINES){const gr=M({color:lin('#1e4d3c'),roughness:.45,
     const scr=()=>{const s2=cv(512,256,()=>{});STOPSCR.push({sx,D,ends,s2,x:G0.position.x,z:G0.position.z});return s2};
     /* at both ends of the shelter: the yellow-and-white sign on the roof, the blue screen hanging under it; both read from the track side and from the back */
     /* at both ends: the classic sign on the roof facing out along the track, the blue screen under the roof, readable from outside and from inside */
-    for(const zE of [-SL/2-.05,SL/2+.05]){const s2=scr(),o=Math.sign(zE),ry=o>0?0:Math.PI;bx(.05,.5,.05,-sd*.35-.85,2.78,zE);bx(.05,.5,.05,-sd*.35+.85,2.78,zE);bx(2.2,.06,.06,-sd*.35,3.38,zE);bx(2.2,.06,.06,-sd*.35,2.72,zE);bx(2.16,.6,.02,-sd*.35,3.05,zE-o*.02);
-      {const q=new THREE.Mesh(new THREE.PlaneGeometry(2.1,.63),sign.m);q.position.set(-sd*.35,3.05,zE+o*.002);q.rotation.y=ry;sh.add(q)}
+    for(const zE of [-SL/2-.05,SL/2+.05]){const s2=scr(),o=Math.sign(zE),ry=o>0?0:Math.PI;
+      /* the sign frame: one round tube with rounded corners around the panels and a divider between the yellow and white halves, on three short legs from the roof */
+      {const W2=1.11,H2=.37,R=.09,cx=-sd*.35,cy=3.07,pth=new THREE.CurvePath(),V=(x,y)=>new THREE.Vector3(x,y,0),LN=(a,b)=>pth.add(new THREE.LineCurve3(a,b)),AR=(c,a0)=>{const pts=[];for(let k=0;k<=6;k++){const a=a0+k/6*Math.PI/2;pts.push(V(c.x+Math.cos(a)*R,c.y+Math.sin(a)*R))}pth.add(new THREE.CatmullRomCurve3(pts))};
+       LN(V(-W2+R,-H2),V(W2-R,-H2));AR(V(W2-R,-H2+R),-Math.PI/2);LN(V(W2,-H2+R),V(W2,H2-R));AR(V(W2-R,H2-R),0);LN(V(W2-R,H2),V(-W2+R,H2));AR(V(-W2+R,H2-R),Math.PI/2);LN(V(-W2,H2-R),V(-W2,-H2+R));AR(V(-W2+R,-H2+R),Math.PI);
+       const tb=new THREE.Mesh(new THREE.TubeGeometry(pth,96,.022,8,true),gr);tb.position.set(cx,cy,zE);tb.rotation.y=ry;tb.castShadow=true;sh.add(tb);
+       bx(.035,2*H2,.035,cx,cy,zE);bx(2*W2-.05,2*H2-.04,.015,cx,cy,zE-o*.018);for(const lx of [-.85,0,.85])bx(.04,cy-H2-2.52,.04,cx+lx,(cy-H2+2.52)/2,zE)}
+      {const q=new THREE.Mesh(new THREE.PlaneGeometry(2.16,.68),sign.m);q.position.set(-sd*.35,3.07,zE+o*.002);q.rotation.y=ry;sh.add(q)}
       bx(1.0,.58,.1,-sd*.35,2.08,zE-o*.35);bx(.04,.16,.04,-sd*.35-.35,2.43,zE-o*.35);bx(.04,.16,.04,-sd*.35+.35,2.43,zE-o*.35);
       for(const f of [1,-1]){const q=new THREE.Mesh(new THREE.PlaneGeometry(.92,.5),s2.m);q.position.set(-sd*.35,2.08,zE-o*.35+o*f*.052);q.rotation.y=f>0?ry:ry+Math.PI;sh.add(q)}}}}
 /* films in Finnish cinemas now (late November 2026); plain title cards, no studio artwork */
@@ -2772,6 +2781,13 @@ function drawMap(){if(!mapBg)return;const W=mapC.width,H2=W/2,V=mapView(),s=V.pp
   const fx=-Math.sin(Pl.yaw),fz=-Math.cos(Pl.yaw),ax=H2+(Pl.x-V.cx)*V.ppm,az=H2+(Pl.z-V.cz)*V.ppm;mctx.fillStyle='#ffe977';mctx.strokeStyle='#0b1440';mctx.lineWidth=2.5;mctx.beginPath();mctx.moveTo(ax+fx*16,az+fz*16);mctx.lineTo(ax-fx*8+fz*9,az-fz*8-fx*9);mctx.lineTo(ax-fx*8-fz*9,az-fz*8+fx*9);mctx.closePath();mctx.fill();mctx.stroke();
   if(mapBig){mctx.font="700 15px 'Inter Tight', sans-serif";mctx.textAlign='center';for(const s2 of SPOTS){const px=H2+(s2.x-V.cx)*V.ppm,py=H2+(s2.z-V.cz)*V.ppm;if(px<0||py<0||px>W||py>W)continue;mctx.lineWidth=4;mctx.strokeStyle='rgba(255,255,255,.9)';mctx.strokeText(s2.n,px,py-12);mctx.fillStyle='#0b1440';mctx.fillText(s2.n,px,py-12)}}}
 
+/* distance culling: buildings, tiles, signs and other small objects further than the view range are not drawn at all
+   (the fog already hides them); large merged meshes like the ground are left alone. New meshes are picked up as they stream in. */
+const CULL=[],CULLSEEN=new WeakSet();let cullT=0,cullScan=0;
+function distCull(dt){if((cullT-=dt)>0)return;cullT=.4;const VIS=quality==='ultra'?3200:quality==='high'?2000:1300,cx=camera.position.x,cz=camera.position.z;
+  if((cullScan-=1)<=0){cullScan=10;for(const o of scene.children){if(CULLSEEN.has(o))continue;CULLSEEN.add(o);if(!(o.isMesh||o.userData.cull)||o===clouds||o===sky||o===water||o===groundMesh||o===rain||o.isInstancedMesh&&o.count>200||o.userData.moves)continue;
+      const b=new THREE.Box3().setFromObject(o);if(b.isEmpty())continue;const c=b.getCenter(new THREE.Vector3()),r=b.getSize(new THREE.Vector3()).length()/2;if(r>350)continue;CULL.push({o,x:c.x,z:c.z,r,h:b.max.y})}}
+  for(const q of CULL){if(q.o.userData.keep)continue;const d=Math.hypot(q.x-cx,q.z-cz)-q.r;q.o.visible=d<VIS+q.h*6||q.o.userData.forceVis}}
 function applyQuality(){const ul=quality==='ultra',hi=ul||quality==='high';renderer.setPixelRatio(Math.min(devicePixelRatio,ul?2:hi?1.5:1));cw=0;
   renderer.shadowMap.enabled=true;sun.castShadow=true;const sm=ul?4096:hi?2048:1024;sun.shadow.mapSize.set(sm,sm);const sr=ul?80:hi?60:45;Object.assign(sun.shadow.camera,{left:-sr,right:sr,top:sr,bottom:-sr});sun.shadow.camera.updateProjectionMatrix();sun.shadow.bias=-.0004;sun.shadow.normalBias=ul?.03:.05;if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}
   scene.fog.density=ul?.00022:hi?.0003:.0005;
@@ -3004,7 +3020,7 @@ function frame(now){
   const dt=clamp((now-last)/1000,0,.05);last=Math.max(last,now);tAll+=dt;
   try{
     stepWeather(dt);CLOUDT+=dt*cur.wind;cloudMat.uniforms.uTime.value=CLOUDT;
-    ferryUpdate(dt);tramUpdate(dt);if(TLIGHTS)TLIGHTS.update(dt);stopScreens(dt);adsUpdate(dt);switchUpdate(dt);carSwitchUpdate(dt);carsAnimate(dt);carUi();sndUpdate(dt);walkUi();tankUpdate(dt);if(state==='play'&&FERRY.state!=='helm'&&!TRAM.on){updatePlayer(dt);recordHist(dt)}
+    ferryUpdate(dt);tramUpdate(dt);if(TLIGHTS)TLIGHTS.update(dt);distCull(dt);stopScreens(dt);adsUpdate(dt);switchUpdate(dt);carSwitchUpdate(dt);carsAnimate(dt);carUi();sndUpdate(dt);walkUi();tankUpdate(dt);if(state==='play'&&FERRY.state!=='helm'&&!TRAM.on){updatePlayer(dt);recordHist(dt)}
     if(!isFinite(Pl.x+Pl.z+Pl.y+Pl.v+Pl.yaw))spawn(lastStart);
     animateSkater(state==='pause'?0:dt);updateCamera(dt,state!=='play'&&state!=='pause');ferryCam();tramCam();carCam(dt);if(CAR.on||CAR.sw&&!sk.visible)sk.visible=CAR.sw?sk.visible:false;updateRain(dt);
     if(LAMPPOOL&&LAMPMAT)LAMPPOOL.opacity=clamp((LAMPMAT.emissiveIntensity-.3)/2.3,0,1)*.55*(1-dayK()*.85);

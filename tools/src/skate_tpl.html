@@ -1038,7 +1038,13 @@ function buildTram(ways){try{
     P=dens(P,2);const S=[0];for(let i=1;i<P.length;i++)S.push(S[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));const Y0=P.map(p=>railY(p[0],p[1]));let Y=Y0.slice();for(let r=0;r<3;r++){const o=Y.slice();for(let i=0;i<Y.length;i++){let a2=0,c2=0;for(let q=Math.max(0,i-5);q<=Math.min(Y.length-1,i+5);q++){a2+=Y[q];c2++}o[i]=a2/c2}Y=o}Y=Y.map((y,i)=>Math.max(y,Y0[i]-.03));   /* rails are laid to an even grade: smooth out deck seams, never sinking under the deck */
     /* the other track of the double line, point by point (smoothed; none where the line is single) */
     let O=P.map((p,i)=>{const q=P[Math.min(P.length-1,i+1)],o=P[Math.max(0,i-1)],dx=q[0]-o[0],dz=q[1]-o[1],l=Math.hypot(dx,dz)||1;return twin(p,dx/l,dz/l)});
-    {const o2=[];for(let i=0;i<O.length;i++){let ax=0,az=0,c=0;for(let q=Math.max(0,i-6);q<=Math.min(O.length-1,i+6);q++)if(O[q]){ax+=O[q][0];az+=O[q][1];c++}o2.push(c>=4?[ax/c,az/c]:[0,0])}O=o2}
+    /* follow the twin track continuously: a candidate that jumps from the last one is a different track (a junction), so it is dropped; short gaps are bridged,
+       and where the twin really ends the offset fades out over 60 m instead of snapping */
+    {let last=null;for(let i=0;i<O.length;i++){if(O[i]&&last&&Math.hypot(O[i][0]-last[0],O[i][1]-last[1])>1.2)O[i]=null;if(O[i])last=O[i]}
+     last=null;for(let i=O.length-1;i>=0;i--){if(O[i]&&last&&Math.hypot(O[i][0]-last[0],O[i][1]-last[1])>1.2)O[i]=null;if(O[i])last=O[i]}
+     const V=O.map(q=>q?q.slice():null);for(let i=0;i<V.length;i++){if(V[i])continue;let a=i-1,b=i+1;while(a>=0&&!V[a])a--;while(b<V.length&&!V[b])b++;const A=a>=0?V[a]:null,B=b<V.length?V[b]:null;
+       if(A&&B&&b-a<40){const t=(i-a)/(b-a);O[i]=[lerp(A[0],B[0],t),lerp(A[1],B[1],t)]}else{const E=A&&(!B||i-a<b-i)?[A,i-a]:B?[B,b-i]:null;O[i]=E?[E[0][0]*clamp(1-E[1]/30),E[0][1]*clamp(1-E[1]/30)]:[0,0]}}
+     for(let r=0;r<3;r++){const o2=O.map(q=>q.slice());for(let i=8;i<O.length-8;i++){let ax=0,az=0;for(let q=-8;q<=8;q++){ax+=o2[i+q][0];az+=o2[i+q][1]}O[i]=[ax/17,az/17]}}}
     /* right-hand running: each direction takes the track on its right */
     const PR=[],PLf=[];for(let i=0;i<P.length;i++){const q=P[Math.min(P.length-1,i+1)],o=P[Math.max(0,i-1)],dx=q[0]-o[0],dz=q[1]-o[1],l=Math.hypot(dx,dz)||1,nx=-dz/l,nz=dx/l,side=O[i][0]*nx+O[i][1]*nz,tw=[P[i][0]+O[i][0],P[i][1]+O[i][1]];
       if(side>0){PR.push(tw);PLf.push(P[i])}else{PR.push(P[i]);PLf.push(tw)}}
@@ -1115,8 +1121,8 @@ function tramStep(R,dt,quiet){
   if(R.state==='dwell'){R.dwell-=dt;if(R.dwell<=0){if(R.next>=R.stopS.length||R.next<0){R.dir=-R.dir;R.next=R.at_+R.dir;for(const m of R.secs.signs)m.material=R.dir>0?R.sgF:R.sgB}R.state='run'}}
   else{const tgt=R.stopS[R.next],rem=(tgt-R.s)*R.dir;let lim=1e9;
     if(!quiet){const f=R.at(R.s+R.dir*17.5,R.dir),f2=R.at(R.s+R.dir*19.5,R.dir),hx=f2[0]-f[0],hz=f2[2]-f[2],hl=Math.hypot(hx,hz)||1;
-      for(const O of TRAMS){if(O===R)continue;for(const e of [-17.5,17.5]){const q=O.at(O.s+e,O.dir),dx=q[0]-f[0],dz=q[2]-f[2],ahead=(dx*hx+dz*hz)/hl,lat=Math.abs((dx*hz-dz*hx)/hl);
-        if(ahead>-1&&ahead<80&&lat<2.2&&Math.abs(q[1]-f[1])<3){const need=O.state==='dwell'&&rem<40?1:5;lim=Math.min(lim,Math.sqrt(2*1.1*Math.max(0,ahead-need)))}}}}   /* keep 5 m to the tram ahead, close up to 1 m behind one at a stop */
+      for(const O of TRAMS){if(O===R)continue;for(const e of [-17.5,17.5]){const q=O.at(O.s+e,O.dir),q2=O.at(O.s+e+O.dir*2,O.dir),oh=((q2[0]-q[0])*hx+(q2[2]-q[2])*hz)/(2*hl),dx=q[0]-f[0],dz=q[2]-f[2],ahead=(dx*hx+dz*hz)/hl,lat=Math.abs((dx*hz-dz*hx)/hl);
+        if(oh>.6&&ahead>-1&&ahead<80&&lat<1.4&&Math.abs(q[1]-f[1])<3){const need=O.state==='dwell'&&rem<40?1:5;lim=Math.min(lim,Math.sqrt(2*1.1*Math.max(0,ahead-need)))}}}}   /* keep 5 m to the tram ahead, close up to 1 m behind one at a stop */
     R.v=Math.min(13.9,R.v+dt*1.1,Math.sqrt(Math.max(0,2*rem))+.2,lim);R.s+=R.dir*Math.min(R.v*dt,Math.max(0,rem));
     if(rem<=.05){R.s=tgt;R.v=0;R.state='dwell';R.dwell=14;R.at_=R.next;R.next+=R.dir;if(quiet)return;if(RIDE_T===R&&R.leave)tramOff(R.at_);else if(RIDE_T===R)pop(R.STOPX[R.at_].name)}}
   if(!quiet)tramPlace(R)}

@@ -1111,7 +1111,7 @@ function buildTram(ways){try{
    at each end of the platform a post with the yellow name sign and a blue screen: line, destination, minutes to the next tram */
 const STOPSCR=[];const SV={sv:{'Kalasatama (M)':'Fiskehamnen (M)','Sompasaari':'Sumparn','Korkeasaari':'Högholmen','Kruunuvuori':'Kronberget','Haakoninlahdenpuisto':'Håkansviksparken','Koirasaaret':'Hundholmarna','Hakaniemi (M)':'Hagnäs (M)','Merihaka':'Havshagen','Hopealaakso':'Silverdalen','Gunillankallio':'Gunillaberget','Reiherintie':'Reihersvägen','Kruunuvuorenranta':'Kronbergsstranden','Yliskylä':'Degerö','Hakaniemi':'Hagnäs'}};
 function stopFurniture(sx,LINES){const gr=M({color:lin('#1e4d3c'),roughness:.45,metalness:.35}),glass=M({color:lin('#c9d6dc'),roughness:.05,metalness:.2,transparent:true,opacity:.28});glass.depthWrite=false;
-  const cv=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');draw(g,w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return{c,g,t,m:new THREE.MeshBasicMaterial({map:t,toneMapped:false})}};
+  const cv=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');draw(g,w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=maxAniso;return{c,g,t,m:new THREE.MeshBasicMaterial({map:t,toneMapped:false})}};
   const tram=(g,x,y,w)=>{g.fillStyle='#111';g.beginPath();g.moveTo(x+w*.5,y);g.lineTo(x+w*.62,y+w*.12);g.lineTo(x+w*.38,y+w*.12);g.closePath();g.fill();g.fillRect(x,y+w*.14,w,w*.3);g.fillStyle='#f2b300';for(let i=0;i<4;i++)g.fillRect(x+w*.06+i*w*.235,y+w*.18,w*.18,w*.12);g.fillStyle='#111';g.fillRect(x+w*.08,y+w*.46,w*.12,w*.06);g.fillRect(x+w*.8,y+w*.46,w*.12,w*.06)};
   const yellow=(g,x,w,h)=>{g.fillStyle='#ffc21a';g.fillRect(x,0,w,h*.78);g.fillStyle='#f4f6f7';g.fillRect(x,h*.78,w,h*.22);tram(g,x+w*.3,h*.07,w*.4);
     g.fillStyle='#111';g.font=`700 ${h*.085}px 'Inter Tight',sans-serif`;g.textBaseline='alphabetic';g.fillText(sx.name,x+w*.04,h*.6);g.font=`400 ${h*.07}px 'Inter Tight',sans-serif`;g.fillText(SV.sv[sx.name]||sx.name,x+w*.04,h*.7);
@@ -1130,9 +1130,9 @@ function stopFurniture(sx,LINES){const gr=M({color:lin('#1e4d3c'),roughness:.45,
     const num=cv(128,48,(g)=>{g.fillStyle='#1e4d3c';g.fillRect(0,0,128,48);g.fillStyle='#fff';g.font="700 30px 'Inter Tight',sans-serif";g.fillText(sx.code.slice(1),16,36)});{const n=new THREE.Mesh(new THREE.PlaneGeometry(.5,.19),num.m);n.position.set(sd*.655,2.42,SL/2-.6);n.rotation.y=sd*Math.PI/2;sh.add(n)}
     /* digital ad screens: framed, lit, standing inside the end of the back wall, readable from the platform and from behind */
     for(const za of [-SL/2+.9,SL/2-.9]){const fr=bx(.16,1.95,1.25,bk+sd*.12,1.22,za);const ad=adScreen();for(const ry of [sd*Math.PI/2,-sd*Math.PI/2]){const q=new THREE.Mesh(new THREE.PlaneGeometry(1.08,1.72),ad.m);q.position.set(bk+sd*.12+(ry===sd*Math.PI/2?.085:-.085)*sd,1.24,za);q.rotation.y=ry;sh.add(q)}}
-    const sign=cv(640,192,(g,w,h)=>{yellow(g,0,w*.5,h);g.fillStyle='#f6f7f8';g.fillRect(w*.5,0,w*.5,h);g.fillStyle='#ccd';for(let k=1;k<4;k++)g.fillRect(w*.5,k*h/4,w*.5,2);
+    const sign=cv(1280,384,(g,w,h)=>{yellow(g,0,w*.5,h);g.fillStyle='#f6f7f8';g.fillRect(w*.5,0,w*.5,h);g.fillStyle='#ccd';for(let k=1;k<4;k++)g.fillRect(w*.5,k*h/4,w*.5,2);
       g.fillStyle='#111';ends.forEach(([n,dst],k)=>{g.font=`700 ${h*.16}px 'Inter Tight',sans-serif`;g.fillText(n,w*.52,(k+.78)*h/4);g.font=`500 ${h*.11}px 'Inter Tight',sans-serif`;g.fillText(dst,w*.62,(k+.7)*h/4);g.font=`400 ${h*.08}px 'Inter Tight',sans-serif`;g.fillText(SV.sv[dst]||'',w*.62,(k+.95)*h/4)})});
-    const scr=()=>{const s2=cv(512,256,()=>{});STOPSCR.push({sx,D,ends,s2,x:G0.position.x,z:G0.position.z});return s2};
+    const scr=()=>{const s2=cv(1024,512,()=>{});STOPSCR.push({sx,D,ends,s2,x:G0.position.x,z:G0.position.z});return s2};
     /* at both ends of the shelter: the yellow-and-white sign on the roof, the blue screen hanging under it; both read from the track side and from the back */
     /* at both ends: the classic sign on the roof facing out along the track, the blue screen under the roof, readable from outside and from inside */
     for(const zE of [-SL/2-.05,SL/2+.05]){const s2=scr(),o=Math.sign(zE),ry=o>0?0:Math.PI;
@@ -1161,7 +1161,7 @@ function tramEta(R,name,D){const i=R.STOPX.findIndex(q=>q.name===name);if(i<0)re
   for(let leg=0;leg<3;leg++){const end=dir>0?S[N-1]:S[0];if(dir===D&&(S[i]-s)*dir>=-.5){const passed=S.filter(q=>(q-s)*dir>.5&&(S[i]-q)*dir>.5).length;return t+Math.abs(S[i]-s)/V+passed*DW}
     const passed=S.filter(q=>(q-s)*dir>.5&&(end-q)*dir>.5).length;t+=Math.abs(end-s)/V+passed*DW+DW;s=end;dir=-dir}return null}
 function stopScreens(dt){if((stopScreens.t=(stopScreens.t||0)-dt)>0)return;stopScreens.t=2;const now=new Date(),hm=d=>String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
-  for(const S2 of STOPSCR){if(Math.hypot(S2.x-Pl.x,S2.z-Pl.z)>90)continue;const g=S2.s2.g,w=512,h=256;const rows=[];
+  for(const S2 of STOPSCR){if(Math.hypot(S2.x-Pl.x,S2.z-Pl.z)>90)continue;const g=S2.s2.g,w=512,h=256;g.setTransform(2,0,0,2,0,0);const rows=[];
     for(const[n,dst]of S2.ends){if(n===undefined)continue;const es=TRAMS.filter(q=>q.num===n).map(R=>tramEta(R,S2.sx.name,S2.D*(S2.sx.dirs[n]||1))).filter(e=>e!==null).sort((a,b)=>a-b);if(!es.length)continue;for(const e of es)rows.push([n,dst,e]);if(es.length<2)rows.push([n,dst,es[0]+(n==='13'?600:720)])}
     rows.sort((a,b)=>a[2]-b[2]);g.fillStyle='#1b57a8';g.fillRect(0,0,w,h);g.fillStyle='#0f3e7e';g.fillRect(0,0,w,40);g.fillStyle='#cfe0ff';g.font="600 17px 'Inter Tight',sans-serif";g.fillText('Linja',10,27);g.fillText('Määränpää / Destination',70,27);
     g.fillStyle='#fff';g.fillRect(w-78,9,68,24);g.fillStyle='#0f3e7e';g.font="700 17px 'Inter Tight',sans-serif";g.fillText(hm(now),w-70,27);
@@ -2505,7 +2505,7 @@ function distCull(dt){if((cullT-=dt)>0)return;cullT=.4;const VIS=quality==='ultr
    (the menus and HUD stay sharp; on a big tablet screen the pixel count is what costs the most) */
 let FTA=16,resT=0,DPR=null;const dprCap=()=>Math.min(devicePixelRatio,quality==='ultra'?2:quality==='high'?1.5:1);
 function adaptRes(raw){if(!(raw>0)||raw>400)return;FTA+=(raw-FTA)*.06;if((resT+=raw)<1200)return;resT=0;if(DPR===null)DPR=dprCap();
-  let n=DPR;if(FTA>25)n=Math.max(.55,DPR*(FTA>36?.8:.9));else if(FTA<18.5)n=Math.min(dprCap(),DPR*1.06);if(Math.abs(n-DPR)>.01){DPR=n;renderer.setPixelRatio(DPR);cw=0}}
+  let n=DPR;if(FTA>25)n=Math.max(Math.min(dprCap(),Math.max(1,dprCap()*.65)),DPR*(FTA>36?.8:.9));else if(FTA<18.5)n=Math.min(dprCap(),DPR*1.06);if(Math.abs(n-DPR)>.01){DPR=n;renderer.setPixelRatio(DPR);cw=0}}
 function applyQuality(){const ul=quality==='ultra',hi=ul||quality==='high';DPR=null;renderer.setPixelRatio(Math.min(devicePixelRatio,ul?2:hi?1.5:1));cw=0;
   renderer.shadowMap.enabled=true;sun.castShadow=true;const sm=ul?4096:hi?2048:1024;sun.shadow.mapSize.set(sm,sm);const sr=ul?80:hi?60:45;Object.assign(sun.shadow.camera,{left:-sr,right:sr,top:sr,bottom:-sr});sun.shadow.camera.updateProjectionMatrix();sun.shadow.bias=-.0004;sun.shadow.normalBias=ul?.03:.05;if(sun.shadow.map&&BACKEND!=='WebGPU'){sun.shadow.map.dispose();sun.shadow.map=null}   /* WebGPU: the shadow node keeps its own map and resizes it; disposing it here left a destroyed texture in every frame (an empty light-blue screen) */
   scene.fog.density=ul?.00022:hi?.0003:.0005;

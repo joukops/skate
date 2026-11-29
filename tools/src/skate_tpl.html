@@ -380,7 +380,7 @@ function addDeck(pts,hs,w,name,rail){const d={pts,hs,w,name,rail,id:DECKS.length
   for(let k=0;k<pts.length-1;k++){const a=pts[k],b=pts[k+1];const x0=Math.floor((Math.min(a[0],b[0])-w)/DC),x1=Math.floor((Math.max(a[0],b[0])+w)/DC),z0=Math.floor((Math.min(a[1],b[1])-w)/DC),z1=Math.floor((Math.max(a[1],b[1])+w)/DC);
     for(let i=x0;i<=x1;i++)for(let j=z0;j<=z1;j++){const kk=dkey(i,j);if(!DH.has(kk))DH.set(kk,[]);DH.get(kk).push([d,k])}}}
 function decksAt(x,z){const L=DH.get(dkey(Math.floor(x/DC),Math.floor(z/DC)));if(!L)return null;let out=null;
-  for(const[d,k]of L){if(d.rail)continue;const a=d.pts[k],b=d.pts[k+1],dx=b[0]-a[0],dz=b[1]-a[1],l2=dx*dx+dz*dz||1;let t=clamp(((x-a[0])*dx+(z-a[1])*dz)/l2);   /* capsule per segment: round joins leave no gaps at bends */
+  for(const[d,k]of L){if(d.rail&&!(CAR.on&&/tram|light_rail/.test(d.rail)))continue;const a=d.pts[k],b=d.pts[k+1],dx=b[0]-a[0],dz=b[1]-a[1],l2=dx*dx+dz*dz||1;let t=clamp(((x-a[0])*dx+(z-a[1])*dz)/l2);   /* capsule per segment: round joins leave no gaps at bends */
     const px=a[0]+dx*t,pz=a[1]+dz*t;if((x-px)**2+(z-pz)**2>(d.w/2)**2)continue;(out||(out=[])).push({h:lerp(d.hs[k],d.hs[k+1],t),d})}return out}
 /* the surface under the skater: the highest deck within step reach, else the ground (or the DIY park) */
 let YREF=0;
@@ -1123,10 +1123,11 @@ function stopFurniture(sx,LINES){const gr=M({color:lin('#1e4d3c'),roughness:.45,
       g.fillStyle='#111';ends.forEach(([n,dst],k)=>{g.font=`700 ${h*.16}px 'Inter Tight',sans-serif`;g.fillText(n,w*.52,(k+.78)*h/4);g.font=`500 ${h*.11}px 'Inter Tight',sans-serif`;g.fillText(dst,w*.62,(k+.7)*h/4);g.font=`400 ${h*.08}px 'Inter Tight',sans-serif`;g.fillText(SV.sv[dst]||'',w*.62,(k+.95)*h/4)})});
     const scr=()=>{const s2=cv(512,256,()=>{});STOPSCR.push({sx,D,ends,s2,x:G0.position.x,z:G0.position.z});return s2};
     /* at both ends of the shelter: the yellow-and-white sign on the roof, the blue screen hanging under it; both read from the track side and from the back */
-    for(const zE of [-SL/2+.35,SL/2-.35]){const s2=scr();bx(.05,.5,.05,-sd*.35,2.78,zE-.75);bx(.05,.5,.05,-sd*.35,2.78,zE+.75);bx(.06,.06,2.2,-sd*.35,3.38,zE);bx(.06,.06,2.2,-sd*.35,2.72,zE);
-      for(const ry of [sd*Math.PI/2,-sd*Math.PI/2]){const q=new THREE.Mesh(new THREE.PlaneGeometry(2.1,.63),sign.m);q.position.set(-sd*.35+(ry===sd*Math.PI/2?.032:-.032)*sd,3.05,zE);q.rotation.y=ry;sh.add(q)}
-      bx(.12,.58,1.0,-sd*.12,2.08,zE);bx(.04,.16,.04,-sd*.12,2.43,zE-.35);bx(.04,.16,.04,-sd*.12,2.43,zE+.35);
-      for(const ry of [sd*Math.PI/2,-sd*Math.PI/2]){const q=new THREE.Mesh(new THREE.PlaneGeometry(.92,.5),s2.m);q.position.set(-sd*.12+(ry===sd*Math.PI/2?.062:-.062)*sd,2.08,zE);q.rotation.y=ry;sh.add(q)}}}}
+    /* at both ends: the classic sign on the roof facing out along the track, the blue screen under the roof, readable from outside and from inside */
+    for(const zE of [-SL/2-.05,SL/2+.05]){const s2=scr(),o=Math.sign(zE),ry=o>0?0:Math.PI;bx(.05,.5,.05,-sd*.35-.85,2.78,zE);bx(.05,.5,.05,-sd*.35+.85,2.78,zE);bx(2.2,.06,.06,-sd*.35,3.38,zE);bx(2.2,.06,.06,-sd*.35,2.72,zE);bx(2.16,.6,.02,-sd*.35,3.05,zE-o*.02);
+      {const q=new THREE.Mesh(new THREE.PlaneGeometry(2.1,.63),sign.m);q.position.set(-sd*.35,3.05,zE+o*.002);q.rotation.y=ry;sh.add(q)}
+      bx(1.0,.58,.1,-sd*.35,2.08,zE-o*.35);bx(.04,.16,.04,-sd*.35-.35,2.43,zE-o*.35);bx(.04,.16,.04,-sd*.35+.35,2.43,zE-o*.35);
+      for(const f of [1,-1]){const q=new THREE.Mesh(new THREE.PlaneGeometry(.92,.5),s2.m);q.position.set(-sd*.35,2.08,zE-o*.35+o*f*.052);q.rotation.y=f>0?ry:ry+Math.PI;sh.add(q)}}}}
 /* films in Finnish cinemas now (late November 2026); plain title cards, no studio artwork */
 const ADS=[['Wild Horse Nine','Ensi-ilta 6.11.','#1d2a44','#e8b04a'],['Järki ja tunteet','Sense and Sensibility','#3d2a3a','#f3d9c0'],['Uusin painajainen perheessä','Focker In-Law','#20403a','#ffd34d'],['The Running Man','Elokuvateattereissa nyt','#2b1414','#ff6a3d']];
 const ADSCR=[];let ADT=0,ADI=0;
@@ -1184,7 +1185,7 @@ function tramCall(T2){const i=T2.at_,s=T2.STOPX[i];T2.s=T2.stopS[i];T2.state='dw
    about 730 kg, 45 kW 0.7 l turbo triple in the back, rear drive, 6-speed automated gearbox, 8.7 m turning circle.
    Tridion safety cell in silver, coloured plastic panels. Limited to 120 km/h here. */
 const CAR={on:false,fp:false,cur:null,steer:0,gear:1,shiftT:0,rpm:850,ly:0,lp:0,sw:null};const CARS=[];
-const SM={L:1.812,tf:1.272,tr:1.354,rf:.285,rr:.287,m:810,P:62000,F:3600,vmax:33.33,cda:.72,brake:8.5,dmax:.39,lat:8};
+const SM={L:1.812,tf:1.272,tr:1.354,rf:.285,rr:.287,m:810,P:62000,F:3600,vmax:33.33,cda:.72,brake:8.5,dmax:.52,lat:11};
 const CARMAT={};
 function carMats(){if(CARMAT.ok)return CARMAT;CARMAT.ok=1;const C=CARMAT;
   C.body=M({color:0xffffff,vertexColors:true,roughness:.22,metalness:.25,side:THREE.DoubleSide});
@@ -1303,7 +1304,7 @@ function carNear(){if(CAR.on||CAR.sw)return null;let b=null,bd=5;for(const c of 
 /* driving: bicycle model with grip-limited steering, power/force-limited drive, the gearbox's shift pauses */
 function carUpdate(dt){const c=CAR.cur,k=inp.keys,up=k.arrowup||k.w,dn=k.arrowdown||k.s,lf=k.arrowleft||k.a,rt=k.arrowright||k.d;let fwd=inp.jy,turn=inp.jx;if(up)fwd=1;if(dn)fwd=-1;if(lf)turn=-1;if(rt)turn=1;
   inp.fwd+=(fwd-inp.fwd)*Math.min(1,dt*6);inp.turn+=(turn-inp.turn)*Math.min(1,dt*5);const v=Pl.v,av=Math.abs(v),g=9.81;
-  const dmax=Math.min(SM.dmax,Math.atan(SM.L*SM.lat/Math.max(1,av*av)));CAR.steer+=(-inp.turn*dmax-CAR.steer)*Math.min(1,dt*6);
+  const dmax=Math.min(SM.dmax,Math.atan(SM.L*SM.lat/Math.max(1,av*av)));CAR.steer+=(-inp.turn*dmax-CAR.steer)*Math.min(1,dt*12);
   const w=v*Math.tan(CAR.steer)/SM.L;Pl.yaw+=w*dt;Pl.w=w;
   /* gearbox: six ratios, a short torque cut on each shift */
   const GS=[0,5,9,13.4,18.4,24.5,99],gNow=CAR.gear;let gw=1;while(gw<6&&av>GS[gw]+(gw>=gNow?.6:-.6))gw++;if(v<-.2)gw=1;if(gw!==gNow){CAR.gear=gw;if(gw>gNow&&inp.fwd>.2)CAR.shiftT=.32}CAR.shiftT-=dt;
@@ -1488,7 +1489,7 @@ function sndInit(){if(AC||!SNDON)return;try{AC=new (window.AudioContext||window.
   const tw=AC.createOscillator();tw.type='sawtooth';const tw2=AC.createOscillator();tw2.type='sawtooth';const twf=AC.createBiquadFilter();twf.type='bandpass';twf.Q.value=6;const twg=AC.createGain();twg.gain.value=0;tw.connect(twf);tw2.connect(twf);twf.connect(twg);twg.connect(master);tw.start();tw2.start();
   const trum=chain(noise(),'lowpass',140,.8,master);
   /* car: firing pulses of a 3-cylinder (1.5 per revolution) plus harmonics */
-  const ce=AC.createOscillator();ce.type='sawtooth';const ce2=AC.createOscillator();ce2.type='square';const cef=AC.createBiquadFilter();cef.type='lowpass';cef.Q.value=2;const ceg=AC.createGain();ceg.gain.value=0;ce.connect(cef);ce2.connect(cef);cef.connect(ceg);ceg.connect(master);ce.start();ce2.start();
+  const ce=AC.createOscillator();ce.type='sawtooth';const ce2=AC.createOscillator();ce2.type='triangle';const cef=AC.createBiquadFilter();cef.type='lowpass';cef.Q.value=2;const ceg=AC.createGain();ceg.gain.value=0;ce.connect(cef);ce2.connect(cef);cef.connect(ceg);ceg.connect(master);ce.start();ce2.start();
   const tyre=chain(noise(),'bandpass',600,.6,master);
   SND={master,outside,outG,city,hiss,wind,roll,tw,tw2,twf,twg,trum,ce,ce2,cef,ceg,tyre,noise}}
 const sset=(p,v,t=.15)=>{if(AC)p.setTargetAtTime(v,AC.currentTime,t)};
@@ -1508,7 +1509,7 @@ function sndUpdate(dt){if(!AC||!SND)return;if(AC.state==='suspended')return;cons
     sset(S.tw.frequency,120+v*55,.1);sset(S.tw2.frequency,121.5+v*55*1.5,.1);sset(S.twf.frequency,300+v*70,.1);sset(S.twg.gain,v>.3?(.02+.07*load)*k:0,.2);sset(S.trum.g.gain,Math.min(.25,v*.025)*k,.2)}
   else{sset(S.twg.gain,0);sset(S.trum.g.gain,0)}
   /* the smart */
-  if(CAR.on||CAR.sw){const rpm=CAR.on?CAR.rpm:850,f=rpm/60*1.5;sset(S.ce.frequency,f,.06);sset(S.ce2.frequency,f*2,.06);sset(S.cef.frequency,300+rpm*.25,.08);sset(S.ceg.gain,CAR.on?.08+.1*clamp(inp.fwd,0,1):.05,.1);sset(S.tyre.g.gain,Math.min(.18,Math.abs(Pl.v)*.006),.2);sset(S.tyre.fl.frequency,400+Math.abs(Pl.v)*25,.2)}
+  if(CAR.on||CAR.sw){const rpm=CAR.on?CAR.rpm:850,f=rpm/60*1.5;sset(S.ce.frequency,f*.5,.12);sset(S.ce2.frequency,f*.25,.12);sset(S.cef.frequency,90+rpm*.04,.15);sset(S.ceg.gain,(CAR.on?.05+.05*clamp(inp.fwd,0,1):.03)*(CAR.fp?.8:.6),.2);sset(S.tyre.g.gain,Math.min(.18,Math.abs(Pl.v)*.006),.2);sset(S.tyre.fl.frequency,400+Math.abs(Pl.v)*25,.2)}
   else{sset(S.ceg.gain,0,.2);sset(S.tyre.g.gain,0,.2)}}
 function sndToggle(){SNDON=!SNDON;try{localStorage.setItem('skh-snd',SNDON?'1':'0')}catch(e){}if(SNDON){sndInit();if(AC)AC.resume()}else if(AC)AC.suspend();$('sndBtn').textContent=SNDON?'🔊':'🔇'}
 

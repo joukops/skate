@@ -537,7 +537,7 @@ function decksAt(x,z){const L=DH.get(dkey(Math.floor(x/DC),Math.floor(z/DC)));if
     const px=a[0]+dx*t,pz=a[1]+dz*t;if((x-px)**2+(z-pz)**2>(d.w/2)**2)continue;(out||(out=[])).push({h:lerp(d.hs[k],d.hs[k+1],t),d})}return out}
 /* the surface under the skater: the highest deck within step reach, else the ground (or the DIY park) */
 let YREF=0;
-function G(x,z,yr){const y=yr===undefined?YREF:yr;const dp=diyAt(x,z);if(dp!==null)return dp;let g=Hground(x,z);{const fg=ferryG(x,z,y);if(fg!==null)return fg+.05}const L=decksAt(x,z);if(L)for(const c of L)if(c.h<=y+(c.d.step?.5:.1)&&c.h>g)g=c.h;return g+.05}   /* stay on the deck you ride; a parallel lane a kerb higher is not a wall */
+function G(x,z,yr){const y=yr===undefined?YREF:yr;const dp=diyAt(x,z);if(dp!==null)return dp;let g=Hground(x,z);{const fg=ferryG(x,z,y);if(fg!==null)return fg+.05}const L=decksAt(x,z);if(L)for(const c of L)if(c.h<=y+(c.d.step?.7:.1)&&c.h>g)g=c.h;return g+.05}   /* stay on the deck you ride; a parallel lane a kerb higher is not a wall */
 function deckUnder(x,z,y){const L=decksAt(x,z);if(!L)return null;let best=null;for(const c of L)if(Math.abs(c.h-y+.05)<.8&&(!best||c.h>best.h))best=c;return best}
 
 /* =====================================================================
@@ -1236,7 +1236,11 @@ function buildTram(ways){try{
       sx.off={};for(const sd of [-1,1]){const off=clr(sd);sx.off[sd]=off;const g=new THREE.Group(),px=c[0]+nx*sd*off,pz=c[2]+nz*sd*off;g.position.set(px,c[1]-.07,pz);g.rotation.y=Math.atan2(ux,uz);scene.add(g);
         const pl=new THREE.Mesh(new THREE.BoxGeometry(2.6,.25,36),plat);pl.position.y=.12;pl.receiveShadow=true;g.add(pl);
         const edge=new THREE.Mesh(new THREE.BoxGeometry(.3,.02,36),M({color:lin('#e9e6dc'),roughness:.8}));edge.position.set(sd*1.12,.255,0);g.add(edge);sx.sides.push({g,sd});
-        addDeck([[px-ux*18,pz-uz*18],[px+ux*18,pz+uz*18]],[c[1]+.18,c[1]+.18],2.6,nm0+' tram stop');DECKS[DECKS.length-1].step=true}
+        addDeck([[px-ux*18,pz-uz*18],[px+ux*18,pz+uz*18]],[c[1]+.18,c[1]+.18],2.6,nm0+' tram stop');DECKS[DECKS.length-1].step=true;
+        /* ramps down to the street at both ends (about 1:10), as on real platforms */
+        for(const e of [-1,1]){const ex=px+ux*18*e,ez=pz+uz*18*e,top=c[1]+.18,fx=ex+ux*e*4.5,fz=ez+uz*e*4.5,gy=Math.min(top,T(fx,fz)+.02);if(top-gy<.06)continue;
+          addDeck([[ex,ez],[fx,fz]],[top,gy],2.6,nm0+' tram stop');DECKS[DECKS.length-1].step=true;
+          const L=Math.hypot(4.5,top-gy),rp=new THREE.Mesh(new THREE.BoxGeometry(2.6,.12,L),plat);rp.position.set((ex+fx)/2,(top+gy)/2-.06,(ez+fz)/2);rp.rotation.order='YXZ';rp.rotation.y=Math.atan2(ux*e,uz*e);rp.rotation.x=Math.atan2(top-gy,4.5);rp.receiveShadow=true;scene.add(rp)}}
       return sx});
     /* the timetable: trams leave each end every L.head seconds, so the line carries about one round trip / headway trams */
     const one=S[S.length-1]/8.5+stopS.length*15,NT=clamp(Math.round(2*one/L.head),1,mobile?2:3);let first=null;

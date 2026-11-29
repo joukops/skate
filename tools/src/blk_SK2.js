@@ -156,13 +156,13 @@ pelvis.rotation.y=-Math.PI/2;   /* stands sideways on the board, facing the righ
 const WOLT={on:false,wheels:[]},KICK={on:false,wheels:[],brand:null};
 const MAT=(c,r=.5,m=0)=>M({color:lin(c),roughness:r,metalness:m});
 /* a rounded person: tapered limbs, shoulders, hands, shoes; returns joints to pose */
-function person(jacketC,pantsC,helmetC){const g=new THREE.Group(),J={},skinM=MAT('#c99476',.6),jk=MAT(jacketC,.7),pn=MAT(pantsC,.8),sh=MAT('#1d1f22',.6),hm=MAT(helmetC,.3);
+function person(jacketC,pantsC,helmetC){const g=new THREE.Group(),J={},skinM=MAT('#c99476',.6),jk=MAT(jacketC,.7),pn=MAT(pantsC,.8),sh=MAT('#1d1f22',.6),hm=helmetC?MAT(helmetC,.3):null;
   const limb=(r0,r1,l,m)=>{const geo=new THREE.CylinderGeometry(r1,r0,l,12,1);geo.translate(0,-l/2,0);const o=new THREE.Mesh(geo,m);o.castShadow=true;return o},ball=(r,m)=>{const o=new THREE.Mesh(new THREE.SphereGeometry(r,14,10),m);o.castShadow=true;return o};
   J.hip=new THREE.Group();g.add(J.hip);{const p=ball(.17,pn);p.scale.set(1.15,.7,.85);J.hip.add(p)}
   J.chest=new THREE.Group();J.chest.position.y=.05;J.hip.add(J.chest);{const t=limb(.15,.19,.5,jk);t.rotation.x=Math.PI;t.position.y=0;J.chest.add(t);t.scale.set(1.15,1,.78);const sh2=ball(.2,jk);sh2.scale.set(1.25,.55,.8);sh2.position.y=.48;J.chest.add(sh2)}
   J.head=new THREE.Group();J.head.position.y=.6;J.chest.add(J.head);{const n=limb(.05,.055,.1,skinM);n.rotation.x=Math.PI;J.head.add(n);faceHead(J.head,skinM,MAT('#3b2a1e',.9),null);
-    const hl=new THREE.Mesh(new THREE.SphereGeometry(.13,20,14,0,Math.PI*2,0,Math.PI*.58),hm);hl.position.y=.19;hl.scale.set(.95,1,1.08);hl.castShadow=true;J.head.add(hl);
-    const vz=new THREE.Mesh(new THREE.SphereGeometry(.125,16,8,Math.PI*.6,Math.PI*.8,Math.PI*.35,Math.PI*.22),MAT('#1b2b38',.08,.6));vz.position.y=.18;J.head.add(vz)}
+    if(helmetC){const hl=new THREE.Mesh(new THREE.SphereGeometry(.13,20,14,0,Math.PI*2,0,Math.PI*.58),hm);hl.position.y=.19;hl.scale.set(.95,1,1.08);hl.castShadow=true;J.head.add(hl);
+    const vz=new THREE.Mesh(new THREE.SphereGeometry(.125,16,8,Math.PI*.6,Math.PI*.8,Math.PI*.35,Math.PI*.22),MAT('#1b2b38',.08,.6));vz.position.y=.18;J.head.add(vz)}}
   for(const sx of [-1,1]){const S=new THREE.Group();S.position.set(sx*.23,.46,0);J.chest.add(S);const u=limb(.06,.05,.29,jk);S.add(u);const E=new THREE.Group();E.position.y=-.29;S.add(E);const f=limb(.05,.04,.27,jk);E.add(f);const hd=ball(.045,sh);hd.position.y=-.3;E.add(hd);
     const H=new THREE.Group();H.position.set(sx*.1,-.05,0);J.hip.add(H);const th=limb(.085,.065,.43,pn);H.add(th);const K=new THREE.Group();K.position.y=-.43;H.add(K);const sn=limb(.06,.045,.42,pn);K.add(sn);
     const ft=new THREE.Mesh(new THREE.CapsuleGeometry(.045,.16,4,8),sh);ft.rotation.x=Math.PI/2;ft.position.set(0,-.45,-.06);ft.castShadow=true;K.add(ft);J[sx<0?'L':'R']={S,E,H,K}}

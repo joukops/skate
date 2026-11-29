@@ -1193,7 +1193,7 @@ function buildTram(ways){try{
   /* HSL lines on this map: 11 Kruunuvuorenranta – Korkeasaari – Sompasaari – Kalasatama – Pasila (every 12 min);
      12 Hakaniemi – Korkeasaari – Laajasalo – Yliskylä (every 12 min); 13 Nihti – Sompasaari – Kalasatama – Pasila – Länsi-Pasila (every 10 min).
      Where a line runs off the map (toward Pasila) the tram turns back at the map's edge. */
-  const PASILA=[-2272,-1453],CORE=[['Polariksenkatu'],['Kalasatama/Leonkatu',[76,-266]],['Vanha talvitie'],['Sörnäistenkatu'],['Haukilahdenkatu'],['Nylanderinpuisto'],['Velodromi'],['Asemapäällikönkatu']];
+  const PASILA=[-2272,-1453],CORE=[['Polariksenkatu'],['Kalasatama/Leonkatu',[76,-266]],['Vanha talvitie'],['Sörnäistenkatu'],['Haukilahdenkatu'],['Nylanderinpuisto'],['Velodromi'],['Asemapäällikönkatu'],['Pasilan asema']];
   const LINES=[
     {num:'11',head:720,ends:['Pasila','Kruunuvuorenranta'],tail:PASILA,stops:mkStops([...CORE.slice().reverse(),['Sompasaari',[150,470]],['Korkeasaari',[318,870]],['Kruunuvuori',[2151,1748]],['Haakoninlahdenpuisto',[2341,2127]],['Koirasaaret',[2234,2413]]])},
     {num:'12',head:720,ends:['Hakaniemi','Yliskylä'],stops:mkStops([['Hakaniemi (M)',[-1387,738]],['Merihaka',[-920,749]],['Korkeasaari',[318,870]],['Kruunuvuori',[2151,1748]],['Hopealaakso',[2440,1769]],['Gunillankallio',[3138,1444]],['Reiherintie',[3478,1154]]])},
@@ -1679,6 +1679,20 @@ function sndUpdate(dt){if(!AC||!SND)return;if(AC.state==='suspended')return;cons
   else{sset(S.ceg.gain,0,.2);sset(S.tyre.g.gain,0,.2)}}
 function sndToggle(){SNDON=!SNDON;try{localStorage.setItem('skh-snd',SNDON?'1':'0')}catch(e){}if(SNDON){sndInit();if(AC)AC.resume()}else if(AC)AC.suspend();$('sndBtn').textContent=SNDON?'🔊':'🔇'}
 
+/* ---------------- people on the pavements: a handful of walkers near you, on footways and sidewalks, turning back at the ends ---------------- */
+const PEDW=[],PEDS=[];
+const PEDC={j:['#2f3a4a','#7a2b2b','#3f5b3c','#c9c3b5','#1d1d1f','#5b4a8a','#b8862f','#24527a','#8a8f96'],p:['#22262c','#3b4a63','#4a4038','#1a1a1a','#6b6f75']};
+function pedSpawn(P0){const near=[];for(const w of PEDW){const p=w.P[(w.P.length/2)|0],d=Math.hypot(p[0]-Pl.x,p[1]-Pl.z);if(d>25&&d<220)near.push(w)}if(!near.length)return false;
+  const w=near[(Math.random()*near.length)|0];P0.w=w;P0.s=Math.random()*w.L;P0.dir=Math.random()<.5?1:-1;P0.v=1.05+Math.random()*.45;P0.ph=Math.random()*6;P0.wait=0;P0.p.g.visible=true;return true}
+function pedAt(w,s){s=clamp(s,0,w.L);let i=0;while(i<w.S.length-2&&w.S[i+1]<s)i++;const t=(s-w.S[i])/((w.S[i+1]-w.S[i])||1),a=w.P[i],b=w.P[i+1];return[lerp(a[0],b[0],t),lerp(a[1],b[1],t),b[0]-a[0],b[1]-a[1]]}
+function pedsUpdate(dt){if(!PEDW.length||state!=='play')return;const N=quality==='ultra'?16:quality==='high'?10:6;
+  while(PEDS.length<N){const c=PEDC.j[(Math.random()*PEDC.j.length)|0],q=PEDC.p[(Math.random()*PEDC.p.length)|0],p=person(c,q,null);p.g.scale.setScalar(.92+Math.random()*.12);p.g.visible=false;scene.add(p.g);PEDS.push({p,w:null})}
+  for(const P of PEDS){if(!P.w||Math.hypot(P.x-Pl.x,P.z-Pl.z)>260){if(!pedSpawn(P)){P.p.g.visible=false;continue}}
+    const close=Math.hypot((P.x||0)-Pl.x,(P.z||0)-Pl.z)<1.6;if(!close){P.s+=P.dir*P.v*dt;P.ph+=dt*P.v*3.6}
+    if(P.s>P.w.L-.2||P.s<.2){P.dir=-P.dir;P.s=clamp(P.s,.2,P.w.L-.2)}
+    const[x,z,dx,dz]=pedAt(P.w,P.s);const off=P.w.side*.6*P.dir;const l=Math.hypot(dx,dz)||1,ox=-dz/l*off,oz=dx/l*off;P.x=x+ox;P.z=z+oz;
+    const y=G(P.x,P.z,(P.y??T(P.x,P.z))+.6);P.y=y;const g=P.p.g;g.position.set(P.x,y+.92*g.scale.y,P.z);g.rotation.set(0,Math.atan2(-dx*P.dir,-dz*P.dir),0);poseWalk(P.p.J,close?0:P.ph,close?0:1)}}
+
 /* rental e-scooters parked around the area; ride one away, park it where you leave it */
 const PARKED=[];let SWITCH=null;
 function placeScooters(){const spots=[[38,712],[330,858],[-260,560],[-60,180],[-905,762],[-1370,752],[2165,1762],[2430,1785],[-900,1690],[180,300]];const B=Object.keys(BRANDS);let k=0;
@@ -2045,6 +2059,8 @@ function buildWorld(D){
        const hx=x+Math.cos(a)*1.72,hz=z+Math.sin(a)*1.72;Dm.position.set(hx,G(hx,hz,y+.5)+.03,hz);Dm.rotation.set(0,0,0);Dm.scale.set(ht*1.9,1,ht*1.9);Dm.updateMatrix();iQ.setMatrixAt(i,Dm.matrix)}
      for(const im of [iP,iF,iA,iH]){im.castShadow=true;scene.add(im)}scene.add(iL);iQ.frustumCulled=false;scene.add(iQ);
      for(let i=0;i<n;i++){const[x,z]=LAMPS[i];const k=dkey(Math.floor(x/6),Math.floor(z/6));if(!TH.has(k))TH.set(k,[]);TH.get(k).push([x,z,.35,9])}}}
+  for(const b of groundWays){const t=b.t||{};if(b.rail||!/^(footway|pedestrian|path|living_street)$/.test(t.highway||'')||t.area==='yes')continue;const S=[0];for(let i=1;i<b.P.length;i++)S.push(S[i-1]+Math.hypot(b.P[i][0]-b.P[i-1][0],b.P[i][1]-b.P[i-1][1]));
+    if(S[S.length-1]>15)PEDW.push({P:b.P,S,L:S[S.length-1],side:Math.random()<.5?1:-1})}   /* walkers' routes */
   /* ---------------- pedestrian crossings and traffic lights (OpenStreetMap crossing and traffic_signals nodes) ----------------
      Zebra: 0.5 m white bars with 0.5 m gaps, 4 m wide, across the whole carriageway, a blue crossing sign at each kerb.
      Signalised crossings: a grey pole at each kerb with a three-lens car signal facing the approaching lane, a two-lens pedestrian
@@ -2637,13 +2653,13 @@ pelvis.rotation.y=-Math.PI/2;   /* stands sideways on the board, facing the righ
 const WOLT={on:false,wheels:[]},KICK={on:false,wheels:[],brand:null};
 const MAT=(c,r=.5,m=0)=>M({color:lin(c),roughness:r,metalness:m});
 /* a rounded person: tapered limbs, shoulders, hands, shoes; returns joints to pose */
-function person(jacketC,pantsC,helmetC){const g=new THREE.Group(),J={},skinM=MAT('#c99476',.6),jk=MAT(jacketC,.7),pn=MAT(pantsC,.8),sh=MAT('#1d1f22',.6),hm=MAT(helmetC,.3);
+function person(jacketC,pantsC,helmetC){const g=new THREE.Group(),J={},skinM=MAT('#c99476',.6),jk=MAT(jacketC,.7),pn=MAT(pantsC,.8),sh=MAT('#1d1f22',.6),hm=helmetC?MAT(helmetC,.3):null;
   const limb=(r0,r1,l,m)=>{const geo=new THREE.CylinderGeometry(r1,r0,l,12,1);geo.translate(0,-l/2,0);const o=new THREE.Mesh(geo,m);o.castShadow=true;return o},ball=(r,m)=>{const o=new THREE.Mesh(new THREE.SphereGeometry(r,14,10),m);o.castShadow=true;return o};
   J.hip=new THREE.Group();g.add(J.hip);{const p=ball(.17,pn);p.scale.set(1.15,.7,.85);J.hip.add(p)}
   J.chest=new THREE.Group();J.chest.position.y=.05;J.hip.add(J.chest);{const t=limb(.15,.19,.5,jk);t.rotation.x=Math.PI;t.position.y=0;J.chest.add(t);t.scale.set(1.15,1,.78);const sh2=ball(.2,jk);sh2.scale.set(1.25,.55,.8);sh2.position.y=.48;J.chest.add(sh2)}
   J.head=new THREE.Group();J.head.position.y=.6;J.chest.add(J.head);{const n=limb(.05,.055,.1,skinM);n.rotation.x=Math.PI;J.head.add(n);faceHead(J.head,skinM,MAT('#3b2a1e',.9),null);
-    const hl=new THREE.Mesh(new THREE.SphereGeometry(.13,20,14,0,Math.PI*2,0,Math.PI*.58),hm);hl.position.y=.19;hl.scale.set(.95,1,1.08);hl.castShadow=true;J.head.add(hl);
-    const vz=new THREE.Mesh(new THREE.SphereGeometry(.125,16,8,Math.PI*.6,Math.PI*.8,Math.PI*.35,Math.PI*.22),MAT('#1b2b38',.08,.6));vz.position.y=.18;J.head.add(vz)}
+    if(helmetC){const hl=new THREE.Mesh(new THREE.SphereGeometry(.13,20,14,0,Math.PI*2,0,Math.PI*.58),hm);hl.position.y=.19;hl.scale.set(.95,1,1.08);hl.castShadow=true;J.head.add(hl);
+    const vz=new THREE.Mesh(new THREE.SphereGeometry(.125,16,8,Math.PI*.6,Math.PI*.8,Math.PI*.35,Math.PI*.22),MAT('#1b2b38',.08,.6));vz.position.y=.18;J.head.add(vz)}}
   for(const sx of [-1,1]){const S=new THREE.Group();S.position.set(sx*.23,.46,0);J.chest.add(S);const u=limb(.06,.05,.29,jk);S.add(u);const E=new THREE.Group();E.position.y=-.29;S.add(E);const f=limb(.05,.04,.27,jk);E.add(f);const hd=ball(.045,sh);hd.position.y=-.3;E.add(hd);
     const H=new THREE.Group();H.position.set(sx*.1,-.05,0);J.hip.add(H);const th=limb(.085,.065,.43,pn);H.add(th);const K=new THREE.Group();K.position.y=-.43;H.add(K);const sn=limb(.06,.045,.42,pn);K.add(sn);
     const ft=new THREE.Mesh(new THREE.CapsuleGeometry(.045,.16,4,8),sh);ft.rotation.x=Math.PI/2;ft.position.set(0,-.45,-.06);ft.castShadow=true;K.add(ft);J[sx<0?'L':'R']={S,E,H,K}}
@@ -3020,7 +3036,7 @@ function frame(now){
   const dt=clamp((now-last)/1000,0,.05);last=Math.max(last,now);tAll+=dt;
   try{
     stepWeather(dt);CLOUDT+=dt*cur.wind;cloudMat.uniforms.uTime.value=CLOUDT;
-    ferryUpdate(dt);tramUpdate(dt);if(TLIGHTS)TLIGHTS.update(dt);distCull(dt);stopScreens(dt);adsUpdate(dt);switchUpdate(dt);carSwitchUpdate(dt);carsAnimate(dt);carUi();sndUpdate(dt);walkUi();tankUpdate(dt);if(state==='play'&&FERRY.state!=='helm'&&!TRAM.on){updatePlayer(dt);recordHist(dt)}
+    ferryUpdate(dt);tramUpdate(dt);if(TLIGHTS)TLIGHTS.update(dt);distCull(dt);pedsUpdate(dt);stopScreens(dt);adsUpdate(dt);switchUpdate(dt);carSwitchUpdate(dt);carsAnimate(dt);carUi();sndUpdate(dt);walkUi();tankUpdate(dt);if(state==='play'&&FERRY.state!=='helm'&&!TRAM.on){updatePlayer(dt);recordHist(dt)}
     if(!isFinite(Pl.x+Pl.z+Pl.y+Pl.v+Pl.yaw))spawn(lastStart);
     animateSkater(state==='pause'?0:dt);updateCamera(dt,state!=='play'&&state!=='pause');ferryCam();tramCam();carCam(dt);if(CAR.on||CAR.sw&&!sk.visible)sk.visible=CAR.sw?sk.visible:false;updateRain(dt);
     if(LAMPPOOL&&LAMPMAT)LAMPPOOL.opacity=clamp((LAMPMAT.emissiveIntensity-.3)/2.3,0,1)*.55*(1-dayK()*.85);

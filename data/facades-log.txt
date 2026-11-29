@@ -1,8 +1,62 @@
-photos in the zone 20086
-photos with a usable pose 14942
-shoreline walls 112
-walls 25 / 112 {"noCand":18,"noReg":4,"noAgree":0,"ok":2} downloads 17
-walls 50 / 112 {"noCand":36,"noReg":10,"noAgree":0,"ok":3} downloads 35
-walls 75 / 112 {"noCand":58,"noReg":11,"noAgree":0,"ok":5} downloads 45
-walls 100 / 112 {"noCand":80,"noReg":14,"noAgree":0,"ok":5} downloads 50
-done {"noCand":90,"noReg":17,"noAgree":0,"ok":5} downloads 56 facades 5 atlases 1
+photos in the zone 82364
+photos with a usable pose 59135
+shoreline walls 1473
+walls 25 / 1473 {"noCand":22,"noReg":2,"noAgree":0,"ok":0} downloads 2
+walls 50 / 1473 {"noCand":46,"noReg":2,"noAgree":0,"ok":1} downloads 4
+walls 75 / 1473 {"noCand":65,"noReg":7,"noAgree":0,"ok":2} downloads 12
+walls 100 / 1473 {"noCand":84,"noReg":10,"noAgree":0,"ok":5} downloads 22
+walls 125 / 1473 {"noCand":104,"noReg":14,"noAgree":0,"ok":6} downloads 22
+walls 150 / 1473 {"noCand":126,"noReg":17,"noAgree":0,"ok":6} downloads 35
+walls 175 / 1473 {"noCand":149,"noReg":18,"noAgree":1,"ok":6} downloads 47
+walls 200 / 1473 {"noCand":166,"noReg":24,"noAgree":1,"ok":8} downloads 54
+walls 225 / 1473 {"noCand":189,"noReg":26,"noAgree":1,"ok":8} downloads 65
+walls 250 / 1473 {"noCand":203,"noReg":36,"noAgree":2,"ok":8} downloads 85
+walls 275 / 1473 {"noCand":227,"noReg":37,"noAgree":2,"ok":8} downloads 85
+walls 300 / 1473 {"noCand":245,"noReg":43,"noAgree":3,"ok":8} downloads 85
+walls 325 / 1473 {"noCand":265,"noReg":47,"noAgree":3,"ok":9} downloads 102
+walls 350 / 1473 {"noCand":284,"noReg":50,"noAgree":4,"ok":11} downloads 119
+walls 375 / 1473 {"noCand":299,"noReg":57,"noAgree":5,"ok":13} downloads 157
+walls 400 / 1473 {"noCand":314,"noReg":67,"noAgree":5,"ok":13} downloads 198
+walls 425 / 1473 {"noCand":326,"noReg":73,"noAgree":5,"ok":20} downloads 263
+walls 450 / 1473 {"noCand":346,"noReg":75,"noAgree":6,"ok":22} downloads 278
+walls 475 / 1473 {"noCand":366,"noReg":76,"noAgree":6,"ok":26} downloads 287
+walls 500 / 1473 {"noCand":388,"noReg":78,"noAgree":7,"ok":26} downloads 292
+walls 525 / 1473 {"noCand":413,"noReg":78,"noAgree":7,"ok":26} downloads 292
+walls 550 / 1473 {"noCand":438,"noReg":78,"noAgree":7,"ok":26} downloads 292
+walls 575 / 1473 {"noCand":463,"noReg":78,"noAgree":7,"ok":26} downloads 292
+walls 600 / 1473 {"noCand":486,"noReg":79,"noAgree":7,"ok":27} downloads 302
+walls 625 / 1473 {"noCand":507,"noReg":82,"noAgree":7,"ok":28} downloads 310
+walls 650 / 1473 {"noCand":531,"noReg":83,"noAgree":7,"ok":28} downloads 312
+walls 675 / 1473 {"noCand":551,"noReg":87,"noAgree":7,"ok":29} downloads 323
+walls 700 / 1473 {"noCand":572,"noReg":90,"noAgree":7,"ok":30} downloads 333
+walls 725 / 1473 {"noCand":596,"noReg":91,"noAgree":7,"ok":30} downloads 336
+walls 750 / 1473 {"noCand":618,"noReg":92,"noAgree":7,"ok":32} downloads 359
+walls 775 / 1473 {"noCand":643,"noReg":92,"noAgree":7,"ok":32} downloads 359
+walls 800 / 1473 {"noCand":668,"noReg":92,"noAgree":7,"ok":32} downloads 359
+walls 825 / 1473 {"noCand":687,"noReg":95,"noAgree":8,"ok":34} downloads 392
+walls 850 / 1473 {"noCand":711,"noReg":95,"noAgree":8,"ok":35} downloads 394
+walls 875 / 1473 {"noCand":736,"noReg":95,"noAgree":8,"ok":35} downloads 394
+walls 900 / 1473 {"noCand":761,"noReg":95,"noAgree":8,"ok":35} downloads 394
+walls 925 / 1473 {"noCand":786,"noReg":95,"noAgree":8,"ok":35} downloads 394
+walls 950 / 1473 {"noCand":811,"noReg":95,"noAgree":8,"ok":35} downloads 394
+walls 975 / 1473 {"noCand":836,"noReg":95,"noAgree":8,"ok":35} downloads 394
+walls 1000 / 1473 {"noCand":861,"noReg":95,"noAgree":8,"ok":35} downloads 394
+walls 1025 / 1473 {"noCand":886,"noReg":95,"noAgree":8,"ok":35} downloads 394
+walls 1050 / 1473 {"noCand":910,"noReg":95,"noAgree":8,"ok":36} downloads 404
+walls 1075 / 1473 {"noCand":932,"noReg":96,"noAgree":9,"ok":37} downloads 420
+walls 1100 / 1473 {"noCand":957,"noReg":96,"noAgree":9,"ok":37} downloads 420
+walls 1125 / 1473 {"noCand":982,"noReg":96,"noAgree":9,"ok":37} downloads 420
+walls 1150 / 1473 {"noCand":1003,"noReg":98,"noAgree":9,"ok":39} downloads 426
+walls 1175 / 1473 {"noCand":1026,"noReg":100,"noAgree":9,"ok":39} downloads 438
+walls 1200 / 1473 {"noCand":1051,"noReg":100,"noAgree":9,"ok":39} downloads 438
+walls 1225 / 1473 {"noCand":1075,"noReg":100,"noAgree":9,"ok":40} downloads 448
+walls 1250 / 1473 {"noCand":1100,"noReg":100,"noAgree":9,"ok":40} downloads 448
+walls 1275 / 1473 {"noCand":1123,"noReg":101,"noAgree":9,"ok":41} downloads 458
+walls 1300 / 1473 {"noCand":1148,"noReg":101,"noAgree":9,"ok":41} downloads 458
+walls 1325 / 1473 {"noCand":1171,"noReg":103,"noAgree":9,"ok":41} downloads 464
+walls 1350 / 1473 {"noCand":1196,"noReg":103,"noAgree":9,"ok":41} downloads 464
+walls 1375 / 1473 {"noCand":1220,"noReg":104,"noAgree":9,"ok":41} downloads 469
+walls 1400 / 1473 {"noCand":1240,"noReg":107,"noAgree":9,"ok":43} downloads 476
+walls 1425 / 1473 {"noCand":1265,"noReg":107,"noAgree":9,"ok":43} downloads 476
+walls 1450 / 1473 {"noCand":1288,"noReg":109,"noAgree":9,"ok":43} downloads 485
+done {"noCand":1312,"noReg":109,"noAgree":9,"ok":43} downloads 485 facades 43 atlases 1

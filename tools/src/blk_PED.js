@@ -7,7 +7,7 @@ function pedAt(w,s){s=clamp(s,0,w.L);let i=0;while(i<w.S.length-2&&w.S[i+1]<s)i+
 function pedsUpdate(dt){if(!PEDW.length||state!=='play')return;const N=quality==='ultra'?16:quality==='high'?10:6;
   while(PEDS.length<N){const c=PEDC.j[(Math.random()*PEDC.j.length)|0],q=PEDC.p[(Math.random()*PEDC.p.length)|0],p=person(c,q,null);p.g.scale.setScalar(.92+Math.random()*.12);p.g.visible=false;scene.add(p.g);PEDS.push({p,w:null})}
   for(const P of PEDS){if(!P.w||Math.hypot(P.x-Pl.x,P.z-Pl.z)>260){if(!pedSpawn(P)){P.p.g.visible=false;continue}}
-    const close=Math.hypot((P.x||0)-Pl.x,(P.z||0)-Pl.z)<1.6;if(!close){P.s+=P.dir*P.v*dt;P.ph+=dt*P.v*3.6}
+    const close=Math.hypot((P.x||0)-Pl.x,(P.z||0)-Pl.z)<1.6;if(!close){P.s+=P.dir*P.v*dt;P.ph+=dt*Math.PI*2*(.5+.37*P.v)}
     if(P.s>P.w.L-.2||P.s<.2){P.dir=-P.dir;P.s=clamp(P.s,.2,P.w.L-.2)}
     const[x,z,dx,dz]=pedAt(P.w,P.s);const off=P.w.side*.6*P.dir;const l=Math.hypot(dx,dz)||1,ox=-dz/l*off,oz=dx/l*off;P.x=x+ox;P.z=z+oz;
     const y=G(P.x,P.z,(P.y??T(P.x,P.z))+.6);P.y=y;const g=P.p.g;g.position.set(P.x,y+.92*g.scale.y,P.z);g.rotation.set(0,Math.atan2(-dx*P.dir,-dz*P.dir),0);poseWalk(P.p.J,close?0:P.ph,close?0:1)}}

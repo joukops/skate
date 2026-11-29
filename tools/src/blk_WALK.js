@@ -3,13 +3,20 @@ const SK0={};let DITCH=null;
 function walkAnim(dt){
   if(Pl.visY===null||Math.abs(Pl.visY-Pl.y)>.6)Pl.visY=Pl.y;else Pl.visY=lerp(Pl.visY,Pl.y,Math.min(1,dt*20));sk.position.set(Pl.x,Pl.visY,Pl.z);
   qY.setFromAxisAngle(UPV,Pl.yaw);sk.quaternion.copy(qY);
-  const av=Math.abs(Pl.v),run=clamp((av-2)/1.5,0,1),cad=av<.05?0:1.5+av*.55;Pl.ph=(Pl.ph||0)+dt*Math.PI*2*cad*.5;const s=Math.sin(Pl.ph),c=Math.cos(Pl.ph),amp=clamp(av/1.6,0,1),kk=Math.min(1,dt*12);
+  /* gait blends smoothly with speed: walk (to ~2 m/s), jog (~3 m/s), run (to 20 km/h). Cadence rises with speed; running adds
+     a flight phase (the body bobs up between strides), high knee lift on the swing leg, forward lean and bent arms pumping */
+  const av=Math.abs(Pl.v),sm=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)},run=sm(1.9,3.2,av),spr=sm(3.6,5.4,av);
+  const hz=av<.05?0:.5+.37*Math.min(av,2)+.14*Math.max(0,av-2);Pl.ph=(Pl.ph||0)+dt*Math.PI*2*hz;
+  const s=Math.sin(Pl.ph),c=Math.cos(Pl.ph),amp=clamp(av/1.4,0,1),kk=Math.min(1,dt*12);Pl.gw=(Pl.gw||0)+(amp-(Pl.gw||0))*Math.min(1,dt*8);const A=Pl.gw;
   const T2=(o,x,y,z)=>{o.rotation.x+=(x-o.rotation.x)*kk;o.rotation.y+=(y-o.rotation.y)*kk;o.rotation.z+=(z-o.rotation.z)*kk};
-  pelvis.rotation.set(0,0,0);pelvis.position.set(0,.9+Math.abs(c)*.035*amp-run*.04,0);pelvis.rotation.y=s*.08*amp;
-  T2(torso,.04+run*.14,-s*.1*amp,0);T2(head,-.04-run*.06,s*.08*amp,0);
-  hipL.quaternion.setFromEuler(eE2.set(s*(.42+run*.25)*amp,0,.02));hipR.quaternion.setFromEuler(eE2.set(-s*(.42+run*.25)*amp,0,-.02));
-  knL.rotation.set(-(Math.max(0,-s)*.9+.08)*amp-(run*.5*Math.max(0,c)),0,0);knR.rotation.set(-(Math.max(0,s)*.9+.08)*amp-(run*.5*Math.max(0,-c)),0,0);
-  T2(shL,-s*(.35+run*.4)*amp,0,-.08);T2(shR,s*(.35+run*.4)*amp,0,.08);elL.rotation.x+=(.25+run*.9-elL.rotation.x)*kk;elR.rotation.x+=(.25+run*.9-elR.rotation.x)*kk;
+  const bob=lerp(Math.abs(c)*.035,Math.abs(s)*.075,run)*A;   /* walking: highest over the standing foot; running: highest in flight */
+  pelvis.rotation.set(0,0,0);pelvis.position.set(0,.9+bob-run*.05-spr*.02,0);pelvis.rotation.y=s*(.08+run*.05)*A;
+  T2(torso,.04+run*.14+spr*.1,-s*(.1+run*.06)*A,0);T2(head,-.04-run*.1-spr*.08,s*.06*A,0);
+  const hA=(.42+run*.2+spr*.18)*A,fb=run*.12*A;   /* running legs reach further forward than back */
+  hipL.quaternion.setFromEuler(eE2.set(s*hA+fb,0,.02));hipR.quaternion.setFromEuler(eE2.set(-s*hA+fb,0,-.02));
+  const knee=(sw,ph2)=>{const wk=Math.max(0,-sw)*.9+.08,rn=.3+Math.pow(Math.max(0,ph2),1.3)*(1.3+spr*.6)+Math.max(0,-sw)*.35;return -lerp(wk,rn,run)*A};
+  knL.rotation.set(knee(s,c),0,0);knR.rotation.set(knee(-s,-c),0,0);
+  const aA=(.35+run*.25+spr*.2)*A;T2(shL,-s*aA,0,-.08-run*.06);T2(shR,s*aA,0,.08+run*.06);const el=.25+run*1.05+spr*.15;elL.rotation.x+=(el-elL.rotation.x)*kk;elR.rotation.x+=(el-elR.rotation.x)*kk;
   sk.updateMatrixWorld(true);const sq=sk.getWorldQuaternion(qA2);for(let i=0;i<2;i++){const f=ANK[i],kq=f.parent.getWorldQuaternion(qK2);f.quaternion.copy(kq.invert()).multiply(sq)}
   for(const h of SPIN)h.rotation.x=0}
 /* a ride left on the ground: the board, the Wolt scooter or a rental scooter */

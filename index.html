@@ -2720,7 +2720,7 @@ function kickModel(brand,withRider){const g=new THREE.Group(),c=MAT(BRANDS[brand
   return{g,ws,rider}}
 /* switch rides; 'board' | 'wolt' | 'kick' */
 let RIDE='board';
-function setRide(r,brand){try{if(!SK0.vmax)Object.assign(SK0,SK);Object.assign(SK,SK0);if(r==='wolt')SK.vmax=12.5;if(r==='walk')Object.assign(SK,{vmax:3.4,P:900,F:650,brake:9,pivot:4,rmin:.25,vback:1.2,maxLean:.15})}catch(e){}RIDE=r;WOLT.on=r==='wolt';KICK.on=r==='kick';wolt.visible=WOLT.on;rollI.visible=r==='board'||r==='walk';board.visible=r==='board';for(const t of TRK)t.visible=r==='board';
+function setRide(r,brand){try{if(!SK0.vmax)Object.assign(SK0,SK);Object.assign(SK,SK0);if(r==='wolt')SK.vmax=12.5;if(r==='walk')Object.assign(SK,{vmax:5.56,P:1700,F:340,brake:9,pivot:4,rmin:.25,vback:1.2,maxLean:.15})}catch(e){}RIDE=r;WOLT.on=r==='wolt';KICK.on=r==='kick';wolt.visible=WOLT.on;rollI.visible=r==='board'||r==='walk';board.visible=r==='board';for(const t of TRK)t.visible=r==='board';
   if(KICK.on){kick.clear();const m=kickModel(brand||'Voi',true);kick.add(m.g);KICK.wheels=m.ws;KICK.rider=m.rider;KICK.brand=brand}kick.visible=KICK.on}
 function setWolt(on){setRide(on?'wolt':'board');try{localStorage.setItem('skh-wolt',on?1:0)}catch(e){}}
 

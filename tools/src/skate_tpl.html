@@ -2507,7 +2507,7 @@ let FTA=16,resT=0,DPR=null;const dprCap=()=>Math.min(devicePixelRatio,quality===
 function adaptRes(raw){if(!(raw>0)||raw>400)return;FTA+=(raw-FTA)*.06;if((resT+=raw)<1200)return;resT=0;if(DPR===null)DPR=dprCap();
   let n=DPR;if(FTA>25)n=Math.max(.55,DPR*(FTA>36?.8:.9));else if(FTA<18.5)n=Math.min(dprCap(),DPR*1.06);if(Math.abs(n-DPR)>.01){DPR=n;renderer.setPixelRatio(DPR);cw=0}}
 function applyQuality(){const ul=quality==='ultra',hi=ul||quality==='high';DPR=null;renderer.setPixelRatio(Math.min(devicePixelRatio,ul?2:hi?1.5:1));cw=0;
-  renderer.shadowMap.enabled=true;sun.castShadow=true;const sm=ul?4096:hi?2048:1024;sun.shadow.mapSize.set(sm,sm);const sr=ul?80:hi?60:45;Object.assign(sun.shadow.camera,{left:-sr,right:sr,top:sr,bottom:-sr});sun.shadow.camera.updateProjectionMatrix();sun.shadow.bias=-.0004;sun.shadow.normalBias=ul?.03:.05;if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}
+  renderer.shadowMap.enabled=true;sun.castShadow=true;const sm=ul?4096:hi?2048:1024;sun.shadow.mapSize.set(sm,sm);const sr=ul?80:hi?60:45;Object.assign(sun.shadow.camera,{left:-sr,right:sr,top:sr,bottom:-sr});sun.shadow.camera.updateProjectionMatrix();sun.shadow.bias=-.0004;sun.shadow.normalBias=ul?.03:.05;if(sun.shadow.map&&BACKEND!=='WebGPU'){sun.shadow.map.dispose();sun.shadow.map=null}   /* WebGPU: the shadow node keeps its own map and resizes it; disposing it here left a destroyed texture in every frame (an empty light-blue screen) */
   scene.fog.density=ul?.00022:hi?.0003:.0005;
   if(water)water.visible=hi;if(simpleWater)simpleWater.visible=!(hi&&water);
   scene.traverse(o=>{if(o.material){(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.needsUpdate=true)}});

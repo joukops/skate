@@ -2738,7 +2738,7 @@ function frame(now){
   const raw=now-last,dt=clamp(raw/1000,0,.066);last=Math.max(last,now);tAll+=dt;if(state==='play')adaptRes(raw);
   try{
     stepWeather(dt);CLOUDT+=dt*cur.wind;cloudMat.uniforms.uTime.value=CLOUDT;
-    ferryUpdate(dt);tramUpdate(dt);if(TLIGHTS)TLIGHTS.update(dt);distCull(dt);pedsUpdate(dt);paxUpdate(dt);stopScreens(dt);adsUpdate(dt);switchUpdate(dt);carSwitchUpdate(dt);carsAnimate(dt);carUi();sndUpdate(dt);walkUi();tankUpdate(dt);if(state==='play'&&FERRY.state!=='helm'&&!TRAM.on){updatePlayer(dt);recordHist(dt)}
+    ferryUpdate(dt);tramUpdate(dt);if(TLIGHTS)TLIGHTS.update(dt);distCull(dt);pedsUpdate(dt);try{paxUpdate(dt)}catch(e){if(!window.__paxE){window.__paxE=1;report('passengers: '+e.message)}}stopScreens(dt);adsUpdate(dt);switchUpdate(dt);carSwitchUpdate(dt);carsAnimate(dt);carUi();sndUpdate(dt);walkUi();tankUpdate(dt);if(state==='play'&&FERRY.state!=='helm'&&!TRAM.on){updatePlayer(dt);recordHist(dt)}
     if(!isFinite(Pl.x+Pl.z+Pl.y+Pl.v+Pl.yaw))spawn(lastStart);
     animateSkater(state==='pause'?0:dt);updateCamera(dt,state!=='play'&&state!=='pause');ferryCam();tramCam();carCam(dt);if(CAR.on||CAR.sw&&!sk.visible)sk.visible=CAR.sw?sk.visible:false;updateRain(dt);
     if(LAMPPOOL&&LAMPMAT)LAMPPOOL.opacity=clamp((LAMPMAT.emissiveIntensity-.3)/2.3,0,1)*.55*(1-dayK()*.85);

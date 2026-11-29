@@ -2035,8 +2035,8 @@ function buildWorld(D){
      signal (red standing man / green walking man) facing across, the push-button box and the sign. Signals near each other run as one
      junction controller on a 70 s cycle: green, amber 3 s, red, red+amber 1.5 s; pedestrians walk while the crossed road has red. */
   try{const NODES=(D.ways&&D.ways.elements||[]).filter(e=>e.type==='node'&&e.tags&&(e.tags.highway==='crossing'||e.tags.highway==='traffic_signals'));
-   const RS=[];for(const b of groundWays){if(b.rail||surfKey(b.t)!=='road')continue;for(let i=0;i<b.P.length-1;i++)RS.push([b.P[i],b.P[i+1],b.w,b.t])}
-   const roadAt=(x,z)=>{let best=null,bd=6;for(const[a,c,w,t]of RS){const dx=c[0]-a[0],dz=c[1]-a[1],l2=dx*dx+dz*dz;if(l2<.01)continue;const u=clamp(((x-a[0])*dx+(z-a[1])*dz)/l2),px=a[0]+dx*u,pz=a[1]+dz*u,d=Math.hypot(x-px,z-pz);if(d<bd){bd=d;const l=Math.sqrt(l2);best={x:px,z:pz,ux:dx/l,uz:dz/l,w,t}}}return best};
+   const RSG=new Map();for(const b of groundWays){if(b.rail||surfKey(b.t)!=='road')continue;for(let i=0;i<b.P.length-1;i++){const sg=[b.P[i],b.P[i+1],b.w,b.t],seen=new Set();for(let u=0;u<=1;u+=.25){const k=Math.floor((sg[0][0]+(sg[1][0]-sg[0][0])*u)/40)*100003+Math.floor((sg[0][1]+(sg[1][1]-sg[0][1])*u)/40);if(seen.has(k))continue;seen.add(k);if(!RSG.has(k))RSG.set(k,[]);RSG.get(k).push(sg)}}}
+   const roadAt=(x,z)=>{let best=null,bd=6;const RS=[];for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const L=RSG.get((Math.floor(x/40)+i)*100003+Math.floor(z/40)+j);if(L)RS.push(...L)}for(const[a,c,w,t]of RS){const dx=c[0]-a[0],dz=c[1]-a[1],l2=dx*dx+dz*dz;if(l2<.01)continue;const u=clamp(((x-a[0])*dx+(z-a[1])*dz)/l2),px=a[0]+dx*u,pz=a[1]+dz*u,d=Math.hypot(x-px,z-pz);if(d<bd){bd=d;const l=Math.sqrt(l2);best={x:px,z:pz,ux:dx/l,uz:dz/l,w,t}}}return best};
    const ZP=[],XS=[],SIG=[];
    for(const e of NODES){const[x,z]=PJ(e.lat,e.lon),r=roadAt(x,z);if(!r)continue;const t=e.tags,sig=t.highway==='traffic_signals'||t.crossing==='traffic_signals'||t['crossing:signals']==='yes',
        zebra=t.highway==='crossing'&&t.crossing!=='unmarked'&&t.crossing!=='no'&&t['crossing:markings']!=='no';

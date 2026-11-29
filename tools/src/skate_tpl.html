@@ -2230,7 +2230,7 @@ function facadeDetail(){const S=256,c=mk(S,S),g=c.getContext('2d');const img=g.c
 const TH=new Map();
 //@TR
 let treeMeshes=null,treeC=[1e9,1e9];
-const TREEMAX=UL?4200:FA?1200:2600,TFAR=UL?5000:FA?2000:3500,LODN=UL?140:FA?70:100,LODT=UL?320:FA?200:260;   /* full trees out to LODN m, trunks out to LODT m, crown blobs beyond */
+const TREEMAX=UL?900:FA?300:600,TFAR=UL?5000:FA?2000:3500,LODN=UL?60:FA?30:45,LODT=UL?220:FA?120:170;   /* detailed trees were tens of millions of triangles a frame: full detail only close by */   /* full trees out to LODN m, trunks out to LODT m, crown blobs beyond */
 /* ---------------- trees and bushes: thirteen species at their usual sizes ----------------
    Natural greenery (Mustikkamaa, Korkeasaari, forest patches, shores) follows the southern Finnish archipelago pattern:
    Scots pine on dry rocky ground, spruce in the moister hollows, birch and aspen throughout, rowan and bird cherry in the
@@ -2310,7 +2310,7 @@ function pickSpecies(x,z,ctx){const r=Math.random();const P=L=>{let a=0;for(cons
   if(rel>.6||h>14)return P([['manty',.56],['koivu',.14],['kuusi',.09],['pihlaja',.08],['haapa',.07],['tammi',.06]]);   /* rocky rises */
   if(rel<-.4)return P([['kuusi',.34],['koivu',.18],['haapa',.12],['tuomi',.1],['leppa',.1],['pihlaja',.08],['tammi',.08]]);   /* moist hollows */
   return P([['manty',.26],['kuusi',.2],['koivu',.2],['haapa',.1],['pihlaja',.08],['tammi',.08],['tuomi',.05],['leppa',.03]])}
-const BU=[];const BH=TREEMAX>3000?2400:TREEMAX>2000?1500:700;
+const BU=[];const BH=UL?1200:FA?400:800;
 function buildTreeMeshes(){const leafT=tex(leafCanvas()),needT=tex(needleCanvas());
   const mkI=(g,m,n)=>{const im=new THREE.InstancedMesh(g,m,n);im.count=0;im.castShadow=im.receiveShadow=true;im.frustumCulled=false;scene.add(im);return im};
   const PHC={},ph=(n,ry)=>{if(PHC[n])return PHC[n];const t=PHC[n]=new THREE.TextureLoader().load('data/tex/'+n+'.jpg');t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,ry);t.anisotropy=4;return t};
@@ -2525,7 +2525,13 @@ function adaptRes(raw){if(!(raw>0)||raw>400)return;FTA+=(raw-FTA)*.06;if((resT+=
   /* still slow at the lowest resolution: draw less far (the fog closes in to match); with headroom at full resolution it opens out again */
   const VK=window.VIEWK||1;if(FTA>25&&Math.abs(n-DPR)<=.01&&n<=Math.max(1,dprCap()*.65)+.01)window.VIEWK=Math.max(.45,VK*.88);else if(FTA<18.5&&DPR>=dprCap()-.01)window.VIEWK=Math.min(1,VK*1.05);if(window.VIEWK!==VK)cullT=0;
   if(/[#&]fps\b/.test(location.hash)){let e=$('fpsBox');if(!e){e=document.createElement('div');e.id='fpsBox';e.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;background:rgba(0,0,0,.6);color:#fff;font:12px monospace;padding:4px 6px;border-radius:4px;pointer-events:none';document.body.appendChild(e)}
-    const I=window.__DC||[0,0];e.textContent=Math.round(1000/FTA)+' fps · '+I[0]+' draws · '+Math.round((I[1]||0)/1000)+'k tris · res '+DPR.toFixed(2)+' · view '+Math.round(100*(window.VIEWK||1))+'%'}}
+    const I=window.__DC||[0,0];e.style.whiteSpace='pre';
+    if(!(adaptRes.bt>0)||performance.now()-adaptRes.bt>6000){adaptRes.bt=performance.now();/* what is drawn: the heaviest groups of visible objects, so we know what to slim down */
+      const fr=new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)),by={};let nm=0;
+      scene.traverse(o=>{if(!o.isMesh)return;for(let q=o;q;q=q.parent)if(!q.visible)return;const g=o.geometry;if(!o.isInstancedMesh&&o.frustumCulled){if(!g.boundingSphere)g.computeBoundingSphere();const sp=g.boundingSphere.clone().applyMatrix4(o.matrixWorld);if(!fr.intersectsSphere(sp))return}
+        nm++;const tr=(g.index?g.index.count:g.attributes.position.count)/3*(o.isInstancedMesh?o.count:1),k=(o.isInstancedMesh?'inst ':'')+g.type.replace('Geometry','')+' '+(o.material&&o.material.color?'#'+o.material.color.getHexString():'')+(o.castShadow?' sh':'');const b=by[k]||(by[k]=[0,0]);b[0]++;b[1]+=tr});
+      adaptRes.br='visible meshes '+nm+'\n'+Object.entries(by).sort((a,b)=>b[1][1]-a[1][1]).slice(0,8).map(([k,v])=>k+': '+v[0]+' × → '+Math.round(v[1]/1000)+'k tris').join('\n')+'\nmost meshes: '+Object.entries(by).sort((a,b)=>b[1][0]-a[1][0]).slice(0,4).map(([k,v])=>k+' '+v[0]).join(' · ')}
+    e.textContent=Math.round(1000/FTA)+' fps · '+I[0]+' draws · '+Math.round((I[1]||0)/1000)+'k tris · res '+DPR.toFixed(2)+' · view '+Math.round(100*(window.VIEWK||1))+'%\n'+(adaptRes.br||'')}}
 function applyQuality(){const ul=quality==='ultra',hi=ul||quality==='high';DPR=null;renderer.setPixelRatio(Math.min(devicePixelRatio,ul?2:hi?1.5:1));cw=0;
   renderer.shadowMap.enabled=true;sun.castShadow=true;const sm=ul?4096:hi?2048:1024;sun.shadow.mapSize.set(sm,sm);const sr=ul?80:hi?60:45;Object.assign(sun.shadow.camera,{left:-sr,right:sr,top:sr,bottom:-sr});sun.shadow.camera.updateProjectionMatrix();sun.shadow.bias=-.0004;sun.shadow.normalBias=ul?.03:.05;if(sun.shadow.map&&BACKEND!=='WebGPU'){sun.shadow.map.dispose();sun.shadow.map=null}   /* WebGPU: the shadow node keeps its own map and resizes it; disposing it here left a destroyed texture in every frame (an empty light-blue screen) */
   scene.fog.density=ul?.00022:hi?.0003:.0005;

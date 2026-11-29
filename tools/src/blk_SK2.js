@@ -58,7 +58,7 @@ function faceHead(par,skinM,hairM,capM,capB,opt={}){const g=new THREE.Group();pa
   {const nb=A(new THREE.BoxGeometry(.016,.045,.02),skinM,0,.178,-.088);nb.rotation.x=-.32;const tip=A(new THREE.SphereGeometry(.013,12,10),skinM,0,.153,-.098);tip.scale.set(1.15,.95,1);
    for(const s2 of [-1,1]){const w=A(new THREE.SphereGeometry(.009,10,8),skinM,s2*.011,.152,-.09);w.scale.set(1,.8,.9)}}
   /* lips */
-  {const lipM=M({color:lin('#b0645a'),roughness:.55});const up=A(new THREE.CapsuleGeometry(.0055,.024,4,8),lipM,0,.126,-.087);up.rotation.z=Math.PI/2;const lo=A(new THREE.CapsuleGeometry(.006,.02,4,8),lipM,0,.118,-.085);lo.rotation.z=Math.PI/2}
+  {const lipM=M({color:lin('#a8695e'),roughness:.6});const up=A(new THREE.CapsuleGeometry(.0032,.022,4,8),lipM,0,.127,-.085);up.rotation.z=Math.PI/2;up.scale.set(1,1,.6);const lo=A(new THREE.CapsuleGeometry(.0038,.018,4,8),lipM,0,.12,-.083);lo.rotation.z=Math.PI/2;lo.scale.set(1,1,.6)}
   /* eyes set in the sockets, lids, brows */
   const white=M({color:lin('#f1eee8'),roughness:.25}),iris=M({color:lin('#3b5466'),roughness:.2}),pup=M({color:lin('#0c0c0c'),roughness:.1});
   for(const s2 of [-1,1]){const e=A(new THREE.SphereGeometry(.0115,14,10),white,s2*.027,.182,-.075);e.scale.set(1,.85,.7);A(new THREE.CircleGeometry(.0062,14),iris,s2*.027,.182,-.0832).rotation.y=Math.PI;A(new THREE.CircleGeometry(.003,10),pup,s2*.027,.182,-.0835).rotation.y=Math.PI;
@@ -72,7 +72,7 @@ function faceHead(par,skinM,hairM,capM,capB,opt={}){const g=new THREE.Group();pa
   if(capM){const cg=new THREE.SphereGeometry(1,36,16,0,Math.PI*2,0,Math.PI*.46),cp=cg.attributes.position;for(let i=0;i<cp.count;i++){v.fromBufferAttribute(cp,i);cp.setXYZ(i,v.x*RX*1.12,v.y*RY*1.08+C.y+.012,v.z*RZ*(v.z>0?1.24:1.08))}cg.computeVertexNormals();
     const cap=new THREE.Mesh(cg,capM);cap.castShadow=true;cap.rotation.x=.08;g.add(cap);
     const brim=new THREE.Mesh(new THREE.CylinderGeometry(.078,.078,.006,28,1,false,Math.PI*.55,Math.PI*.9),capM);brim.scale.set(1,1,.78);brim.position.set(0,C.y+.03,-.066);brim.rotation.x=.16;brim.castShadow=true;g.add(brim);
-    if(capB){const band=new THREE.Mesh(new THREE.TorusGeometry(1,.06,6,36),capB);band.scale.set(RX*1.12,RZ*1.12,1);band.rotation.x=Math.PI/2;band.position.y=C.y+.018;g.add(band);const bt=new THREE.Mesh(new THREE.SphereGeometry(.008,8,6),capM);bt.position.set(0,C.y+RY*1.08+.014,.0);g.add(bt)}}
+    if(capB){const band=new THREE.Mesh(new THREE.TorusGeometry(1,.06,6,36),capB);band.scale.set(RX*1.12,RZ*1.12,.12);band.rotation.x=Math.PI/2;band.position.y=C.y+.018;g.add(band);const bt=new THREE.Mesh(new THREE.SphereGeometry(.008,8,6),capM);bt.position.set(0,C.y+RY*1.08+.014,.0);g.add(bt)}}
   return g}
 add(taper(.085,[.041,.044,.047],12),skin,head,0,.085,0);   /* neck */
 faceHead(head,skin,hairM,capM,capB);

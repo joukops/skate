@@ -2506,7 +2506,7 @@ function drawMap(){if(!mapBg)return;const W=mapC.width,H2=W/2,V=mapView(),s=V.pp
 /* distance culling: buildings, tiles, signs and other small objects further than the view range are not drawn at all
    (the fog already hides them); large merged meshes like the ground are left alone. New meshes are picked up as they stream in. */
 const CULL=[],CULLSEEN=new WeakSet();let cullT=0,cullScan=0;
-function distCull(dt){if((cullT-=dt)>0)return;cullT=.4;const VIS=quality==='ultra'?3200:quality==='high'?2000:1300,cx=camera.position.x,cz=camera.position.z;
+function distCull(dt){if((cullT-=dt)>0)return;cullT=.4;const VIS=(quality==='ultra'?3200:quality==='high'?2000:1300)*(window.VIEWK||1),cx=camera.position.x,cz=camera.position.z;
   if((cullScan-=1)<=0){cullScan=10;for(const o of scene.children){if(CULLSEEN.has(o))continue;CULLSEEN.add(o);if(!(o.isMesh||o.userData.cull)||o===clouds||o===sky||o===water||o===groundMesh||o===rain||o.isInstancedMesh&&o.count>200||o.userData.moves)continue;
       const b=new THREE.Box3().setFromObject(o);if(b.isEmpty())continue;const c=b.getCenter(new THREE.Vector3()),r=b.getSize(new THREE.Vector3()).length()/2;if(r>350)continue;CULL.push({o,x:c.x,z:c.z,r,h:b.max.y})}}
   for(const q of CULL){if(q.o.userData.keep)continue;const d=Math.hypot(q.x-cx,q.z-cz)-q.r;q.o.visible=d<VIS+q.h*6||q.o.userData.forceVis}}
@@ -2514,7 +2514,11 @@ function distCull(dt){if((cullT-=dt)>0)return;cullT=.4;const VIS=quality==='ultr
    (the menus and HUD stay sharp; on a big tablet screen the pixel count is what costs the most) */
 let FTA=16,resT=0,DPR=null;const dprCap=()=>Math.min(devicePixelRatio,quality==='ultra'?2:quality==='high'?1.5:1);
 function adaptRes(raw){if(!(raw>0)||raw>400)return;FTA+=(raw-FTA)*.06;if((resT+=raw)<1200)return;resT=0;if(DPR===null)DPR=dprCap();
-  let n=DPR;if(FTA>25)n=Math.max(Math.min(dprCap(),Math.max(1,dprCap()*.65)),DPR*(FTA>36?.8:.9));else if(FTA<18.5)n=Math.min(dprCap(),DPR*1.06);if(Math.abs(n-DPR)>.01){DPR=n;renderer.setPixelRatio(DPR);cw=0}}
+  let n=DPR;if(FTA>25)n=Math.max(Math.min(dprCap(),Math.max(1,dprCap()*.65)),DPR*(FTA>36?.8:.9));else if(FTA<18.5)n=Math.min(dprCap(),DPR*1.06);if(Math.abs(n-DPR)>.01){DPR=n;renderer.setPixelRatio(DPR);cw=0}
+  /* still slow at the lowest resolution: draw less far (the fog closes in to match); with headroom at full resolution it opens out again */
+  const VK=window.VIEWK||1;if(FTA>25&&Math.abs(n-DPR)<=.01&&n<=Math.max(1,dprCap()*.65)+.01)window.VIEWK=Math.max(.45,VK*.88);else if(FTA<18.5&&DPR>=dprCap()-.01)window.VIEWK=Math.min(1,VK*1.05);if(window.VIEWK!==VK)cullT=0;
+  if(/[#&]fps\b/.test(location.hash)){let e=$('fpsBox');if(!e){e=document.createElement('div');e.id='fpsBox';e.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;background:rgba(0,0,0,.6);color:#fff;font:12px monospace;padding:4px 6px;border-radius:4px;pointer-events:none';document.body.appendChild(e)}
+    const I=renderer.info.render;e.textContent=Math.round(1000/FTA)+' fps · '+(I.drawCalls??I.calls)+' draws · '+Math.round((I.triangles||0)/1000)+'k tris · res '+DPR.toFixed(2)+' · view '+Math.round(100*(window.VIEWK||1))+'%'}}
 function applyQuality(){const ul=quality==='ultra',hi=ul||quality==='high';DPR=null;renderer.setPixelRatio(Math.min(devicePixelRatio,ul?2:hi?1.5:1));cw=0;
   renderer.shadowMap.enabled=true;sun.castShadow=true;const sm=ul?4096:hi?2048:1024;sun.shadow.mapSize.set(sm,sm);const sr=ul?80:hi?60:45;Object.assign(sun.shadow.camera,{left:-sr,right:sr,top:sr,bottom:-sr});sun.shadow.camera.updateProjectionMatrix();sun.shadow.bias=-.0004;sun.shadow.normalBias=ul?.03:.05;if(sun.shadow.map&&BACKEND!=='WebGPU'){sun.shadow.map.dispose();sun.shadow.map=null}   /* WebGPU: the shadow node keeps its own map and resizes it; disposing it here left a destroyed texture in every frame (an empty light-blue screen) */
   scene.fog.density=ul?.00022:hi?.0003:.0005;

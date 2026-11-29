@@ -217,7 +217,7 @@ const UL=BUILDQ==='ultra',FA=BUILDQ==='fast';
 const ENDPOINTS=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://overpass.private.coffee/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter'];
 const BBS=`${BB.s},${BB.w},${BB.n},${BB.e}`;
 const QUERIES={
-  ways:`[out:json][timeout:180];(way["highway"](${BBS});way["railway"~"^(rail|subway|tram|light_rail)$"](${BBS});way["man_made"~"^(bridge|pier)$"](${BBS}););out geom qt;`,
+  ways:`[out:json][timeout:180];(way["highway"](${BBS});way["railway"~"^(rail|subway|tram|light_rail)$"](${BBS});way["man_made"~"^(bridge|pier)$"](${BBS});node["railway"="tram_stop"](${BBS});node["public_transport"~"^(platform|stop_position)$"]["tram"="yes"](${BBS}););out geom qt;`,
   buildings:`[out:json][timeout:180];(way["building"](${BBS});relation["building"]["type"="multipolygon"](${BBS});way["building:part"]["height"](${BBS});way["building:part"]["building:levels"](${BBS}););out geom qt;`,
   land:`[out:json][timeout:180];(way["natural"~"^(coastline|water|wood|scrub|grassland|heath|bare_rock|beach|sand|wetland)$"](${BBS});relation["natural"="water"](${BBS});way["water"](${BBS});way["landuse"](${BBS});way["leisure"~"^(park|pitch|playground|garden|dog_park|track|common|recreation_ground|nature_reserve)$"](${BBS});way["amenity"~"^(parking|school)$"](${BBS});way["place"="square"](${BBS});way["area:highway"](${BBS});node["natural"="tree"](${BBS}););out geom qt;`
 };
@@ -1011,9 +1011,18 @@ function buildTram(ways){try{
     while(H.length){const[c,n]=pop2();if(n===b)break;if(c>D.get(n))continue;for(const[m,l]of adj.get(n)||[]){if(c+l<(D.get(m)??1e18)){D.set(m,c+l);pr.set(m,n);H.push([c+l,m])}}}
     if(!pr.has(b))return null;const P=[b];while(P[P.length-1]!==a)P.push(pr.get(P[P.length-1]));return P.reverse().map(n=>pos.get(n))};
   /* stop positions: OSM platforms where mapped (Hakaniemi, Merihaka, Korkeasaari, Kruunuvuori, Hopealaakso, Haakoninlahdenpuisto, Koirasaaret, Gunillankallio, Reiherintie); Kalasatama and Sompasaari on the track */
+  /* stop positions from OpenStreetMap (tram_stop / platform nodes, both directions averaged); a few fall back to coordinates set by hand */
+  const SN=new Map();for(const e of ways){if(e.type!=='node'||!e.tags||!e.tags.name||e.lat===undefined)continue;const p=PJ(e.lat,e.lon),n=e.tags.name;if(!SN.has(n))SN.set(n,[]);SN.get(n).push(p)}
+  const sp=(n,fb)=>{const L=SN.get(n);if(L&&L.length){let x=0,z=0;for(const p of L){x+=p[0];z+=p[1]}return[x/L.length,z/L.length]}return fb||null};
+  const mkStops=list=>list.map(([n,fb])=>[n,sp(n,fb)]).filter(q=>q[1]);
+  /* HSL lines on this map: 11 Kruunuvuorenranta – Korkeasaari – Sompasaari – Kalasatama – Pasila (every 12 min);
+     12 Hakaniemi – Korkeasaari – Laajasalo – Yliskylä (every 12 min); 13 Nihti – Sompasaari – Kalasatama – Pasila – Länsi-Pasila (every 10 min).
+     Where a line runs off the map (toward Pasila) the tram turns back at the map's edge. */
+  const PASILA=[-2272,-1453],CORE=[['Polariksenkatu'],['Kalasatama/Leonkatu',[76,-266]],['Vanha talvitie'],['Sörnäistenkatu'],['Haukilahdenkatu'],['Nylanderinpuisto'],['Velodromi'],['Asemapäällikönkatu']];
   const LINES=[
-    {num:'11',ends:['Kalasatama (M)','Kruunuvuorenranta'],stops:[['Kalasatama (M)',[76,-266]],['Sompasaari',[33,700]],['Korkeasaari',[318,870]],['Kruunuvuori',[2151,1748]],['Haakoninlahdenpuisto',[2341,2127]],['Koirasaaret',[2234,2413]]]},
-    {num:'12',ends:['Hakaniemi','Yliskylä'],stops:[['Hakaniemi (M)',[-1387,738]],['Merihaka',[-920,749]],['Korkeasaari',[318,870]],['Kruunuvuori',[2151,1748]],['Hopealaakso',[2440,1769]],['Gunillankallio',[3138,1444]],['Reiherintie',[3478,1154]]]}];
+    {num:'11',head:720,ends:['Pasila','Kruunuvuorenranta'],tail:PASILA,stops:mkStops([...CORE.slice().reverse(),['Sompasaari',[33,700]],['Korkeasaari',[318,870]],['Kruunuvuori',[2151,1748]],['Haakoninlahdenpuisto',[2341,2127]],['Koirasaaret',[2234,2413]]])},
+    {num:'12',head:720,ends:['Hakaniemi','Yliskylä'],stops:mkStops([['Hakaniemi (M)',[-1387,738]],['Merihaka',[-920,749]],['Korkeasaari',[318,870]],['Kruunuvuori',[2151,1748]],['Hopealaakso',[2440,1769]],['Gunillankallio',[3138,1444]],['Reiherintie',[3478,1154]]])},
+    {num:'13',head:600,ends:['Länsi-Pasila','Nihti'],tail:PASILA,stops:mkStops([...CORE.slice().reverse(),['Sompasaari',[33,700]],['Nihti']])}].filter(L=>L.stops.length>=2);
   const green=M({color:lin('#2f9a4a'),roughness:.4,metalness:.1}),grey=M({color:lin('#d9dcd8'),roughness:.45}),band=M({color:lin('#16191b'),roughness:.12,metalness:.4}),
     roof=M({color:lin('#b9bcb8'),roughness:.6}),under=M({color:lin('#2a2c2e'),roughness:.8}),door=M({color:lin('#22252a'),roughness:.2,metalness:.4}),
     pant=M({color:lin('#3a3d40'),roughness:.4,metalness:.7}),lamp=M({color:lin('#fffbe6'),emissive:lin('#fff4d0'),emissiveIntensity:1.5}),red=M({color:lin('#ff2a1a'),emissive:lin('#ff1a0a'),emissiveIntensity:1});
@@ -1022,14 +1031,16 @@ function buildTram(ways){try{
   const builtStops=new Map(),STOPLIST=[];
   for(const L of LINES){
     let P=[];let ok=true;for(let i=0;i<L.stops.length-1;i++){const seg=route(near(L.stops[i][1]),near(L.stops[i+1][1]));if(!seg){console.warn('tram '+L.num+': no track',L.stops[i][0]);ok=false;break}if(P.length)seg.shift();P=P.concat(seg)}if(!ok)continue;
+    if(L.tail){const seg=route(near(L.tail),near(L.stops[0][1]));if(seg){seg.pop();P=seg.concat(P)}}
     const ext=(a,b,d)=>{const l=Math.hypot(a[0]-b[0],a[1]-b[1])||1;return[a[0]+(a[0]-b[0])/l*d,a[1]+(a[1]-b[1])/l*d]};P=[ext(P[0],P[1],25),...P,ext(P[P.length-1],P[P.length-2],25)];
-    P=dens(P,2);const S=[0];for(let i=1;i<P.length;i++)S.push(S[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));let Y=P.map(p=>railY(p[0],p[1]));for(let r=0;r<3;r++){const o=Y.slice();for(let i=0;i<Y.length;i++){let a2=0,c2=0;for(let q=Math.max(0,i-5);q<=Math.min(Y.length-1,i+5);q++){a2+=Y[q];c2++}o[i]=a2/c2}Y=o}   /* rails are laid to an even grade: smooth out deck seams */
+    P=dens(P,2);const S=[0];for(let i=1;i<P.length;i++)S.push(S[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));const Y0=P.map(p=>railY(p[0],p[1]));let Y=Y0.slice();for(let r=0;r<3;r++){const o=Y.slice();for(let i=0;i<Y.length;i++){let a2=0,c2=0;for(let q=Math.max(0,i-5);q<=Math.min(Y.length-1,i+5);q++){a2+=Y[q];c2++}o[i]=a2/c2}Y=o}Y=Y.map((y,i)=>Math.max(y,Y0[i]-.03));   /* rails are laid to an even grade: smooth out deck seams, never sinking under the deck */
     /* the other track of the double line, point by point (smoothed; none where the line is single) */
     let O=P.map((p,i)=>{const q=P[Math.min(P.length-1,i+1)],o=P[Math.max(0,i-1)],dx=q[0]-o[0],dz=q[1]-o[1],l=Math.hypot(dx,dz)||1;return twin(p,dx/l,dz/l)});
     {const o2=[];for(let i=0;i<O.length;i++){let ax=0,az=0,c=0;for(let q=Math.max(0,i-6);q<=Math.min(O.length-1,i+6);q++)if(O[q]){ax+=O[q][0];az+=O[q][1];c++}o2.push(c>=4?[ax/c,az/c]:[0,0])}O=o2}
     /* right-hand running: each direction takes the track on its right */
     const PR=[],PLf=[];for(let i=0;i<P.length;i++){const q=P[Math.min(P.length-1,i+1)],o=P[Math.max(0,i-1)],dx=q[0]-o[0],dz=q[1]-o[1],l=Math.hypot(dx,dz)||1,nx=-dz/l,nz=dx/l,side=O[i][0]*nx+O[i][1]*nz,tw=[P[i][0]+O[i][0],P[i][1]+O[i][1]];
       if(side>0){PR.push(tw);PLf.push(P[i])}else{PR.push(P[i]);PLf.push(tw)}}
+    for(const A of [PR,PLf])for(let r=0;r<3;r++){const o=A.map(p=>p.slice());for(let i=4;i<A.length-4;i++){let ax=0,az=0;for(let q=-4;q<=4;q++){ax+=o[i+q][0];az+=o[i+q][1]}A[i]=[ax/9,az/9]}}   /* curves without kinks */
     const stopS=L.stops.map(([,q])=>{let bi=0,bd=1e18;P.forEach((p,i)=>{const d=(p[0]-q[0])**2+(p[1]-q[1])**2;if(d<bd){bd=d;bi=i}});return S[bi]});
     const at=(s,dir)=>{s=clamp(s,0,S[S.length-1]);let lo=0,hi=S.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(S[m]>s)hi=m;else lo=m}const t=(s-S[lo])/((S[hi]-S[lo])||1),A=dir===undefined?null:dir>0?PR:PLf;if(!A)return[lerp(P[lo][0],P[hi][0],t)+lerp(O[lo][0],O[hi][0],t)/2,lerp(Y[lo],Y[hi],t),lerp(P[lo][1],P[hi][1],t)+lerp(O[lo][1],O[hi][1],t)/2];return[lerp(A[lo][0],A[hi][0],t),lerp(Y[lo],Y[hi],t),lerp(A[lo][1],A[hi][1],t)]};   /* no direction: the line's centre between the tracks */
     const gapAt=s=>{let bi=0,bd=1e9;S.forEach((v,i)=>{if(Math.abs(v-s)<bd){bd=Math.abs(v-s);bi=i}});return Math.hypot(O[bi][0],O[bi][1])};
@@ -1038,16 +1049,21 @@ function buildTram(ways){try{
     const SEC=[6.4,6.4,8.9,6.4,6.4],GAP=.12,LEN=SEC.reduce((a,b)=>a+b)+GAP*4,W=2.4;const secs=buildArtic(SEC,W,L.num,sgF,400+((TRAMS.length*37+11)%70));
     const offs=[];{let o=LEN/2;for(let i=0;i<5;i++){offs.push(o-SEC[i]/2);o-=SEC[i]+GAP}offs.reverse()}
     const STOPX=stopS.map((s0,i)=>{const nm0=L.stops[i][0],a=at(s0-12),b=at(s0+12),dx=b[0]-a[0],dz=b[2]-a[2],l=Math.hypot(dx,dz)||1,ux=dx/l,uz=dz/l,nx=-uz,nz=ux,c=at(s0);
-      const key=nm0;const ex=builtStops.get(key);if(ex&&Math.hypot(ex.x-c[0],ex.z-c[2])<40){ex.lines.push(L.num);return{...ex}}
-      const sx={x:c[0],z:c[2],y:c[1],nx,nz,ux,uz,name:nm0,lines:[L.num],code:'H'+String(4000+((nm0.length*137+Math.abs(Math.round(c[0]*7+c[2]*3)))%900)),zone:c[0]>1500?'B':'A',sides:[]};builtStops.set(key,sx);STOPLIST.push(sx);
-      const off=gapAt(s0)/2+2.75;for(const sd of [-1,1]){const g=new THREE.Group(),px=c[0]+nx*sd*off,pz=c[2]+nz*sd*off;g.position.set(px,c[1]-.07,pz);g.rotation.y=Math.atan2(ux,uz);scene.add(g);
+      const key=nm0;const ex=builtStops.get(key);if(ex&&Math.hypot(ex.x-c[0],ex.z-c[2])<40){ex.lines.push(L.num);ex.dirs[L.num]=ux*ex.ux+uz*ex.uz>=0?1:-1;return{...ex,nx,nz}}
+      const sx={x:c[0],z:c[2],y:c[1],nx,nz,ux,uz,name:nm0,lines:[L.num],dirs:{[L.num]:1},code:'H'+String(4000+((nm0.length*137+Math.abs(Math.round(c[0]*7+c[2]*3)))%900)),zone:c[0]>1500?'B':'A',sides:[]};builtStops.set(key,sx);STOPLIST.push(sx);
+      const clr=sd=>{let passed=false;for(let d=0;d<14;d+=.1){const x=c[0]+nx*sd*d,z=c[2]+nz*sd*d;if(nearTram(x,z,1))passed=true;else if(passed&&!nearTram(x,z,2.65))return d}return gapAt(s0)/2+2.75};   /* platform edge 1.35 m from the rail centre, outside every track */
+      sx.off={};for(const sd of [-1,1]){const off=clr(sd);sx.off[sd]=off;const g=new THREE.Group(),px=c[0]+nx*sd*off,pz=c[2]+nz*sd*off;g.position.set(px,c[1]-.07,pz);g.rotation.y=Math.atan2(ux,uz);scene.add(g);
         const pl=new THREE.Mesh(new THREE.BoxGeometry(2.6,.25,36),plat);pl.position.y=.12;pl.receiveShadow=true;g.add(pl);
         const edge=new THREE.Mesh(new THREE.BoxGeometry(.3,.02,36),M({color:lin('#e9e6dc'),roughness:.8}));edge.position.set(sd*1.12,.255,0);g.add(edge);sx.sides.push({g,sd});
         addDeck([[px-ux*18,pz-uz*18],[px+ux*18,pz+uz*18]],[c[1]+.18,c[1]+.18],2.6,nm0+' tram stop')}
       return sx});
-    const T2={num:L.num,ends:L.ends,sgF,sgB,secs,offs,at,stopS,STOPX,s:stopS[0],dir:1,v:0,state:'dwell',dwell:8+TRAMS.length*30,at_:0,next:1};
-    if(L.num==='12'){T2.s=stopS[2];T2.at_=2;T2.next=3}   /* start the 12 at Korkeasaari so the two lines are spread out */
-    TRAMS.push(T2);tramPlace(T2);
+    /* the timetable: trams leave each end every L.head seconds, so the line carries about one round trip / headway trams */
+    const one=S[S.length-1]/8.5+stopS.length*15,NT=clamp(Math.round(2*one/L.head),1,mobile?2:3);let first=null;
+    for(let k=0;k<NT;k++){const sc=k?buildArtic(SEC,W,L.num,sgF,400+((TRAMS.length*37+11)%70)):secs;
+      const T2={num:L.num,ends:L.ends,sgF,sgB,secs:sc,offs,at,stopS,STOPX,s:stopS[0],dir:1,v:0,state:'dwell',dwell:15,at_:0,next:1};
+      const warm=k*L.head+(L.num==='12'?300:L.num==='13'?150:0);for(let t=0;t<warm;t+=.5)tramStep(T2,.5,true);
+      TRAMS.push(T2);tramPlace(T2);if(!first)first=T2}
+    const T2=first;
     SPOTS.push({id:'tram'+L.num,n:'Tram '+L.num,s:STOPX[T2.at_].name+' stop — the tram is waiting',x:STOPX[T2.at_].x+STOPX[T2.at_].nx*3.2,z:STOPX[T2.at_].z+STOPX[T2.at_].nz*3.2,r:12,tram:T2})}
  for(const sx of STOPLIST)stopFurniture(sx,LINES);
  }catch(e){console.warn('tram',e)}}
@@ -1062,7 +1078,7 @@ function stopFurniture(sx,LINES){const gr=M({color:lin('#1e4d3c'),roughness:.45,
     g.fillStyle='#111';g.font=`700 ${h*.085}px 'Inter Tight',sans-serif`;g.textBaseline='alphabetic';g.fillText(sx.name,x+w*.04,h*.6);g.font=`400 ${h*.07}px 'Inter Tight',sans-serif`;g.fillText(SV.sv[sx.name]||sx.name,x+w*.04,h*.7);
     g.font=`700 ${h*.11}px 'Inter Tight',sans-serif`;g.textAlign='right';g.fillText(sx.code,x+w*.96,h*.62);g.textAlign='left';g.fillStyle='#1f6fbf';g.font=`800 ${h*.08}px 'Inter Tight',sans-serif`;g.fillText('HSL',x+w*.06,h*.93);
     g.beginPath();g.arc(x+w*.88,h*.89,h*.075,0,7);g.fill();g.fillStyle='#fff';g.textAlign='center';g.fillText(sx.zone,x+w*.88,h*.92);g.textAlign='left'};
-  for(const{g:G0,sd}of sx.sides){const D=sd,ends=sx.lines.map(n=>{const L=LINES.find(q=>q.num===n);return[n,D>0?L.ends[1]:L.ends[0]]});
+  for(const{g:G0,sd}of sx.sides){const D=sd,ends=[...new Set(sx.lines)].map(n=>{const L=LINES.find(q=>q.num===n),dd=D*(sx.dirs[n]||1);return[n,dd>0?L.ends[1]:L.ends[0],dd]});
     /* shelter */
     const sh=new THREE.Group();sh.position.set(0,.25,4);G0.add(sh);const bx=(w,h,d,x,y,z,m)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m||gr);o.position.set(x,y,z);o.castShadow=true;sh.add(o);return o};
     for(const z of [-2.4,-.8,.8,2.4])bx(.07,2.45,.07,-sd*1.05,1.22,z);for(const z of [-2.4,2.4])bx(.07,2.45,.07,sd*.2,1.22,z);
@@ -1071,17 +1087,12 @@ function stopFurniture(sx,LINES){const gr=M({color:lin('#1e4d3c'),roughness:.45,
     bx(.45,.06,2.2,-sd*.8,.48,-.6);bx(.05,.4,.05,-sd*.8,.26,-1.5);bx(.05,.4,.05,-sd*.8,.26,.3);bx(.06,.35,2.2,-sd*1.0,.72,-.6);
     {const bin=new THREE.Mesh(new THREE.CylinderGeometry(.22,.2,.9,14),gr);bin.position.set(-sd*.6,.45,3.4);sh.add(bin)}
     const num=cv(128,48,(g)=>{g.fillStyle='#1e4d3c';g.fillRect(0,0,128,48);g.fillStyle='#fff';g.font="700 30px 'Inter Tight',sans-serif";g.fillText(sx.code.slice(1),16,36)});{const n=new THREE.Mesh(new THREE.PlaneGeometry(.5,.19),num.m);n.position.set(sd*.535,2.41,1.9);n.rotation.y=sd*Math.PI/2;sh.add(n)}
-    /* the roof sign: yellow + white in a green frame */
     const sign=cv(640,192,(g,w,h)=>{yellow(g,0,w*.5,h);g.fillStyle='#f6f7f8';g.fillRect(w*.5,0,w*.5,h);g.fillStyle='#ccd';for(let k=1;k<4;k++)g.fillRect(w*.5,k*h/4,w*.5,2);
       g.fillStyle='#111';ends.forEach(([n,dst],k)=>{g.font=`700 ${h*.16}px 'Inter Tight',sans-serif`;g.fillText(n,w*.52,(k+.78)*h/4);g.font=`500 ${h*.11}px 'Inter Tight',sans-serif`;g.fillText(dst,w*.62,(k+.7)*h/4);g.font=`400 ${h*.08}px 'Inter Tight',sans-serif`;g.fillText(SV.sv[dst]||'',w*.62,(k+.95)*h/4)})});
-    for(const ry of [sd*Math.PI/2,-sd*Math.PI/2]){const p=new THREE.Mesh(new THREE.PlaneGeometry(2.1,.63),sign.m);p.position.set(-sd*.35+(ry===sd*Math.PI/2?.03:-.03)*sd,3.05,-1.2);p.rotation.y=ry;sh.add(p)}
-    bx(.05,.05,2.2,-sd*.35,3.39,-1.2);bx(.05,.05,2.2,-sd*.35,2.71,-1.2);for(const z of [-2.3,-.1])bx(.05,.75,.05,-sd*.35,3.0,z);
-    /* blue screen under the roof at the shelter end, and on the post at the platform end */
     const scr=()=>{const s2=cv(512,256,()=>{});STOPSCR.push({sx,D,ends,s2,x:G0.position.x,z:G0.position.z});return s2};
-    {const s2=scr();bx(1.0,.62,.12,-sd*.42,2.05,1.6);bx(.04,.2,.04,-sd*.42,2.38,1.6);for(const ry of [0,Math.PI]){const p=new THREE.Mesh(new THREE.PlaneGeometry(.92,.5),s2.m);p.position.set(-sd*.42,2.05,1.6+(ry?-.065:.065));p.rotation.y=ry;sh.add(p)}}
     {const e=new THREE.Group();e.position.set(-sd*.6,.25,-16.8*D);G0.add(e);const pole=new THREE.Mesh(new THREE.CylinderGeometry(.06,.07,1.8,10),gr);pole.position.y=.9;e.add(pole);const stub=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.26,8),gr);stub.position.y=2.53;e.add(stub);
-     const ys=cv(256,192,(g,w,h)=>yellow(g,0,w,h));const s2=scr();const box=new THREE.Mesh(new THREE.BoxGeometry(1.06,.62,.12),gr);box.position.y=2.1;e.add(box);const fr=new THREE.Mesh(new THREE.BoxGeometry(1.06,.8,.06),gr);fr.position.y=3.05;e.add(fr);
-     for(const ry of [0,Math.PI]){const o=ry?-1:1;const p=new THREE.Mesh(new THREE.PlaneGeometry(.92,.5),s2.m);p.position.set(0,2.1,.065*o);p.rotation.y=ry;e.add(p);const q=new THREE.Mesh(new THREE.PlaneGeometry(1.0,.75),ys.m);q.position.set(0,3.05,.035*o);q.rotation.y=ry;e.add(q)}}}}
+     const s2=scr();const box=new THREE.Mesh(new THREE.BoxGeometry(1.06,.62,.12),gr);box.position.y=2.1;e.add(box);const fr=new THREE.Mesh(new THREE.BoxGeometry(2.18,.72,.06),gr);fr.position.y=3.05;e.add(fr);
+     for(const ry of [0,Math.PI]){const o=ry?-1:1;const p=new THREE.Mesh(new THREE.PlaneGeometry(.92,.5),s2.m);p.position.set(0,2.1,.065*o);p.rotation.y=ry;e.add(p);const q=new THREE.Mesh(new THREE.PlaneGeometry(2.1,.63),sign.m);q.position.set(0,3.05,.035*o);q.rotation.y=ry;e.add(q)}}}}
 /* minutes until each line's tram reaches this stop going this way (it runs end to end and back) */
 function tramEta(R,name,D){const i=R.STOPX.findIndex(q=>q.name===name);if(i<0)return null;const N=R.stopS.length,S=R.stopS,V=8.5,DW=15;
   if(R.state==='dwell'&&R.at_===i){const nd=(R.next>=N||R.next<0)?-R.dir:R.dir;if(nd===D)return 0}
@@ -1090,7 +1101,7 @@ function tramEta(R,name,D){const i=R.STOPX.findIndex(q=>q.name===name);if(i<0)re
     const passed=S.filter(q=>(q-s)*dir>.5&&(end-q)*dir>.5).length;t+=Math.abs(end-s)/V+passed*DW+DW;s=end;dir=-dir}return null}
 function stopScreens(dt){if((stopScreens.t=(stopScreens.t||0)-dt)>0)return;stopScreens.t=2;const now=new Date(),hm=d=>String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
   for(const S2 of STOPSCR){if(Math.hypot(S2.x-Pl.x,S2.z-Pl.z)>90)continue;const g=S2.s2.g,w=512,h=256;const rows=[];
-    for(const[n,dst]of S2.ends){const R=TRAMS.find(q=>q.num===n);if(!R)continue;const e=tramEta(R,S2.sx.name,S2.D);if(e===null)continue;rows.push([n,dst,e]);rows.push([n,dst,e+600])}
+    for(const[n,dst]of S2.ends){if(n===undefined)continue;const es=TRAMS.filter(q=>q.num===n).map(R=>tramEta(R,S2.sx.name,S2.D*(S2.sx.dirs[n]||1))).filter(e=>e!==null).sort((a,b)=>a-b);if(!es.length)continue;for(const e of es)rows.push([n,dst,e]);if(es.length<2)rows.push([n,dst,es[0]+(n==='13'?600:720)])}
     rows.sort((a,b)=>a[2]-b[2]);g.fillStyle='#1b57a8';g.fillRect(0,0,w,h);g.fillStyle='#0f3e7e';g.fillRect(0,0,w,40);g.fillStyle='#cfe0ff';g.font="600 17px 'Inter Tight',sans-serif";g.fillText('Linja',10,27);g.fillText('Määränpää / Destination',70,27);
     g.fillStyle='#fff';g.fillRect(w-78,9,68,24);g.fillStyle='#0f3e7e';g.font="700 17px 'Inter Tight',sans-serif";g.fillText(hm(now),w-70,27);
     rows.slice(0,4).forEach(([n,dst,e],k)=>{const y=74+k*50;g.fillStyle='rgba(255,255,255,.12)';g.fillRect(0,y+12,w,1);g.fillStyle='#fff';g.font="800 30px 'Inter Tight',sans-serif";g.fillText(n,12,y);g.font="600 24px 'Inter Tight',sans-serif";g.fillText(dst,70,y);
@@ -1098,11 +1109,15 @@ function stopScreens(dt){if((stopScreens.t=(stopScreens.t||0)-dt)>0)return;stopS
     S2.s2.t.needsUpdate=true}}
 function tramPlace(R){for(let i=0;i<5;i++){const c=R.s+R.dir*R.offs[i],a=R.at(c-R.secs[i].l*.45,R.dir),b=R.at(c+R.secs[i].l*.45,R.dir),g=R.secs[i].g;
     g.position.set((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2);g.rotation.set(0,0,0);const f=R.dir>0?b:a;g.lookAt(f[0],f[1],f[2])}}   /* each section pitches with the track; the joints take up the angle */
-function tramStep(R,dt){
+function tramStep(R,dt,quiet){
   if(R.state==='dwell'){R.dwell-=dt;if(R.dwell<=0){if(R.next>=R.stopS.length||R.next<0){R.dir=-R.dir;R.next=R.at_+R.dir;for(const m of R.secs.signs)m.material=R.dir>0?R.sgF:R.sgB}R.state='run'}}
-  else{const tgt=R.stopS[R.next],rem=(tgt-R.s)*R.dir;R.v=Math.min(13.9,R.v+dt*1.1,Math.sqrt(Math.max(0,2*rem))+.2);R.s+=R.dir*Math.min(R.v*dt,Math.max(0,rem));
-    if(rem<=.05){R.s=tgt;R.v=0;R.state='dwell';R.dwell=14;R.at_=R.next;R.next+=R.dir;if(RIDE_T===R&&R.leave)tramOff(R.at_);else if(RIDE_T===R)pop(R.STOPX[R.at_].name)}}
-  tramPlace(R)}
+  else{const tgt=R.stopS[R.next],rem=(tgt-R.s)*R.dir;let lim=1e9;
+    if(!quiet){const f=R.at(R.s+R.dir*17.5,R.dir),f2=R.at(R.s+R.dir*19.5,R.dir),hx=f2[0]-f[0],hz=f2[2]-f[2],hl=Math.hypot(hx,hz)||1;
+      for(const O of TRAMS){if(O===R)continue;for(const e of [-17.5,17.5]){const q=O.at(O.s+e,O.dir),dx=q[0]-f[0],dz=q[2]-f[2],ahead=(dx*hx+dz*hz)/hl,lat=Math.abs((dx*hz-dz*hx)/hl);
+        if(ahead>-1&&ahead<80&&lat<2.2&&Math.abs(q[1]-f[1])<3){const need=O.state==='dwell'&&rem<40?1:5;lim=Math.min(lim,Math.sqrt(2*1.1*Math.max(0,ahead-need)))}}}}   /* keep 5 m to the tram ahead, close up to 1 m behind one at a stop */
+    R.v=Math.min(13.9,R.v+dt*1.1,Math.sqrt(Math.max(0,2*rem))+.2,lim);R.s+=R.dir*Math.min(R.v*dt,Math.max(0,rem));
+    if(rem<=.05){R.s=tgt;R.v=0;R.state='dwell';R.dwell=14;R.at_=R.next;R.next+=R.dir;if(quiet)return;if(RIDE_T===R&&R.leave)tramOff(R.at_);else if(RIDE_T===R)pop(R.STOPX[R.at_].name)}}
+  if(!quiet)tramPlace(R)}
 function tramUpdate(dt){for(const R of TRAMS)tramStep(R,dt);
   const btn=$('tramBtn');if(!btn)return;let show=false;const R=RIDE_T;
   if(R){show=true;const nx=R.STOPX[R.next]||R.STOPX[R.at_];btn.textContent=R.state==='dwell'?'Get off · '+R.STOPX[R.at_].name:(R.leave?'Getting off at '+nx.name:'Get off at '+nx.name)}
@@ -1110,7 +1125,7 @@ function tramUpdate(dt){for(const R of TRAMS)tramStep(R,dt);
   btn.style.display=show?'block':'none'}
 function tramBoard(){const R=RIDE_T;if(R){if(R.state==='dwell')tramOff(R.at_);else R.leave=true;return}const T2=TRAMS[+$('tramBtn').dataset.t];if(!T2)return;RIDE_T=T2;T2.leave=false;sk.visible=false;T2.seat=null;$('seatBar').style.display='flex';setTimeout(()=>pop('Drag to look around · tap a window seat to move there'),1600);
   const toEnd=T2.next>=T2.stopS.length||T2.next<0?-T2.dir:T2.dir;pop('Tram '+T2.num+' → '+(toEnd>0?T2.ends[1]:T2.ends[0]))}
-function tramOff(i){const R=RIDE_T,s=R.STOPX[i];RIDE_T=null;R.leave=false;sk.visible=true;$('seatBar').style.display='none';teleport(s.x+s.nx*3.2,s.z+s.nz*3.2,Pl.yaw);pop(s.name)}
+function tramOff(i){const R=RIDE_T,s=R.STOPX[i];RIDE_T=null;R.leave=false;sk.visible=true;$('seatBar').style.display='none';teleport(s.x+s.nx*((s.off&&s.off[1])||3.2),s.z+s.nz*((s.off&&s.off[1])||3.2),Pl.yaw);pop(s.name)}
 function tramCam(){const R=RIDE_T;if(!R)return;sk.visible=false;if(!R.seat){const b=tramNearestSeat(R,Pl.x,Pl.z);tramSit(R,b[0],b[1])}const sec=R.secs[R.seat.i],st=sec.seats[R.seat.k],g=sec.g;
   const e=g.localToWorld(new THREE.Vector3(st.x*.97,1.5,st.z+st.f*.06)),ly=R.lookY,lp=R.lookP,d=new THREE.Vector3(st.f*Math.sin(ly)*Math.cos(lp),Math.sin(lp),st.f*Math.cos(ly)*Math.cos(lp)).applyQuaternion(g.quaternion);
   Pl.x=e.x;Pl.z=e.z;camera.position.copy(e);camera.lookAt(e.x+d.x,e.y+d.y,e.z+d.z)}
@@ -1121,7 +1136,7 @@ function tramCall(T2){const i=T2.at_,s=T2.STOPX[i];T2.s=T2.stopS[i];T2.state='dw
    about 730 kg, 45 kW 0.7 l turbo triple in the back, rear drive, 6-speed automated gearbox, 8.7 m turning circle.
    Tridion safety cell in silver, coloured plastic panels. Limited to 120 km/h here. */
 const CAR={on:false,fp:false,cur:null,steer:0,gear:1,shiftT:0,rpm:850,ly:0,lp:0,sw:null};const CARS=[];
-const SM={L:1.812,tf:1.272,tr:1.354,rf:.285,rr:.287,m:810,P:40000,F:2100,vmax:33.33,cda:.72,brake:8.5,dmax:.39,lat:8};
+const SM={L:1.812,tf:1.272,tr:1.354,rf:.285,rr:.287,m:810,P:62000,F:3600,vmax:33.33,cda:.72,brake:8.5,dmax:.39,lat:8};
 const CARMAT={};
 function carMats(){if(CARMAT.ok)return CARMAT;CARMAT.ok=1;const C=CARMAT;
   C.body=M({color:0xffffff,vertexColors:true,roughness:.22,metalness:.25,side:THREE.DoubleSide});
@@ -1261,7 +1276,7 @@ function carUpdate(dt){const c=CAR.cur,k=inp.keys,up=k.arrowup||k.w,dn=k.arrowdo
   Object.assign(c,{x:Pl.x,z:Pl.z,yaw:Pl.yaw,y:Pl.y});const ax=(Pl.v-(CAR.pv??Pl.v))/Math.max(dt,1e-3);CAR.pv=Pl.v;CAR.ax=lerp(CAR.ax||0,ax,Math.min(1,dt*4));carPose(c,CAR.ax,Pl.v*w);
   St.dist+=moved;St.top=Math.max(St.top,Math.abs(Pl.v));St.t+=dt;
   for(const s of SPOTS){if(seen.has(s.id))continue;if(Math.hypot(Pl.x-s.x,Pl.z-s.z)<s.r){seen.add(s.id);landPop(s.n,s.s);buildTele();if(s.ring)s.ring.material.color.set(0x7fd18f)}}
-  if(Math.hypot(Pl.x-tuftC[0],Pl.z-tuftC[1])>8)placeTufts(Pl.x,Pl.z);if(Math.hypot(Pl.x-treeC[0],Pl.z-treeC[1])>60)placeTrees(Pl.x,Pl.z)}
+  if(Math.hypot(Pl.x-tuftC[0],Pl.z-tuftC[1])>8)placeTufts(Pl.x,Pl.z);if(Math.hypot(Pl.x-treeC[0],Pl.z-treeC[1])>28)placeTrees(Pl.x,Pl.z)}
 /* every frame: wheels roll and steer, the steering wheel and gauges move, the doors swing */
 function carsAnimate(dt){const now=new Date();for(const c of CARS){const drive=CAR.on&&c===CAR.cur,v=drive?Pl.v:0;
     for(const w of c.wheels){w.spin.rotation.x-=v*dt/w.r;if(w.front)w.st.rotation.y=drive?CAR.steer:w.st.rotation.y}
@@ -1882,7 +1897,7 @@ function buildWorld(D){
     RD.push([x,z,rnd(.75,1.35),pickSpecies(x,z,'natural')]);if(Math.random()<.5)BU.push([x+rnd(-4,4),z+rnd(-4,4),rnd(.6,1.8),(Math.random()*3)|0])}
   for(const v of vegPolys){let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const p of v.P){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);z0=Math.min(z0,p[1]);z1=Math.max(z1,p[1])}
     const area=Math.abs(polyArea(v.P)),n=Math.min(600,Math.floor(area/(v.code===2?55:420)));for(let k=0;k<n;k++){const x=rnd(x0,x1),z=rnd(z0,z1);if(!inRing(x,z,v.P))continue;const s=surf(x,z);if(s!==0||diyAt(x,z)!==null)continue;RD.push([x,z,rnd(.8,1.35),pickSpecies(x,z,v.code===2?'natural':'urban')]);if(Math.random()<(v.code===2?.5:.25))BU.push([x+rnd(-3,3),z+rnd(-3,3),rnd(.5,1.5),(Math.random()*3)|0])}}
-  if(RD.length>26000)RD.length=26000;for(const t of RD){if(Math.random()<.22)t[2]=rnd(.22,.55);if(t[3]===SPN.koivu&&Math.random()<.28)t[3]=11}   /* some birches grow as two or three stems */   /* young trees: about one in five, a quarter to half grown */for(let i=BU.length-1;i>=0;i--){const b=BU[i],q=surf(b[0],b[1]);if(q!==0&&q!==5||isWater(b[0],b[1]))BU.splice(i,1)}
+  {const onWay=(x,z,r)=>{for(let a=0;a<8;a++){const q=surf(x+Math.cos(a*.785)*r,z+Math.sin(a*.785)*r);if(q===4||q===2)return true}return surf(x,z)===4};const K=RD.filter(t=>!nearTram(t[0],t[1],6.5)&&!onWay(t[0],t[1],.55));for(let i=BU.length-1;i>=0;i--)if(nearTram(BU[i][0],BU[i][1],4)||onWay(BU[i][0],BU[i][1],.7))BU.splice(i,1);RD.length=0;RD.push(...K)}   /* crowns stay clear of the trams */if(RD.length>26000)RD.length=26000;for(const t of RD){if(Math.random()<.22)t[2]=rnd(.22,.55);if(t[3]===SPN.koivu&&Math.random()<.28)t[3]=11}   /* some birches grow as two or three stems */   /* young trees: about one in five, a quarter to half grown */for(let i=BU.length-1;i>=0;i--){const b=BU[i],q=surf(b[0],b[1]);if(q!==0&&q!==5||isWater(b[0],b[1]))BU.splice(i,1)}
   for(const t of RD){const i=Math.floor(t[0]/6),j=Math.floor(t[1]/6),k=dkey(i,j);if(!TH.has(k))TH.set(k,[]);TH.get(k).push(t)}
   buildTreeMeshes();
 
@@ -1933,7 +1948,7 @@ function facadeDetail(){const S=256,c=mk(S,S),g=c.getContext('2d');const img=g.c
 const TH=new Map();
 //@TR
 let treeMeshes=null,treeC=[1e9,1e9];
-const TREEMAX=UL?4200:FA?1200:2600;
+const TREEMAX=UL?4200:FA?1200:2600,TFAR=UL?5000:FA?2000:3500,LODN=UL?140:FA?70:100,LODT=UL?320:FA?200:260;   /* full trees out to LODN m, trunks out to LODT m, crown blobs beyond */
 /* ---------------- trees and bushes: thirteen species at their usual sizes ----------------
    Natural greenery (Mustikkamaa, Korkeasaari, forest patches, shores) follows the southern Finnish archipelago pattern:
    Scots pine on dry rocky ground, spruce in the moister hollows, birch and aspen throughout, rowan and bird cherry in the
@@ -1963,10 +1978,28 @@ function tlimb(from,to,r0,r1){const d=new THREE.Vector3().subVectors(to,from),g=
 let TVO=0;const TNV=mobile?2:3;   /* variants per species: trunk bend, limb layout and crown clumps differ */
 function trunkFor(S){const V=(x,y,z)=>new THREE.Vector3(x,y,z),gs=[];const t=S.trunk;
   if(t.multi){for(let k=0;k<t.multi;k++){const a=k/t.multi*6.28+.4+TVO,l=t.lean;const s=stemGeo(t.h,t.r0,t.r1,.15,k*.37);s.rotateZ(Math.cos(a)*l);s.rotateX(Math.sin(a)*l);gs.push(s)}}
-  else{gs.push(stemGeo(t.h*(1+TVO*.03),t.r0,t.r1,(t.bend||0)*(.6+TVO*.35),.3+TVO*.21));for(let k=0;k<(t.limbs||0);k++){const a=k/t.limbs*6.28+.7+TVO,y=t.h*(.72+.2*(k%2)),o=V(0,y,0),e=V(Math.cos(a)*t.reach,y+t.reach*.8,Math.sin(a)*t.reach);gs.push(tlimb(o,e,t.r1*1.1,t.r1*.45))}}
+  else{gs.push(stemGeo(t.h*(1+TVO*.03),t.r0,t.r1,(t.bend||0)*(.6+TVO*.35),.3+TVO*.21));for(let k=0;k<(S.crown?0:(t.limbs||0));k++){const a=k/t.limbs*6.28+.7+TVO,y=t.h*(.72+.2*(k%2)),o=V(0,y,0),e=V(Math.cos(a)*t.reach,y+t.reach*.8,Math.sin(a)*t.reach);gs.push(tlimb(o,e,t.r1*1.1,t.r1*.45))}}
   return mergeGs(gs)}
 /* crowns */
-function clumps(list,n,airy){const cards=[],core=[];for(const[x,y,z,rx,ry]of list){const c=crownCards(rx,ry,0,Math.max(8,Math.round(n*rx*ry/6)),airy);c.translate(x,y,z);cards.push(c);const b=coreBlob(rx*(airy?.42:.62),ry*(airy?.42:.6),0);b.translate(x,y,z);core.push(b)}return{cards:mergeGs(cards),core:mergeGs(core)}}
+/* crowns that grow: each clump of the crown is reached by a limb from the trunk, which splits into branches and then twigs;
+   the leaf cards hang in bunches round the twig ends and along the branches, so no foliage floats free */
+let TRH=12;   /* trunk height of the species being built, set by buildTreeMeshes */
+function clumps(list,n,airy){const cards=[],core=[],wood=[],V=(x,y,z)=>new THREE.Vector3(x,y,z),cyl=(a,b,r0,r1,sides)=>{const d=new THREE.Vector3().subVectors(b,a),L=d.length();if(L<.05)return;const g=new THREE.CylinderGeometry(r1,r0,L,sides,1,true);g.translate(0,L/2,0);g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0,1,0),d.normalize()));g.translate(a.x,a.y,a.z);wood.push(g)};
+  const card=(c,cx,cy,cz,s,droop)=>{const q=new THREE.Quaternion().setFromEuler(new THREE.Euler(droop?rnd(-.3,.3):rnd(-1.2,1.2),rnd(0,6.3),droop?rnd(-.3,.3):rnd(-1.2,1.2))),v=V(0,0,0),pts=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>{v.set(a*s/2,droop?b*s*.8-s*.5:b*s/2,0).applyQuaternion(q);return[cx+v.x,cy+v.y,cz+v.z]});
+    const nn=V(cx-c.x,(cy-c.y)*.7+.5*c.ry,cz-c.z).normalize(),ao=.5+.5*clamp((cy-(c.y-c.ry))/(2*c.ry)),UV=[[0,0],[1,0],[1,1],[0,1]];for(const t of [0,1,2,0,2,3,0,2,1,0,3,2]){c.P.push(...pts[t]);c.N.push(nn.x,nn.y,nn.z);c.U.push(...UV[t]);c.C.push(ao,ao,ao)}};
+  for(const[x,y,z,rx,ry]of list){const c={x,y,z,rx,ry,P:[],N:[],U:[],C:[]};const nc=Math.max(8,Math.round(n*rx*ry/6));
+    /* the limb: from the trunk up into the clump's lower centre */
+    const ay=clamp(y-ry*.9,TRH*.45,TRH*.97),base=V(x*.08,ay,z*.08),hub=V(x*.75,y-ry*.25,z*.75),far=Math.hypot(x,z)>.6;
+    if(far||ay<y-ry*.2)cyl(base,hub,.11*Math.min(1.4,rx/2),.06,5);
+    const nb=Math.max(3,Math.round(rx*ry*.9)),ends=[];
+    for(let b=0;b<nb;b++){const a=b/nb*6.28+rnd(-.4,.4),el=rnd(-.25,.75),k=rnd(.55,.95),tip=V(x+Math.cos(a)*rx*k*Math.cos(el*.6),y+ry*k*el*.8,z+Math.sin(a)*rx*k*Math.cos(el*.6));
+      const mid=V().lerpVectors(hub,tip,.5).add(V(rnd(-.3,.3),rnd(-.1,.3),rnd(-.3,.3)));cyl(hub,mid,.055,.035,4);cyl(mid,tip,.035,.016,3);
+      for(let w=0;w<3;w++){const tw=V(tip.x+rnd(-.9,.9)*rx*.3,tip.y+rnd(-.4,.6)*ry*.25,tip.z+rnd(-.9,.9)*rx*.3);cyl(w?mid:tip,tw,.016,.007,3);ends.push(tw)}ends.push(tip,mid)}
+    /* leaves: bunches at the twig ends, a few along the branches */
+    for(let k=0;k<nc;k++){const e=ends[(Math.random()*ends.length)|0],sp=airy?.55:.75;card(c,e.x+rnd(-sp,sp),e.y+rnd(-sp*.6,sp*.5)-(airy?.35:0),e.z+rnd(-sp,sp),rnd(1.1,1.75),airy)}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(c.P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(c.N,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(c.U,2));g.setAttribute('color',new THREE.Float32BufferAttribute(c.C,3));cards.push(g);
+    const b=coreBlob(rx*(airy?.36:.5),ry*(airy?.36:.48),0);b.translate(x*.85,y,z*.85);core.push(b)}
+  return{cards:mergeGs(cards),core:mergeGs(core),wood:wood.length?mergeGs(wood):null}}
 function spruceCards(H,R,n){const gs=[];for(let i=0;i<n;i++){const t=Math.pow(Math.random(),.85),a=rnd(0,6.28),rr=(R*(1-t)+.2)*rnd(.75,1.05),y=H*.06+t*H*.92,s=1.5*(1-t*.55);const g=new THREE.PlaneGeometry(s,s*.75);g.rotateX(rnd(-.9,-.3));g.rotateY(-a+Math.PI/2+rnd(-.4,.4));g.translate(Math.cos(a)*rr,y,Math.sin(a)*rr);
     const c=[],p=g.attributes.position;for(let k=0;k<p.count;k++){const v=.5+.5*t;c.push(v,v,v)}g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));gs.push(g)}return mergeGs(gs)}
 function spruceGeo(H,R){const gs=[];const n=7;for(let i=0;i<n;i++){const t=i/n,r=R*(1-t)*1.05+.25,h=H/n*2.1,y=H*.08+t*H*.9;const g=new THREE.ConeGeometry(r,h,14,3).toNonIndexed(),p=g.attributes.position;for(let k=0;k<p.count;k++){const a=p.getX(k),z=p.getZ(k),j=1+.12*Math.sin(Math.atan2(z,a)*9+i);p.setX(k,a*j);p.setZ(k,z*j)}
@@ -1982,13 +2015,13 @@ const TREEDEF=[
  {k:'tuomi',trunk:{h:4.5,r0:.12,r1:.07,multi:3,lean:.16},crown:()=>clumps([[0,5.6,0,2.7,2.1],[1.4,4.6,-.6,1.5,1.4]],60),leaf:'#355c2c',r:.18},
  {k:'tammi',trunk:{h:4.8,r0:.62,r1:.42,bend:.4,limbs:4,reach:3.2},crown:()=>clumps([[0,10.2,0,4.2,3],[3.4,8.8,1,2.6,2],[-3.2,9,-1.2,2.6,2.1],[.8,8.6,-3.2,2.4,1.9],[-.6,8.5,3,2.3,1.9]],55),leaf:'#3d5a2c',r:.6},
  {k:'jalava',trunk:{h:7,r0:.42,r1:.28,bend:.2,limbs:4,reach:2.6},crown:()=>clumps([[0,13.2,0,4.8,3.2],[3,11,1.5,2.6,2],[-3,11.2,-1.3,2.6,2]],60),leaf:'#3a5d30',r:.42},
- {k:'pihlaja',trunk:{h:4.5,r0:.17,r1:.1,bend:.3,limbs:3,reach:1.3},crown:()=>({cards:crownCards(2.6,2.5,6.8,mobile?55:75),core:coreBlob(1.6,1.6,6.7)}),leaf:'#55803c',berries:true,r:.18},
- {k:'poppeli',trunk:{h:11,r0:.5,r1:.3,bend:.2,limbs:3,reach:2},crown:()=>({cards:crownCards(3.6,7.2,16,mobile?90:130),core:coreBlob(2.4,5.2,15.8)}),leaf:'#4f7c3a',r:.5},...TREEDEF_EXTRA];
+ {k:'pihlaja',trunk:{h:5,r0:.17,r1:.09,bend:.25,limbs:4,reach:1.5},crown:()=>clumps([[0,7.6,0,2.4,2.6],[1.5,6.2,.7,1.5,1.5],[-1.4,6.4,-.7,1.5,1.5]],62),leaf:'#5a8840',berries:true,photo:'pihlaja',r:.18},
+ {k:'poppeli',trunk:{h:11,r0:.5,r1:.3,bend:.2,limbs:0,reach:2},crown:()=>clumps([[0,17,0,3.4,5.2],[2.4,13.5,1,2.2,2.6],[-2.3,14,-1.1,2.2,2.6],[.3,21.5,.2,2,2.2]],62),leaf:'#4f7c3a',r:.5},...TREEDEF_EXTRA];
 /* bushes: low rounded clumps of three sizes */
 const BUSHDEF=[{rx:1,ry:.75,cy:.7},{rx:1.7,ry:.9,cy:.85},{rx:.8,ry:1.4,cy:1.3}];
 /* species by setting: 'urban' for streets and parks, 'natural' for wild greenery; the ground decides within natural */
 function pickSpecies(x,z,ctx){const r=Math.random();const P=L=>{let a=0;for(const[k,w]of L){a+=w;if(r<a)return SPN[k]}return SPN[L[0][0]]};
-  if(ctx==='urban')return P([['jalava',.28],['pihlaja',.18],['tammi',.16],['poppeli',.13],['manty',.1],['koivu',.1],['haapa',.05]]);
+  if(ctx==='urban')return P([['jalava',.26],['pihlaja',.22],['tammi',.16],['poppeli',.13],['manty',.1],['koivu',.1],['haapa',.05]]);
   let shore=false;for(let a=0;a<6&&!shore;a++)if(isWater(x+Math.cos(a)*11,z+Math.sin(a)*11))shore=true;
   const h=T(x,z),m=(T(x+14,z)+T(x-14,z)+T(x,z+14)+T(x,z-14))/4,rel=h-m;
   if(shore)return P([['leppa',.33],['paju',.22],['koivu',.15],['tuomi',.1],['manty',.12],['haapa',.08]]);
@@ -1999,7 +2032,7 @@ const BU=[];const BH=TREEMAX>3000?2400:TREEMAX>2000?1500:700;
 function buildTreeMeshes(){const leafT=tex(leafCanvas()),needT=tex(needleCanvas());
   const mkI=(g,m,n)=>{const im=new THREE.InstancedMesh(g,m,n);im.count=0;im.castShadow=im.receiveShadow=true;im.frustumCulled=false;scene.add(im);return im};
   const PHC={},ph=(n,ry)=>{if(PHC[n])return PHC[n];const t=PHC[n]=new THREE.TextureLoader().load('data/tex/'+n+'.jpg');t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,ry);t.anisotropy=4;return t};
-  for(const S of TREEDEF)for(let v=0;v<TNV;v++){TVO=v*1.27;let tg=trunkFor(S),bm,tr2=null;if(S.photo){const p=tg.attributes.position,c=tg.attributes.color;
+  for(const S of TREEDEF)for(let v=0;v<TNV;v++){TVO=v*1.27;TRH=S.trunk.h;let tg=trunkFor(S),bm,tr2=null,wood=null;if(S.photo){const p=tg.attributes.position,c=tg.attributes.color;
       if(S.k==='koivu')for(let i=0;i<p.count;i++){const y=p.getY(i),k=y<2.4?.22+.78*smooth(y/2.4):1;c.setXYZ(i,k,k,k)}   /* birch: black and fissured toward the foot */
       bm=M({map:ph(S.photo,S.k==='koivu'?6:S.k==='haapa'?4:8),vertexColors:true,roughness:.85});
       if(S.photoHi){const yc=S.trunk.h*S.split,lo=[],hi=[];for(let i=0;i<p.count;i+=3){const y=(p.getY(i)+p.getY(i+1)+p.getY(i+2))/3;(y<yc?lo:hi).push(i)}
@@ -2007,16 +2040,23 @@ function buildTreeMeshes(){const leafT=tex(leafCanvas()),needT=tex(needleCanvas(
         tr2=mkI(sub(hi),M({map:ph(S.photoHi,8),vertexColors:true,roughness:.8}),TREEMAX);tg=sub(lo)}}   /* pine: grey plated bark below, thin orange bark above */
     else bm=M({map:tex(bark(S.k)),roughness:.95});const tr=mkI(tg,bm,TREEMAX);const lc=lin(S.leaf);let cards=null,core=null;
     if(S.spruce){core=mkI(spruceGeo(S.spruce[0],S.spruce[1]*.82),M({vertexColors:true,roughness:.95,color:lc.clone().multiplyScalar(1.15)}),TREEMAX);cards=mkI(spruceCards(...S.spruce,mobile?170:260),M({map:needT,alphaTest:.45,vertexColors:true,roughness:.85,side:THREE.DoubleSide,color:lc.clone().multiplyScalar(2.6),emissive:lc.clone().multiplyScalar(.25)}),TREEMAX)}
-    else{const c=S.crown();cards=mkI(c.cards,M({map:S.needles?needT:leafT,alphaTest:.5,vertexColors:true,roughness:.9,color:lc.clone().multiplyScalar(1.5)}),TREEMAX);core=mkI(c.core,M({vertexColors:true,roughness:1,color:lc}),TREEMAX)}
-    TSP.push({S,tr,tr2,cards,core})}
+    else{const c=S.crown();if(c.wood){wood=mkI(c.wood,bm,TREEMAX);wood.castShadow=true}cards=mkI(c.cards,M({map:S.needles?needT:leafT,alphaTest:.5,vertexColors:true,roughness:.9,color:lc.clone().multiplyScalar(1.5)}),TREEMAX);core=mkI(c.core,M({vertexColors:true,roughness:1,color:lc}),TREEMAX)}
+    /* far version: the solid crown core swelled out to the crown's full size, no leaf cards; it stands in beyond the near band */
+    const fg=core.geometry.clone(),fp=fg.attributes.position;let ym=0;for(let q=0;q<fp.count;q++)ym+=fp.getY(q);ym/=fp.count;const kx=S.spruce?1.18:1.42,ky=S.spruce?1.02:1.25;
+    for(let q=0;q<fp.count;q++){fp.setXYZ(q,fp.getX(q)*kx,ym+(fp.getY(q)-ym)*ky,fp.getZ(q)*kx)}fg.computeVertexNormals();const far=mkI(fg,core.material,TFAR);
+    TSP.push({S,tr,tr2,cards,core,far,wood})}
   const bc=lin('#4d7236');TSP.bush=BUSHDEF.map(b=>{const c={cards:crownCards(b.rx,b.ry,b.cy,mobile?22:34),core:coreBlob(b.rx*.75,b.ry*.7,b.cy*.92)};return{cards:mkI(c.cards,M({map:leafT,alphaTest:.5,vertexColors:true,roughness:.9,color:bc.clone().multiplyScalar(1.5)}),BH),core:mkI(c.core,M({vertexColors:true,roughness:1,color:bc}),BH)}});
   treeMeshes=true}
-function placeTrees(px,pz){if(!treeMeshes)return;treeC=[px,pz];const near=[];for(const t of RD){const d=(t[0]-px)**2+(t[1]-pz)**2;if(d<520*520)near.push([d,t])}near.sort((a,b)=>a[0]-b[0]);
-  const D=new THREE.Object3D(),n=TSP.map(()=>0),tint=new THREE.Color();
-  for(const[,t]of near.slice(0,TREEMAX)){const vi=(t[3]||0)*TNV+Math.floor(hash2(t[0]*1.7,t[1]*.9)*TNV),sp=TSP[vi]||TSP[0];const i=n[vi]++;D.position.set(t[0],T(t[0],t[1])-.05,t[1]);D.rotation.set(0,hash2(t[0],t[1])*6.3,0);D.scale.set(t[2]*(.92+hash2(t[1],t[0]+3)*.16),t[2],t[2]*(.92+hash2(t[0]+5,t[1])*.16));D.updateMatrix();
-    tint.setRGB(.82+hash2(t[1],t[0])*.26,.86+hash2(t[0]+1,t[1])*.2,.8+hash2(t[0],t[1]+2)*.24);if(sp.S.berries&&hash2(t[0]+9,t[1])<.4)tint.setRGB(1.25,.82,.62);
-    sp.tr.setMatrixAt(i,D.matrix);if(sp.tr2)sp.tr2.setMatrixAt(i,D.matrix);if(sp.cards){sp.cards.setMatrixAt(i,D.matrix);sp.cards.setColorAt(i,tint)}sp.core.setMatrixAt(i,D.matrix);sp.core.setColorAt(i,tint)}
-  TSP.forEach((sp,k)=>{sp.tr.count=n[k];if(sp.tr2)sp.tr2.count=n[k];sp.core.count=n[k];if(sp.cards)sp.cards.count=n[k];for(const m of [sp.tr,sp.tr2,sp.cards,sp.core]){if(!m)continue;m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true}});
+function placeTrees(px,pz){if(!treeMeshes)return;treeC=[px,pz];const near=[];for(const t of RD){const d=(t[0]-px)**2+(t[1]-pz)**2;if(d<760*760)near.push([d,t])}near.sort((a,b)=>a[0]-b[0]);
+  const D=new THREE.Object3D(),nN=TSP.map(()=>0),nT=TSP.map(()=>0),nF=TSP.map(()=>0),tint=new THREE.Color(),LN=LODN*LODN,LT=LODT*LODT;let full=0;
+  for(const[d2,t]of near){const vi=(t[3]||0)*TNV+Math.floor(hash2(t[0]*1.7,t[1]*.9)*TNV),sp=TSP[vi]||TSP[0];const nearT=d2<LN&&full<TREEMAX;
+    if(!nearT&&nF[vi]>=TFAR/TSP.length*2)continue;
+    D.position.set(t[0],T(t[0],t[1])-.05,t[1]);D.rotation.set(0,hash2(t[0],t[1])*6.3,0);D.scale.set(t[2]*(.92+hash2(t[1],t[0]+3)*.16),t[2],t[2]*(.92+hash2(t[0]+5,t[1])*.16));D.updateMatrix();
+    tint.setRGB(.82+hash2(t[1],t[0])*.26,.86+hash2(t[0]+1,t[1])*.2,.8+hash2(t[0],t[1]+2)*.24);if(sp.S.berries&&hash2(t[0]+9,t[1])<.55)tint.setRGB(1.35,.78,.55);
+    if(d2<LT&&nT[vi]<TREEMAX){const k=nT[vi]++;sp.tr.setMatrixAt(k,D.matrix);if(sp.tr2)sp.tr2.setMatrixAt(k,D.matrix)}
+    if(nearT){full++;const i=nN[vi]++;if(sp.wood)sp.wood.setMatrixAt(i,D.matrix);if(sp.cards){sp.cards.setMatrixAt(i,D.matrix);sp.cards.setColorAt(i,tint)}sp.core.setMatrixAt(i,D.matrix);sp.core.setColorAt(i,tint)}
+    else if(nF[vi]<TFAR){const i=nF[vi]++;tint.multiplyScalar(.92);sp.far.setMatrixAt(i,D.matrix);sp.far.setColorAt(i,tint)}}
+  TSP.forEach((sp,k)=>{sp.tr.count=nT[k];if(sp.tr2)sp.tr2.count=nT[k];sp.core.count=nN[k];if(sp.cards)sp.cards.count=nN[k];sp.far.count=nF[k];if(sp.wood)sp.wood.count=nN[k];for(const m of [sp.tr,sp.tr2,sp.cards,sp.core,sp.far,sp.wood]){if(!m)continue;m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true}});
   /* bushes */
   const nb=[];for(const b of BU){const d=(b[0]-px)**2+(b[1]-pz)**2;if(d<260*260)nb.push([d,b])}nb.sort((a,b)=>a[0]-b[0]);const m=[0,0,0];
   for(const[,b]of nb.slice(0,BH*2)){const v=b[3],i=m[v];if(i>=BH)continue;m[v]++;D.position.set(b[0],T(b[0],b[1])-.1,b[1]);D.rotation.set(0,hash2(b[0],b[1])*6.3,0);D.scale.set(b[2]*(.8+hash2(b[1],b[0])*.4),b[2],b[2]*(.8+hash2(b[0],b[1]+1)*.4));D.updateMatrix();
@@ -2151,7 +2191,7 @@ const tuftG=new THREE.BufferGeometry();{const pos=[],uv=[],nor=[],idx=[];for(let
 const tufts=new THREE.InstancedMesh(tuftG,M({map:tex(tuftCanvas()),alphaTest:.45,roughness:1}),TUFTN);tufts.frustumCulled=false;tufts.receiveShadow=true;tufts.count=0;scene.add(tufts);
 let tuftC=[1e9,1e9];const TD=new THREE.Object3D();
 /* tram lines with a lawn between the rails: the grass there is mown short */
-const TRB=new Map();function nearTram(x,z){const L=TRB.get(Math.floor(x/8)*100003+Math.floor(z/8));if(!L)return false;for(const[a,b]of L){const vx=b[0]-a[0],vz=b[1]-a[1],t=clamp(((x-a[0])*vx+(z-a[1])*vz)/(vx*vx+vz*vz||1)),dx=x-a[0]-vx*t,dz=z-a[1]-vz*t;if(dx*dx+dz*dz<16)return true}return false}
+const TRB=new Map();function nearTram(x,z,rr){const L=TRB.get(Math.floor(x/8)*100003+Math.floor(z/8));if(!L)return false;for(const[a,b]of L){const vx=b[0]-a[0],vz=b[1]-a[1],t=clamp(((x-a[0])*vx+(z-a[1])*vz)/(vx*vx+vz*vz||1)),dx=x-a[0]-vx*t,dz=z-a[1]-vz*t;if(dx*dx+dz*dz<(rr||4)*(rr||4))return true}return false}
 function placeTufts(px,pz){tuftC=[px,pz];const sp2=Math.sqrt(Math.PI*TUFTR*TUFTR/TUFTN)*1.02;let k=0;const i0=Math.floor((px-TUFTR)/sp2),i1=Math.ceil((px+TUFTR)/sp2),j0=Math.floor((pz-TUFTR)/sp2),j1=Math.ceil((pz+TUFTR)/sp2);
   for(let i=i0;i<=i1&&k<TUFTN;i++)for(let j=j0;j<=j1&&k<TUFTN;j++){const x=(i+hash2(i,j))*sp2,z=(j+hash2(j,i+7))*sp2;if((x-px)**2+(z-pz)**2>TUFTR*TUFTR)continue;if(surf(x,z)!==0||!veg(x,z)||diyAt(x,z)!==null)continue;
    const h=hash2(i*3,j*5);TD.position.set(x,T(x,z)+.03,z);TD.rotation.set(0,h*6.3,0);{const tr=nearTram(x,z);TD.scale.set(.7+h*.9,tr?.14+h*.08:.7+h*.9,.7+h*.9)}TD.updateMatrix();tufts.setMatrixAt(k,TD.matrix);
@@ -2182,7 +2222,7 @@ const mapUp=e=>{MP.delete(e.pointerId);if(MP.size<2)mapPinch=null};mapC.addEvent
 mapC.addEventListener('wheel',e=>{if(!mapBig)return;e.preventDefault();const[px,py]=mapPt(e);mapZoomAt(e.deltaY<0?1.25:.8,px,py)},{passive:false});
 $('mapPlus').onclick=e=>{e.stopPropagation();mapZoomAt(1.5,mapC.width/2,mapC.width/2)};$('mapMinus').onclick=e=>{e.stopPropagation();mapZoomAt(1/1.5,mapC.width/2,mapC.width/2)};
 function buildTele(){const el=$('tele');el.textContent='';for(const s2 of SPOTS){const b=document.createElement('button');b.textContent=s2.n.replace(' plaza','').replace('Suvilahti ','');b.title='Teleport to '+s2.n;if(seen.has(s2.id))b.className='seen';
-  b.onclick=e=>{e.stopPropagation();if(state!=='play')return;if(s2.id==='diy'){spawn('diy')}else if(s2.tram){const st=tramCall(s2.tram);teleport(st.x+st.nx*3.2,st.z+st.nz*3.2)}else teleport(s2.x,s2.z);pop(s2.n)};el.append(b)}}
+  b.onclick=e=>{e.stopPropagation();if(state!=='play')return;if(s2.id==='diy'){spawn('diy')}else if(s2.tram){const st=tramCall(s2.tram);teleport(st.x+st.nx*((st.off&&st.off[1])||3.2),st.z+st.nz*((st.off&&st.off[1])||3.2))}else teleport(s2.x,s2.z);pop(s2.n)};el.append(b)}}
 const mapView=()=>mapBig?{cx:MV.cx,cz:MV.cz,ppm:mapBase()*MV.z}:{cx:Pl.x,cz:Pl.z,ppm:1};
 function drawMap(){if(!mapBg)return;const W=mapC.width,H2=W/2,V=mapView(),s=V.ppm*RS;mctx.save();mctx.fillStyle='#c4c8ba';mctx.fillRect(0,0,W,W);mctx.translate(H2,H2);mctx.scale(s,s);mctx.translate(-RX(V.cx),-RZ(V.cz));mctx.drawImage(mapBg,0,0);mctx.restore();
   const fx=-Math.sin(Pl.yaw),fz=-Math.cos(Pl.yaw),ax=H2+(Pl.x-V.cx)*V.ppm,az=H2+(Pl.z-V.cz)*V.ppm;mctx.fillStyle='#ffe977';mctx.strokeStyle='#0b1440';mctx.lineWidth=2.5;mctx.beginPath();mctx.moveTo(ax+fx*16,az+fz*16);mctx.lineTo(ax-fx*8+fz*9,az-fz*8-fx*9);mctx.lineTo(ax-fx*8-fz*9,az-fz*8+fx*9);mctx.closePath();mctx.fill();mctx.stroke();
@@ -2266,7 +2306,7 @@ function stepMove(dx,dz,fx,fz){const nx=Pl.x+dx,nz=Pl.z+dz;if(inPoly(Pl.x,Pl.z,S
    - heel brake 3.5 m/s^2; backwards C-cuts at lower power, max ~5.5 m/s
    - inline skates roll only along their heading: turning curvature is limited by grip/lean
      (lateral accel <= g*tan(50°)) and by geometry (radius >= 3 m, pivoting allowed at walking pace); lean = atan(v*omega/g) */
-const SK={m:83,P:4200,F:520,vmax:20.8,brake:5,cda:.45,rho:1.2,maxLean:.78,rmin:1.5,pivot:2.4,vback:3};   /* rider + powered board: 3.8 kW belt drive, 75 km/h, regenerative brake, slow reverse */
+const SK={m:83,P:4200,F:520,vmax:20.8,brake:8.5,cda:.45,rho:1.2,maxLean:.78,rmin:1.5,pivot:2.4,vback:3};   /* rider + powered board: 3.8 kW belt drive, 75 km/h, regenerative brake, slow reverse */
 function updatePlayer(dt){
   if(CAR.sw){Pl.v=0;return}if(CAR.on){carUpdate(dt);return}
   YREF=Pl.y;
@@ -2284,7 +2324,8 @@ function updatePlayer(dt){
   let wWant;
   if(hdgWant!==null){let d=hdgWant-Pl.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));wWant=d*4}
   else wWant=-inp.turn*wMax;
-  wWant=clamp(wWant,-wMax,wMax);Pl.w+=(wWant-Pl.w)*Math.min(1,dt*(Pl.air?3:11));
+  if(RIDE==='walk'){const tw=(locked&&hdgWant!==null)?wWant:-turn*4.2;wWant=clamp(tw,-4.2,4.2);Pl.w=wWant}   /* on foot you turn on the spot */
+  else{wWant=clamp(wWant,-wMax,wMax);Pl.w+=(wWant-Pl.w)*Math.min(1,dt*(Pl.air?3:11))}
   Pl.yaw+=Pl.w*dt;
   let fx=-Math.sin(Pl.yaw),fz=-Math.cos(Pl.yaw);
   /* --- longitudinal forces --- */
@@ -2330,7 +2371,7 @@ function updatePlayer(dt){
   if(Pl.deck&&Pl.deck.name&&Pl.deck.name!==Pl.lastDeckName){Pl.lastDeckName=Pl.deck.name;const k=Object.keys(BRIDGES).find(k=>Pl.deck.name.indexOf(k)>=0);landPop(Pl.deck.name,k?BRIDGES[k].s:'Bridge')}
   if(!Pl.deck)Pl.lastDeckName=null;
   if(Math.hypot(Pl.x-tuftC[0],Pl.z-tuftC[1])>8)placeTufts(Pl.x,Pl.z);
-  if(Math.hypot(Pl.x-treeC[0],Pl.z-treeC[1])>60)placeTrees(Pl.x,Pl.z);
+  if(Math.hypot(Pl.x-treeC[0],Pl.z-treeC[1])>28)placeTrees(Pl.x,Pl.z);
   St.t+=dt}
 /* body: forward strides with side push, backward C-cuts looking over the shoulder,
    heel brake with the braking foot ahead, and a lean into curves that grows with speed */
@@ -2384,6 +2425,7 @@ function updateCamera(dt,orbit){
        touch mode swings back behind the direction of travel when you stop looking around */
     Pl.lookT+=dt;
     if(locked){const tgt=(Pl.v<-.8?Pl.yaw+Math.PI:Pl.yaw)*.6+(Pl.v<-.8?Pl.yaw+Math.PI:(Pl.mYaw??Pl.yaw))*.4;let d=tgt-Pl.camYaw;d=Math.atan2(Math.sin(d),Math.cos(d));Pl.camYaw+=d*Math.min(1,dt*5)}
+    if(RIDE==='walk'&&!drag&&!locked&&Pl.lookT>.4){Pl.camYaw=Pl.v<-.4?Pl.yaw+Math.PI:Pl.yaw}
     else if(Pl.lookT>1.6&&!drag){const tgt=Pl.v<-.8?Pl.yaw+Math.PI:Pl.yaw;let d=tgt-Pl.camYaw;d=Math.atan2(Math.sin(d),Math.cos(d));Pl.camYaw+=d*Math.min(1,dt*(Math.abs(Pl.v)>.5?3.6:1));Pl.camPitch+=(.18-Pl.camPitch)*Math.min(1,dt*1.5)}
     const fx=-Math.sin(Pl.camYaw),fz=-Math.cos(Pl.camYaw),rx=-fz,rz=fx,pit=Pl.camPitch,vy=Pl.visY===null?Pl.y:Pl.visY;
     const inCar=CAR.on,tp=new THREE.Vector3(Pl.x+rx*(inCar?0:.45),vy+(inCar?2.05:1.55),Pl.z+rz*(inCar?0:.45));if(camPiv.lengthSq()===0||camPiv.distanceTo(tp)>8)camPiv.copy(tp);else camPiv.lerp(tp,1-Math.exp(-dt*18));

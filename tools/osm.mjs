@@ -4,7 +4,7 @@ import fs from 'node:fs';import zlib from 'node:zlib';
 const BB={s: 60.1610, w: 24.9370, n: 60.1985, e: 25.0450};
 const BBS=`${BB.s},${BB.w},${BB.n},${BB.e}`;
 const QUERIES={
-  ways:`[out:json][timeout:180];(way["highway"](${BBS});way["railway"~"^(rail|subway|tram|light_rail)$"](${BBS});way["man_made"~"^(bridge|pier)$"](${BBS}););out geom qt;`,
+  ways:`[out:json][timeout:180];(way["highway"](${BBS});way["railway"~"^(rail|subway|tram|light_rail)$"](${BBS});way["man_made"~"^(bridge|pier)$"](${BBS});node["railway"="tram_stop"](${BBS});node["public_transport"~"^(platform|stop_position)$"]["tram"="yes"](${BBS}););out geom qt;`,
   buildings:`[out:json][timeout:180];(way["building"](${BBS});relation["building"]["type"="multipolygon"](${BBS});way["building:part"]["height"](${BBS});way["building:part"]["building:levels"](${BBS}););out geom qt;`,
   land:`[out:json][timeout:180];(way["natural"~"^(coastline|water|wood|scrub|grassland|heath|bare_rock|beach|sand|wetland)$"](${BBS});relation["natural"="water"](${BBS});way["water"](${BBS});way["landuse"](${BBS});way["leisure"~"^(park|pitch|playground|garden|dog_park|track|common|recreation_ground|nature_reserve)$"](${BBS});way["amenity"~"^(parking|school)$"](${BBS});way["place"="square"](${BBS});way["area:highway"](${BBS});node["natural"="tree"](${BBS}););out geom qt;`
 };

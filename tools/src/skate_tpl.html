@@ -1445,7 +1445,7 @@ function levelDecks(){
       const dl=best-d.hs[e];for(let k=0;k<n;k++){const s=Math.abs(S[k]-S[e]);if(s<25)d.hs[k]+=dl*(1-s/25)}}}
   /* long bridges run to an even grade: the city model's deck seams and the lane merges left bumps every few metres; average them out over ±7 m (the ends stay put) */
   for(const d of DECKS){if(d.pts.length<4)continue;const n=d.pts.length,S=[0];for(let k=1;k<n;k++)S.push(S[k-1]+Math.hypot(d.pts[k][0]-d.pts[k-1][0],d.pts[k][1]-d.pts[k-1][1]));if(S[n-1]<40)continue;
-    for(let r=0;r<2;r++){const o=d.hs.slice();for(let k=0;k<n;k++){if(S[k]<3||S[n-1]-S[k]<3)continue;let a=0,c=0;for(let q=0;q<n;q++){const ds=Math.abs(S[q]-S[k]);if(ds>7)continue;const w=1-ds/7;a+=o[q]*w;c+=w}d.hs[k]=a/c}}}
+    const H0=d.hs.slice();for(let r=0;r<2;r++){const o=d.hs.slice();for(let k=0;k<n;k++){if(S[k]<3||S[n-1]-S[k]<3)continue;let a=0,c=0;for(let q=0;q<n;q++){const ds=Math.abs(S[q]-S[k]);if(ds>7)continue;const w=1-ds/7;a+=o[q]*w;c+=w}d.hs[k]=a/c}}for(let k=0;k<n;k++)d.hs[k]=Math.max(d.hs[k],H0[k]-.03)}   /* dips are filled, but the deck never sinks below the bridge model's surface */
   for(let r=0;r<3;r++)for(const d of DECKS){if(d.rail)continue;const n=d.pts.length;for(let k=0;k<n;k++){const p=d.pts[k],q=d.pts[Math.min(n-1,k+1)],o=d.pts[Math.max(0,k-1)];let tx=q[0]-o[0],tz=q[1]-o[1];const tl=Math.hypot(tx,tz)||1;tx/=tl;tz/=tl;
      let m=d.hs[k];for(const f of [0,-.45,.45]){const L=decksAt(p[0]-tz*d.w*f,p[1]+tx*d.w*f);if(L)for(const c of L)if(c.d!==d&&Math.abs(c.h-d.hs[k])<.5)m=Math.max(m,c.h)}d.hs[k]=m}}   /* also at the lane's edges, where neighbouring lanes overlap */
 }

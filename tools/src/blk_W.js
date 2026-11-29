@@ -18,14 +18,18 @@ let sky=null;
 const FOGC=uniform(new THREE.Color(1,1.1,1.3)),FOGD=uniform(.0003);   /* fog for the water, which draws its own colour */
 if(THREE.Sky){sky=new THREE.Sky();sky.scale.setScalar(15000);sky.material.depthTest=false;sky.material.depthWrite=false;sky.renderOrder=-10;sky.frustumCulled=false;scene.add(sky)}   /* drawn first, no depth test: nothing can flicker against it */
 else{const g=new THREE.SphereGeometry(9000,32,16),p=g.attributes.position,cols=[];const zen=lin('#4f86c6'),hor=new THREE.Color(1,1.1,1.25);for(let i=0;i<p.count;i++){const y=Math.max(0,p.getY(i)/9000);const c=hor.clone().lerp(zen,Math.pow(y,.6));cols.push(c.r,c.g,c.b)}g.setAttribute('color',new THREE.Float32BufferAttribute(cols,3));sky=new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.BackSide,fog:false,depthWrite:false}));scene.add(sky)}
+const CLOUDH=1500,CSH=uniform(0),COCC=uniform(0);
 const CU={uTime:uniform(0),uCover:uniform(.3),uDark:uniform(0),uSun:uniform(new THREE.Vector3(0,1,0)),uSunCol:uniform(new THREE.Color(1,.9,.8)),uCol:uniform(new THREE.Color(1,1,1)),uShd:uniform(new THREE.Color(.7,.75,.8)),uHaze:uniform(new THREE.Color(.8,.85,.9)),uHazeA:uniform(0)};
 const cloudMat=new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,side:THREE.BackSide,fog:false,toneMapped:false});cloudMat.uniforms=CU;
 {const{fract,floor,dot,normalize,max,pow,clamp,abs,select,Loop}=TSL;
  const hs=Fn(([q])=>{const p=fract(q.mul(vec2(.1031,.1030))).toVar();p.addAssign(dot(p,p.yx.add(33.33)));return fract(p.x.add(p.y).mul(p.x))});
  const ns=Fn(([p])=>{const i=floor(p),f=fract(p),u=f.mul(f).mul(f.mul(-2).add(3));return mix(mix(hs(i),hs(i.add(vec2(1,0))),u.x),mix(hs(i.add(vec2(0,1))),hs(i.add(vec2(1,1))),u.x),u.y)});
  const fbm=Fn(([q])=>{const p=vec2(q).toVar(),s=float(0).toVar(),a=float(.5).toVar();Loop(5,()=>{s.addAssign(a.mul(ns(p)));p.assign(p.mul(2.07).add(vec2(5.3,1.7)));a.mulAssign(.5)});return s});
+ /* cloud shadow on the ground: follow the ray from each point toward the sun up to the cloud deck */
+ window.cloudShade=Fn(()=>{const w=positionWorld,sv=CU.uSun,hy=max(sv.y,.08),pt=w.xz.add(sv.xz.div(hy).mul(float(CLOUDH).sub(w.y))),q=pt.div(CLOUDH).mul(1.25).add(vec2(CU.uTime.mul(.006),CU.uTime.mul(.0025)));
+   const c=smoothstep(float(.72).sub(CU.uCover.mul(.62)),float(.95).sub(CU.uCover.mul(.45)),fbm(q));return float(1).sub(CSH.mul(c)).div(float(1).sub(COCC))})();
  cloudMat.colorNode=Fn(()=>{const d=normalize(positionLocal),hz=float(1).sub(smoothstep(0,.16,abs(d.y)));
-   const q=d.xz.div(max(d.y,0).add(.08)).mul(1.25).add(vec2(CU.uTime.mul(.006),CU.uTime.mul(.0025)));
+   const q=TSL.cameraPosition.xz.add(d.xz.div(max(d.y,0).add(.08)).mul(CLOUDH)).div(CLOUDH).mul(1.25).add(vec2(CU.uTime.mul(.006),CU.uTime.mul(.0025)));   /* world-anchored, so the shadows below match */
    const n=fbm(q),c=smoothstep(float(.72).sub(CU.uCover.mul(.62)),float(.95).sub(CU.uCover.mul(.45)),n);
    const n2=fbm(q.add(normalize(CU.uSun.xz.add(1e-4)).mul(.06))),lit=clamp(float(.55).add(n.sub(n2).mul(3)),0,1);
    const col=mix(CU.uShd,CU.uCol,lit).add(CU.uSunCol.mul(pow(max(dot(d,CU.uSun),0),10)).mul(.6).mul(float(1).sub(CU.uDark)));
@@ -48,9 +52,15 @@ scene.environmentIntensity=2.2;   /* the old engine scaled sky light by pi inter
 function updateEnv(){try{paintEnvSky();const es=new THREE.Scene();es.add(envSky);const rt=pmrem.fromScene(es,0,.1,1000);scene.environment=rt.texture;envRT=rt}   /* old sky-light targets are kept: a material that hasn't been drawn for a while may still point at one, and a freed one renders black */   /* free the old sky light only after the materials have moved over */catch(e){report('sky lighting: '+e.message)}}
 
 const STORMU=uniform(0);let CLOUDT=0;
+const fr=x=>x-Math.floor(x),chs=(x,y)=>{let a=fr(x*.1031),b=fr(y*.103);const d=a*(b+33.33)+b*(a+33.33);a+=d;b+=d;return fr((a+b)*a)},
+  cns=(x,y)=>{const ix=Math.floor(x),iy=Math.floor(y),fx=x-ix,fy=y-iy,ux=fx*fx*(3-2*fx),uy=fy*fy*(3-2*fy);return lerp(lerp(chs(ix,iy),chs(ix+1,iy),ux),lerp(chs(ix,iy+1),chs(ix+1,iy+1),ux),uy)},
+  cfbm=(x,y)=>{let s=0,a=.5;for(let i=0;i<5;i++){s+=a*cns(x,y);x=x*2.07+5.3;y=y*2.07+1.7;a*=.5}return s};
+/* how much cloud lies between a point and the sun (same field as the sky) */
+function cloudAt(x,y,z){const hy=Math.max(SUNV.y,.08),px=x+SUNV.x/hy*(CLOUDH-y),pz=z+SUNV.z/hy*(CLOUDH-y),t=CLOUDT,q1=px/CLOUDH*1.25+t*.006,q2=pz/CLOUDH*1.25+t*.0025,cv=cur.cover;
+  const n=cfbm(q1,q2),a=.72-cv*.62,b=.95-cv*.45,k=clamp((n-a)/(b-a),0,1);return k*k*(3-2*k)}
 const WX={
   sunny:{wind:1,size:1.6,foam:0,el:46,az:210,turb:3.5,ray:1.1,mie:.004,mieG:.8,cover:.22,dark:0,fogD:.00026,sunI:3.6,hemiI:.32,expo:.56,rain:0,wet:0,wave:1.6,fog:[1.1,1.25,1.5],sunC:[1,.95,.88],col:[.97,.97,.98],shd:[.72,.76,.83],haze:[.8,.86,.94],hazeA:0,water:[.12,.22,.22],envZ:[.22,.42,.8],envH:[.7,.8,.95],envG:[.22,.25,.17]},
-  partly:{wind:1.4,size:1.5,foam:0,el:46,az:210,turb:3,ray:1.2,mie:.004,mieG:.8,cover:.55,dark:.05,fogD:.00026,sunI:3.5,hemiI:.32,expo:.56,rain:0,wet:0,wave:1.8,fog:[1.08,1.22,1.48],sunC:[1,.95,.87],col:[1,1,1],shd:[.62,.67,.76],haze:[.8,.86,.94],hazeA:0,water:[.12,.22,.22],envZ:[.22,.42,.8],envH:[.72,.82,.96],envG:[.24,.27,.18]},
+  partly:{wind:2.4,size:1.5,foam:0,el:46,az:210,turb:3,ray:1.2,mie:.004,mieG:.8,cover:.55,dark:.05,fogD:.00026,sunI:3.5,hemiI:.32,expo:.56,rain:0,wet:0,wave:1.8,fog:[1.08,1.22,1.48],sunC:[1,.95,.87],col:[1,1,1],shd:[.62,.67,.76],haze:[.8,.86,.94],hazeA:0,water:[.12,.22,.22],envZ:[.22,.42,.8],envH:[.72,.82,.96],envG:[.24,.27,.18]},
   golden:{wind:.8,size:1.6,foam:0,el:7,az:262,turb:7,ray:2.6,mie:.006,mieG:.86,cover:.32,dark:0,fogD:.00042,sunI:2.6,hemiI:.3,expo:.75,rain:0,wet:0,wave:1.4,fog:[1.25,1.0,.82],sunC:[1,.68,.38],col:[1,.84,.66],shd:[.56,.46,.52],haze:[.96,.8,.66],hazeA:0,water:[.15,.2,.19],envZ:[.22,.28,.55],envH:[.95,.62,.4],envG:[.22,.17,.12]},
   cloudy:{wind:1.6,size:1.4,foam:0,el:38,az:200,turb:16,ray:.4,mie:.02,mieG:.7,cover:.9,dark:.35,fogD:.0009,sunI:.65,hemiI:.9,expo:.9,rain:0,wet:.15,wave:2.2,fog:[.62,.66,.72],sunC:[.9,.93,.96],col:[.83,.85,.88],shd:[.55,.58,.62],haze:[.72,.75,.79],hazeA:.9,water:[.13,.18,.18],envZ:[.5,.53,.57],envH:[.6,.63,.67],envG:[.2,.22,.18]},
   rain:{wind:2.5,size:1.1,foam:.15,el:35,az:200,turb:20,ray:.3,mie:.03,mieG:.7,cover:1,dark:1,fogD:.0017,sunI:.28,hemiI:.85,expo:1,rain:1,wet:1,wave:3.6,fog:[.32,.35,.39],sunC:[.8,.85,.9],col:[.6,.62,.66],shd:[.36,.38,.42],haze:[.52,.55,.59],hazeA:1,water:[.1,.15,.15],envZ:[.27,.29,.32],envH:[.34,.36,.39],envG:[.13,.14,.12]},
@@ -69,7 +79,7 @@ function applyWeather(){
   if(THREE.Sky){sky.turbidity.value=cur.turb;sky.rayleigh.value=cur.ray;sky.mieCoefficient.value=cur.mie;sky.mieDirectionalG.value=cur.mieG;sky.sunPosition.value.copy(SUNV)}
   const cu=cloudMat.uniforms;cu.uCover.value=cur.cover;cu.uDark.value=cur.dark;cu.uSun.value.copy(SUNV);cu.uSunCol.value.setRGB(...cur.sunC);cu.uCol.value.setRGB(...cur.col);cu.uShd.value.setRGB(...cur.shd);cu.uHaze.value.setRGB(...cur.haze);cu.uHazeA.value=cur.hazeA;
   scene.fog.color.setRGB(...cur.fog);scene.fog.density=cur.fogD;FOGC.value.setRGB(...cur.fog);FOGD.value=cur.fogD;
-  {const dk=dayK();sun.intensity=cur.sunI*2.4*smooth(clamp((cur.el+1)/9,0,1))*(1-SUNOCC*.78);hemi.intensity=cur.hemiI*(.15+.85*dk)*(1+SUNOCC*.35)}if(window.MESHMATS&&window.MESHMATS.length){const MESHMATS=window.MESHMATS;const k=1+.15*Math.min(1,cur.sunI/3);for(const m of MESHMATS)m.color.setRGB(k*lerp(1,cur.sunC[0],.15),k*lerp(1,cur.sunC[1],.15),k*lerp(1,cur.sunC[2],.15))}   /* photo mesh follows the weather a little */sun.color.setRGB(...cur.sunC).convertSRGBToLinear();hemi.intensity=Math.max(.35,scene.environment?cur.hemiI:cur.hemiI+.9)*Math.PI*3.5;   /* a floor, so shade is never pitch black */
+  {const dk=dayK();sun.intensity=cur.sunI*2.4*smooth(clamp((cur.el+1)/9,0,1))*(1-SUNOCC*.62);hemi.intensity=cur.hemiI*(.15+.85*dk)*(1+SUNOCC*.25)}if(window.MESHMATS&&window.MESHMATS.length){const MESHMATS=window.MESHMATS;const k=1+.15*Math.min(1,cur.sunI/3);for(const m of MESHMATS)m.color.setRGB(k*lerp(1,cur.sunC[0],.15),k*lerp(1,cur.sunC[1],.15),k*lerp(1,cur.sunC[2],.15))}   /* photo mesh follows the weather a little */sun.color.setRGB(...cur.sunC).convertSRGBToLinear();hemi.intensity=Math.max(.35,scene.environment?cur.hemiI:cur.hemiI+.9)*Math.PI*3.5;   /* a floor, so shade is never pitch black */
   renderer.toneMappingExposure=cur.expo*(1+(1-dayK())*1.4);
   for(const[m,d,w]of WETMATS){m.roughness=lerp(d,w,cur.wet);m.envMapIntensity=1+cur.wet*.8}
   if(water){water.sunDirection.value.copy(SUNV);water.sunColor.value.setRGB(...cur.sunC);water.waterColor.value.setRGB(...cur.water);water.distortionScale.value=cur.wave;water.size.value=cur.size}STORMU.value=cur.foam;
@@ -80,7 +90,7 @@ function setWeather(w){if(!WX[w])return;weather=w;envDirty=true;envT=0;try{local
 function stepWeather(dt){const t=WX[weather],k=Math.min(1,dt*.7);let diff=0;
   if(CLOCKRUN)CLOCK=(CLOCK+dt/3600)%24;const[se,sa]=sunAt(CLOCK);t.el=se;t.az=sa;
   /* clouds crossing the sun on a partly cloudy day: the light drops and returns as each one passes */
-  if(weather==='partly'){SUNOCCT+=dt*cur.wind;const n=Math.sin(SUNOCCT*.11)+Math.sin(SUNOCCT*.047+1.3)*.8+Math.sin(SUNOCCT*.19+4)*.5,tgt=smooth(clamp((n-.55)/.6,0,1));SUNOCC+=(tgt-SUNOCC)*Math.min(1,dt*1.2)}else SUNOCC+=(0-SUNOCC)*Math.min(1,dt);
+  {const sv=clamp(cur.sunI/3,0,1)*smooth(clamp((cur.el+1)/9,0,1)),k=.5*sv*(1-clamp(cur.dark,0,1));CSH.value=k;const c=typeof Pl!=='undefined'?cloudAt(Pl.x,(Pl.y||0)+1,Pl.z):0;SUNOCC+=(c*sv-SUNOCC)*Math.min(1,dt*3);COCC.value=Math.min(.9,k*c)}
   for(const key in t){const a=cur[key],b=t[key];if(Array.isArray(b)){for(let i=0;i<b.length;i++){diff+=Math.abs(a[i]-b[i]);a[i]=lerp(a[i],b[i],k)}}else{diff+=Math.abs(a-b)/(Math.abs(b)+.01);cur[key]=lerp(a,b,k)}}
   applyWeather();envT+=dt;if(envDirty&&(diff<.05||envT>1.2&&BACKEND!=='WebGPU')){updateEnv();envT=0;if(diff<.05)envDirty=false}}   /* on WebGPU a new sky-light texture recompiles every material: rebuild it once the weather has settled */
 

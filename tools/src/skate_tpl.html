@@ -97,7 +97,7 @@ button.pri{background:var(--yel);border-color:var(--yel);color:var(--ink);font-s
   <div id="where"></div>
   <button id="helmBtn" style="display:none;position:absolute;right:max(18px,env(safe-area-inset-right));bottom:calc(max(18px,env(safe-area-inset-bottom)) + 230px);pointer-events:auto;padding:12px 18px;border-radius:24px;border:0;background:#1c2d55;color:#fff;font:800 17px 'Inter Tight';z-index:4">⎈ Bridge</button>
   <button id="kickBtn" style="display:none;position:absolute;left:50%;transform:translateX(-50%);bottom:calc(max(18px,env(safe-area-inset-bottom)) + 138px);pointer-events:auto;padding:14px 22px;border-radius:28px;border:0;background:#fff;color:#1c2d55;font:800 18px 'Inter Tight';box-shadow:0 4px 14px rgba(0,0,0,.3);z-index:4">🛴</button>
-  <div id="seatBar" style="display:none;flex-wrap:wrap;justify-content:center;align-items:center;width:min(94vw,760px);position:absolute;left:50%;transform:translateX(-50%);bottom:calc(max(18px,env(safe-area-inset-bottom)) + 140px);gap:10px;pointer-events:auto"><button id="seatPrev" style="padding:12px 18px;border-radius:24px;border:0;background:#fff;color:#111;font:700 16px 'Inter Tight',sans-serif">◀ Front</button><button id="standF" style="padding:12px 14px;border-radius:24px;border:0;background:#fff;color:#111;font:700 15px 'Inter Tight',sans-serif">Stand front</button><input id="seatSl" type="range" min="0" max="40" step="1" style="width:min(46vw,340px);accent-color:#2f9a4a" title="front ↔ back"><button id="standB" style="padding:12px 14px;border-radius:24px;border:0;background:#fff;color:#111;font:700 15px 'Inter Tight',sans-serif">Stand back</button><button id="seatNext" style="padding:12px 18px;border-radius:24px;border:0;background:#fff;color:#111;font:700 16px 'Inter Tight',sans-serif">Back ▶</button></div>
+  <div id="seatBar" style="display:none;flex-wrap:nowrap;justify-content:center;align-items:center;width:min(62vw,720px);position:absolute;left:50%;transform:translateX(-50%);bottom:max(14px,env(safe-area-inset-bottom));gap:8px;pointer-events:auto"><button id="seatPrev" style="order:2;padding:12px 18px;border-radius:24px;border:0;background:#fff;color:#111;font:700 16px 'Inter Tight',sans-serif">◀ Front</button><button id="standF" style="order:1;padding:12px 14px;border-radius:24px;border:0;background:#fff;color:#111;font:700 15px 'Inter Tight',sans-serif">Stand front</button><input id="seatSl" type="range" min="0" max="40" step="1" style="order:3;flex:1;min-width:80px;width:min(46vw,340px);accent-color:#2f9a4a" title="front ↔ back"><button id="standB" style="order:5;padding:12px 14px;border-radius:24px;border:0;background:#fff;color:#111;font:700 15px 'Inter Tight',sans-serif">Stand back</button><button id="seatNext" style="order:4;padding:12px 18px;border-radius:24px;border:0;background:#fff;color:#111;font:700 16px 'Inter Tight',sans-serif">Back ▶</button></div>
   <button id="carBtn" style="display:none;position:absolute;left:50%;transform:translateX(-50%);bottom:calc(max(18px,env(safe-area-inset-bottom)) + 202px);pointer-events:auto;padding:14px 22px;border-radius:28px;border:0;background:#fff;color:#111;font:700 18px 'Inter Tight',sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25)"></button>
   <button id="fpBtn" style="display:none;position:absolute;right:max(16px,env(safe-area-inset-right));top:calc(max(16px,env(safe-area-inset-top)) + 150px);pointer-events:auto;padding:10px 16px;border-radius:22px;border:0;background:#fff;color:#111;font:700 15px 'Inter Tight',sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25)"></button>
   <button id="tankBtn" style="display:none;position:absolute;right:max(16px,env(safe-area-inset-right));top:calc(max(16px,env(safe-area-inset-top)) + 200px);pointer-events:auto;padding:10px 16px;border-radius:22px;border:0;background:#fff;color:#111;font:700 15px 'Inter Tight',sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25)"></button>
@@ -186,7 +186,7 @@ const status=(t,p)=>{$('status').textContent=t;if(p!=null)$('bar').firstChild.st
 /* =====================================================================
    GEOGRAPHY — local metres, origin Kalasatama (60.1850 N, 24.9760 E), x east, z south
    ===================================================================== */
-const BB={s:60.1610,w:24.9370,n:60.1985,e:25.0450};   /* Kumpula and Toukola left out for now */
+const BB={s:60.1610,w:24.9300,n:60.2125,e:25.0450};   /* now reaching Arabianranta, Kumpula, Hermanni, Mäkelänrinne and Itä-Pasila */
 const LAT0=60.1850,LON0=24.9760,KX=111320*Math.cos(LAT0*Math.PI/180),KZ=110540;
 const PJ=(lat,lon)=>[(lon-LON0)*KX,-(lat-LAT0)*KZ];
 const [X0,Z0]=PJ(BB.n,BB.w),[X1,Z1]=PJ(BB.s,BB.e);
@@ -222,7 +222,7 @@ const UL=BUILDQ==='ultra',FA=BUILDQ==='fast';
 const ENDPOINTS=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://overpass.private.coffee/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter'];
 const BBS=`${BB.s},${BB.w},${BB.n},${BB.e}`;
 const QUERIES={
-  ways:`[out:json][timeout:180];(way["highway"](${BBS});way["railway"~"^(rail|subway|tram|light_rail)$"](${BBS});way["man_made"~"^(bridge|pier)$"](${BBS});node["railway"="tram_stop"](${BBS});node["public_transport"~"^(platform|stop_position)$"]["tram"="yes"](${BBS}););out geom qt;`,
+  ways:`[out:json][timeout:180];(way["highway"](${BBS});way["railway"~"^(rail|subway|tram|light_rail)$"](${BBS});way["man_made"~"^(bridge|pier)$"](${BBS});node["railway"="tram_stop"](${BBS});node["highway"~"^(crossing|traffic_signals)$"](${BBS});node["highway"~"^(crossing|traffic_signals)$"](${BBS});node["public_transport"~"^(platform|stop_position)$"]["tram"="yes"](${BBS}););out geom qt;`,
   buildings:`[out:json][timeout:180];(way["building"](${BBS});relation["building"]["type"="multipolygon"](${BBS});way["building:part"]["height"](${BBS});way["building:part"]["building:levels"](${BBS}););out geom qt;`,
   land:`[out:json][timeout:180];(way["natural"~"^(coastline|water|wood|scrub|grassland|heath|bare_rock|beach|sand|wetland)$"](${BBS});relation["natural"="water"](${BBS});way["water"](${BBS});way["landuse"](${BBS});way["leisure"~"^(park|pitch|playground|garden|dog_park|track|common|recreation_ground|nature_reserve)$"](${BBS});way["amenity"~"^(parking|school)$"](${BBS});way["place"="square"](${BBS});way["area:highway"](${BBS});node["natural"="tree"](${BBS}););out geom qt;`
 };
@@ -311,7 +311,7 @@ function rasterTiles(geo,g){const toR=(x,z)=>[(x-X0)/RS,(z-Z0)/RS];let n=0;g.beg
 const MESHMATS=window.MESHMATS=[],LOD2M=[];let PLANTG=[];function MESHMAT(tx){const m=new THREE.MeshBasicMaterial({map:tx,side:THREE.DoubleSide});MESHMATS.push(m);return m}
 function buildTiles(geo,opt={}){const TL=new THREE.TextureLoader();let tris=0;
   const FD=tex(facadeDetail(),1,1,false);
-  const ao=m=>mulColor(m,mix(.6,1,smoothstep(0,4,positionWorld.y.sub(attribute('aB','float')))).mul(mix(.86,1.1,texture(FD,vec2(positionWorld.x.add(positionWorld.z),positionWorld.y).mul(.45)).r)));
+  const ao=m=>mulColor(mulColor(m,window.cloudShade),mix(.6,1,smoothstep(0,4,positionWorld.y.sub(attribute('aB','float')))).mul(mix(.86,1.1,texture(FD,vec2(positionWorld.x.add(positionWorld.z),positionWorld.y).mul(.45)).r)));
   for(const{F,I:I0,UF,p,dir}of geo){let I=I0;
     if(opt.hideMeshZones&&MESHZ.length){const keep=[];for(let t=0;t<I0.length;t+=3){const cx=(F[I0[t]*3]+F[I0[t+1]*3]+F[I0[t+2]*3])/3,cz=(F[I0[t]*3+2]+F[I0[t+1]*3+2]+F[I0[t+2]*3+2])/3;if(!inMeshZone(cx,cz))keep.push(I0[t],I0[t+1],I0[t+2])}if(!keep.length)continue;I=I0 instanceof Uint32Array?new Uint32Array(keep):new Uint16Array(keep)}
     if(opt.unlit){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(F,3));g.setIndex(new THREE.BufferAttribute(I,1));if(!UF)continue;g.setAttribute('uv',new THREE.BufferAttribute(UF,2));
@@ -1728,7 +1728,7 @@ function buildWorld(D){
   for(let i=0;i<GT*GT/30;i++){gg.fillStyle=Math.random()<.5?'rgba(255,255,255,.05)':'rgba(0,0,0,.05)';gg.fillRect(Math.random()*GT,Math.random()*GT,2,2)}
   const groundTex=new THREE.CanvasTexture(gc);groundTex.colorSpace=THREE.SRGBColorSpace;groundTex.anisotropy=maxAniso;
   const detail=tex(grassDetail(),1,1,false);
-  const groundMat=wet(new THREE.MeshStandardMaterial({map:groundTex,roughness:.95}),.6);
+  const groundMat=wet(new THREE.MeshStandardMaterial({map:groundTex,roughness:.95}),.6);mulColor(groundMat,window.cloudShade);
   mulColor(groundMat,mix(.78,1.2,texture(detail,TSL.uv().mul((X1-X0)/4)).r).mul(mix(.88,1.1,texture(detail,TSL.uv().mul((X1-X0)/31).add(.37)).r)));
   {let geo;
    if(TER){/* ground on the elevation grid, same triangles as T() */const c=TER.cs*TK,ni=Math.floor((TER.nx-1)/TK)+1,nj=Math.floor((TER.nz-1)/TK)+1,pos=new Float32Array(ni*nj*3),uv=new Float32Array(ni*nj*2);
@@ -1874,6 +1874,7 @@ function buildWorld(D){
   for(const e of ways){const t=tags(e);if(t.highway&&t.area==='yes'&&!isTunnel(t))addArea(wayPts(e),.12)}
   for(const e of D.land.elements){const t=tags(e);if(e.type==='way'&&(t.place==='square'||t['area:highway']==='footway'||t['area:highway']==='pedestrian'))addArea(wayPts(e),.11)}
   const RMAT={};for(const k in COLOR){RMAT[k]=wet(M({color:lin(COLOR[k]),map:tex(asphaltTile(k),1,1),roughness:k==='stone'?.7:.85,polygonOffset:true,polygonOffsetFactor:k==='road'?-2:-4,polygonOffsetUnits:k==='road'?-2:-4,side:THREE.DoubleSide}),k==='gravel'?.6:.12);depthPush(RMAT[k],.002,LAYER[k]*.012);diyHoleStd(RMAT[k]);photoGroundHole(RMAT[k])}
+  for(const k in RMAT)mulColor(RMAT[k],window.cloudShade);   /* cloud shadows sweep over the streets too */
   for(const k in ribbons){const R=ribbons[k];if(!R.pos.length)continue;const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(R.pos,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(R.uv,2));geo.computeVertexNormals();const m=new THREE.Mesh(geo,RMAT[k]);m.receiveShadow=true;scene.add(m)}
   if(areaGeo.pos.length&&!TER){const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(areaGeo.pos,3));const uv=[];for(let i=0;i<areaGeo.pos.length;i+=3)uv.push(areaGeo.pos[i]/4,areaGeo.pos[i+2]/4);geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geo.computeVertexNormals();const m=new THREE.Mesh(geo,RMAT.stone);m.receiveShadow=true;scene.add(m)}
   /* tracks: rails on ballast or in the street */
@@ -1964,7 +1965,7 @@ function buildWorld(D){
   const FT={res:facadeTile('res'),glass:facadeTile('glass'),ind:facadeTile('ind'),brick:facadeTile('brick')};
   for(const k of ['res','glass','ind','brick']){const A=geo[k];if(!A.p.length)continue;const gm=new THREE.BufferGeometry();gm.setAttribute('position',new THREE.Float32BufferAttribute(A.p,3));gm.setAttribute('uv',new THREE.Float32BufferAttribute(A.u,2));gm.setAttribute('color',new THREE.Float32BufferAttribute(A.c,3));gm.computeVertexNormals();
     const fm=wet(M({map:tex(FT[k]),vertexColors:true,roughness:k==='glass'?.25:.85,metalness:k==='glass'?.35:0,side:THREE.DoubleSide}),k==='glass'?.1:.6);
-    mulColor(fm,mix(.5,1,smoothstep(0,4,positionWorld.y.sub(attribute('aB','float')))));
+    mulColor(fm,window.cloudShade);mulColor(fm,mix(.5,1,smoothstep(0,4,positionWorld.y.sub(attribute('aB','float')))));
     const m=new THREE.Mesh(gm,fm);m.castShadow=m.receiveShadow=true;scene.add(m)}
   if(geo.roof.p.length){const gm=new THREE.BufferGeometry();gm.setAttribute('position',new THREE.Float32BufferAttribute(geo.roof.p,3));gm.setAttribute('color',new THREE.Float32BufferAttribute(geo.roof.c,3));gm.computeVertexNormals();const m=new THREE.Mesh(gm,wet(M({vertexColors:true,roughness:.8,side:THREE.DoubleSide}),.3));m.castShadow=m.receiveShadow=true;scene.add(m)}
 
@@ -2560,7 +2561,7 @@ function frame(now){
   }catch(e){report(e.message)}
 }
 if(/test/.test(location.hash))window.__MAPBG=()=>mapBg;
-if(/test/.test(location.hash))window.__T={get sk(){return sk},get RIDE(){return RIDE},errs:()=>errs,TANK,tankLight,CARS,CAR,carEnter,carExit,carSwitchUpdate,tramSit,tramPick,tramSeatStep,PARKED,rideSwitch,setRide,TRAMS,TRAM,tramBoard,setWolt,ferryHelm,blocked,stepMove,wallAt,ferryGo,ferryUpdate,ferryLocal,FERRY,scene,renderer,hemi,sun,bridgeTop,T,blocked,decksAt,wallAt,isWater,Pl,camera,inp,G,surf,DECKS,SPOTS,spawn,toWorld,pxU,pxV,PJ,decksAt,updatePlayer,animateSkater,get state(){return state}};
+if(/test/.test(location.hash))window.__T={setWeather:w=>setWeather(w),get CLOCK(){return CLOCK},set CLOCK(v){CLOCK=v},get sk(){return sk},get RIDE(){return RIDE},errs:()=>errs,TANK,tankLight,CARS,CAR,carEnter,carExit,carSwitchUpdate,tramSit,tramPick,tramSeatStep,PARKED,rideSwitch,setRide,TRAMS,TRAM,tramBoard,setWolt,ferryHelm,blocked,stepMove,wallAt,ferryGo,ferryUpdate,ferryLocal,FERRY,scene,renderer,hemi,sun,bridgeTop,T,blocked,decksAt,wallAt,isWater,Pl,camera,inp,G,surf,DECKS,SPOTS,spawn,toWorld,pxU,pxV,PJ,decksAt,updatePlayer,animateSkater,get state(){return state}};
 setWeather(weather);applyQuality();applyWeather();updateEnv();
 resize();requestAnimationFrame(frame);
 let cityOK=false,cityMsg='';

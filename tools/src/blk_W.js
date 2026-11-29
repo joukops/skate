@@ -4,6 +4,12 @@
 const renderer=new THREE.WebGPURenderer({canvas:$('c'),antialias:true,logarithmicDepthBuffer:true,powerPreference:'high-performance',forceWebGL:/[#&?]gl=webgl/.test(location.href)});
 await renderer.init();
 const BACKEND=renderer.backend.isWebGPUBackend?'WebGPU':'WebGL 2';
+/* WebGPU: one invalid draw (or a lost GPU device) empties the whole frame to the clear colour. Show what the GPU says, and
+   if the device is lost, reload once on WebGL 2 instead of leaving an empty light-blue screen */
+if(BACKEND==='WebGPU'){const dev=renderer.backend.device;let ng=0;
+  try{dev.addEventListener('uncapturederror',e=>{if(++ng<=4)report('GPU: '+(e.error&&e.error.message||e.error).toString().split('\n')[0])})}catch(e){}
+  try{dev.lost.then(i=>{report('GPU device lost: '+(i.message||i.reason));let tried=false;try{tried=sessionStorage.getItem('skh-glfb')==='1';sessionStorage.setItem('skh-glfb','1')}catch(e){}
+    if(!tried&&i.reason!=='destroyed')setTimeout(()=>{location.hash=(location.hash?location.hash+'&':'#')+'gl=webgl';location.reload()},1500)})}catch(e){}}
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.55;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.setClearColor(0xcfdbe5);
 $('c').addEventListener('webglcontextlost',e=>{e.preventDefault();report('graphics memory ran out — choose Fast graphics and reload')});

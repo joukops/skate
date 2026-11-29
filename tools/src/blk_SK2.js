@@ -25,15 +25,15 @@ const pelvis=new THREE.Group();sk.add(pelvis);
 /* hips and seat of the jeans */
 add(new THREE.SphereGeometry(.15,22,16),pants,pelvis,0,.03,0).scale.set(1.1,.75,.8);
 add(new THREE.SphereGeometry(.1,16,12),pants,pelvis,0,-.02,.05).scale.set(1.35,.75,.75);
-const torso=new THREE.Group();pelvis.add(torso);
-{/* windbreaker torso: waist -> ribcage -> chest -> shoulders */
+const torso=new THREE.Group();pelvis.add(torso);const BASEUP=[];
+{const n0=torso.children.length;/* windbreaker torso: waist -> ribcage -> chest -> shoulders */
  const pr=[[.001,0],[.15,.0],[.158,.06],[.152,.16],[.165,.28],[.185,.40],[.192,.47],[.175,.53],[.12,.585],[.06,.6],[.001,.6]].map(([r,y])=>new THREE.Vector2(r,y));
  add(new THREE.LatheGeometry(pr,28),jacket,torso).scale.set(1,1,.66);
  {const o=add(new THREE.TorusGeometry(.152,.016,8,28),jacket2,torso,0,.01,0);o.rotation.x=Math.PI/2;o.scale.set(1,.66,1)}   /* hem */
  for(const s of [-1,1])add(new THREE.SphereGeometry(.062,14,10),jacket,torso,s*.18,.5,0).scale.set(1,.85,.95);   /* shoulders */
  add(new THREE.CylinderGeometry(.004,.004,.42,4),M({color:lin('#d8dadc'),metalness:.8,roughness:.3}),torso,0,.3,-.128);   /* zip */
  const hood=add(new THREE.SphereGeometry(.11,16,10,0,Math.PI*2,0,Math.PI*.6),jacket2,torso,0,.53,.1);hood.scale.set(1.2,.55,.7);hood.rotation.x=-.9;
- }
+ BASEUP.push(...torso.children.slice(n0))}
 const head=new THREE.Group();head.position.y=.6;torso.add(head);
 /* head, sculpted from one sphere: skull, temples, brow ridge, eye sockets, cheekbones, a narrowing jaw and a chin, the
    back of the head fuller than the face; then nose, lips, eyes with lids, brows, ears; short brown hair and a cap made to
@@ -75,16 +75,58 @@ function faceHead(par,skinM,hairM,capM,capB,opt={}){const g=new THREE.Group();pa
     if(capB){const band=new THREE.Mesh(new THREE.TorusGeometry(1,.06,6,36),capB);band.scale.set(RX*1.12,RZ*1.12,.12);band.rotation.x=Math.PI/2;band.position.y=C.y+.03;g.add(band);const bt=new THREE.Mesh(new THREE.SphereGeometry(.008,8,6),capM);bt.position.set(0,C.y+RY*1.08+.024,.0);g.add(bt)}}
   return g}
 add(taper(.085,[.041,.044,.047],12),skin,head,0,.085,0);   /* neck */
-faceHead(head,skin,hairM,capM,capB);
+const HEAD0=faceHead(head,skin,hairM,capM,capB);
 function limb(par,x,y,l1,l2,r1,r2,m1,m2,arm){const a=new THREE.Group();a.position.set(x,y,0);par.add(a);
   add(taper(l1,arm?[r1*1.15,r1*1.05,r1*.9,r1*.78]:[r1*1.18,r1*1.08,r1*.95,r1*.8,r1*.72]),m1,a);
   const b=new THREE.Group();b.position.y=-l1;a.add(b);
   add(taper(l2,arm?[r2*1.05,r2*1.1,r2*.9,r2*.72]:[r2*1.05,r2*1.2,r2*1.05,r2*.8,r2*.66]),m2,b);return[a,b]}
 const [shL,elL]=limb(torso,-.2,.5,.28,.25,.048,.04,jacket,jacket,true),[shR,elR]=limb(torso,.2,.5,.28,.25,.048,.04,jacket,jacket,true);
-for(const el of [elL,elR]){add(new THREE.CylinderGeometry(.034,.036,.09,12),padM,el,0,-.19,0);   /* wrist guard */
-  const hand=add(new THREE.SphereGeometry(.045,12,10),padM,el,0,-.29,-.005);hand.scale.set(.7,1.15,.9);
-  add(capsule(.013,.03,8),padM,el,.03*(el===elL?1:-1),-.27,-.02).rotation.z=.6*(el===elL?1:-1)}
+const HANDS=[],GUARDS=[];for(const el of [elL,elR]){GUARDS.push(add(new THREE.CylinderGeometry(.034,.036,.09,12),padM,el,0,-.19,0));   /* wrist guard */
+  const hand=add(new THREE.SphereGeometry(.045,12,10),padM,el,0,-.29,-.005);hand.scale.set(.7,1.15,.9);HANDS.push(hand);
+  HANDS.push(add(capsule(.013,.03,8),padM,el,.03*(el===elL?1:-1),-.27,-.02));HANDS[HANDS.length-1].rotation.z=.6*(el===elL?1:-1)}
 const [hipL,knL]=limb(pelvis,-.088,-.01,.44,.42,.082,.056,pants,pants),[hipR,knR]=limb(pelvis,.088,-.01,.44,.42,.082,.056,pants,pants);
+/* ---- two riders, modelled on street-skating photos ----
+   guy: dark tee under an open plaid overshirt, blue jeans, cap over longer wavy hair, bare hands
+   girl: light cropped tee, high-waisted black jeans, long loose brown hair, no cap; a slimmer build */
+const LOOK={kind:null,parts:{guy:[],girl:[]}};
+{const plaid=(a,b,c)=>{const cv=mk(128,128),g=cv.getContext('2d');g.fillStyle=a;g.fillRect(0,0,128,128);g.globalAlpha=.55;g.fillStyle=b;for(let i=0;i<128;i+=32){g.fillRect(i,0,14,128);g.fillRect(0,i,128,14)}
+   g.globalAlpha=.35;g.fillStyle=c;for(let i=20;i<128;i+=32){g.fillRect(i,0,3,128);g.fillRect(0,i,128,3)}g.globalAlpha=1;speckle(g,128,128,1500,.05,.05);return cv};
+ const shirtM=M({map:tex(plaid('#9e2a2b','#1b1b1d','#e9e2d0'),2,2),roughness:.85,side:THREE.DoubleSide}),teeD=M({map:tex(fabric('#ffffff',false),2,2),color:lin('#24272b'),roughness:.9}),
+   teeL=M({map:tex(fabric('#ffffff',false),2,2),color:lin('#d8d4cc'),roughness:.9}),denimB=M({map:tex(fabric('#ffffff',true),3,3),color:lin('#41618c'),roughness:.9}),denimK=M({map:tex(fabric('#ffffff',true),3,3),color:lin('#1f2125'),roughness:.9});
+ LOOK.mat={shirtM,teeD,teeL,denimB,denimK};
+ const lathe=(pr,m,par,ph0,phl)=>{const g=new THREE.LatheGeometry(pr.map(([r,y])=>new THREE.Vector2(r,y)),28,ph0||0,phl||Math.PI*2);g.computeVertexNormals();const o=new THREE.Mesh(g,m);o.castShadow=o.receiveShadow=true;par.add(o);return o};
+ const G=LOOK.parts.guy,W=LOOK.parts.girl;
+ /* guy: tee, and the overshirt open at the front (the face looks to -z, which is the lathe angle pi) */
+ {const tee=lathe([[.001,-.02],[.148,-.02],[.155,.06],[.15,.16],[.162,.28],[.182,.40],[.19,.47],[.172,.53],[.118,.585],[.06,.6],[.001,.6]],teeD,torso);tee.scale.set(1,1,.66);G.push(tee);
+  const sh=lathe([[.158,-.09],[.166,.02],[.162,.16],[.174,.28],[.194,.40],[.2,.47],[.182,.535],[.13,.588]],shirtM,torso,Math.PI+.42,Math.PI*2-.84);sh.scale.set(1,1,.7);G.push(sh);
+  for(const s2 of [-1,1]){const c=add(new THREE.BoxGeometry(.05,.015,.12),shirtM,torso,s2*.06,.585,-.05);c.rotation.set(-.5,s2*.5,s2*.25);G.push(c);G.push(add(new THREE.SphereGeometry(.064,14,10),shirtM,torso,s2*.18,.5,0))}   /* collar, shoulders */
+  G[G.length-1].scale.set(1,.85,.95);G[G.length-3].scale.set(1,.85,.95);
+  /* longer wavy hair out from under the cap at the back and over the ears */
+  const hb=add(new THREE.SphereGeometry(1,20,14),hairM,head,0,.13,.045);hb.scale.set(.085,.07,.075);G.push(hb);for(const s2 of [-1,1]){const h=add(new THREE.SphereGeometry(1,12,10),hairM,head,s2*.07,.16,.02);h.scale.set(.02,.05,.045);G.push(h)}}
+ /* girl: cropped tee over a bare midriff, high waist jeans; long hair; no cap */
+ {const mid=lathe([[.001,.06],[.142,.06],[.128,.13],[.132,.22],[.145,.29],[.001,.29]],skin,torso);mid.scale.set(.96,1,.64);W.push(mid);
+  const wb=lathe([[.001,-.03],[.152,-.03],[.156,.03],[.146,.09],[.001,.09]],denimK,torso);wb.scale.set(1,1,.66);W.push(wb);
+  const top=lathe([[.001,.26],[.15,.26],[.158,.3],[.172,.38],[.178,.45],[.165,.52],[.112,.578],[.056,.592],[.001,.592]],teeL,torso);top.scale.set(.93,1,.68);W.push(top);
+  for(const s2 of [-1,1]){const b=add(new THREE.SphereGeometry(.052,14,10),teeL,torso,s2*.062,.41,-.082);b.scale.set(1,.85,.7);W.push(b);const o=add(new THREE.SphereGeometry(.058,14,10),teeL,torso,s2*.17,.5,0);o.scale.set(1,.85,.95);W.push(o)}
+  /* sleeves: short, over the upper arm */
+  for(const a of [shL,shR]){const sl=add(new THREE.CylinderGeometry(.058,.054,.13,14),teeL,a,0,-.06,0);W.push(sl)}
+  const hd=faceHead(head,skin,hairM,null,null);W.push(hd);
+  /* long loose hair: the crown, a fall down the back to the shoulder blades, locks either side of the face */
+  {const cr=add(new THREE.SphereGeometry(1,28,16,0,Math.PI*2,0,Math.PI*.55),hairM,head,0,.18,.006);cr.scale.set(.081,.122,.104);W.push(cr);
+   const fall=new THREE.LatheGeometry([[.001,0],[.07,-.02],[.085,-.12],[.088,-.24],[.075,-.33],[.05,-.37],[.001,-.375]].map(([r,y])=>new THREE.Vector2(r,y)),20,-.55,Math.PI+1.1);
+   const f=add(fall,hairM,head,0,.24,.0);f.scale.set(1.08,1,.95);W.push(f);
+   for(const s2 of [-1,1]){const lk=add(new THREE.CapsuleGeometry(.018,.2,4,8),hairM,head,s2*.072,.1,-.025);lk.rotation.z=-s2*.08;lk.scale.set(1,1,.8);W.push(lk)}}}
+}
+function setLook(k){if(k!=='girl')k='guy';LOOK.kind=k;try{localStorage.setItem('skh-look',k)}catch(e){}const g=k==='girl';
+  for(const o of BASEUP)o.visible=false;for(const o of GUARDS)o.visible=false;HEAD0.visible=!g;for(const o of LOOK.parts.guy)o.visible=!g;for(const o of LOOK.parts.girl)o.visible=g;
+  for(const h of HANDS)h.material=skin;
+  /* arms: plaid sleeves to the wrist (guy), bare arms below a short sleeve (girl) */
+  for(const[a,b]of [[shL,elL],[shR,elR]]){a.children[0].material=g?skin:LOOK.mat.shirtM;b.children[0].material=g?skin:LOOK.mat.shirtM}
+  const den=g?LOOK.mat.denimK:LOOK.mat.denimB;for(const o of [...pelvis.children.filter(c=>c.isMesh),hipL.children[0],hipR.children[0],knL.children[0],knR.children[0]])o.material=den;
+  /* a slimmer build for her: narrower shoulders and arms, a touch shorter */
+  const sc=g?.95:1;sk.userData.lookScale=sc;torso.scale.set(g?.94:1,1,g?.96:1);for(const a of [shL,shR])a.scale.set(g?.86:1,1,g?.86:1);for(const a of [hipL,hipR])a.scale.set(g?.92:1,1,g?.92:1);head.scale.x=g?1/.94:1;
+  shL.position.x=g?-.185:-.2;shR.position.x=g?.185:.2}
+let LOOK0='guy';try{LOOK0=localStorage.getItem('skh-look')||'guy'}catch(e){}setLook(LOOK0);
 /* inline skate: side profile of the hard-shell boot (u = from heel to toe, y = up from the sole) */
 function bootGeo(P){const s=new THREE.Shape();
   s.moveTo(P[0][0],P[0][1]);for(let i=1;i<P.length;i++)s.lineTo(P[i][0],P[i][1]);s.closePath();
@@ -156,11 +198,13 @@ pelvis.rotation.y=-Math.PI/2;   /* stands sideways on the board, facing the righ
 const WOLT={on:false,wheels:[]},KICK={on:false,wheels:[],brand:null};
 const MAT=(c,r=.5,m=0)=>M({color:lin(c),roughness:r,metalness:m});
 /* a rounded person: tapered limbs, shoulders, hands, shoes; returns joints to pose */
+const PHEAD=new THREE.SphereGeometry(1,16,12).scale(.074,.11,.092),PHAIR=new THREE.SphereGeometry(1,16,10,0,Math.PI*2,0,Math.PI*.55).scale(.08,.118,.1).translate(0,.004,.006),PHAIRM=['#2b1d14','#6b4426','#c9a46a','#1a1a1a','#8a5a2e'].map(c=>MAT(c,.9));
 function person(jacketC,pantsC,helmetC){const g=new THREE.Group(),J={},skinM=MAT('#c99476',.6),jk=MAT(jacketC,.7),pn=MAT(pantsC,.8),sh=MAT('#1d1f22',.6),hm=helmetC?MAT(helmetC,.3):null;
   const limb=(r0,r1,l,m)=>{const geo=new THREE.CylinderGeometry(r1,r0,l,12,1);geo.translate(0,-l/2,0);const o=new THREE.Mesh(geo,m);o.castShadow=true;return o},ball=(r,m)=>{const o=new THREE.Mesh(new THREE.SphereGeometry(r,14,10),m);o.castShadow=true;return o};
   J.hip=new THREE.Group();g.add(J.hip);{const p=ball(.17,pn);p.scale.set(1.15,.7,.85);J.hip.add(p)}
   J.chest=new THREE.Group();J.chest.position.y=.05;J.hip.add(J.chest);{const t=limb(.15,.19,.5,jk);t.rotation.x=Math.PI;t.position.y=0;J.chest.add(t);t.scale.set(1.15,1,.78);const sh2=ball(.2,jk);sh2.scale.set(1.25,.55,.8);sh2.position.y=.48;J.chest.add(sh2)}
-  J.head=new THREE.Group();J.head.position.y=.6;J.chest.add(J.head);{const n=limb(.05,.055,.1,skinM);n.rotation.x=Math.PI;J.head.add(n);faceHead(J.head,skinM,MAT('#3b2a1e',.9),null);
+  J.head=new THREE.Group();J.head.position.y=.6;J.chest.add(J.head);{const n=limb(.05,.055,.1,skinM);n.rotation.x=Math.PI;J.head.add(n);if(helmetC)faceHead(J.head,skinM,MAT('#3b2a1e',.9),null);else{/* walkers: a plain head and hair, two meshes instead of thirty (they are many, and mostly seen from afar) */
+      const hd=new THREE.Mesh(PHEAD,skinM);hd.position.y=.175;hd.castShadow=true;J.head.add(hd);const hr=new THREE.Mesh(PHAIR,PHAIRM[(Math.random()*PHAIRM.length)|0]);hr.position.y=.175;J.head.add(hr)}
     if(helmetC){const hl=new THREE.Mesh(new THREE.SphereGeometry(.13,20,14,0,Math.PI*2,0,Math.PI*.58),hm);hl.position.y=.19;hl.scale.set(.95,1,1.08);hl.castShadow=true;J.head.add(hl);
     const vz=new THREE.Mesh(new THREE.SphereGeometry(.125,16,8,Math.PI*.6,Math.PI*.8,Math.PI*.35,Math.PI*.22),MAT('#1b2b38',.08,.6));vz.position.y=.18;J.head.add(vz)}}
   for(const sx of [-1,1]){const S=new THREE.Group();S.position.set(sx*.23,.46,0);J.chest.add(S);const u=limb(.06,.05,.29,jk);S.add(u);const E=new THREE.Group();E.position.y=-.29;S.add(E);const f=limb(.05,.04,.27,jk);E.add(f);const hd=ball(.045,sh);hd.position.y=-.3;E.add(hd);

@@ -77,7 +77,7 @@ const cur=JSON.parse(JSON.stringify(WX[weather]||WX.sunny));let envDirty=true,en
 const WETMATS=[];
 const SUNV=new THREE.Vector3();
 /* the game clock: a summer day in Helsinki (15 July, EEST); the sun's height and bearing come from the time you set */
-let CLOCK=14;try{const v=parseFloat(localStorage.getItem('skh-clock'));if(v>=0&&v<24)CLOCK=v}catch(e){}let CLOCKRUN=true,CLOCKSPD=1,SUNOCC=0,SUNOCCT=0;
+let CLOCK=14;try{const v=parseFloat(localStorage.getItem('skh-clock'));if(v>=0&&v<24)CLOCK=v}catch(e){}let CLOCKRUN=true,CLOCKSPD=1,SUNOCC=0,SUNOCCT=0;if(weather==='sunset'&&(CLOCK<20.5||CLOCK>23.7)){CLOCK=21.3;CLOCKSPD=30}   /* sunset mode starts at the evening */
 function sunAt(h){const N=196,phi=60.18*Math.PI/180,dec=23.44*Math.PI/180*Math.sin(2*Math.PI*(284+N)/365),B=2*Math.PI*(N-81)/364,eot=9.87*Math.sin(2*B)-7.53*Math.cos(B)-1.5*Math.sin(B);
   const solar=h-3+24.97/15+eot/60,H=(solar-12)*15*Math.PI/180,se=Math.sin(phi)*Math.sin(dec)+Math.cos(phi)*Math.cos(dec)*Math.cos(H),el=Math.asin(se);
   let az=Math.atan2(Math.sin(H),Math.cos(H)*Math.sin(phi)-Math.tan(dec)*Math.cos(phi))+Math.PI;return[el*180/Math.PI,az*180/Math.PI]}

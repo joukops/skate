@@ -368,8 +368,9 @@ function T(x,z){if(!TER)return 0;const c=TER.cs*TK,ni=Math.floor((TER.nx-1)/TK),
 const dens=(P,st)=>{const Q=[P[0]];for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.floor(l/st);for(let k=1;k<=n;k++){const t=k/(n+1);Q.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t])}Q.push(b)}return Q};
 function Hground(x,z){return isWater(x,z)?SEA-.5:T(x,z)}
 /* bridge decks: polylines with heights, in a spatial hash */
-const DECKS=[],DH=new Map(),DC=16;
+const DECKS=[],DH=new Map(),DC=16;let DECKALL=null;
 function dkey(i,j){return i*100003+j}
+function deckLat(d,x,z){let b=1e9;for(let k=0;k<d.pts.length-1;k++){const a=d.pts[k],c=d.pts[k+1],dx=c[0]-a[0],dz=c[1]-a[1],t=clamp(((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1));b=Math.min(b,Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t))}return b}
 function addDeck(pts,hs,w,name,rail){const d={pts,hs,w,name,rail,id:DECKS.length};DECKS.push(d);
   for(let k=0;k<pts.length-1;k++){const a=pts[k],b=pts[k+1];const x0=Math.floor((Math.min(a[0],b[0])-w)/DC),x1=Math.floor((Math.max(a[0],b[0])+w)/DC),z0=Math.floor((Math.min(a[1],b[1])-w)/DC),z1=Math.floor((Math.max(a[1],b[1])+w)/DC);
     for(let i=x0;i<=x1;i++)for(let j=z0;j<=z1;j++){const kk=dkey(i,j);if(!DH.has(kk))DH.set(kk,[]);DH.get(kk).push([d,k])}}}
@@ -1728,7 +1729,7 @@ function buildWorld(D){
    if(D.bridgeGeo){const BT=new Map(),bk=(i,j)=>i*100003+j;for(const{F,I}of D.bridgeGeo)for(let t=0;t<I.length;t+=3){const a=I[t]*3,b=I[t+1]*3,c=I[t+2]*3;
        const ux=F[b]-F[a],uy=F[b+1]-F[a+1],uz=F[b+2]-F[a+2],vx=F[c]-F[a],vy=F[c+1]-F[a+1],vz=F[c+2]-F[a+2],nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,nl=Math.hypot(nx,ny,nz);if(nl<.1||Math.abs(ny)/nl<.8)continue;   /* nl is twice the area: skip tiny slivers */
        const tr=[F[a],F[a+1],F[a+2],F[b],F[b+1],F[b+2],F[c],F[c+1],F[c+2]];for(let i=Math.floor(Math.min(F[a],F[b],F[c])/4);i<=Math.floor(Math.max(F[a],F[b],F[c])/4);i++)for(let j=Math.floor(Math.min(F[a+2],F[b+2],F[c+2])/4);j<=Math.floor(Math.max(F[a+2],F[b+2],F[c+2])/4);j++){const k=bk(i,j);if(!BT.has(k))BT.set(k,[]);BT.get(k).push(tr)}}
-     D.deckAll=(x,z)=>{const L2=BT.get(bk(Math.floor(x/4),Math.floor(z/4)));const out=[];if(!L2)return out;for(const q of L2){const d=(q[5]-q[8])*(q[0]-q[6])+(q[6]-q[3])*(q[2]-q[8]);if(Math.abs(d)<1e-9)continue;
+     DECKALL=D.deckAll=(x,z)=>{const L2=BT.get(bk(Math.floor(x/4),Math.floor(z/4)));const out=[];if(!L2)return out;for(const q of L2){const d=(q[5]-q[8])*(q[0]-q[6])+(q[6]-q[3])*(q[2]-q[8]);if(Math.abs(d)<1e-9)continue;
          const l1=((q[5]-q[8])*(x-q[6])+(q[6]-q[3])*(z-q[8]))/d,l2=((q[8]-q[2])*(x-q[6])+(q[0]-q[6])*(z-q[8]))/d,l3=1-l1-l2;if(l1<-.001||l2<-.001||l3<-.001)continue;out.push(l1*q[1]+l2*q[4]+l3*q[7])}return out};
      D.deckAt=(x,z,est)=>{const L2=BT.get(bk(Math.floor(x/4),Math.floor(z/4)));if(!L2)return null;let best=null;for(const q of L2){const d=(q[5]-q[8])*(q[0]-q[6])+(q[6]-q[3])*(q[2]-q[8]);if(Math.abs(d)<1e-9)continue;
          const l1=((q[5]-q[8])*(x-q[6])+(q[6]-q[3])*(z-q[8]))/d,l2=((q[8]-q[2])*(x-q[6])+(q[0]-q[6])*(z-q[8]))/d,l3=1-l1-l2;if(l1<-.001||l2<-.001||l3<-.001)continue;const h=l1*q[1]+l2*q[4]+l3*q[7];
@@ -1756,7 +1757,7 @@ function buildWorld(D){
      /* the deck reaches 6 m past each mapped end at the end height, so there is no gap or dip at the joint with the ground */
      {const ext=(p,q)=>{const dx=p[0]-q[0],dz=p[1]-q[1],l=Math.hypot(dx,dz)||1;return[p[0]+dx/l*6,p[1]+dz/l*6]};const n=c.P.length;
       if(n>=2){c.P=[ext(c.P[0],c.P[1]),...c.P,ext(c.P[n-1],c.P[n-2])];{const E0=c.P[0],E1=c.P[c.P.length-1],gh=(p,h)=>c.base.rail||isWater(p[0],p[1])?h:T(p[0],p[1])+.06;c.hs=[gh(E0,c.hs[0]),...c.hs,gh(E1,c.hs[n-1])]}   /* the extension lands on the ground */if(c.s)c.s=[c.s[0]-6,...c.s,c.s[n-1]+6]}}
-     addDeck(c.P,c.hs,c.base.w,c.name,c.base.rail)}
+     addDeck(c.P,c.hs,c.base.w,c.name,c.base.rail);if(c.lod3)DECKS[DECKS.length-1].lod3=true}
    if(longest){let mi=0;for(let i=1;i<longest.hs.length;i++)if(longest.hs[i]>longest.hs[mi])mi=i;longest.tgt=longest.s[mi]}}
   for(const c of chains){if(c.base.rail||c.peak<.5)continue;const k=surfKey(c.base.t);ribbon(c.P,c.base.w,i=>c.hs[i],k,.2)}
   /* ground ribbons */
@@ -2284,7 +2285,10 @@ function blocked(x,z){
   {const fb=ferryBlocked(x,z);if(fb!==null)return fb}
   if(CARS.length&&carHit(x,z))return 2;   /* parked smarts */
   {const tb=tankBlocked(x,z);if(tb)return tb}
-  if(Pl.deck&&Pl.y-(isWater(x,z)?SEA:T(x,z))>1.2){const L=decksAt(x,z);if(!L||!L.some(c=>Math.abs(c.h-Pl.y)<1.2))return 7;return 0}  /* railings keep you on bridges raised above what is below */
+  if(Pl.deck&&Pl.y-(isWater(x,z)?SEA:T(x,z))>1.2){const L=decksAt(x,z);if(!L||!L.some(c=>Math.abs(c.h-Pl.y)<1.2))return 7;
+    /* on the city's bridge models the railings are in the model: near a deck's edge, ground must be the model's deck surface too */
+    if(DECKALL&&L.every(c=>c.d.lod3||Math.abs(c.h-Pl.y)>=1.2)){const on=L.find(c=>Math.abs(c.h-Pl.y)<1.2);if(on&&deckLat(on.d,x,z)>1.3){const S=DECKALL(x,z);if(!S.some(h=>h>on.h-.8&&h<on.h+.6))return 7}}
+    return 0}  /* railings keep you on bridges raised above what is below */
   const L=decksAt(x,z);if(L&&L.some(c=>c.h<=Pl.y+.7&&c.h>Pl.y-1.2))return 0;
   if(inDIY(x,z))return treeHit(x,z)?5:0;if(diyWall(x,z))return 2;const s=surf(x,z);if(s===2)return 2;if(s===1)return 1;if(s===5)return 2;
   if(treeHit(x,z))return 5;return 0}

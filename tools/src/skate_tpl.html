@@ -2424,7 +2424,7 @@ function updatePlayer(dt){
   let wWant;
   if(hdgWant!==null){let d=hdgWant-Pl.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));wWant=d*4}
   else wWant=-inp.turn*wMax;
-  if(RIDE==='walk'){const tw=(locked&&hdgWant!==null)?wWant:-turn*4.2;wWant=clamp(tw,-4.2,4.2);Pl.w=wWant}   /* on foot you turn on the spot */
+  if(RIDE==='walk'){const tw=(locked&&hdgWant!==null)?wWant:-turn*3.3;wWant=clamp(tw,-3.3,3.3);Pl.w+=(wWant-Pl.w)*Math.min(1,dt*9)}   /* on foot you turn on the spot */
   else{wWant=clamp(wWant,-wMax,wMax);Pl.w+=(wWant-Pl.w)*Math.min(1,dt*(Pl.air?3:11))}
   Pl.yaw+=Pl.w*dt;
   let fx=-Math.sin(Pl.yaw),fz=-Math.cos(Pl.yaw);
@@ -2525,7 +2525,7 @@ function updateCamera(dt,orbit){
        touch mode swings back behind the direction of travel when you stop looking around */
     Pl.lookT+=dt;
     if(locked){const tgt=(Pl.v<-.8?Pl.yaw+Math.PI:Pl.yaw)*.6+(Pl.v<-.8?Pl.yaw+Math.PI:(Pl.mYaw??Pl.yaw))*.4;let d=tgt-Pl.camYaw;d=Math.atan2(Math.sin(d),Math.cos(d));Pl.camYaw+=d*Math.min(1,dt*5)}
-    if(RIDE==='walk'&&!drag&&!locked&&Pl.lookT>.4){Pl.camYaw=Pl.v<-.4?Pl.yaw+Math.PI:Pl.yaw}
+    if(RIDE==='walk'&&!drag&&!locked&&Pl.lookT>.4){const tg=Pl.v<-.4?Pl.yaw+Math.PI:Pl.yaw;let d=tg-Pl.camYaw;d=Math.atan2(Math.sin(d),Math.cos(d));Pl.camYaw+=d*Math.min(1,dt*9)}
     else if(Pl.lookT>1.6&&!drag){const tgt=Pl.v<-.8?Pl.yaw+Math.PI:Pl.yaw;let d=tgt-Pl.camYaw;d=Math.atan2(Math.sin(d),Math.cos(d));Pl.camYaw+=d*Math.min(1,dt*(Math.abs(Pl.v)>.5?3.6:1));Pl.camPitch+=(.18-Pl.camPitch)*Math.min(1,dt*1.5)}
     const fx=-Math.sin(Pl.camYaw),fz=-Math.cos(Pl.camYaw),rx=-fz,rz=fx,pit=Pl.camPitch,vy=Pl.visY===null?Pl.y:Pl.visY;
     const inCar=CAR.on,tp=new THREE.Vector3(Pl.x+rx*(inCar?0:.45),vy+(inCar?2.05:1.55),Pl.z+rz*(inCar?0:.45));if(camPiv.lengthSq()===0||camPiv.distanceTo(tp)>8)camPiv.copy(tp);else camPiv.lerp(tp,1-Math.exp(-dt*18));

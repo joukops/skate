@@ -19,8 +19,15 @@ const TOKEN = process.env.MAPILLARY_TOKEN;
 const LAT0 = 60.1850, LON0 = 24.9760, KX = 111320 * Math.cos(LAT0 * Math.PI / 180), KZ = 110540;
 const PJ = (lat, lon) => [(lon - LON0) * KX, -(lat - LAT0) * KZ];
 const UNPJ = (x, z) => [LAT0 - z / KZ, LON0 + x / KX];
-const ZONE = JSON.parse(process.env.ZONE || '[-700,100,330,820]');   /* game metres: Hanasaari, Sompasaari, Kalasatama */
-const OUT = 'data/facades', PXM = 10, LPX = 4, ATLAS = 2048, MAXDL = +(process.env.MAXDL || 4000);
+/* game metres: the shoreline zone (Hanasaari, Sompasaari, Kalasatama) and the corridors of tram lines 11 and 12
+   (Kalasatama, Hakaniemi–Merihaka, Kruunuvuorenranta, Laajasalo); buildings count when near the water or near the tram track */
+const ZONES = JSON.parse(process.env.ZONES || '[[-700,100,330,820],[-1550,500,-650,950],[-250,-500,300,700],[1800,1400,2750,2600],[2600,950,3700,1900]]');
+const ZONE = [Math.min(...ZONES.map(z => z[0])), Math.min(...ZONES.map(z => z[1])), Math.max(...ZONES.map(z => z[2])), Math.max(...ZONES.map(z => z[3]))];
+const inZones = (x, z) => ZONES.some(q => x > q[0] && x < q[2] && z > q[1] && z < q[3]);
+const TRAM = (() => { try { const d = JSON.parse(zlib.gunzipSync(fs.readFileSync('data/osm-ways.json.gz'))); const S = [];
+  for (const e of d.elements) if (e.type === 'way' && e.tags && /^(tram|light_rail)$/.test(e.tags.railway || '') && e.geometry) { const P = e.geometry.filter(Boolean).map(g => PJ(g.lat, g.lon)); for (let i = 0; i < P.length - 1; i++) S.push([P[i], P[i + 1]]) } return S } catch (_) { return [] } })();
+const nearTram = (x, z, r) => TRAM.some(([a, b]) => { const dx = b[0] - a[0], dz = b[1] - a[1], t = clamp(((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1), 0, 1); return Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t) < r });
+const OUT = 'data/facades', PXM = 10, LPX = 4, ATLAS = 2048, MAXDL = +(process.env.MAXDL || 7000);
 const log = []; const L = (...a) => { const m = a.join(' '); console.log(m); log.push(m) };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
@@ -35,8 +42,8 @@ const isW = (x, z) => T(x, z) < -2.6;
 async function api(url) { for (let k = 0; k < 4; k++) { try { const r = await fetch(url, {headers: {Authorization: 'OAuth ' + TOKEN}}); if (r.status === 429) { await new Promise(q => setTimeout(q, 3000 * (k + 1))); continue } if (!r.ok) throw new Error(r.status + ' ' + (await r.text()).slice(0, 200)); return await r.json() } catch (e) { if (k === 3) throw e; await new Promise(q => setTimeout(q, 1500)) } } }
 async function survey() {
   const F = 'id,computed_geometry,computed_compass_angle,computed_rotation,camera_parameters,camera_type,captured_at,width,height,is_pano';
-  const [s, w] = UNPJ(ZONE[0] - 80, ZONE[3] + 80), [n, e] = UNPJ(ZONE[2] + 80, ZONE[1] - 80);
-  const cells = []; for (let la = s; la < n; la += .0012) for (let lo = w; lo < e; lo += .0024) cells.push([lo, la, Math.min(e, lo + .0024), Math.min(n, la + .0012)]);
+  const cells = []; for (const Z of ZONES) { const [s, w] = UNPJ(Z[0] - 80, Z[3] + 80), [n, e] = UNPJ(Z[2] + 80, Z[1] - 80);
+    for (let la = s; la < n; la += .0012) for (let lo = w; lo < e; lo += .0024) cells.push([lo, la, Math.min(e, lo + .0024), Math.min(n, la + .0012)]) }
   const imgs = new Map();
   const work = async () => { while (cells.length) { const c = cells.pop(); const j = await api(`https://graph.mapillary.com/images?fields=${F}&bbox=${c.join(',')}&limit=2000`);
       for (const m of j.data || []) if (m.computed_geometry && !m.is_pano && m.camera_type !== 'spherical' && m.camera_type !== 'equirectangular') imgs.set(m.id, m) } };
@@ -71,8 +78,9 @@ function walls() {
     else if (e.type === 'relation' && e.members) for (const m of e.members) if (m.role === 'outer' && m.geometry) rings.push(m.geometry.filter(Boolean).map(g => PJ(g.lat, g.lon))) }
   const top = tileTops(), W = [], SEG = [];
   for (const R of rings) { if (R.length < 4) continue; let A = 0; for (let i = 0; i < R.length - 1; i++) A += R[i][0] * R[i + 1][1] - R[i + 1][0] * R[i][1]; const sg = A > 0 ? 1 : -1;
-    const cx = R.reduce((s, p) => s + p[0], 0) / R.length, cz = R.reduce((s, p) => s + p[1], 0) / R.length; const inZ = cx > ZONE[0] && cx < ZONE[2] && cz > ZONE[1] && cz < ZONE[3];
+    const cx = R.reduce((s, p) => s + p[0], 0) / R.length, cz = R.reduce((s, p) => s + p[1], 0) / R.length; const inZ = inZones(cx, cz);
     let nearWater = false; if (inZ) for (let a = 0; a < 16 && !nearWater; a++) for (const r of [40, 80, 120]) if (isW(cx + Math.cos(a * .39) * r, cz + Math.sin(a * .39) * r)) { nearWater = true; break }
+    if (inZ && !nearWater && nearTram(cx, cz, 70)) nearWater = true;   /* along the tram lines */
     for (let i = 0; i < R.length - 1; i++) { const a = R[i], b = R[i + 1], dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz); SEG.push([a, b]); if (!inZ || !nearWater || l < 5) continue;
       const nx = -dz / l * sg, nz = dx / l * sg, y0 = Math.min(T(a[0] + nx, a[1] + nz), T(b[0] + nx, b[1] + nz)); let y1 = 0, c = 0;
       for (const s of [.2, .5, .8]) { const t = top(a[0] + dx * s - nx * .8, a[1] + dz * s - nz * .8, 1); if (t !== null) { y1 += t; c++ } }
@@ -163,7 +171,7 @@ async function main() {
     FAC.push({a: w.a.map(v => +v.toFixed(2)), b: w.b.map(v => +v.toFixed(2)), n: w.n.map(v => +v.toFixed(3)), y0: +w.y0.toFixed(2), y1: +w.y1.toFixed(2), t: atlas.i, uv: [ax / ATLAS, ay / ATLAS, (ax + tw2) / ATLAS, (ay + th2) / ATLAS], photos: agree.length});
     ax += tw2 + 2; rowH = Math.max(rowH, th2 + 2); stat.ok++ }
   flush();
-  fs.writeFileSync(`${OUT}/facades.json`, JSON.stringify({generated: new Date().toISOString(), source: 'Mapillary contributors, CC BY-SA 4.0', zone: ZONE, atlases: ai + 1, size: ATLAS, facades: FAC}));
+  fs.writeFileSync(`${OUT}/facades.json`, JSON.stringify({generated: new Date().toISOString(), source: 'Mapillary contributors, CC BY-SA 4.0', zone: ZONE, zones: ZONES, atlases: ai + 1, size: ATLAS, facades: FAC}));
   L('done', JSON.stringify(stat), 'downloads', downloads, 'facades', FAC.length, 'atlases', ai + 1);
 }
 try { if (!TOKEN) throw new Error('MAPILLARY_TOKEN is not set'); await main() } catch (e) { L('fatal', e.stack || e.message) }

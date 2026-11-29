@@ -1331,7 +1331,7 @@ function tramDoors(R,dt){const want=R.state==='dwell'&&R.dwell>2&&R.dwell<13.5?1
   for(const sc of R.secs)for(const lf of sc.leaves||[]){const k=lf.sx===-1?n:0,step=Math.min(1,k*3),slide=clamp((k-.25)/.75,0,1);lf.lg.position.x=lf.x0+lf.sx*.07*step;lf.lg.position.z=lf.z0+lf.h*slide*lf.L*.48}
   if(o<.02&&n>=.02&&typeof sfx==='function')sfx('doorOpen',R);if(o>.98&&n<=.98&&typeof sfx==='function')sfx('doorClose',R)}
 function tramStep(R,dt,quiet){if(!quiet)tramDoors(R,dt);
-  if(R.state==='dwell'){R.dwell-=dt;if(R.dwell<=0){if(R.next>=R.stopS.length||R.next<0){R.dir=-R.dir;R.next=R.at_+R.dir;for(const m of R.secs.signs)m.material=R.dir>0?R.sgF:R.sgB}R.state='run'}}
+  if(R.state==='dwell'){const hold=R.busy&&R.dwell<2.6&&R.dwell>2&&(R.holdT=(R.holdT||0)+dt)<20;if(!hold)R.holdT=0;R.dwell-=hold?0:dt;if(R.dwell<=0){if(R.next>=R.stopS.length||R.next<0){R.dir=-R.dir;R.next=R.at_+R.dir;for(const m of R.secs.signs)m.material=R.dir>0?R.sgF:R.sgB}R.state='run'}}
   else{const tgt=R.stopS[R.next],rem=(tgt-R.s)*R.dir;let lim=1e9;
     if(!quiet){const f=R.at(R.s+R.dir*17.5,R.dir),f2=R.at(R.s+R.dir*19.5,R.dir),hx=f2[0]-f[0],hz=f2[2]-f[2],hl=Math.hypot(hx,hz)||1;
       for(const O of TRAMS){if(O===R)continue;for(const e of [-17.5,17.5]){const q=O.at(O.s+e,O.dir),q2=O.at(O.s+e+O.dir*2,O.dir),oh=((q2[0]-q[0])*hx+(q2[2]-q[2])*hz)/(2*hl),dx=q[0]-f[0],dz=q[2]-f[2],ahead=(dx*hx+dz*hz)/hl,lat=Math.abs((dx*hz-dz*hx)/hl);
@@ -1712,6 +1712,62 @@ function pedsUpdate(dt){if(!PEDW.length||state!=='play')return;const N=quality==
     if(P.s>P.w.L-.2||P.s<.2){P.dir=-P.dir;P.s=clamp(P.s,.2,P.w.L-.2)}
     const[x,z,dx,dz]=pedAt(P.w,P.s);const off=P.w.side*.6*P.dir;const l=Math.hypot(dx,dz)||1,ox=-dz/l*off,oz=dx/l*off;P.x=x+ox;P.z=z+oz;
     const y=Math.max(G(P.x,P.z,(P.y??T(P.x,P.z))+.6),G(P.x+dx*.3/(Math.hypot(dx,dz)||1),P.z+dz*.3/(Math.hypot(dx,dz)||1),(P.y??T(P.x,P.z))+.6));P.y=y;const g=P.p.g;g.position.set(P.x,y+.97*g.scale.y,P.z);g.rotation.set(0,Math.atan2(-dx*P.dir,-dz*P.dir),0);poseWalk(P.p.J,close?0:P.ph,close?0:1)}}
+/* ---------------- tram passengers: people wait on the platform, step in when the doors open, take a seat and ride;
+   at each stop some get up and step off. Only trams near you carry people (they are filled as the tram comes into view). ---------------- */
+const PAXPOOL=[];
+function paxPerson(){let p=PAXPOOL.pop();if(!p){const c=PEDC.j[(Math.random()*PEDC.j.length)|0],q=PEDC.p[(Math.random()*PEDC.p.length)|0];p=person(c,q,null);p.g.scale.setScalar(.92+Math.random()*.12);p.g.traverse(o=>{if(o.isMesh)o.castShadow=false});scene.add(p.g)}
+  p.g.visible=true;return p}
+function paxFree(P){const g=P.p.g;g.visible=false;if(g.parent!==scene)scene.attach(g);PAXPOOL.push(P.p)}
+function poseSeat(J,k){for(const[j,sx]of [[J.L,-1],[J.R,1]]){j.H.rotation.x=1.5*k;j.H.rotation.z=sx*.06*k;j.K.rotation.x=-1.55*k;j.S.rotation.x=.35*k;j.S.rotation.z=0;j.E.rotation.x=.25+.75*k}J.chest.rotation.x=-.06*k;J.head.rotation.x=.05*k}
+const PAXN=()=>quality==='ultra'?8:quality==='high'?6:3;
+/* the platform-side doors of a section, in its own coordinates (doors open on local -x, the right of travel) */
+function secDoors(sec){if(sec.doorZ)return sec.doorZ;const L=(sec.leaves||[]).filter(l=>l.sx===-1),Z=[];for(const l of L)if(l.h<0){const o=L.find(q=>q.h>0&&Math.abs(q.z0-l.z0)<1.6);Z.push(o?(l.z0+o.z0)/2:l.z0)}
+  sec.hw=L.length?Math.abs(L[0].x0)+.03:1.3;return sec.doorZ=Z}
+function freeSeat(R,i){const sec=R.secs[i],occ=R.occ;let best=-1,bd=1e9;const dz=secDoors(sec);sec.seats.forEach((st,k)=>{if(st.stand||occ.has(i+':'+k)||(R.seat&&RIDE_T===R&&R.seat.i===i&&R.seat.k===k))return;
+    const d=Math.min(...dz.map(z=>Math.abs(z-st.z)))+Math.random()*2.5;if(d<bd){bd=d;best=k}});return best}
+const HIPY=(p)=>.97*p.g.scale.y,FLOOR=.39,AISLE=.2;
+function seatPos(st){return[st.x,FLOOR+.48,st.z-st.f*.05]}   /* hip just above the cushion */
+/* a stop the tram is coming to: where its sections and doors will stand, in world space */
+function doorsAtStop(R,S){const out=[];for(let i=0;i<5;i++){const sec=R.secs[i],c=S+R.dir*R.offs[i],a=R.at(c-sec.l*.45,R.dir),b=R.at(c+sec.l*.45,R.dir),f=R.dir>0?b:a,cx=(a[0]+b[0])/2,cz=(a[2]+b[2])/2;let Fx=f[0]-cx,Fz=f[2]-cz;const l=Math.hypot(Fx,Fz)||1;Fx/=l;Fz/=l;
+  for(const z of secDoors(sec))out.push({i,z,x:cx+Fx*z,zz:cz+Fz*z,y:(a[1]+b[1])/2,rx:-Fz,rz:Fx})}return out}
+function paxWalk(P,dt,sp){const g=P.p.g;let rem=sp*dt;while(rem>0&&P.path.length){const t=P.path[0],dx=t[0]-g.position.x,dy=t[1]-g.position.y,dz=t[2]-g.position.z,d=Math.hypot(dx,dz);
+    if(d<1e-3){g.position.y=t[1];P.path.shift();continue}const m=Math.min(d,rem);g.position.x+=dx/d*m;g.position.z+=dz/d*m;g.position.y+=dy*m/d;rem-=m;let w=Math.atan2(-dx,-dz)-g.rotation.y;w=Math.atan2(Math.sin(w),Math.cos(w));g.rotation.y+=w*Math.min(1,dt*10);if(m>=d)P.path.shift()}
+  P.ph=(P.ph||0)+dt*Math.PI*2*(.5+.37*sp);poseWalk(P.p.J,P.ph,1);return !P.path.length}
+function paxSeat(R,P,i,k,instant){const sec=R.secs[i],st=sec.seats[k],g=P.p.g;if(g.parent!==sec.g)sec.g.attach(g);P.i=i;P.k=k;R.occ.add(i+':'+k);const sp=seatPos(st);
+  if(instant){g.position.set(sp[0],sp[1],sp[2]);g.rotation.set(0,st.f>0?Math.PI:0,0);P.st='sit';P.sk=1;poseSeat(P.p.J,1)}}
+function paxUpdate(dt){if(!TRAMS.length||state!=='play')return;const cam=camera.position;
+  for(const R of TRAMS){if(!R.pax){R.pax=[];R.occ=new Set();R.wait=[]}const c=R.secs[2].g.position,near=Math.hypot(c.x-cam.x,c.z-cam.z)<230;
+    if(!near){if(R.pax.length||R.wait.length){for(const P of R.pax)paxFree(P);for(const P of R.wait)paxFree(P);R.pax.length=0;R.wait.length=0;R.occ.clear()}R.paxIn=false;continue}
+    if(!R.paxIn){R.paxIn=true;const n=1+((Math.random()*PAXN())|0);for(let q=0;q<n;q++){const i=(Math.random()*5)|0,k=freeSeat(R,i);if(k<0)continue;const P={p:paxPerson()};paxSeat(R,P,i,k,true);R.pax.push(P)}}
+    /* the player sat down where someone sits: they shift to another seat */
+    if(RIDE_T===R&&R.seat)for(const P of R.pax)if(P.st==='sit'&&P.i===R.seat.i&&P.k===R.seat.k){R.occ.delete(P.i+':'+P.k);const k=freeSeat(R,P.i);if(k>=0)paxSeat(R,P,P.i,k,true);else{paxFree(P);P.gone=true}}
+    /* people gather on the platform of the next stop, by where the doors will open */
+    if(R.state==='run'&&R.waitFor!==R.next&&R.next>=0&&R.next<R.stopS.length&&Math.abs(R.stopS[R.next]-R.s)<420){R.waitFor=R.next;R.paxAt=null;
+      const n=Math.random()<.25?0:1+((Math.random()*3)|0),D=doorsAtStop(R,R.stopS[R.next]);for(let q=0;q<n&&D.length;q++){const d=D[(Math.random()*D.length)|0],off=2.1+Math.random()*1.6,al=(Math.random()-.5)*5;
+        const fx=d.rz,fz=-d.rx,x=d.x+d.rx*off+fx*al,z=d.zz+d.rz*off+fz*al,p=paxPerson(),y=G(x,z,d.y+1.2);p.g.position.set(x,y+HIPY(p),z);p.g.rotation.set(0,Math.atan2(d.rx,d.rz),0);poseWalk(p.J,0,0);R.wait.push({p,d,st:'wait',T:Math.random()*2.5})}}
+    /* doors open: some get off first, then the waiting people step in */
+    if(R.state==='dwell'&&R.doorT>.95&&R.paxAt!==R.at_){R.paxAt=R.at_;let n=0;for(const P of R.pax)if(P.st==='sit'&&Math.random()<.35&&n<3){P.st='rise';P.T=n*1.1;P.sk=1;n++}
+      for(const P of R.wait){P.st='go';P.T+=1.2+n*.8}}
+    let busy=0;
+    for(const P of R.wait){const g=P.p.g;if(P.st==='wait'){poseWalk(P.p.J,0,0);continue}
+      if(P.st==='go'){if(R.state!=='dwell'){P.st='wait';continue}if((P.T-=dt)>0){busy++;continue}busy++;
+        if(!P.path){const d=P.d;const out=[d.x+d.rx*.55,0,d.zz+d.rz*.55];out[1]=G(out[0],out[2],d.y+1.2)+HIPY(P.p);P.path=[out]}
+        if(paxWalk(P,dt,1.35)){/* step in: from here on, in the tram's own coordinates */const sec=R.secs[P.d.i];sec.g.attach(g);const k=freeSeat(R,P.d.i),hy=FLOOR+HIPY(P.p),hw=sec.hw||1.3;
+          P.st='board';P.i=P.d.i;P.path=[[-hw+.35,hy+.06,P.d.z],[AISLE,hy,P.d.z]];if(k>=0){const st=sec.seats[k];P.k=k;R.occ.add(P.i+':'+k);P.path.push([AISLE,hy,st.z],[st.x*.75,hy,st.z-st.f*.05])}else{P.k=-1;P.path.push([AISLE+.2,hy,P.d.z+(Math.random()-.5)*1.2])}
+          R.pax.push(P);P.moved=true}}}
+    R.wait=R.wait.filter(P=>!P.moved);
+    for(const P of R.pax){if(P.gone)continue;const g=P.p.g,J=P.p.J;
+      if(P.st==='board'){busy++;if(paxWalk(P,dt,1.1)){if(P.k>=0){P.st='sitdown';P.sk=0;const st=R.secs[P.i].seats[P.k];P.from=g.position.clone();P.to=new THREE.Vector3(...seatPos(st));P.yaw0=g.rotation.y;P.yaw1=st.f>0?Math.PI:0}else{P.st='stand';poseWalk(J,0,0);g.rotation.y=Math.PI/2}}}
+      else if(P.st==='sitdown'){busy++;P.sk=Math.min(1,P.sk+dt/.9);const e=P.sk*P.sk*(3-2*P.sk),turn=Math.min(1,P.sk*2.2);let w=P.yaw1-P.yaw0;w=Math.atan2(Math.sin(w),Math.cos(w));g.rotation.y=P.yaw0+w*turn;
+        g.position.lerpVectors(P.from,P.to,e);poseSeat(J,Math.max(0,(P.sk-.3)/.7));if(P.sk>=1)P.st='sit'}
+      else if(P.st==='rise'){if(R.state!=='dwell'||R.doorT<.9){P.st='sit';continue}busy++;if((P.T-=dt)>0)continue;P.sk-=dt/.8;poseSeat(J,Math.max(0,P.sk));const st=R.secs[P.i].seats[P.k],hy=FLOOR+HIPY(P.p);
+        if(P.sk<=0){R.occ.delete(P.i+':'+P.k);const sec=R.secs[P.i],dz=secDoors(sec);let zd=dz[0]??0;for(const z of dz)if(Math.abs(z-st.z)<Math.abs(zd-st.z))zd=z;const hw=sec.hw||1.3;
+          P.path=[[AISLE,hy,st.z],[AISLE,hy,zd],[-hw+.35,hy,zd],[-hw-.6,hy-.06,zd]];P.st='alight'}else{g.position.y=lerp(hy,seatPos(st)[1],P.sk);g.position.x=lerp(st.x*.75,st.x,P.sk)}}
+      else if(P.st==='alight'){busy++;if(paxWalk(P,dt,1.15)){scene.attach(g);const r=new THREE.Vector3(-1,0,0).applyQuaternion(R.secs[P.i].g.quaternion);P.r=[r.x,r.z];const a=Math.random()<.5?1:-1;
+          P.path=[[g.position.x+r.x*3,0,g.position.z+r.z*3],[g.position.x+r.x*5-r.z*a*14,0,g.position.z+r.z*5+r.x*a*14]];for(const q of P.path)q[1]=G(q[0],q[2],g.position.y)+HIPY(P.p);P.st='away';P.T=14}}
+      else if(P.st==='away'){P.T-=dt;if(paxWalk(P,dt,1.3)||P.T<0){paxFree(P);P.gone=true}}
+      else if(P.st==='stand'&&R.state==='dwell'&&R.doorT>.95&&R.paxAt===R.at_&&!P.st2){P.st2=1}}
+    R.pax=R.pax.filter(P=>!P.gone);R.busy=busy}}
 
 /* rental e-scooters parked around the area; ride one away, park it where you leave it */
 const PARKED=[];let SWITCH=null;
@@ -1770,7 +1826,7 @@ async function loadGround(){let ix;try{const r=await fetch('data/ground/index.js
     const tx=new THREE.Texture(im);tx.flipY=false;tx.colorSpace=THREE.SRGBColorSpace;tx.anisotropy=maxAniso;tx.needsUpdate=true;const m=MESHMAT(tx);m.transparent=true;m.alphaTest=.3;depthPush(m,.002,.03);diyHoleStd(m);
     const me=new THREE.Mesh(geo,m);me.renderOrder=1;scene.add(me)}
   GCT.needsUpdate=true}
-const BY=async(t,p)=>{status(t,p);await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)))};   /* let the loading screen update between the heavy steps */
+const BY=async(t,p)=>{status(t,p);await new Promise(r=>setTimeout(r,20))};   /* let the loading screen update between the heavy steps */
 async function buildWorld(D){
   if(D.bridges&&!D.bridgeGeo)D.bridgeGeo=decodeTiles(D.bridges);BRGEO=D.bridgeGeo||null;
   const tags=e=>e.tags||{};
@@ -3072,7 +3128,7 @@ function frame(now){
   const raw=now-last,dt=clamp(raw/1000,0,.066);last=Math.max(last,now);tAll+=dt;if(state==='play')adaptRes(raw);
   try{
     stepWeather(dt);CLOUDT+=dt*cur.wind;cloudMat.uniforms.uTime.value=CLOUDT;
-    ferryUpdate(dt);tramUpdate(dt);if(TLIGHTS)TLIGHTS.update(dt);distCull(dt);pedsUpdate(dt);stopScreens(dt);adsUpdate(dt);switchUpdate(dt);carSwitchUpdate(dt);carsAnimate(dt);carUi();sndUpdate(dt);walkUi();tankUpdate(dt);if(state==='play'&&FERRY.state!=='helm'&&!TRAM.on){updatePlayer(dt);recordHist(dt)}
+    ferryUpdate(dt);tramUpdate(dt);if(TLIGHTS)TLIGHTS.update(dt);distCull(dt);pedsUpdate(dt);paxUpdate(dt);stopScreens(dt);adsUpdate(dt);switchUpdate(dt);carSwitchUpdate(dt);carsAnimate(dt);carUi();sndUpdate(dt);walkUi();tankUpdate(dt);if(state==='play'&&FERRY.state!=='helm'&&!TRAM.on){updatePlayer(dt);recordHist(dt)}
     if(!isFinite(Pl.x+Pl.z+Pl.y+Pl.v+Pl.yaw))spawn(lastStart);
     animateSkater(state==='pause'?0:dt);updateCamera(dt,state!=='play'&&state!=='pause');ferryCam();tramCam();carCam(dt);if(CAR.on||CAR.sw&&!sk.visible)sk.visible=CAR.sw?sk.visible:false;updateRain(dt);
     if(LAMPPOOL&&LAMPMAT)LAMPPOOL.opacity=clamp((LAMPMAT.emissiveIntensity-.3)/2.3,0,1)*.55*(1-dayK()*.85);
@@ -3098,8 +3154,6 @@ let cityOK=false,cityMsg='';
     await new Promise(r=>setTimeout(r,30));await buildWorld(D);applyQuality();setTimeout(streamMesh,1500);setTimeout(()=>{paanuReflect();if(!/nofacades/.test(location.hash))loadFacades('facades');if(/[#&]ground\b/.test(location.hash))loadGround();if(/[#&]facades\b/.test(location.hash))loadFacades('mapillary')},2500);   /* both experimental: #facades2 multi-photo, #facades single-photo */
     if(!cityOK)status('Ready — buildings from OpenStreetMap (the city 3D model could not be loaded: '+cityMsg+')',1);
     spawn(lastStart);
-    /* compile every shader now, behind the loading screen, instead of during the first seconds of play (the black or empty screen) */
-    status('Preparing graphics…',.98);try{if(renderer.compileAsync)await Promise.race([renderer.compileAsync(scene,camera),new Promise(r=>setTimeout(r,25000))])}catch(e){}
     state='menu';$('goBtn').disabled=false}
   catch(e){status(e.message,0);report(e.message)}
 })();

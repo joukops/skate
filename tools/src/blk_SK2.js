@@ -14,7 +14,7 @@ function fabric(base,lines){const c=mk(128,128),g=c.getContext('2d');g.fillStyle
 const WHEELS=[],SPIN=[],ANK=[],CUFF=[],TV=new THREE.Vector3();const sk=new THREE.Group();scene.add(sk);const UPV=new THREE.Vector3(0,1,0),ZV=new THREE.Vector3(0,0,1),surfN=new THREE.Vector3(0,1,0),tmpN=new THREE.Vector3(),qA=new THREE.Quaternion(),qY=new THREE.Quaternion(),qL=new THREE.Quaternion();
 const skin=M({color:lin('#c99476'),roughness:.6}),
   jacket=M({map:tex(fabric('#ffffff',true),2,2),color:lin('#2f6fa8'),roughness:.62}),jacket2=M({color:lin('#1f4f7c'),roughness:.7}),
-  pants=M({map:tex(fabric('#ffffff',true),2,2),color:lin('#2b3442'),roughness:.88}),
+  pants=M({map:tex(fabric('#ffffff',true),3,3),color:lin('#41618c'),roughness:.9}),   /* mid-blue denim */
   helmetM=M({color:lin('#e8e9ea'),roughness:.28,metalness:.05}),helmetV=M({color:lin('#202326'),roughness:.6}),
   padM=M({color:lin('#26292d'),roughness:.55}),hairM=M({color:lin('#6b4426'),roughness:.9}),capM=M({color:lin('#b4552f'),roughness:.85}),capB=M({color:lin('#8e3f22'),roughness:.85}),eyeM=M({color:lin('#1a1a1a'),roughness:.3}),
   shellM=M({color:lin('#1c1f23'),roughness:.32,metalness:.1}),shellA=M({color:lin('#d23a2a'),roughness:.4}),linerM=M({color:lin('#3a3f46'),roughness:.9}),
@@ -100,7 +100,7 @@ function wheelGeo(){/* 100 mm urethane tyre, 24 mm wide, rounded profile */const
 /* the shoe stays on the frame; the shaft above the ankle is a separate piece that hinges with the shin */
 const BOOT=bootGeo([[0,0],[.285,0],[.3,.02],[.298,.05],[.27,.075],[.2,.1],[.15,.135],[.135,.165],[-.028,.165],[-.025,.1],[-.03,.04],[-.015,.008]]),
   SHAFT=bootGeo([[.075,.02],[.07,.08],[.07,.15],[.055,.18],[-.05,.19],[-.085,.17],[-.09,.08],[-.088,.02]]),FRAME=frameGeo(),WHEEL=wheelGeo(),HUB=new THREE.CylinderGeometry(.022,.022,.026,6).rotateZ(Math.PI/2),BEAR=new THREE.CylinderGeometry(.0095,.0095,.03,12).rotateZ(Math.PI/2),SPOKE=new THREE.BoxGeometry(.024,.004,.03);
-const shoeM=M({color:lin('#2c3036'),roughness:.7}),shoeS=M({color:lin('#e9e6df'),roughness:.8});
+const shoeM=M({color:lin('#c4161c'),roughness:.6}),shoeS=M({color:lin('#f1efe9'),roughness:.75});   /* red sneakers, white sole and three side stripes */
 /* low-top skate shoe: a sculpted upper (heel high, toe box low and round), a cupsole that is wider at the ball, a rubber toe cap */
 const SN=(()=>{const L0=-.035,L1=.3,len=L1-L0,wid=u=>{const t=(u-L0)/len;return .036+.018*Math.sin(Math.PI*Math.min(1,t*1.15))+(t>.55?.004:0)},
     top=u=>{const t=(u-L0)/len;return .022+.083*(1-Math.pow(Math.max(0,t-.05)/.95,1.7))*(t<.08?.92+t:1)};
@@ -112,11 +112,12 @@ const SN=(()=>{const L0=-.035,L1=.3,len=L1-L0,wid=u=>{const t=(u-L0)/len;return 
   const sole=new THREE.ExtrudeGeometry(sh,{depth:.016,bevelEnabled:true,bevelThickness:.004,bevelSize:.004,bevelSegments:2,curveSegments:4});sole.rotateX(Math.PI/2);sole.translate(0,.02,0);
   const toe=new THREE.SphereGeometry(1,16,10,0,Math.PI*2,Math.PI*.35,Math.PI*.4);toe.scale(.05,.035,.05);toe.translate(L1-.04,.022,0);
   return{upper:g,sole,toe,top}})();
-for(const kn of [knL,knR]){add(new THREE.SphereGeometry(.068,14,10),padM,kn,0,-.02,-.045).scale.set(1,1.25,.75);   /* knee pad */
+for(const kn of [knL,knR]){
   const f=new THREE.Group();f.position.y=-.42;kn.add(f);ANK.push(f);
   /* sneaker: heel at +z, toe at -z; sole 8.5 cm below the ankle */
   const sk3=new THREE.Group();sk3.position.set(0,-.072,.045);sk3.rotation.y=Math.PI/2;sk3.scale.set(.78,1,.95);f.add(sk3);
   add(SN.upper,shoeM,sk3);add(SN.sole,shoeS,sk3);
+  for(const z of [-1,1])for(let k=0;k<3;k++){const u=.07+k*.028,st=add(new THREE.BoxGeometry(.011,.06,.004),shoeS,sk3,u,SN.top(u)*.55+.02,z*(.038+.014*Math.sin(Math.PI*Math.min(1,(u+.035)/.335*1.15))));st.rotation.z=-.55}   /* the three stripes */
   for(let i=0;i<5;i++){const u=.115+i*.026,o=add(new THREE.CapsuleGeometry(.0028,.045,2,6),shoeS,sk3,u,SN.top(u)+.002,0);o.rotation.x=Math.PI/2;o.rotation.z=-.35*(1-i*.12)}   /* laces */
 
   CUFF.push(new THREE.Group())}

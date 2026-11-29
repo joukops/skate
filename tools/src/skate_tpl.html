@@ -186,6 +186,9 @@ const status=(t,p)=>{$('status').textContent=t;if(p!=null)$('bar').firstChild.st
 /* =====================================================================
    GEOGRAPHY — local metres, origin Kalasatama (60.1850 N, 24.9760 E), x east, z south
    ===================================================================== */
+const T_LOAD0=performance.now();
+/* keep the map data on the device: a service worker serves it from Cache Storage and refreshes it in the background */
+try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
 const BB={s:60.1610,w:24.9300,n:60.2125,e:25.0450};   /* now reaching Arabianranta, Kumpula, Hermanni, Mäkelänrinne and Itä-Pasila */
 const LAT0=60.1850,LON0=24.9760,KX=111320*Math.cos(LAT0*Math.PI/180),KZ=110540;
 const PJ=(lat,lon)=>[(lon-LON0)*KX,-(lat-LAT0)*KZ];
@@ -2064,7 +2067,7 @@ function buildWorld(D){
   mapBg=mk(RW,RH);{const g3=mapBg.getContext('2d'),img=g3.createImageData(RW,RH),d=img.data;for(let p=0;p<RW*RH;p++){const o=p*4,s=SURF[p];let c=VEG[p]===2?[96,130,80]:VEG[p]===1?[136,172,106]:[196,200,186];if(s===1)c=[110,170,215];else if(s===2)c=[150,150,160];else if(s===4)c=[250,250,246];else if(s===5)c=[120,110,100];d[o]=c[0];d[o+1]=c[1];d[o+2]=c[2];d[o+3]=255}g3.putImageData(img,0,0);
     g3.strokeStyle='#6c6c6c';g3.lineWidth=3;for(const c of chains){if(c.peak<1||c.base.rail)continue;g3.beginPath();c.P.forEach((p,i)=>i?g3.lineTo(RX(p[0]),RZ(p[1])):g3.moveTo(RX(p[0]),RZ(p[1])));g3.stroke()}
     for(const s of SPOTS){g3.fillStyle='#0000bf';g3.beginPath();g3.arc(RX(s.x),RZ(s.z),6,0,7);g3.fill();g3.fillStyle='#ffe977';g3.beginPath();g3.arc(RX(s.x),RZ(s.z),3,0,7);g3.fill()}}
-  status('Ready — '+BLD.length+' buildings, '+(groundWays.length+bridgeWays.length)+' streets and paths, '+chains.filter(c=>c.peak>=1).length+' bridges',1);
+  status('Ready in '+((performance.now()-T_LOAD0)/1000).toFixed(0)+' s — '+BLD.length+' buildings, '+(groundWays.length+bridgeWays.length)+' streets and paths, '+chains.filter(c=>c.peak>=1).length+' bridges',1);
 }
 
 /* facade tiles: one storey (3.2 m) by one window bay (3.6 m) */

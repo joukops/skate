@@ -107,7 +107,7 @@ const LOOK={kind:null,parts:{guy:[],girl:[]}};
  {const mid=lathe([[.001,.06],[.142,.06],[.128,.13],[.132,.22],[.145,.29],[.001,.29]],skin,torso);mid.scale.set(.96,1,.64);W.push(mid);
   const wb=lathe([[.001,-.03],[.152,-.03],[.156,.03],[.146,.09],[.001,.09]],denimK,torso);wb.scale.set(1,1,.66);W.push(wb);
   const top=lathe([[.001,.26],[.15,.26],[.158,.3],[.172,.38],[.178,.45],[.165,.52],[.112,.578],[.056,.592],[.001,.592]],teeL,torso);top.scale.set(.93,1,.68);W.push(top);
-  for(const s2 of [-1,1]){const b=add(new THREE.SphereGeometry(.052,14,10),teeL,torso,s2*.062,.41,-.082);b.scale.set(1,.85,.7);W.push(b);const o=add(new THREE.SphereGeometry(.058,14,10),teeL,torso,s2*.17,.5,0);o.scale.set(1,.85,.95);W.push(o)}
+  for(const s2 of [-1,1]){const b=add(new THREE.SphereGeometry(.046,14,10),teeL,torso,s2*.06,.41,-.078);b.scale.set(1,.85,.62);W.push(b);const o=add(new THREE.SphereGeometry(.058,14,10),teeL,torso,s2*.17,.5,0);o.scale.set(1,.85,.95);W.push(o)}
   /* sleeves: short, over the upper arm */
   for(const a of [shL,shR]){const sl=add(new THREE.CylinderGeometry(.058,.054,.13,14),teeL,a,0,-.06,0);W.push(sl)}
   const hd=faceHead(head,skin,hairM,null,null);W.push(hd);

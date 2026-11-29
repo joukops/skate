@@ -61,6 +61,7 @@ function cloudAt(x,y,z){const hy=Math.max(SUNV.y,.08),px=x+SUNV.x/hy*(CLOUDH-y),
 const WX={
   sunny:{wind:1,size:1.6,foam:0,el:46,az:210,turb:3.5,ray:1.1,mie:.004,mieG:.8,cover:.22,dark:0,fogD:.00026,sunI:3.6,hemiI:.32,expo:.56,rain:0,wet:0,wave:1.6,fog:[1.1,1.25,1.5],sunC:[1,.95,.88],col:[.97,.97,.98],shd:[.72,.76,.83],haze:[.8,.86,.94],hazeA:0,water:[.12,.22,.22],envZ:[.22,.42,.8],envH:[.7,.8,.95],envG:[.22,.25,.17]},
   partly:{wind:2.4,size:1.5,foam:0,el:46,az:210,turb:3,ray:1.2,mie:.004,mieG:.8,cover:.55,dark:.05,fogD:.00026,sunI:3.5,hemiI:.32,expo:.56,rain:0,wet:0,wave:1.8,fog:[1.08,1.22,1.48],sunC:[1,.95,.87],col:[1,1,1],shd:[.62,.67,.76],haze:[.8,.86,.94],hazeA:0,water:[.12,.22,.22],envZ:[.22,.42,.8],envH:[.72,.82,.96],envG:[.24,.27,.18]},
+  sunset:{wind:.7,size:1.6,foam:0,el:4,az:300,turb:8,ray:3,mie:.007,mieG:.88,cover:.16,dark:0,fogD:.0004,sunI:2.8,hemiI:.3,expo:.75,rain:0,wet:0,wave:1.2,fog:[1.3,.95,.75],sunC:[1,.62,.32],col:[1.25,.9,.75],shd:[.62,.46,.5],haze:[1.15,.85,.7],hazeA:0,water:[.14,.16,.18],envZ:[.3,.36,.62],envH:[1,.72,.55],envG:[.26,.22,.16]},
   golden:{wind:.8,size:1.6,foam:0,el:7,az:262,turb:7,ray:2.6,mie:.006,mieG:.86,cover:.32,dark:0,fogD:.00042,sunI:2.6,hemiI:.3,expo:.75,rain:0,wet:0,wave:1.4,fog:[1.25,1.0,.82],sunC:[1,.68,.38],col:[1,.84,.66],shd:[.56,.46,.52],haze:[.96,.8,.66],hazeA:0,water:[.15,.2,.19],envZ:[.22,.28,.55],envH:[.95,.62,.4],envG:[.22,.17,.12]},
   cloudy:{wind:1.6,size:1.4,foam:0,el:38,az:200,turb:16,ray:.4,mie:.02,mieG:.7,cover:.9,dark:.35,fogD:.0009,sunI:.65,hemiI:.9,expo:.9,rain:0,wet:.15,wave:2.2,fog:[.62,.66,.72],sunC:[.9,.93,.96],col:[.83,.85,.88],shd:[.55,.58,.62],haze:[.72,.75,.79],hazeA:.9,water:[.13,.18,.18],envZ:[.5,.53,.57],envH:[.6,.63,.67],envG:[.2,.22,.18]},
   rain:{wind:2.5,size:1.1,foam:.15,el:35,az:200,turb:20,ray:.3,mie:.03,mieG:.7,cover:1,dark:1,fogD:.0017,sunI:.28,hemiI:.85,expo:1,rain:1,wet:1,wave:3.6,fog:[.32,.35,.39],sunC:[.8,.85,.9],col:[.6,.62,.66],shd:[.36,.38,.42],haze:[.52,.55,.59],hazeA:1,water:[.1,.15,.15],envZ:[.27,.29,.32],envH:[.34,.36,.39],envG:[.13,.14,.12]},
@@ -69,7 +70,7 @@ const cur=JSON.parse(JSON.stringify(WX[weather]||WX.sunny));let envDirty=true,en
 const WETMATS=[];
 const SUNV=new THREE.Vector3();
 /* the game clock: a summer day in Helsinki (15 July, EEST); the sun's height and bearing come from the time you set */
-let CLOCK=14;try{const v=parseFloat(localStorage.getItem('skh-clock'));if(v>=0&&v<24)CLOCK=v}catch(e){}let CLOCKRUN=true,SUNOCC=0,SUNOCCT=0;
+let CLOCK=14;try{const v=parseFloat(localStorage.getItem('skh-clock'));if(v>=0&&v<24)CLOCK=v}catch(e){}let CLOCKRUN=true,CLOCKSPD=1,SUNOCC=0,SUNOCCT=0;
 function sunAt(h){const N=196,phi=60.18*Math.PI/180,dec=23.44*Math.PI/180*Math.sin(2*Math.PI*(284+N)/365),B=2*Math.PI*(N-81)/364,eot=9.87*Math.sin(2*B)-7.53*Math.cos(B)-1.5*Math.sin(B);
   const solar=h-3+24.97/15+eot/60,H=(solar-12)*15*Math.PI/180,se=Math.sin(phi)*Math.sin(dec)+Math.cos(phi)*Math.cos(dec)*Math.cos(H),el=Math.asin(se);
   let az=Math.atan2(Math.sin(H),Math.cos(H)*Math.sin(phi)-Math.tan(dec)*Math.cos(phi))+Math.PI;return[el*180/Math.PI,az*180/Math.PI]}
@@ -79,6 +80,8 @@ function applyWeather(){
   if(THREE.Sky){sky.turbidity.value=cur.turb;sky.rayleigh.value=cur.ray;sky.mieCoefficient.value=cur.mie;sky.mieDirectionalG.value=cur.mieG;sky.sunPosition.value.copy(SUNV)}
   const cu=cloudMat.uniforms;cu.uCover.value=cur.cover;cu.uDark.value=cur.dark;cu.uSun.value.copy(SUNV);cu.uSunCol.value.setRGB(...cur.sunC);cu.uCol.value.setRGB(...cur.col);cu.uShd.value.setRGB(...cur.shd);cu.uHaze.value.setRGB(...cur.haze);cu.uHazeA.value=cur.hazeA;
   scene.fog.color.setRGB(...cur.fog);scene.fog.density=cur.fogD;FOGC.value.setRGB(...cur.fog);FOGD.value=cur.fogD;
+  {const lk=Math.pow(clamp(1-(cur.el-1)/16,0,1),1.6)*clamp((cur.el+4)/5,0,1);sun.color.setRGB(lerp(cur.sunC[0],1,lk),lerp(cur.sunC[1],.52,lk),lerp(cur.sunC[2],.24,lk));hemi.color.setRGB(lerp(1,1,lk),lerp(1,.86,lk),lerp(1,.78,lk));
+   const cs=cloudMat.uniforms.uSunCol.value;cs.setRGB(lerp(cur.sunC[0],1.2,lk),lerp(cur.sunC[1],.55,lk),lerp(cur.sunC[2],.3,lk))}   /* the low sun is orange; thin clouds catch it */
   {const dk=dayK();sun.intensity=cur.sunI*2.4*smooth(clamp((cur.el+1)/9,0,1))*(1-SUNOCC*.62);hemi.intensity=cur.hemiI*(.15+.85*dk)*(1+SUNOCC*.25)}if(window.MESHMATS&&window.MESHMATS.length){const MESHMATS=window.MESHMATS;const k=1+.15*Math.min(1,cur.sunI/3);for(const m of MESHMATS)m.color.setRGB(k*lerp(1,cur.sunC[0],.15),k*lerp(1,cur.sunC[1],.15),k*lerp(1,cur.sunC[2],.15))}   /* photo mesh follows the weather a little */sun.color.setRGB(...cur.sunC).convertSRGBToLinear();hemi.intensity=Math.max(.35,scene.environment?cur.hemiI:cur.hemiI+.9)*Math.PI*3.5;   /* a floor, so shade is never pitch black */
   renderer.toneMappingExposure=cur.expo*(1+(1-dayK())*1.4);
   for(const[m,d,w]of WETMATS){m.roughness=lerp(d,w,cur.wet);m.envMapIntensity=1+cur.wet*.8}
@@ -88,7 +91,7 @@ function applyWeather(){
 function setWeather(w){if(!WX[w])return;weather=w;envDirty=true;envT=0;try{localStorage.setItem('olp2-w',w)}catch(e){}
   document.querySelectorAll('[data-w]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.w===w))}
 function stepWeather(dt){const t=WX[weather],k=Math.min(1,dt*.7);let diff=0;
-  if(CLOCKRUN)CLOCK=(CLOCK+dt/3600)%24;const[se,sa]=sunAt(CLOCK);t.el=se;t.az=sa;
+  if(CLOCKRUN)CLOCK=(CLOCK+dt*CLOCKSPD/3600)%24;if(weather==='sunset'&&CLOCK>23.25){CLOCKSPD=1}const[se,sa]=sunAt(CLOCK);t.el=se;t.az=sa;
   /* clouds crossing the sun on a partly cloudy day: the light drops and returns as each one passes */
   {const sv=clamp(cur.sunI/3,0,1)*smooth(clamp((cur.el+1)/9,0,1)),k=.5*sv*(1-clamp(cur.dark,0,1));CSH.value=k;const c=typeof Pl!=='undefined'?cloudAt(Pl.x,(Pl.y||0)+1,Pl.z):0;SUNOCC+=(c*sv-SUNOCC)*Math.min(1,dt*3);COCC.value=Math.min(.9,k*c)}
   for(const key in t){const a=cur[key],b=t[key];if(Array.isArray(b)){for(let i=0;i<b.length;i++){diff+=Math.abs(a[i]-b[i]);a[i]=lerp(a[i],b[i],k)}}else{diff+=Math.abs(a-b)/(Math.abs(b)+.01);cur[key]=lerp(a,b,k)}}

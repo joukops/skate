@@ -84,7 +84,8 @@ button.pri{background:var(--yel);border-color:var(--yel);color:var(--ink);font-s
 <div id="meshNote" style="display:none;position:fixed;left:50%;bottom:10px;transform:translateX(-50%);font:600 12px system-ui;color:#fff;background:rgba(0,0,0,.45);padding:4px 10px;border-radius:10px;z-index:30;pointer-events:none"></div>
 <div id="hud">
   <div class="hp panel" id="hl"><small>Speed</small><b id="spd">0 km/h</b><span id="dist">0 m</span></div>
-  <button id="wxClk" style="position:absolute;left:max(16px,env(safe-area-inset-left));top:calc(max(16px,env(safe-area-inset-top)) + 112px);pointer-events:auto;padding:5px 10px;border-radius:14px;border:0;background:rgba(0,0,0,.45);color:#fff;font:600 13px 'Inter Tight',sans-serif;min-height:0"></button>
+  <button id="sndBtn" style="position:absolute;left:max(16px,env(safe-area-inset-left));top:calc(max(16px,env(safe-area-inset-top)) + 112px);pointer-events:auto;padding:4px 9px;border-radius:14px;border:0;background:rgba(0,0,0,.45);color:#fff;font:600 15px sans-serif;min-height:0">🔊</button>
+  <button id="wxClk" style="position:absolute;left:calc(max(16px,env(safe-area-inset-left)) + 46px);top:calc(max(16px,env(safe-area-inset-top)) + 112px);pointer-events:auto;padding:5px 10px;border-radius:14px;border:0;background:rgba(0,0,0,.45);color:#fff;font:600 13px 'Inter Tight',sans-serif;min-height:0"></button>
   <div id="clkPan" style="display:none;position:absolute;left:max(16px,env(safe-area-inset-left));top:calc(max(16px,env(safe-area-inset-top)) + 146px);pointer-events:auto;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.95);color:#111;font:600 14px 'Inter Tight',sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25)">
     <div style="display:flex;gap:10px;align-items:center">Time <input id="clkSl" type="range" min="0" max="23.99" step="0.05" style="width:min(56vw,300px)"><b id="clkV"></b></div>
     <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button id="clkRun" style="padding:6px 12px;border-radius:12px;border:0;min-height:0">Pause clock</button><button data-t="7">Morning</button><button data-t="13">Noon</button><button data-t="19.5">Evening</button><button data-t="21.9">Sunset</button><button data-t="1.5">Night</button></div></div>
@@ -1448,6 +1449,46 @@ function walkUi(){const b=$('walkBtn');if(!b)return;let show=false;if(state==='p
     else if(DITCH&&Math.hypot(DITCH.x-Pl.x,DITCH.z-Pl.z)<3){show=true;b.textContent=DITCH.kind==='wolt'?'🛵 Back on the scooter':'🛹 Back on the board'}}
   b.style.display=show?'block':'none'}
 
+/* ---------------- sound: synthesised with Web Audio, no files ----------------
+   city murmur (low traffic rumble and distant hiss), wind that follows the weather, the board rolling, the smart's
+   three-cylinder engine following its revs and gears, tyre and wind noise, the tram's traction motor whine and rumble,
+   door chimes and the pneumatic hiss. Inside the tram or the car the outside is muffled. Toggle with the speaker button. */
+let AC=null,SND=null,SNDON=true;try{SNDON=localStorage.getItem('skh-snd')!=='0'}catch(e){}
+function sndInit(){if(AC||!SNDON)return;try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}
+  const nb=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),d=nb.getChannelData(0);let b=0;for(let i=0;i<d.length;i++){const w=Math.random()*2-1;b=.98*b+.02*w;d[i]=w*.5+b*2}   /* white + a little brown */
+  const noise=()=>{const s=AC.createBufferSource();s.buffer=nb;s.loop=true;s.start(0,Math.random()*2);return s};
+  const master=AC.createGain();master.gain.value=.8;master.connect(AC.destination);
+  const outside=AC.createBiquadFilter();outside.type='lowpass';outside.frequency.value=18000;const outG=AC.createGain();outside.connect(outG);outG.connect(master);
+  const chain=(src,type,f,q,dest)=>{const fl=AC.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q||.7;const g=AC.createGain();g.gain.value=0;src.connect(fl);fl.connect(g);g.connect(dest);return{fl,g}};
+  const city=chain(noise(),'lowpass',260,.5,outside),hiss=chain(noise(),'bandpass',2200,.4,outside),wind=chain(noise(),'bandpass',420,.6,outside),roll=chain(noise(),'bandpass',900,.8,master);
+  /* tram: motor whine (two detuned saws through a bandpass), rumble, from the nearest moving tram */
+  const tw=AC.createOscillator();tw.type='sawtooth';const tw2=AC.createOscillator();tw2.type='sawtooth';const twf=AC.createBiquadFilter();twf.type='bandpass';twf.Q.value=6;const twg=AC.createGain();twg.gain.value=0;tw.connect(twf);tw2.connect(twf);twf.connect(twg);twg.connect(master);tw.start();tw2.start();
+  const trum=chain(noise(),'lowpass',140,.8,master);
+  /* car: firing pulses of a 3-cylinder (1.5 per revolution) plus harmonics */
+  const ce=AC.createOscillator();ce.type='sawtooth';const ce2=AC.createOscillator();ce2.type='square';const cef=AC.createBiquadFilter();cef.type='lowpass';cef.Q.value=2;const ceg=AC.createGain();ceg.gain.value=0;ce.connect(cef);ce2.connect(cef);cef.connect(ceg);ceg.connect(master);ce.start();ce2.start();
+  const tyre=chain(noise(),'bandpass',600,.6,master);
+  SND={master,outside,outG,city,hiss,wind,roll,tw,tw2,twf,twg,trum,ce,ce2,cef,ceg,tyre,noise}}
+const sset=(p,v,t=.15)=>{if(AC)p.setTargetAtTime(v,AC.currentTime,t)};
+function sfx(kind,R){if(!AC||!SND||!SNDON)return;const near=R?Math.hypot(R.secs[2].g.position.x-camera.position.x,R.secs[2].g.position.z-camera.position.z):0;const vol=(RIDE_T===R?1:1/(1+near/12));if(vol<.03)return;const t=AC.currentTime;
+  if(kind==='doorOpen'||kind==='doorClose'){/* two-tone chime, then the air */const tones=kind==='doorOpen'?[880,660]:[660,880,660];tones.forEach((f,i)=>{const o=AC.createOscillator();o.type='sine';o.frequency.value=f;const g=AC.createGain();g.gain.setValueAtTime(0,t+i*.28);g.gain.linearRampToValueAtTime(.18*vol,t+i*.28+.02);g.gain.exponentialRampToValueAtTime(.001,t+i*.28+.45);o.connect(g);g.connect(SND.master);o.start(t+i*.28);o.stop(t+i*.28+.5)});
+    const n=SND.noise(),f=AC.createBiquadFilter();f.type='highpass';f.frequency.value=2500;const g=AC.createGain();const t0=t+(kind==='doorOpen'?.5:.9);g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.22*vol,t0+.05);g.gain.exponentialRampToValueAtTime(.001,t0+.9);n.connect(f);f.connect(g);g.connect(SND.master);n.stop(t0+1)}}
+function sndUpdate(dt){if(!AC||!SND)return;if(AC.state==='suspended')return;const S=SND;
+  const inTram=!!RIDE_T,inCar=CAR.on&&CAR.fp,inside=inTram||CAR.on;
+  sset(S.outside.frequency,inside?(CAR.on?700:450):18000,.3);sset(S.outG.gain,inside?.45:1,.3);
+  sset(S.city.g.gain,.16,.5);sset(S.hiss.g.gain,.035,.5);
+  const wv=clamp((cur.wind||1)/9,0,1);sset(S.wind.g.gain,.03+wv*.32,.4);sset(S.wind.fl.frequency,300+wv*500+Math.sin(tAll*.7)*80,.4);
+  /* the board, scooter or walking feet */
+  const ride=!inside&&!CAR.sw&&FERRY.state!=='helm'&&state==='play',sp=Math.abs(Pl.v);sset(S.roll.g.gain,ride&&RIDE!=='walk'&&!Pl.air?Math.min(.22,sp*.016):0,.08);sset(S.roll.fl.frequency,500+sp*60,.1);
+  /* nearest tram */
+  let best=null,bd=1e9;for(const R of TRAMS){const p=R.secs[2].g.position,d=RIDE_T===R?0:Math.hypot(p.x-camera.position.x,p.z-camera.position.z);if(d<bd){bd=d;best=R}}
+  if(best){const v=Math.abs(best.v),k=RIDE_T===best?.7:1/(1+bd/15),acc=(v-(best._pv||0))/Math.max(dt,1e-3);best._pv=v;const load=clamp(Math.abs(acc)/1.1,0,1);
+    sset(S.tw.frequency,120+v*55,.1);sset(S.tw2.frequency,121.5+v*55*1.5,.1);sset(S.twf.frequency,300+v*70,.1);sset(S.twg.gain,v>.3?(.02+.07*load)*k:0,.2);sset(S.trum.g.gain,Math.min(.25,v*.025)*k,.2)}
+  else{sset(S.twg.gain,0);sset(S.trum.g.gain,0)}
+  /* the smart */
+  if(CAR.on||CAR.sw){const rpm=CAR.on?CAR.rpm:850,f=rpm/60*1.5;sset(S.ce.frequency,f,.06);sset(S.ce2.frequency,f*2,.06);sset(S.cef.frequency,300+rpm*.25,.08);sset(S.ceg.gain,CAR.on?.08+.1*clamp(inp.fwd,0,1):.05,.1);sset(S.tyre.g.gain,Math.min(.18,Math.abs(Pl.v)*.006),.2);sset(S.tyre.fl.frequency,400+Math.abs(Pl.v)*25,.2)}
+  else{sset(S.ceg.gain,0,.2);sset(S.tyre.g.gain,0,.2)}}
+function sndToggle(){SNDON=!SNDON;try{localStorage.setItem('skh-snd',SNDON?'1':'0')}catch(e){}if(SNDON){sndInit();if(AC)AC.resume()}else if(AC)AC.suspend();$('sndBtn').textContent=SNDON?'🔊':'🔇'}
+
 /* rental e-scooters parked around the area; ride one away, park it where you leave it */
 const PARKED=[];let SWITCH=null;
 function placeScooters(){const spots=[[38,712],[330,858],[-260,560],[-60,180],[-905,762],[-1370,752],[2165,1762],[2430,1785],[-900,1690],[180,300]];const B=Object.keys(BRANDS);let k=0;
@@ -2274,7 +2315,7 @@ function resetPos(){spawn(lastStart);inp.fwd=0;inp.turn=0;HIST.length=0;pop('Res
 function recordHist(dt){if((histT+=dt)<.2)return;histT=0;if(Pl.air)return;HIST.push([Pl.x,Pl.z,Pl.y,Pl.yaw,Pl.camYaw]);if(HIST.length>60)HIST.shift()}
 function rewind(){if(!HIST.length){pop('Nothing to rewind');return}const k=Math.max(0,HIST.length-35),h=HIST[k];HIST.length=k;
   Object.assign(Pl,{x:h[0],z:h[1],y:h[2],yaw:h[3],camYaw:h[4],v:0,vy:0,air:false,gvy:0,visY:null,w:0,lean:0,hitT:0,wallT:0});YREF=h[2];inp.fwd=0;inp.turn=0;placeTrees(h[0],h[1]);placeTufts(h[0],h[1]);pop('Rewind')}
-function start(){try{const r=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();if(r&&r.catch)r.catch(()=>{})}catch(e){}
+function start(){try{sndInit();if(AC)AC.resume()}catch(e){}try{const r=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();if(r&&r.catch)r.catch(()=>{})}catch(e){}
   spawn(lastStart);show('menu',false);show('hud',true);state='play';buildTele();try{applyRide(rideSel)}catch(e){}showCtrls();$('joyHint').style.display='block';$('joyHint').style.opacity=1}
 $('goBtn').onclick=start;
 $('reloadBtn').onclick=async()=>{await cacheClear();location.reload()};
@@ -2289,6 +2330,7 @@ $('ferryBtn').onclick=e=>{e.stopPropagation();ferryGo()};$('tramBtn').onclick=e=
  sl.oninput=()=>{CLOCK=parseFloat(sl.value);try{localStorage.setItem('skh-clock',CLOCK)}catch(e){}upd()};
  $('clkRun').onclick=e=>{e.stopPropagation();CLOCKRUN=!CLOCKRUN;upd()};
  for(const q of pan.querySelectorAll('[data-t]')){q.style.cssText='padding:6px 10px;border-radius:12px;border:0;min-height:0';q.onclick=e=>{e.stopPropagation();CLOCK=parseFloat(q.dataset.t);try{localStorage.setItem('skh-clock',CLOCK)}catch(e){}upd()}}}
+$('sndBtn').textContent=SNDON?'🔊':'🔇';$('sndBtn').addEventListener('pointerdown',e=>e.stopPropagation());$('sndBtn').onclick=e=>{e.stopPropagation();sndToggle()};addEventListener('pointerdown',()=>{if(SNDON&&state==='play'){sndInit();if(AC&&AC.state==='suspended')AC.resume()}},{passive:true});
 $('carBtn').onclick=e=>{e.stopPropagation();if(CAR.on)carExit();else{const n=carNear();if(n)carEnter(n)}};$('fpBtn').onclick=e=>{e.stopPropagation();CAR.fp=!CAR.fp;CAR.ly=0;CAR.lp=0;if(!CAR.fp&&CAR.cur)CAR.cur.drv.g.visible=true};addEventListener('keydown',e=>{if(state!=='play')return;const k=e.key.toLowerCase();if(k==='f'){if(CAR.on)carExit();else{const n=carNear();if(n)carEnter(n)}}if(k==='v'&&CAR.on){CAR.fp=!CAR.fp;CAR.ly=0;CAR.lp=0}});const standAt=f=>{const R=RIDE_T;if(!R)return;R.secs.forEach((sc,i)=>sc.seats.forEach((st,k)=>{if(st.stand&&st.f===f)tramSit(R,i,k)}))};$('standF').onclick=e=>{e.stopPropagation();standAt(1)};$('standB').onclick=e=>{e.stopPropagation();standAt(-1)};$('seatSl').oninput=e=>{const R=RIDE_T;if(!R)return;const L=tramSeatList(R),q=L[+e.target.value];if(q)tramSit(R,q[0],q[1])};['pointerdown','pointerup'].forEach(ev=>$('seatSl').addEventListener(ev,e=>e.stopPropagation()));$('seatPrev').onclick=e=>{e.stopPropagation();tramSeatStep(-1)};$('seatNext').onclick=e=>{e.stopPropagation();tramSeatStep(1)};addEventListener('keydown',e=>{if(!RIDE_T)return;if(e.key==='q'||e.key==='ArrowLeft')tramSeatStep(-1);if(e.key==='e'||e.key==='ArrowRight')tramSeatStep(1)});$('kickBtn').onclick=e=>{e.stopPropagation();if(KICK.on)rideSwitch('board');else{const p=PARKED[+$('kickBtn').dataset.i];if(p){SWITCH=null;rideSwitch('kick');SWITCH.p=p}}};$('helmBtn').onclick=e=>{e.stopPropagation();ferryHelm()};
 const RIDEOPT={board:['Skateboard','Start skating'],wolt:['Wolt scooter','Start riding'],walk:['On foot','Start walking'],smart:['smart fortwo','Start driving']};let rideSel='board';
 try{rideSel=localStorage.getItem('skh-ride')||(localStorage.getItem('skh-wolt')==='1'?'wolt':'board')}catch(e){}if(!RIDEOPT[rideSel])rideSel='board';
@@ -2483,7 +2525,7 @@ function frame(now){
   const dt=clamp((now-last)/1000,0,.05);last=Math.max(last,now);tAll+=dt;
   try{
     stepWeather(dt);CLOUDT+=dt*cur.wind;cloudMat.uniforms.uTime.value=CLOUDT;
-    ferryUpdate(dt);tramUpdate(dt);stopScreens(dt);switchUpdate(dt);carSwitchUpdate(dt);carsAnimate(dt);carUi();walkUi();tankUpdate(dt);if(state==='play'&&FERRY.state!=='helm'&&!TRAM.on){updatePlayer(dt);recordHist(dt)}
+    ferryUpdate(dt);tramUpdate(dt);stopScreens(dt);switchUpdate(dt);carSwitchUpdate(dt);carsAnimate(dt);carUi();sndUpdate(dt);walkUi();tankUpdate(dt);if(state==='play'&&FERRY.state!=='helm'&&!TRAM.on){updatePlayer(dt);recordHist(dt)}
     if(!isFinite(Pl.x+Pl.z+Pl.y+Pl.v+Pl.yaw))spawn(lastStart);
     animateSkater(state==='pause'?0:dt);updateCamera(dt,state!=='play'&&state!=='pause');ferryCam();tramCam();carCam(dt);if(CAR.on||CAR.sw&&!sk.visible)sk.visible=CAR.sw?sk.visible:false;updateRain(dt);
     if(LAMPMAT)LAMPMAT.emissiveIntensity=lerp(LAMPMAT.emissiveIntensity,cur.el<4?2:weather==='golden'?1.6:weather==='rain'?1.3:weather==='cloudy'?.4:0,Math.min(1,dt*2));

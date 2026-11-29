@@ -1199,8 +1199,8 @@ function buildTram(ways){try{
   /* every tram track segment, binned, to find the parallel track of a double line */
   const SG=new Map();for(const e of ways){const t=e.tags||{};if(!/^(tram|light_rail)$/.test(t.railway||'')||t.service||!e.geometry)continue;const Q=e.geometry.filter(Boolean).map(g=>PJ(g.lat,g.lon));
     for(let i=0;i<Q.length-1;i++){const a=Q[i],b=Q[i+1];for(let x=Math.floor(Math.min(a[0],b[0])/20)-1;x<=Math.floor(Math.max(a[0],b[0])/20)+1;x++)for(let z=Math.floor(Math.min(a[1],b[1])/20)-1;z<=Math.floor(Math.max(a[1],b[1])/20)+1;z++){const k=x*100003+z;if(!SG.has(k))SG.set(k,[]);SG.get(k).push([a,b])}}}
-  const twin=(p,ux,uz)=>{let best=null,bd=1e9;for(const[a,b]of SG.get(Math.floor(p[0]/20)*100003+Math.floor(p[1]/20))||[]){const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz)||1;if(Math.abs((dx*ux+dz*uz)/l)<.94)continue;
-      const t=clamp(((p[0]-a[0])*dx+(p[1]-a[1])*dz)/(l*l)),qx=a[0]+dx*t-p[0],qz=a[1]+dz*t-p[1],d=Math.hypot(qx,qz);if(d>2.4&&d<6.5&&d<bd){bd=d;best=[qx,qz]}}return best};
+  const twin=(p,ux,uz)=>{let best=null,bd=1e9;const ci=Math.floor(p[0]/20),cj=Math.floor(p[1]/20),SEG=[];for(let di=-1;di<=1;di++)for(let dj=-1;dj<=1;dj++){const L=SG.get((ci+di)*100003+cj+dj);if(L)SEG.push(...L)}for(const[a,b]of SEG){const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz)||1;if(Math.abs((dx*ux+dz*uz)/l)<.94)continue;
+      const t=clamp(((p[0]-a[0])*dx+(p[1]-a[1])*dz)/(l*l)),qx=a[0]+dx*t-p[0],qz=a[1]+dz*t-p[1],d=Math.hypot(qx,qz);if(d>2.4&&d<12&&d<bd){bd=d;best=[qx,qz]}}return best};
   const near=p=>{let b=null,bd=1e18;for(const n of adj.keys()){const q=pos.get(n),d=(q[0]-p[0])**2+(q[1]-p[1])**2;if(d<bd){bd=d;b=n}}return b};
   const route=(a,b)=>{const D=new Map([[a,0]]),pr=new Map(),H=[[0,a]],pop2=()=>{let bi=0;for(let i=1;i<H.length;i++)if(H[i][0]<H[bi][0])bi=i;const v=H[bi];H[bi]=H[H.length-1];H.pop();return v};
     while(H.length){const[c,n]=pop2();if(n===b)break;if(c>D.get(n))continue;for(const[m,l]of adj.get(n)||[]){if(c+l<(D.get(m)??1e18)){D.set(m,c+l);pr.set(m,n);H.push([c+l,m])}}}
@@ -1208,6 +1208,8 @@ function buildTram(ways){try{
   /* stop positions: OSM platforms where mapped (Hakaniemi, Merihaka, Korkeasaari, Kruunuvuori, Hopealaakso, Haakoninlahdenpuisto, Koirasaaret, Gunillankallio, Reiherintie); Kalasatama and Sompasaari on the track */
   /* stop positions from OpenStreetMap (tram_stop / platform nodes, both directions averaged); a few fall back to coordinates set by hand */
   const SN=new Map();for(const e of ways){if(e.type!=='node'||!e.tags||!e.tags.name||e.lat===undefined)continue;const p=PJ(e.lat,e.lon),n=e.tags.name;if(!SN.has(n))SN.set(n,[]);SN.get(n).push(p)}
+  /* the nodes of one name can be two separate platforms (staggered either side of a junction): group them, 45 m apart or more is another platform */
+  const SCL=new Map();for(const[n,L]of SN){const C=[];for(const p of L){const c=C.find(c=>Math.hypot(c.x-p[0],c.z-p[1])<45);if(c){c.sx+=p[0];c.sz+=p[1];c.n++;c.x=c.sx/c.n;c.z=c.sz/c.n}else C.push({x:p[0],z:p[1],sx:p[0],sz:p[1],n:1})}SCL.set(n,C)}
   const sp=(n,fb)=>{const L=SN.get(n);if(L&&L.length){let x=0,z=0;for(const p of L){x+=p[0];z+=p[1]}return[x/L.length,z/L.length]}return fb||null};
   const mkStops=list=>list.map(([n,fb])=>[n,sp(n,fb)]).filter(q=>q[1]);
   /* HSL lines on this map: 11 Kruunuvuorenranta – Korkeasaari – Sompasaari – Kalasatama – Pasila (every 12 min);
@@ -1243,6 +1245,11 @@ function buildTram(ways){try{
       if(side>0){PR.push(tw);PLf.push(P[i])}else{PR.push(P[i]);PLf.push(tw)}}
     for(const A of [PR,PLf])for(let r=0;r<3;r++){const o=A.map(p=>p.slice());for(let i=4;i<A.length-4;i++){let ax=0,az=0;for(let q=-4;q<=4;q++){ax+=o[i+q][0];az+=o[i+q][1]}A[i]=[ax/9,az/9]}}   /* curves without kinks */
     const stopS=L.stops.map(([,q])=>{let bi=0,bd=1e18;P.forEach((p,i)=>{const d=(p[0]-q[0])**2+(p[1]-q[1])**2;if(d<bd){bd=d;bi=i}});return S[bi]});
+    /* staggered stops: each direction halts at its own platform, on its right-hand side */
+    const SPL=L.stops.map(([nm],i)=>{const C=SCL.get(nm);if(!C||C.length<2)return null;const on=[];for(const c of C){let bi=0,bd=1e18;P.forEach((p,k)=>{const d=(p[0]-c.x)**2+(p[1]-c.z)**2;if(d<bd){bd=d;bi=k}});if(bd>15*15)continue;
+        const k2=Math.min(P.length-1,bi+1),k1=Math.max(0,k2-1),ux=P[k2][0]-P[k1][0],uz=P[k2][1]-P[k1][1],ul=Math.hypot(ux,uz)||1,side=((c.x-P[bi][0])*(-uz)+(c.z-P[bi][1])*ux)/ul;on.push({s:S[bi],side})}
+      if(on.length<2)return null;on.sort((a,b)=>b.side-a.side);const F=on[0],B=on[on.length-1];if(!(F.side>.8&&B.side<-.8)||Math.abs(F.s-B.s)<20)return null;return{1:F.s,'-1':B.s}});
+    SPL.forEach((q,i)=>{if(q)stopS[i]=(q[1]+q[-1])/2});const stopD=[stopS.map((s0,i)=>SPL[i]?SPL[i][1]:s0),stopS.map((s0,i)=>SPL[i]?SPL[i][-1]:s0)];
     const at=(s,dir)=>{s=clamp(s,0,S[S.length-1]);let lo=0,hi=S.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(S[m]>s)hi=m;else lo=m}const t=(s-S[lo])/((S[hi]-S[lo])||1),A=dir===undefined?null:dir>0?PR:PLf;if(!A)return[lerp(P[lo][0],P[hi][0],t)+lerp(O[lo][0],O[hi][0],t)/2,lerp(Y[lo],Y[hi],t),lerp(P[lo][1],P[hi][1],t)+lerp(O[lo][1],O[hi][1],t)/2];return[lerp(A[lo][0],A[hi][0],t),lerp(Y[lo],Y[hi],t),lerp(A[lo][1],A[hi][1],t)]};   /* no direction: the line's centre between the tracks */
     const gapAt=s=>{let bi=0,bd=1e9;S.forEach((v,i)=>{if(Math.abs(v-s)<bd){bd=Math.abs(v-s);bi=i}});return Math.hypot(O[bi][0],O[bi][1])};
     const signM=dest=>cvsMat(512,96,g=>{g.fillStyle='#111';g.fillRect(0,0,512,96);g.fillStyle='#ffb21a';g.font="800 64px 'Inter Tight', sans-serif";g.textBaseline='middle';g.fillText(L.num,18,50);g.font="600 40px 'Inter Tight', sans-serif";g.fillText(dest,110,50)});
@@ -1252,8 +1259,8 @@ function buildTram(ways){try{
     const STOPX=stopS.map((s0,i)=>{const nm0=L.stops[i][0],a=at(s0-12),b=at(s0+12),dx=b[0]-a[0],dz=b[2]-a[2],l=Math.hypot(dx,dz)||1,ux=dx/l,uz=dz/l,nx=-uz,nz=ux,c=at(s0);
       const key=nm0;const ex=builtStops.get(key);if(ex&&Math.hypot(ex.x-c[0],ex.z-c[2])<40){ex.lines.push(L.num);ex.dirs[L.num]=ux*ex.ux+uz*ex.uz>=0?1:-1;return{...ex,nx,nz}}
       const sx={x:c[0],z:c[2],y:c[1],nx,nz,ux,uz,name:nm0,lines:[L.num],dirs:{[L.num]:1},code:'H'+String(4000+((nm0.length*137+Math.abs(Math.round(c[0]*7+c[2]*3)))%900)),zone:c[0]>1500?'B':'A',sides:[]};builtStops.set(key,sx);STOPLIST.push(sx);
-      const clr=sd=>{let passed=false;for(let d=0;d<14;d+=.1){const x=c[0]+nx*sd*d,z=c[2]+nz*sd*d;if(nearTram(x,z,1))passed=true;else if(passed&&!nearTram(x,z,2.65))return d}return gapAt(s0)/2+2.75};   /* platform edge 1.35 m from the rail centre, outside every track */
-      sx.off={};for(const sd of [-1,1]){const off=clr(sd);sx.off[sd]=off;const g=new THREE.Group(),px=c[0]+nx*sd*off,pz=c[2]+nz*sd*off;g.userData.cull=true;g.position.set(px,c[1]-.07,pz);g.rotation.y=Math.atan2(ux,uz);scene.add(g);
+      const buildSides=(c,ux,uz,nx,nz,s0,SDS)=>{const clr=sd=>{let passed=false;for(let d=0;d<14;d+=.1){const x=c[0]+nx*sd*d,z=c[2]+nz*sd*d;if(nearTram(x,z,1))passed=true;else if(passed&&!nearTram(x,z,2.65))return d}return gapAt(s0)/2+2.75};   /* platform edge 1.35 m from the rail centre, outside every track */
+      for(const sd of SDS){const off=clr(sd);sx.off[sd]=off;const g=new THREE.Group(),px=c[0]+nx*sd*off,pz=c[2]+nz*sd*off;g.userData.cull=true;g.position.set(px,c[1]-.07,pz);g.rotation.y=Math.atan2(ux,uz);scene.add(g);
         const pl=new THREE.Mesh(new THREE.BoxGeometry(2.6,.25,36),plat);pl.position.y=.12;pl.receiveShadow=true;g.add(pl);
         const edge=new THREE.Mesh(new THREE.BoxGeometry(.3,.02,36),M({color:lin('#e9e6dc'),roughness:.8}));edge.position.set(sd*1.12,.255,0);g.add(edge);sx.sides.push({g,sd});
         addDeck([[px-ux*18,pz-uz*18],[px+ux*18,pz+uz*18]],[c[1]+.18,c[1]+.18],2.6,nm0+' tram stop');DECKS[DECKS.length-1].step=true;
@@ -1264,12 +1271,13 @@ function buildTram(ways){try{
         /* ramps down to the street at both ends (about 1:10), as on real platforms */
         for(const e of [-1,1]){const ex=px+ux*18*e,ez=pz+uz*18*e,top=c[1]+.18,fx=ex+ux*e*4.5,fz=ez+uz*e*4.5,gy=Math.min(top,T(fx,fz)+.02);if(top-gy<.06)continue;
           addDeck([[ex,ez],[fx,fz]],[top,gy],2.6,nm0+' tram stop');DECKS[DECKS.length-1].step=true;
-          const L=Math.hypot(4.5,top-gy),rp=new THREE.Mesh(new THREE.BoxGeometry(2.6,.12,L),plat);rp.position.set((ex+fx)/2,(top+gy)/2-.06,(ez+fz)/2);rp.rotation.order='YXZ';rp.rotation.y=Math.atan2(ux*e,uz*e);rp.rotation.x=Math.atan2(top-gy,4.5);rp.receiveShadow=true;scene.add(rp)}}
+          const L=Math.hypot(4.5,top-gy),rp=new THREE.Mesh(new THREE.BoxGeometry(2.6,.12,L),plat);rp.position.set((ex+fx)/2,(top+gy)/2-.06,(ez+fz)/2);rp.rotation.order='YXZ';rp.rotation.y=Math.atan2(ux*e,uz*e);rp.rotation.x=Math.atan2(top-gy,4.5);rp.receiveShadow=true;scene.add(rp)}}};
+      sx.off={};if(!SPL[i])buildSides(c,ux,uz,nx,nz,s0,[-1,1]);else{sx.pos={};for(const d of [1,-1]){const s1=SPL[i][d],a1=at(s1-12),b1=at(s1+12),dx1=b1[0]-a1[0],dz1=b1[2]-a1[2],l1=Math.hypot(dx1,dz1)||1,u1x=dx1/l1,u1z=dz1/l1,c1=at(s1);buildSides(c1,u1x,u1z,-u1z,u1x,s1,[d]);sx.pos[d]=[c1[0],c1[2],-u1z,u1x]}}
       return sx});
     /* the timetable: trams leave each end every L.head seconds, so the line carries about one round trip / headway trams */
     const one=S[S.length-1]/8.5+stopS.length*15,NT=clamp(Math.round(2*one/L.head),1,mobile?2:3);let first=null;
     for(let k=0;k<NT;k++){const sc=k?buildArtic(SEC,W,L.num,sgF,400+((TRAMS.length*37+11)%70)):secs;
-      const T2={num:L.num,ends:L.ends,sgF,sgB,secs:sc,offs,at,stopS,STOPX,s:stopS[0],dir:1,v:0,state:'dwell',dwell:15,at_:0,next:1};
+      const T2={num:L.num,ends:L.ends,sgF,sgB,secs:sc,offs,at,stopS,stopD,STOPX,s:stopS[0],dir:1,v:0,state:'dwell',dwell:15,at_:0,next:1};
       const warm=k*L.head+(L.num==='12'?300:L.num==='13'?150:0);for(let t=0;t<warm;t+=.5)tramStep(T2,.5,true);
       TRAMS.push(T2);tramPlace(T2);if(!first)first=T2}
     const T2=first;
@@ -1344,9 +1352,10 @@ function tramDoors(R,dt){const want=R.state==='dwell'&&R.dwell>2&&R.dwell<13.5?1
   const side=-R.dir;   /* sections face their travel direction, so the platform (right of travel) is local -x */
   for(const sc of R.secs)for(const lf of sc.leaves||[]){const k=lf.sx===-1?n:0,step=Math.min(1,k*3),slide=clamp((k-.25)/.75,0,1);lf.lg.position.x=lf.x0+lf.sx*.07*step;lf.lg.position.z=lf.z0+lf.h*slide*lf.L*.48}
   if(o<.02&&n>=.02&&typeof sfx==='function')sfx('doorOpen',R);if(o>.98&&n<=.98&&typeof sfx==='function')sfx('doorClose',R)}
+const stopAt=(R,i)=>R.stopD?R.stopD[R.dir>0?0:1][i]:R.stopS[i];
 function tramStep(R,dt,quiet){if(!quiet)tramDoors(R,dt);
   if(R.state==='dwell'){const hold=R.busy&&R.dwell<2.6&&R.dwell>2&&(R.holdT=(R.holdT||0)+dt)<20;if(!hold)R.holdT=0;R.dwell-=hold?0:dt;if(R.dwell<=0){if(R.next>=R.stopS.length||R.next<0){R.dir=-R.dir;R.next=R.at_+R.dir;for(const m of R.secs.signs)m.material=R.dir>0?R.sgF:R.sgB}R.state='run'}}
-  else{const tgt=R.stopS[R.next],rem=(tgt-R.s)*R.dir;let lim=1e9;
+  else{const tgt=stopAt(R,R.next),rem=(tgt-R.s)*R.dir;let lim=1e9;
     if(!quiet){const f=R.at(R.s+R.dir*17.5,R.dir),f2=R.at(R.s+R.dir*19.5,R.dir),hx=f2[0]-f[0],hz=f2[2]-f[2],hl=Math.hypot(hx,hz)||1;
       for(const O of TRAMS){if(O===R)continue;for(const e of [-17.5,17.5]){const q=O.at(O.s+e,O.dir),q2=O.at(O.s+e+O.dir*2,O.dir),oh=((q2[0]-q[0])*hx+(q2[2]-q[2])*hz)/(2*hl),dx=q[0]-f[0],dz=q[2]-f[2],ahead=(dx*hx+dz*hz)/hl,lat=Math.abs((dx*hz-dz*hx)/hl);
         if(oh>.6&&ahead>-1&&ahead<80&&lat<1.4&&Math.abs(q[1]-f[1])<3){const need=O.state==='dwell'&&rem<40?1:5;lim=Math.min(lim,Math.sqrt(2*1.1*Math.max(0,ahead-need)))}}}}   /* keep 5 m to the tram ahead, close up to 1 m behind one at a stop */
@@ -1360,7 +1369,7 @@ function tramUpdate(dt){for(const R of TRAMS)tramStep(R,dt);
   btn.style.display=show?'block':'none'}
 function tramBoard(){const R=RIDE_T;if(R){if(R.state==='dwell')tramOff(R.at_);else R.leave=true;return}const T2=TRAMS[+$('tramBtn').dataset.t];if(!T2)return;RIDE_T=T2;T2.leave=false;sk.visible=false;T2.seat=null;$('seatBar').style.display='flex';setTimeout(()=>pop('Drag to look around · tap a window seat to move there'),1600);
   const toEnd=T2.next>=T2.stopS.length||T2.next<0?-T2.dir:T2.dir;pop('Tram '+T2.num+' → '+(toEnd>0?T2.ends[1]:T2.ends[0]))}
-function tramOff(i){const R=RIDE_T,s=R.STOPX[i];RIDE_T=null;R.leave=false;sk.visible=true;$('seatBar').style.display='none';teleport(s.x+s.nx*((s.off&&s.off[1])||3.2),s.z+s.nz*((s.off&&s.off[1])||3.2),Pl.yaw);pop(s.name)}
+function tramOff(i){const R=RIDE_T,s=R.STOPX[i];RIDE_T=null;R.leave=false;sk.visible=true;$('seatBar').style.display='none';if(s.pos&&s.pos[R.dir]){const q=s.pos[R.dir],o=((s.off&&s.off[R.dir])||3.2)*R.dir;teleport(q[0]+q[2]*o,q[1]+q[3]*o,Pl.yaw)}else teleport(s.x+s.nx*((s.off&&s.off[1])||3.2),s.z+s.nz*((s.off&&s.off[1])||3.2),Pl.yaw);pop(s.name)}
 function tramCam(){const R=RIDE_T;if(!R)return;sk.visible=false;if(!R.seat){const b=tramNearestSeat(R,Pl.x,Pl.z);tramSit(R,b[0],b[1])}const sec=R.secs[R.seat.i],st=sec.seats[R.seat.k],g=sec.g;
   const e=g.localToWorld(new THREE.Vector3(st.x*.97,st.stand?1.72:1.5,st.z+st.f*.06)),ly=R.lookY,lp=R.lookP,d=new THREE.Vector3(st.f*Math.sin(ly)*Math.cos(lp),Math.sin(lp),st.f*Math.cos(ly)*Math.cos(lp)).applyQuaternion(g.quaternion);
   Pl.x=e.x;Pl.z=e.z;camera.position.copy(e);camera.lookAt(e.x+d.x,e.y+d.y,e.z+d.z)}
@@ -1756,8 +1765,8 @@ function paxUpdate(dt){if(!TRAMS.length||state!=='play')return;const cam=camera.
     /* the player sat down where someone sits: they shift to another seat */
     if(RIDE_T===R&&R.seat)for(const P of R.pax)if(P.st==='sit'&&P.i===R.seat.i&&P.k===R.seat.k){R.occ.delete(P.i+':'+P.k);const k=freeSeat(R,P.i);if(k>=0)paxSeat(R,P,P.i,k,true);else{paxFree(P);P.gone=true}}
     /* people gather on the platform of the next stop, by where the doors will open */
-    if(R.state==='run'&&R.waitFor!==R.next&&R.next>=0&&R.next<R.stopS.length&&Math.abs(R.stopS[R.next]-R.s)<420){R.waitFor=R.next;R.paxAt=null;
-      const n=Math.random()<.25?0:1+((Math.random()*3)|0),D=doorsAtStop(R,R.stopS[R.next]);for(let q=0;q<n&&D.length;q++){const d=D[(Math.random()*D.length)|0],off=2.1+Math.random()*1.6,al=(Math.random()-.5)*5;
+    if(R.state==='run'&&R.waitFor!==R.next&&R.next>=0&&R.next<R.stopS.length&&Math.abs(stopAt(R,R.next)-R.s)<420){R.waitFor=R.next;R.paxAt=null;
+      const n=Math.random()<.25?0:1+((Math.random()*3)|0),D=doorsAtStop(R,stopAt(R,R.next));for(let q=0;q<n&&D.length;q++){const d=D[(Math.random()*D.length)|0],off=2.1+Math.random()*1.6,al=(Math.random()-.5)*5;
         const fx=d.rz,fz=-d.rx,x=d.x+d.rx*off+fx*al,z=d.zz+d.rz*off+fz*al,p=paxPerson(),y=G(x,z,d.y+1.2);p.g.position.set(x,y+HIPY(p),z);p.g.rotation.set(0,Math.atan2(d.rx,d.rz),0);poseWalk(p.J,0,0);R.wait.push({p,d,st:'wait',T:Math.random()*2.5})}}
     /* doors open: some get off first, then the waiting people step in */
     if(R.state==='dwell'&&R.doorT>.95&&R.paxAt!==R.at_){R.paxAt=R.at_;let n=0;for(const P of R.pax)if(P.st==='sit'&&Math.random()<.35&&n<3){P.st='rise';P.T=n*1.1;P.sk=1;n++}

@@ -1,0 +1,14 @@
+2026-11-29T19:32:16.973Z
+road <- Concrete049 asphalt
+side <- Concrete049 asphalt
+cycle <- Road007 asphalt smooth
+stone <- PavingStones153 paving stones
+tiles <- Concrete031 tiles concrete
+concrete <- Concrete049 concrete
+gravel <- Ground111 gravel
+grass <- Grass005 grass
+ground <- Ground106 ground forest
+sand <- Ground054 sand
+rock <- Ground111 rock
+wood <- WoodFloor064 wood planks
+cobble <- PavingStones151 cobblestone

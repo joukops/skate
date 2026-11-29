@@ -1,0 +1,4 @@
+2026-11-29T19:32:31.657Z
+service https://kartta.hel.fi/ws/geoserver/avoindata/wms ortho layers: avoindata:Ortoilmakuva_2026_5cm, avoindata:Ortoilmakuva_2025_5cm, avoindata:Ortoilmakuva_2024_5cm, avoindata:Ortoilmakuva_2024_30cm, avoindata:Ortoilmakuva_2023_5cm, avoindata:Ortoilmakuva_2023_HSY_5cm, avoindata:Ortoilmakuva_2022_5cm, avoindata:Ortoilmakuva_2021_5cm
+using https://kartta.hel.fi/ws/geoserver/avoindata/wms avoindata:Ortoilmakuva_2026_5cm
+tiles 156 MB 21.2

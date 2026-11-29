@@ -537,7 +537,7 @@ function decksAt(x,z){const L=DH.get(dkey(Math.floor(x/DC),Math.floor(z/DC)));if
     const px=a[0]+dx*t,pz=a[1]+dz*t;if((x-px)**2+(z-pz)**2>(d.w/2)**2)continue;(out||(out=[])).push({h:lerp(d.hs[k],d.hs[k+1],t),d})}return out}
 /* the surface under the skater: the highest deck within step reach, else the ground (or the DIY park) */
 let YREF=0;
-function G(x,z,yr){const y=yr===undefined?YREF:yr;const dp=diyAt(x,z);if(dp!==null)return dp;let g=Hground(x,z);{const fg=ferryG(x,z,y);if(fg!==null)return fg+.05}const L=decksAt(x,z);if(L)for(const c of L)if(c.h<=y+(c.d.step?.7:.1)&&c.h>g)g=c.h;return g+.05}   /* stay on the deck you ride; a parallel lane a kerb higher is not a wall */
+function G(x,z,yr){const y=yr===undefined?YREF:yr;const dp=diyAt(x,z);if(dp!==null)return dp;let g=Hground(x,z);{const fg=ferryG(x,z,y);if(fg!==null)return fg+.05}const L=decksAt(x,z);if(L)for(const c of L)if(c.h<=y+(c.d.step?.7:c.d===Pl.deck?.45:.1)&&c.h>g)g=c.h;return g+.05}   /* a bump on the bridge you ride carries you up instead of dropping you through */   /* stay on the deck you ride; a parallel lane a kerb higher is not a wall */
 function deckUnder(x,z,y){const L=decksAt(x,z);if(!L)return null;let best=null;for(const c of L)if(Math.abs(c.h-y+.05)<.8&&(!best||c.h>best.h))best=c;return best}
 
 /* =====================================================================
@@ -2904,7 +2904,7 @@ function updatePlayer(dt){
     let d=Pl.mYaw-Pl.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));if(Math.abs(d)>1.6)d=0;d=clamp(d,-1.1,1.1);Pl.mYaw=Pl.yaw+d;hdgWant=Pl.mYaw}
   else{Pl.mYaw=null;if(up)fwd=1;if(dn)fwd=-1;if(lf)turn=-1;if(rt)turn=1}   /* joystick or keys without the mouse: steer */
   inp.fwd+=(fwd-inp.fwd)*Math.min(1,dt*8);inp.turn+=(turn-inp.turn)*Math.min(1,dt*7);
-  const du=deckUnder(Pl.x,Pl.z,Pl.y);Pl.deck=du?du.d:null;
+  const du=deckUnder(Pl.x,Pl.z,Pl.y);if(du){Pl.deck=du.d;Pl.deckT=0}else if(Pl.deck&&(Pl.deckT=(Pl.deckT||0)+dt)>.6)Pl.deck=null;   /* keep the bridge for a moment over seams and bumps, so its edge still holds */
   const sf=surf(Pl.x,Pl.z),paved=true;   /* every surface rolls the same */
   const g=9.81,av=Math.abs(Pl.v);
   /* --- steering: desired yaw rate, limited by what wheels and lean allow at this speed --- */

@@ -35,21 +35,47 @@ const torso=new THREE.Group();pelvis.add(torso);
  const hood=add(new THREE.SphereGeometry(.11,16,10,0,Math.PI*2,0,Math.PI*.6),jacket2,torso,0,.53,.1);hood.scale.set(1.2,.55,.7);hood.rotation.x=-.9;
  }
 const head=new THREE.Group();head.position.y=.6;torso.add(head);
+/* head, sculpted from one sphere: skull, temples, brow ridge, eye sockets, cheekbones, a narrowing jaw and a chin, the
+   back of the head fuller than the face; then nose, lips, eyes with lids, brows, ears; short brown hair and a cap made to
+   fit over the skull, brim over the forehead */
+function faceHead(par,skinM,hairM,capM,capB,opt={}){const g=new THREE.Group();par.add(g);const C=new THREE.Vector3(0,.175,0),RX=.074,RY=.112,RZ=.094;
+  const gs=(x,y,z,cx,cy,cz,s)=>Math.exp(-((x-cx)**2+(y-cy)**2+(z-cz)**2)/(2*s*s));
+  const geo=new THREE.SphereGeometry(1,48,36),p=geo.attributes.position,v=new THREE.Vector3();
+  for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);let{x,y,z}=v;const f=z<0;   /* the face looks toward -z */
+    let sx=RX,sy=RY,sz=RZ;if(y<0){sx*=1-.3*Math.pow(-y,1.4);sz*=1-.12*Math.pow(-y,1.6)}if(z>0)sz*=1.08+.06*Math.max(0,y);if(f)sz*=.93;
+    if(y>.55)sx*=1-.06*(y-.55);   /* crown narrows a little */
+    let X=x*sx,Y=y*sy,Z=z*sz;
+    /* chin forward and down, jaw corners */
+    Z-=.012*gs(x,y,z,0,-.82,-.55,.28);Y-=.006*gs(x,y,z,0,-.9,-.4,.3);for(const s2 of [-1,1]){X+=s2*.005*gs(x,y,z,s2*.62,-.55,-.35,.22)}
+    /* brow ridge, eye sockets, cheekbones, temples */
+    Z-=.006*gs(x,y,z,0,.25,-.95,.2);for(const s2 of [-1,1]){Z+=.011*gs(x,y,z,s2*.36,.08,-.93,.12);Z-=.006*gs(x,y,z,s2*.55,-.12,-.8,.16);X+=s2*.004*gs(x,y,z,s2*.68,-.1,-.6,.2);X-=s2*.004*gs(x,y,z,s2*.85,.3,-.3,.2)}
+    /* the philtrum and the sides of the mouth */
+    Z-=.004*gs(x,y,z,0,-.42,-.95,.12);
+    p.setXYZ(i,X,Y+C.y,Z)}
+  geo.computeVertexNormals();const sk=new THREE.Mesh(geo,skinM);sk.castShadow=true;g.add(sk);
+  const A=(geo2,m,x,y,z)=>{const o=new THREE.Mesh(geo2,m);o.position.set(x,y,z);o.castShadow=true;g.add(o);return o};
+  /* nose: bridge, tip and wings */
+  {const nb=A(new THREE.BoxGeometry(.016,.045,.02),skinM,0,.178,-.088);nb.rotation.x=-.32;const tip=A(new THREE.SphereGeometry(.013,12,10),skinM,0,.153,-.098);tip.scale.set(1.15,.95,1);
+   for(const s2 of [-1,1]){const w=A(new THREE.SphereGeometry(.009,10,8),skinM,s2*.011,.152,-.09);w.scale.set(1,.8,.9)}}
+  /* lips */
+  {const lipM=M({color:lin('#b0645a'),roughness:.55});const up=A(new THREE.CapsuleGeometry(.0055,.024,4,8),lipM,0,.126,-.087);up.rotation.z=Math.PI/2;const lo=A(new THREE.CapsuleGeometry(.006,.02,4,8),lipM,0,.118,-.085);lo.rotation.z=Math.PI/2}
+  /* eyes set in the sockets, lids, brows */
+  const white=M({color:lin('#f1eee8'),roughness:.25}),iris=M({color:lin('#3b5466'),roughness:.2}),pup=M({color:lin('#0c0c0c'),roughness:.1});
+  for(const s2 of [-1,1]){const e=A(new THREE.SphereGeometry(.0115,14,10),white,s2*.027,.182,-.075);e.scale.set(1,.85,.7);A(new THREE.CircleGeometry(.0062,14),iris,s2*.027,.182,-.0832).rotation.y=Math.PI;A(new THREE.CircleGeometry(.003,10),pup,s2*.027,.182,-.0835).rotation.y=Math.PI;
+    const lid=A(new THREE.SphereGeometry(.0125,14,8,0,Math.PI*2,0,Math.PI*.42),skinM,s2*.027,.183,-.075);lid.scale.set(1.02,.9,.75);lid.rotation.x=-.35;
+    const br=A(new THREE.CapsuleGeometry(.0035,.022,4,6),hairM,s2*.028,.197,-.084);br.rotation.z=Math.PI/2+s2*.12;
+    const ear=A(new THREE.SphereGeometry(.021,12,10),skinM,s2*.074,.17,.006);ear.scale.set(.32,1.05,.7);ear.rotation.y=s2*.25}
+  /* hair round the sides and back, under the cap */
+  {const hg=new THREE.SphereGeometry(1,36,20,-.45,Math.PI+.9,Math.PI*.18,Math.PI*.44),hp=hg.attributes.position;for(let i=0;i<hp.count;i++){v.fromBufferAttribute(hp,i);hp.setXYZ(i,v.x*RX*1.06,v.y*RY*1.03+C.y,v.z*RZ*1.12)}   /* sides and back only: the face stays clear */hg.computeVertexNormals();
+   const h=new THREE.Mesh(hg,hairM);h.castShadow=true;g.add(h);
+   /* the parts of hair in front would cover the face: clip them by scaling inward under the skin */}
+  if(capM){const cg=new THREE.SphereGeometry(1,36,16,0,Math.PI*2,0,Math.PI*.46),cp=cg.attributes.position;for(let i=0;i<cp.count;i++){v.fromBufferAttribute(cp,i);cp.setXYZ(i,v.x*RX*1.12,v.y*RY*1.08+C.y+.012,v.z*RZ*(v.z>0?1.24:1.08))}cg.computeVertexNormals();
+    const cap=new THREE.Mesh(cg,capM);cap.castShadow=true;cap.rotation.x=.08;g.add(cap);
+    const brim=new THREE.Mesh(new THREE.CylinderGeometry(.078,.078,.006,28,1,false,Math.PI*.55,Math.PI*.9),capM);brim.scale.set(1,1,.78);brim.position.set(0,C.y+.03,-.066);brim.rotation.x=.16;brim.castShadow=true;g.add(brim);
+    if(capB){const band=new THREE.Mesh(new THREE.TorusGeometry(1,.06,6,36),capB);band.scale.set(RX*1.12,RZ*1.12,1);band.rotation.x=Math.PI/2;band.position.y=C.y+.018;g.add(band);const bt=new THREE.Mesh(new THREE.SphereGeometry(.008,8,6),capM);bt.position.set(0,C.y+RY*1.08+.014,.0);g.add(bt)}}
+  return g}
 add(taper(.085,[.041,.044,.047],12),skin,head,0,.085,0);   /* neck */
-/* head: one lathe-turned skull (chin, cheeks, temples, crown), a nose bridge and tip, set-in eyes under brows, small ears,
-   a mouth line; short brown hair round the back and sides under a burnt-clay cap */
-{const pr=[[.001,.083],[.022,.086],[.045,.096],[.062,.112],[.074,.132],[.083,.156],[.089,.182],[.09,.205],[.087,.228],[.078,.25],[.06,.267],[.034,.277],[.001,.28]].map(([r,y])=>new THREE.Vector2(r,y));
- const sk2=add(new THREE.LatheGeometry(pr,28),skin,head,0,0,.004);sk2.scale.set(.9,1,1.1);
- {const nb=add(new THREE.BoxGeometry(.018,.05,.03),skin,head,0,.178,-.09);nb.rotation.x=-.25;const nt=add(new THREE.SphereGeometry(.016,10,8),skin,head,0,.158,-.1);nt.scale.set(1.1,.9,1)}
- for(const sx of [-1,1]){const e=add(new THREE.SphereGeometry(.013,10,8),M({color:lin('#f3f1ec'),roughness:.3}),head,sx*.032,.19,-.079);e.scale.set(1.2,.8,.6);add(new THREE.SphereGeometry(.0075,8,6),eyeM,head,sx*.032,.19,-.087);
-   const br=add(new THREE.BoxGeometry(.03,.007,.01),hairM,head,sx*.033,.207,-.086);br.rotation.z=-sx*.12;
-   const ear=add(new THREE.SphereGeometry(.02,10,8),skin,head,sx*.079,.18,.008);ear.scale.set(.4,1.1,.75);
-   const ck=add(new THREE.SphereGeometry(.03,10,8),skin,head,sx*.045,.15,-.065);ck.scale.set(1,.8,.7)}
- add(new THREE.BoxGeometry(.03,.004,.006),M({color:lin('#8a4a3e'),roughness:.6}),head,0,.124,-.085);
- {const hr=add(new THREE.SphereGeometry(.094,24,12,-.2*Math.PI,1.4*Math.PI,.36*Math.PI,.3*Math.PI),hairM,head,0,.19,.01);hr.scale.set(.98,1.05,1.12)}
- {const cap=add(new THREE.SphereGeometry(.1,28,14,0,Math.PI*2,0,Math.PI*.5),capM,head,0,.198,.006);cap.scale.set(.93,.85,1.05);
-  const brm=add(new THREE.CylinderGeometry(.08,.08,.007,24,1,false,Math.PI*.5,Math.PI),capM,head,0,.2,-.058);brm.scale.set(1,1,.72);brm.rotation.x=.1;
-  add(new THREE.TorusGeometry(.093,.005,6,32),capB,head,0,.2,.006).rotation.x=Math.PI/2;add(new THREE.SphereGeometry(.008,8,6),capM,head,0,.283,.006)}}
+faceHead(head,skin,hairM,capM,capB);
 function limb(par,x,y,l1,l2,r1,r2,m1,m2,arm){const a=new THREE.Group();a.position.set(x,y,0);par.add(a);
   add(taper(l1,arm?[r1*1.15,r1*1.05,r1*.9,r1*.78]:[r1*1.18,r1*1.08,r1*.95,r1*.8,r1*.72]),m1,a);
   const b=new THREE.Group();b.position.y=-l1;a.add(b);
@@ -133,7 +159,7 @@ function person(jacketC,pantsC,helmetC){const g=new THREE.Group(),J={},skinM=MAT
   const limb=(r0,r1,l,m)=>{const geo=new THREE.CylinderGeometry(r1,r0,l,12,1);geo.translate(0,-l/2,0);const o=new THREE.Mesh(geo,m);o.castShadow=true;return o},ball=(r,m)=>{const o=new THREE.Mesh(new THREE.SphereGeometry(r,14,10),m);o.castShadow=true;return o};
   J.hip=new THREE.Group();g.add(J.hip);{const p=ball(.17,pn);p.scale.set(1.15,.7,.85);J.hip.add(p)}
   J.chest=new THREE.Group();J.chest.position.y=.05;J.hip.add(J.chest);{const t=limb(.15,.19,.5,jk);t.rotation.x=Math.PI;t.position.y=0;J.chest.add(t);t.scale.set(1.15,1,.78);const sh2=ball(.2,jk);sh2.scale.set(1.25,.55,.8);sh2.position.y=.48;J.chest.add(sh2)}
-  J.head=new THREE.Group();J.head.position.y=.6;J.chest.add(J.head);{const n=limb(.05,.055,.1,skinM);n.rotation.x=Math.PI;J.head.add(n);const h=ball(.1,skinM);h.position.y=.17;h.scale.set(.9,1.1,1);J.head.add(h);
+  J.head=new THREE.Group();J.head.position.y=.6;J.chest.add(J.head);{const n=limb(.05,.055,.1,skinM);n.rotation.x=Math.PI;J.head.add(n);faceHead(J.head,skinM,MAT('#3b2a1e',.9),null);
     const hl=new THREE.Mesh(new THREE.SphereGeometry(.13,20,14,0,Math.PI*2,0,Math.PI*.58),hm);hl.position.y=.19;hl.scale.set(.95,1,1.08);hl.castShadow=true;J.head.add(hl);
     const vz=new THREE.Mesh(new THREE.SphereGeometry(.125,16,8,Math.PI*.6,Math.PI*.8,Math.PI*.35,Math.PI*.22),MAT('#1b2b38',.08,.6));vz.position.y=.18;J.head.add(vz)}
   for(const sx of [-1,1]){const S=new THREE.Group();S.position.set(sx*.23,.46,0);J.chest.add(S);const u=limb(.06,.05,.29,jk);S.add(u);const E=new THREE.Group();E.position.y=-.29;S.add(E);const f=limb(.05,.04,.27,jk);E.add(f);const hd=ball(.045,sh);hd.position.y=-.3;E.add(hd);

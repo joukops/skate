@@ -1427,7 +1427,12 @@ function buildTank468(){try{const[cx,cz]=tankC(),R=TANK.R,H=TANK.H,y0=T(cx,cz);T
    const rl=M({color:lin('#cfd0cc'),roughness:.4,metalness:.6});for(const y of [.55,1.1]){const t=new THREE.Mesh(new THREE.TorusGeometry(R-.2,.03,4,128),rl);t.rotation.x=Math.PI/2;t.position.y=H+y;g.add(t)}
    for(let k=0;k<72;k++){const a=k/72*Math.PI*2,p=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,1.1,4),rl);p.position.set(Math.cos(a)*(R-.2),H+.55,Math.sin(a)*(R-.2));g.add(p)}}
   /* floor, door frame and the open steel doors */
-  {const fl=new THREE.Mesh(new THREE.CircleGeometry(R-.05,96),(TANK.glowM.push(M({color:lin('#77726b'),emissive:new THREE.Color(0,0,0),roughness:.9})),TANK.glowM[TANK.glowM.length-1]));fl.rotation.x=-Math.PI/2;fl.position.y=.03;fl.receiveShadow=true;g.add(fl);
+  {const fl=new THREE.Mesh(new THREE.CircleGeometry(R-.05,96),(()=>{/* trowelled, lightly polished cement: soft cloudy tone changes, faint arc marks of the power trowel, a few fine cracks */
+   const fc=cv(1024,1024,(q,w,h)=>{q.fillStyle='#8b8a87';q.fillRect(0,0,w,h);for(let i=0;i<260;i++){const x=Math.random()*w,y=Math.random()*h,r=40+Math.random()*180,gr=q.createRadialGradient(x,y,0,x,y,r),l=Math.random()<.5;gr.addColorStop(0,l?'rgba(170,170,166,.10)':'rgba(70,70,68,.10)');gr.addColorStop(1,'rgba(0,0,0,0)');q.fillStyle=gr;q.fillRect(x-r,y-r,2*r,2*r)}
+     q.lineCap='round';for(let i=0;i<140;i++){const x=Math.random()*w,y=Math.random()*h,r=60+Math.random()*160,a=Math.random()*6.3;q.strokeStyle=Math.random()<.5?'rgba(200,200,196,.06)':'rgba(60,60,58,.05)';q.lineWidth=6+Math.random()*16;q.beginPath();q.arc(x,y,r,a,a+.6+Math.random()*1.2);q.stroke()}
+     for(let i=0;i<9000;i++){q.fillStyle=`rgba(${Math.random()<.5?40:200},${Math.random()<.5?40:200},${Math.random()<.5?40:200},.05)`;q.fillRect(Math.random()*w,Math.random()*h,1.5,1.5)}
+     q.strokeStyle='rgba(50,50,48,.25)';q.lineWidth=1;for(let i=0;i<5;i++){let x=Math.random()*w,y=Math.random()*h;q.beginPath();q.moveTo(x,y);for(let k=0;k<12;k++){x+=(Math.random()-.5)*40;y+=Math.random()*30;q.lineTo(x,y)}q.stroke()}},[3,3]);
+   const m=M({map:fc,emissiveMap:fc,emissive:new THREE.Color(0,0,0),roughness:.42,metalness:.0});TANK.glowM.push(m);return m})());fl.rotation.x=-Math.PI/2;fl.position.y=.03;fl.receiveShadow=true;g.add(fl);
    const dm=M({color:lin('#6b2a1c'),roughness:.6,metalness:.4}),fx=Math.cos(door)*R,fz=Math.sin(door)*R,tx=-Math.sin(door),tz=Math.cos(door);
    TANK.leaves=[];for(const s of [-1,1]){const p=new THREE.Mesh(new THREE.BoxGeometry(.25,3.7,.25),dm);p.position.set(fx+tx*s*1.8,1.85,fz+tz*s*1.8);g.add(p);
      const lf=new THREE.Mesh(new THREE.BoxGeometry(.06,3.4,1.72),dm);lf.castShadow=true;g.add(lf);const hd=new THREE.Mesh(new THREE.BoxGeometry(.08,.3,.05),M({color:lin('#c9ccce'),metalness:.8,roughness:.3}));lf.add(hd);hd.position.set(.06,0,-s*.7);
@@ -1475,8 +1480,8 @@ function tankUpdate(dt){if(!TANK.ok)return;const[cx,cz]=tankC();const near=Math.
     if(red)c.setRGB(1,.18,.08);else c.setRGB(1,.95,.85);c.multiplyScalar(on*2.2);
     const o=c.clone().add(new THREE.Color(.05,.05,.05).multiplyScalar(1-led));TANK.outI.setColorAt(i,o);const inn=c.clone().add(new THREE.Color(.85,.9,1).multiplyScalar(day*(1-led)));TANK.inI.setColorAt(i,inn)});
   /* daylight inside: bounced light through the holes and the open door lifts the rust walls, roof and floor */
-  {const sc2=cur.sunC||[1,1,1],f=day*(1-led*.7);for(const m of TANK.glowM)m.emissive.setRGB(.30*f,.24*f,.19*f);
-   if(TANK.haloM)TANK.haloM.color.setRGB(sc2[0]*.55*f,sc2[1]*.52*f,sc2[2]*.48*f)}
+  {const sc2=cur.sunC||[1,1,1],f=day*(1-led*.7);for(const m of TANK.glowM)m.emissive.setRGB(.15*f,.12*f,.095*f);
+   if(TANK.haloM)TANK.haloM.color.setRGB(sc2[0]*.35*f,sc2[1]*.33*f,sc2[2]*.3*f)}
   TANK.outI.instanceColor.needsUpdate=true;TANK.inI.instanceColor.needsUpdate=true}
 
 /* ---------------- on foot: get off anywhere, leave the ride where you stood, walk (or jog) and come back for it ---------------- */
@@ -2766,7 +2771,7 @@ function frame(now){
   }catch(e){report(e.message)}
 }
 if(/test/.test(location.hash))window.__MAPBG=()=>mapBg;
-if(/test/.test(location.hash))window.__T={setLook:k=>setLook(k),setWeather:w=>setWeather(w),get CLOCK(){return CLOCK},set CLOCK(v){CLOCK=v},get sk(){return sk},get RIDE(){return RIDE},errs:()=>errs,TANK,tankLight,CARS,CAR,carEnter,carExit,carSwitchUpdate,tramSit,tramPick,tramSeatStep,PARKED,rideSwitch,setRide,TRAMS,TRAM,tramBoard,setWolt,ferryHelm,blocked,stepMove,wallAt,ferryGo,ferryUpdate,ferryLocal,FERRY,scene,renderer,hemi,sun,bridgeTop,T,blocked,decksAt,wallAt,isWater,Pl,camera,inp,G,surf,DECKS,SPOTS,spawn,toWorld,pxU,pxV,PJ,decksAt,updatePlayer,animateSkater,get state(){return state}};
+if(/test/.test(location.hash))window.__T={scene,renderer,setLook:k=>setLook(k),setWeather:w=>setWeather(w),get CLOCK(){return CLOCK},set CLOCK(v){CLOCK=v},get sk(){return sk},get RIDE(){return RIDE},errs:()=>errs,TANK,tankLight,CARS,CAR,carEnter,carExit,carSwitchUpdate,tramSit,tramPick,tramSeatStep,PARKED,rideSwitch,setRide,TRAMS,TRAM,tramBoard,setWolt,ferryHelm,blocked,stepMove,wallAt,ferryGo,ferryUpdate,ferryLocal,FERRY,scene,renderer,hemi,sun,bridgeTop,T,blocked,decksAt,wallAt,isWater,Pl,camera,inp,G,surf,DECKS,SPOTS,spawn,toWorld,pxU,pxV,PJ,decksAt,updatePlayer,animateSkater,get state(){return state}};
 setWeather(weather);applyQuality();applyWeather();updateEnv();
 resize();requestAnimationFrame(frame);
 let cityOK=false,cityMsg='';

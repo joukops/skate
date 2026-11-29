@@ -1290,6 +1290,14 @@ function buildTram(ways){try{
    yellow (tram, stop name in Finnish and Swedish, stop code, zone) beside white (lines and destinations from this platform);
    at each end of the platform a post with the yellow name sign and a blue screen: line, destination, minutes to the next tram */
 const STOPSCR=[];const SV={sv:{'Kalasatama (M)':'Fiskehamnen (M)','Sompasaari':'Sumparn','Korkeasaari':'Högholmen','Kruunuvuori':'Kronberget','Haakoninlahdenpuisto':'Håkansviksparken','Koirasaaret':'Hundholmarna','Hakaniemi (M)':'Hagnäs (M)','Merihaka':'Havshagen','Hopealaakso':'Silverdalen','Gunillankallio':'Gunillaberget','Reiherintie':'Reihersvägen','Kruunuvuorenranta':'Kronbergsstranden','Yliskylä':'Degerö','Hakaniemi':'Hagnäs'}};
+/* many small static parts under one group become one mesh per material (same look, far fewer draws) */
+function mergeGroup(root){root.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(root.matrixWorld).invert(),B=new Map(),rm=[];
+  root.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||o.userData.moves||Array.isArray(o.material))return;const g=o.geometry;const sig=Object.keys(g.attributes).sort().join(',');const k=o.material.uuid+'|'+sig+'|'+o.castShadow+o.receiveShadow;
+    const m4=new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld),ng=(g.index?g.toNonIndexed():g.clone()).applyMatrix4(m4);if(!B.has(k))B.set(k,{m:o.material,cs:o.castShadow,rs:o.receiveShadow,ro:o.renderOrder,G:[]});B.get(k).G.push(ng);rm.push(o)});
+  for(const o of rm)o.parent.remove(o);
+  for(const b of B.values()){const names=Object.keys(b.G[0].attributes),n=b.G.reduce((s,g)=>s+g.attributes.position.count,0),ng=new THREE.BufferGeometry();
+    for(const nm of names){const A0=b.G[0].attributes[nm],sz=A0.itemSize,dst=new Float32Array(n*sz);let o=0;for(const g of b.G){dst.set(g.attributes[nm].array,o);o+=g.attributes[nm].array.length}ng.setAttribute(nm,new THREE.BufferAttribute(dst,sz))}
+    for(const g of b.G)g.dispose();const m=new THREE.Mesh(ng,b.m);m.castShadow=b.cs;m.receiveShadow=b.rs;m.renderOrder=b.ro;root.add(m)}}
 function stopFurniture(sx,LINES){const gr=M({color:lin('#1e4d3c'),roughness:.45,metalness:.35}),glass=M({color:lin('#c9d6dc'),roughness:.05,metalness:.2,transparent:true,opacity:.28});glass.depthWrite=false;
   const cv=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');draw(g,w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=maxAniso;return{c,g,t,m:new THREE.MeshBasicMaterial({map:t,toneMapped:false})}};
   const tram=(g,x,y,w)=>{g.fillStyle='#111';g.beginPath();g.moveTo(x+w*.5,y);g.lineTo(x+w*.62,y+w*.12);g.lineTo(x+w*.38,y+w*.12);g.closePath();g.fill();g.fillRect(x,y+w*.14,w,w*.3);g.fillStyle='#f2b300';for(let i=0;i<4;i++)g.fillRect(x+w*.06+i*w*.235,y+w*.18,w*.18,w*.12);g.fillStyle='#111';g.fillRect(x+w*.08,y+w*.46,w*.12,w*.06);g.fillRect(x+w*.8,y+w*.46,w*.12,w*.06)};
@@ -1323,7 +1331,7 @@ function stopFurniture(sx,LINES){const gr=M({color:lin('#1e4d3c'),roughness:.45,
        bx(.035,2*H2,.035,cx,cy,zE);bx(2*W2-.05,2*H2-.04,.015,cx,cy,zE-o*.018);for(const lx of [-.85,0,.85])bx(.04,cy-H2-2.52,.04,cx+lx,(cy-H2+2.52)/2,zE)}
       {const q=new THREE.Mesh(new THREE.PlaneGeometry(2.16,.68),sign.m);q.position.set(-sd*.35,3.07,zE+o*.002);q.rotation.y=ry;sh.add(q)}
       bx(1.0,.58,.1,-sd*.35,2.08,zE-o*.35);bx(.04,.16,.04,-sd*.35-.35,2.43,zE-o*.35);bx(.04,.16,.04,-sd*.35+.35,2.43,zE-o*.35);
-      for(const f of [1,-1]){const q=new THREE.Mesh(new THREE.PlaneGeometry(.92,.5),s2.m);q.position.set(-sd*.35,2.08,zE-o*.35+o*f*.052);q.rotation.y=f>0?ry:ry+Math.PI;sh.add(q)}}}}
+      for(const f of [1,-1]){const q=new THREE.Mesh(new THREE.PlaneGeometry(.92,.5),s2.m);q.position.set(-sd*.35,2.08,zE-o*.35+o*f*.052);q.rotation.y=f>0?ry:ry+Math.PI;sh.add(q)}}try{mergeGroup(G0)}catch(e){console.warn("merge",e)}}}
 /* films in Finnish cinemas now (late November 2026); plain title cards, no studio artwork */
 const ADS=[['Wild Horse Nine','Ensi-ilta 6.11.','#1d2a44','#e8b04a'],['Järki ja tunteet','Sense and Sensibility','#3d2a3a','#f3d9c0'],['Uusin painajainen perheessä','Focker In-Law','#20403a','#ffd34d'],['The Running Man','Elokuvateattereissa nyt','#2b1414','#ff6a3d']];
 const ADSCR=[];let ADT=0,ADI=0;
@@ -2168,7 +2176,7 @@ async function buildWorld(D){
      for(let i=0;i<n;i++){const[x,z,a,sc]=LAMPS[i],ht=8*sc,y=T(x,z);Dm.position.set(x,y,z);Dm.rotation.set(0,-a,0);Dm.scale.set(1,ht,1);Dm.updateMatrix();iP.setMatrixAt(i,Dm.matrix);
        Dm.scale.set(1,1,1);Dm.updateMatrix();iF.setMatrixAt(i,Dm.matrix);Dm.position.y=y+ht;Dm.updateMatrix();iA.setMatrixAt(i,Dm.matrix);iH.setMatrixAt(i,Dm.matrix);iL.setMatrixAt(i,Dm.matrix);
        const hx=x+Math.cos(a)*1.72,hz=z+Math.sin(a)*1.72;Dm.position.set(hx,G(hx,hz,y+.5)+.03,hz);Dm.rotation.set(0,0,0);Dm.scale.set(ht*1.9,1,ht*1.9);Dm.updateMatrix();iQ.setMatrixAt(i,Dm.matrix)}
-     for(const im of [iP,iF,iA,iH]){im.castShadow=true;scene.add(im)}scene.add(iL);iQ.frustumCulled=false;scene.add(iQ);
+     for(const im of [iP,iF,iA,iH]){im.castShadow=true;im.userData.split=true;scene.add(im)}iL.userData.split=true;scene.add(iL);iQ.userData.split=true;scene.add(iQ);
      for(let i=0;i<n;i++){const[x,z]=LAMPS[i];const k=dkey(Math.floor(x/6),Math.floor(z/6));if(!TH.has(k))TH.set(k,[]);TH.get(k).push([x,z,.35,9])}}}
   for(const b of groundWays){const t=b.t||{};if(b.rail||!/^(footway|pedestrian|path|living_street)$/.test(t.highway||'')||t.area==='yes')continue;const S=[0];for(let i=1;i<b.P.length;i++)S.push(S[i-1]+Math.hypot(b.P[i][0]-b.P[i-1][0],b.P[i][1]-b.P[i-1][1]));
     if(S[S.length-1]>15)PEDW.push({P:b.P,S,L:S[S.length-1],side:Math.random()<.5?1:-1})}   /* walkers' routes */
@@ -2355,6 +2363,7 @@ async function buildWorld(D){
   /* ---------- Suvilahti DIY park ---------- */
   buildDIY();
   await BY('Final touches…',0.96);
+  try{splitBig()}catch(e){console.warn('split',e)}   /* big merged meshes and the city-wide lamp set are cut into 600 m tiles, so only the tiles in view and in range are drawn */
   /* ---------- spot markers ---------- */
   for(const s of SPOTS){const ring=new THREE.Mesh(new THREE.RingGeometry(3.2,3.8,40),new THREE.MeshBasicMaterial({color:0xffe977,transparent:true,opacity:.75,side:THREE.DoubleSide,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.set(s.x,G(s.x,s.z,9)+.15,s.z);scene.add(ring);s.ring=ring;
     const c=mk(512,128),g2=c.getContext('2d');g2.fillStyle='rgba(0,0,191,.9)';g2.fillRect(0,20,512,88);g2.fillStyle='#ffe977';g2.font='800 54px Inter Tight, sans-serif';g2.textAlign='center';g2.fillText(s.n,256,83);
@@ -2961,8 +2970,23 @@ function drawMap(){if(!mapBg)return;const W=mapC.width,H2=W/2,V=mapView(),s=V.pp
 /* distance culling: buildings, tiles, signs and other small objects further than the view range are not drawn at all
    (the fog already hides them); large merged meshes like the ground are left alone. New meshes are picked up as they stream in. */
 const CULL=[],CULLSEEN=new WeakSet();let cullT=0,cullScan=0;
+function splitBig(){const TS=600,key=(x,z)=>Math.floor(x/TS)*1000+Math.floor(z/TS);let made=0;
+  for(const o of scene.children.slice()){if(!o.isMesh||o.userData.moves||o.userData.keep||o===water||o===sky||o===clouds||o===rain||o.isSkinnedMesh)continue;if(LOD2M.some(q=>q.m===o))continue;
+    if(o.isInstancedMesh){if(!o.userData.split||o.count<60)continue;const B=new Map(),m4=new THREE.Matrix4(),v=new THREE.Vector3();for(let i=0;i<o.count;i++){o.getMatrixAt(i,m4);v.setFromMatrixPosition(m4);const k=key(v.x,v.z);if(!B.has(k))B.set(k,[]);B.get(k).push(i)}
+      for(const L of B.values()){const im=new THREE.InstancedMesh(o.geometry,o.material,L.length);L.forEach((i,j)=>{o.getMatrixAt(i,m4);im.setMatrixAt(j,m4);if(o.instanceColor){const c=new THREE.Color();o.getColorAt(i,c);im.setColorAt(j,c)}});
+        im.castShadow=o.castShadow;im.receiveShadow=o.receiveShadow;im.renderOrder=o.renderOrder;im.computeBoundingSphere();im.frustumCulled=true;scene.add(im);made++}scene.remove(o);continue}
+    const g=o.geometry;if(!g||!g.attributes.position)continue;o.updateMatrixWorld();if(!o.matrixWorld.equals(new THREE.Matrix4()))continue;   /* only meshes built in world coordinates */
+    const idx=g.index?g.index.array:null,nt=(idx?idx.length:g.attributes.position.count)/3;if(nt<40000)continue;if(!g.boundingSphere)g.computeBoundingSphere();if(g.boundingSphere.radius<700)continue;
+    const P=g.attributes.position.array,T3=new Map();for(let t=0;t<nt;t++){const a=idx?idx[t*3]:t*3,b=idx?idx[t*3+1]:t*3+1,c=idx?idx[t*3+2]:t*3+2,k=key((P[a*3]+P[b*3]+P[c*3])/3,(P[a*3+2]+P[b*3+2]+P[c*3+2])/3);let L=T3.get(k);if(!L)T3.set(k,L=[]);L.push(a,b,c)}
+    const names=Object.keys(g.attributes);
+    for(const L of T3.values()){const remap=new Map(),ix=[];for(const v of L){let n=remap.get(v);if(n===undefined){n=remap.size;remap.set(v,n)}ix.push(n)}const ng=new THREE.BufferGeometry();
+      for(const nm of names){const A=g.attributes[nm],sz=A.itemSize,src=A.array,dst=new src.constructor(remap.size*sz);for(const[v,n]of remap)for(let q=0;q<sz;q++)dst[n*sz+q]=src[v*sz+q];ng.setAttribute(nm,new THREE.BufferAttribute(dst,sz,A.normalized))}
+      ng.setIndex(remap.size>65535?new THREE.Uint32BufferAttribute(ix,1):new THREE.Uint16BufferAttribute(ix,1));ng.computeBoundingSphere();ng.computeBoundingBox();
+      const m=new THREE.Mesh(ng,o.material);m.castShadow=o.castShadow;m.receiveShadow=o.receiveShadow;m.renderOrder=o.renderOrder;m.userData={...o.userData};if(o===groundMesh)m.userData.keep=true;scene.add(m);made++}
+    if(o===groundMesh)groundMesh=null;scene.remove(o);g.dispose()}
+  console.log('split into '+made)}
 function distCull(dt){if((cullT-=dt)>0)return;cullT=.4;const VIS=(quality==='ultra'?3200:quality==='high'?2000:1300)*(window.VIEWK||1),cx=camera.position.x,cz=camera.position.z;
-  if((cullScan-=1)<=0){cullScan=10;for(const o of scene.children){if(CULLSEEN.has(o))continue;CULLSEEN.add(o);if(!(o.isMesh||o.userData.cull)||o===clouds||o===sky||o===water||o===groundMesh||o===rain||o.isInstancedMesh&&o.count>200||o.userData.moves)continue;
+  if((cullScan-=1)<=0){cullScan=10;for(const o of scene.children){if(CULLSEEN.has(o))continue;CULLSEEN.add(o);if(!(o.isMesh||o.userData.cull)||o===clouds||o===sky||o===water||o===groundMesh||o===rain||o.isInstancedMesh&&!o.frustumCulled||o.userData.moves)continue;
       const b=new THREE.Box3().setFromObject(o);if(b.isEmpty())continue;const c=b.getCenter(new THREE.Vector3()),r=b.getSize(new THREE.Vector3()).length()/2;if(r>350)continue;CULL.push({o,x:c.x,z:c.z,r,h:b.max.y})}}
   for(const q of CULL){if(q.o.userData.keep)continue;const d=Math.hypot(q.x-cx,q.z-cz)-q.r;q.o.visible=d<VIS+q.h*6||q.o.userData.forceVis}}
 /* adaptive resolution: the 3D view renders at fewer pixels while the frame rate is low and climbs back when there is headroom

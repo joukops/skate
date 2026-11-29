@@ -2516,10 +2516,10 @@ document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{quality=b.datase
   $('gpuInfo').textContent=quality!==BUILDQ?'Reload the page to also change texture detail and tree counts.':gpuLine()});
 const gpuLine=()=>'Graphics: '+BACKEND+' · '+(GPU.replace(/ANGLE \(|\)$/g,'').replace(/^WebGPU /,'').slice(0,60)||'unknown chip')+(strongGPU&&mobile?' — fast enough for Ultra':'');
 $('gpuInfo').textContent=gpuLine();
-document.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{setWeather(b.dataset.w);CLOCKSPD=1;if(b.dataset.w==='golden')CLOCK=21.7;if(b.dataset.w==='sunset'){CLOCK=22.1;CLOCKSPD=30;CLOCKRUN=true}});   /* sunset: the clock runs 30× so you watch the sun go down (about 22:50 in July) */
+document.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{setWeather(b.dataset.w);CLOCKSPD=1;if(b.dataset.w==='golden')CLOCK=21.7;if(b.dataset.w==='sunset'){CLOCK=21.3;CLOCKSPD=30;CLOCKRUN=true}});   /* sunset: the clock runs 30× so you watch the sun go down (about 22:50 in July) */
 
 const WXO=['sunny','partly','sunset','golden','cloudy','rain','storm'],WXN={sunny:'Sunny',partly:'Partly cloudy',sunset:'Sunset',golden:'Golden hour',cloudy:'Cloudy',rain:'Rain',storm:'Storm'};
-$('wxBtn').onclick=()=>{const w=WXO[(WXO.indexOf(weather)+1)%WXO.length];setWeather(w);CLOCKSPD=1;if(w==='golden')CLOCK=21.7;if(w==='sunset'){CLOCK=22.1;CLOCKSPD=30;CLOCKRUN=true}pop(WXN[w])};
+$('wxBtn').onclick=()=>{const w=WXO[(WXO.indexOf(weather)+1)%WXO.length];setWeather(w);CLOCKSPD=1;if(w==='golden')CLOCK=21.7;if(w==='sunset'){CLOCK=21.3;CLOCKSPD=30;CLOCKRUN=true}pop(WXN[w])};
 {const seg=$('startSeg');for(const s of SPOTS.filter(q=>q.start)){const b=document.createElement('button');b.textContent=s.n.replace(' plaza','');b.dataset.s=s.id;b.setAttribute('aria-pressed',s.id===lastStart);b.onclick=()=>{lastStart=s.id;seg.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));if(state==='menu')spawn(lastStart)};seg.append(b)}}
 
 function show(id,on){$(id).style.display=on?(id==='pause'?'grid':'block'):'none'}

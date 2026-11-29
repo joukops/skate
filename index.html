@@ -235,21 +235,22 @@ const FOGC=uniform(new THREE.Color(1,1.1,1.3)),FOGD=uniform(.0003);   /* fog for
 if(THREE.Sky){sky=new THREE.Sky();sky.scale.setScalar(15000);sky.material.depthTest=false;sky.material.depthWrite=false;sky.renderOrder=-10;sky.frustumCulled=false;scene.add(sky)}   /* drawn first, no depth test: nothing can flicker against it */
 else{const g=new THREE.SphereGeometry(9000,32,16),p=g.attributes.position,cols=[];const zen=lin('#4f86c6'),hor=new THREE.Color(1,1.1,1.25);for(let i=0;i<p.count;i++){const y=Math.max(0,p.getY(i)/9000);const c=hor.clone().lerp(zen,Math.pow(y,.6));cols.push(c.r,c.g,c.b)}g.setAttribute('color',new THREE.Float32BufferAttribute(cols,3));sky=new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.BackSide,fog:false,depthWrite:false}));scene.add(sky)}
 const CLOUDH=1500,CSH=uniform(0),COCC=uniform(0);
-const CU={uTime:uniform(0),uCover:uniform(.3),uDark:uniform(0),uSun:uniform(new THREE.Vector3(0,1,0)),uSunCol:uniform(new THREE.Color(1,.9,.8)),uCol:uniform(new THREE.Color(1,1,1)),uShd:uniform(new THREE.Color(.7,.75,.8)),uHaze:uniform(new THREE.Color(.8,.85,.9)),uHazeA:uniform(0)};
+const CU={uTime:uniform(0),uCover:uniform(.3),uDark:uniform(0),uSun:uniform(new THREE.Vector3(0,1,0)),uSunCol:uniform(new THREE.Color(1,.9,.8)),uCol:uniform(new THREE.Color(1,1,1)),uShd:uniform(new THREE.Color(.7,.75,.8)),uHaze:uniform(new THREE.Color(.8,.85,.9)),uHazeA:uniform(0),uStreak:uniform(0),uGlow:uniform(0)};
 const cloudMat=new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,side:THREE.BackSide,fog:false,toneMapped:false});cloudMat.uniforms=CU;
 {const{fract,floor,dot,normalize,max,pow,clamp,abs,select,Loop}=TSL;
  const hs=Fn(([q])=>{const p=fract(q.mul(vec2(.1031,.1030))).toVar();p.addAssign(dot(p,p.yx.add(33.33)));return fract(p.x.add(p.y).mul(p.x))});
  const ns=Fn(([p])=>{const i=floor(p),f=fract(p),u=f.mul(f).mul(f.mul(-2).add(3));return mix(mix(hs(i),hs(i.add(vec2(1,0))),u.x),mix(hs(i.add(vec2(0,1))),hs(i.add(vec2(1,1))),u.x),u.y)});
  const fbm=Fn(([q])=>{const p=vec2(q).toVar(),s=float(0).toVar(),a=float(.5).toVar();Loop(5,()=>{s.addAssign(a.mul(ns(p)));p.assign(p.mul(2.07).add(vec2(5.3,1.7)));a.mulAssign(.5)});return s});
+ const warp=q=>{const s=CU.uStreak;return vec2(q.x.mul(float(1).sub(s.mul(.6))).add(q.y.mul(s.mul(.45))),q.y.mul(float(1).add(s.mul(2.2))))};   /* at sunset the clouds draw out into long streaks */
  /* cloud shadow on the ground: follow the ray from each point toward the sun up to the cloud deck */
  window.cloudShade=Fn(()=>{const w=positionWorld,sv=CU.uSun,hy=max(sv.y,.08),pt=w.xz.add(sv.xz.div(hy).mul(float(CLOUDH).sub(w.y))),q=pt.div(CLOUDH).mul(1.25).add(vec2(CU.uTime.mul(.006),CU.uTime.mul(.0025)));
-   const c=smoothstep(float(.72).sub(CU.uCover.mul(.62)),float(.95).sub(CU.uCover.mul(.45)),fbm(q));return float(1).sub(CSH.mul(c)).div(float(1).sub(COCC))})();
+   const c=smoothstep(float(.72).sub(CU.uCover.mul(.62)),float(.95).sub(CU.uCover.mul(.45)),fbm(warp(q)));return float(1).sub(CSH.mul(c)).div(float(1).sub(COCC))})();
  cloudMat.colorNode=Fn(()=>{const d=normalize(positionLocal),hz=float(1).sub(smoothstep(0,.16,abs(d.y)));
    const q=TSL.cameraPosition.xz.add(d.xz.div(max(d.y,0).add(.08)).mul(CLOUDH)).div(CLOUDH).mul(1.25).add(vec2(CU.uTime.mul(.006),CU.uTime.mul(.0025)));   /* world-anchored, so the shadows below match */
-   const n=fbm(q),c=smoothstep(float(.72).sub(CU.uCover.mul(.62)),float(.95).sub(CU.uCover.mul(.45)),n);
-   const n2=fbm(q.add(normalize(CU.uSun.xz.add(1e-4)).mul(.06))),lit=clamp(float(.55).add(n.sub(n2).mul(3)),0,1);
-   const col=mix(CU.uShd,CU.uCol,lit).add(CU.uSunCol.mul(pow(max(dot(d,CU.uSun),0),10)).mul(.6).mul(float(1).sub(CU.uDark)));
-   const a=max(c.mul(smoothstep(0,.1,d.y)).mul(float(.9).add(CU.uDark.mul(.1))),hz.mul(CU.uHazeA));
+   const n=fbm(warp(q)),c=smoothstep(float(.72).sub(CU.uCover.mul(.62)),float(.95).sub(CU.uCover.mul(.45)),n);
+   const n2=fbm(warp(q.add(normalize(CU.uSun.xz.add(1e-4)).mul(.06)))),lit=clamp(float(.55).add(n.sub(n2).mul(3)),0,1);
+   const sd=max(dot(d,normalize(CU.uSun.add(vec3(0,.04,0)))),0),col=mix(CU.uShd,CU.uCol,lit).add(CU.uSunCol.mul(pow(sd,10).mul(.6).add(pow(sd,3).mul(CU.uGlow).mul(.5))).mul(float(1).sub(CU.uDark)));   /* thin cloud near a low sun glows */
+   const a=max(c.mul(smoothstep(0,.1,d.y)).mul(float(.9).add(CU.uDark.mul(.1))).mul(float(1).sub(CU.uStreak.mul(.25))),hz.mul(CU.uHazeA));
    return select(d.y.lessThan(0),vec4(CU.uHaze,CU.uHazeA),vec4(mix(col,CU.uHaze,hz.mul(.6)),a))})()}
 const clouds=new THREE.Mesh(new THREE.SphereGeometry(7000,48,24),cloudMat);clouds.renderOrder=-1;clouds.frustumCulled=false;scene.add(clouds);
 const envClouds=new THREE.Mesh(new THREE.SphereGeometry(50,32,16),cloudMat);
@@ -294,11 +295,11 @@ const dayK=()=>{const e=cur.el;return clamp((e+5)/14,0,1)};
 function applyWeather(){
   const el=cur.el*Math.PI/180,az=cur.az*Math.PI/180;SUNV.set(Math.sin(az)*Math.cos(el),Math.sin(el),-Math.cos(az)*Math.cos(el)).normalize();
   if(THREE.Sky){sky.turbidity.value=cur.turb;sky.rayleigh.value=cur.ray;sky.mieCoefficient.value=cur.mie;sky.mieDirectionalG.value=cur.mieG;sky.sunPosition.value.copy(SUNV)}
-  const cu=cloudMat.uniforms;cu.uCover.value=cur.cover;cu.uDark.value=cur.dark;cu.uSun.value.copy(SUNV);cu.uSunCol.value.setRGB(...cur.sunC);cu.uCol.value.setRGB(...cur.col);cu.uShd.value.setRGB(...cur.shd);cu.uHaze.value.setRGB(...cur.haze);cu.uHazeA.value=cur.hazeA;
+  const cu=cloudMat.uniforms;cu.uCover.value=cur.cover;cu.uDark.value=cur.dark;cu.uSun.value.copy(SUNV);cu.uSunCol.value.setRGB(...cur.sunC);cu.uCol.value.setRGB(...cur.col);cu.uShd.value.setRGB(...cur.shd);cu.uHaze.value.setRGB(...cur.haze);cu.uHazeA.value=cur.hazeA;cu.uStreak.value=cur.streak||0;cu.uGlow.value=cur.glow||0;if(cur.envI!==undefined)scene.environmentIntensity=2.2*cur.envI;
   scene.fog.color.setRGB(...cur.fog);scene.fog.density=cur.fogD;FOGC.value.setRGB(...cur.fog);FOGD.value=cur.fogD;
   {const lk=Math.pow(clamp(1-(cur.el-1)/16,0,1),1.6)*clamp((cur.el+4)/5,0,1);sun.color.setRGB(lerp(cur.sunC[0],1,lk),lerp(cur.sunC[1],.52,lk),lerp(cur.sunC[2],.24,lk));hemi.color.setRGB(lerp(1,1,lk),lerp(1,.86,lk),lerp(1,.78,lk));
    const cs=cloudMat.uniforms.uSunCol.value;cs.setRGB(lerp(cur.sunC[0],1.2,lk),lerp(cur.sunC[1],.55,lk),lerp(cur.sunC[2],.3,lk))}   /* the low sun is orange; thin clouds catch it */
-  {const dk=dayK();sun.intensity=cur.sunI*2.4*smooth(clamp((cur.el+1)/9,0,1))*(1-SUNOCC*.62);hemi.intensity=cur.hemiI*(.15+.85*dk)*(1+SUNOCC*.25)}if(window.MESHMATS&&window.MESHMATS.length){const MESHMATS=window.MESHMATS;const k=1+.15*Math.min(1,cur.sunI/3);for(const m of MESHMATS)m.color.setRGB(k*lerp(1,cur.sunC[0],.15),k*lerp(1,cur.sunC[1],.15),k*lerp(1,cur.sunC[2],.15))}   /* photo mesh follows the weather a little */sun.color.setRGB(...cur.sunC).convertSRGBToLinear();hemi.intensity=Math.max(.35,scene.environment?cur.hemiI:cur.hemiI+.9)*Math.PI*3.5;   /* a floor, so shade is never pitch black */
+  {const dk=dayK();sun.intensity=cur.sunI*2.4*smooth(clamp((cur.el+1)/9,0,1))*(1-SUNOCC*.62);hemi.intensity=cur.hemiI*(.15+.85*dk)*(1+SUNOCC*.25)}if(window.MESHMATS&&window.MESHMATS.length){const MESHMATS=window.MESHMATS;const k=1+.15*Math.min(1,cur.sunI/3);for(const m of MESHMATS)m.color.setRGB(k*lerp(1,cur.sunC[0],.15),k*lerp(1,cur.sunC[1],.15),k*lerp(1,cur.sunC[2],.15))}   /* photo mesh follows the weather a little */sun.color.convertSRGBToLinear();hemi.intensity=Math.max(.35,scene.environment?cur.hemiI:cur.hemiI+.9)*Math.PI*3.5;   /* a floor, so shade is never pitch black */
   renderer.toneMappingExposure=cur.expo*(1+(1-dayK())*1.4);
   for(const[m,d,w]of WETMATS){m.roughness=lerp(d,w,cur.wet);m.envMapIntensity=1+cur.wet*.8}
   if(water){water.sunDirection.value.copy(SUNV);water.sunColor.value.setRGB(...cur.sunC);water.waterColor.value.setRGB(...cur.water);water.distortionScale.value=cur.wave;water.size.value=cur.size}STORMU.value=cur.foam;
@@ -306,8 +307,21 @@ function applyWeather(){
 }
 function setWeather(w){if(!WX[w])return;weather=w;envDirty=true;envT=0;try{localStorage.setItem('skh-w',w)}catch(e){}
   document.querySelectorAll('[data-w]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.w===w))}
+/* a sunset that moves on: golden light high up, orange as the sun touches the horizon, pink and red underlit clouds
+   in the afterglow, then the blue hour. Every look is keyed to the sun's height, so it runs with the clock. */
+const SSK=[
+ {el:10,turb:5,ray:1.6,mie:.005,mieG:.85,cover:.42,fogD:.00032,sunI:3,hemiI:.32,expo:.62,fog:[1.15,1.05,.92],sunC:[1,.8,.55],col:[1.15,1.02,.85],shd:[.62,.58,.62],haze:[1,.9,.78],envZ:[.34,.45,.7],envH:[1,.85,.65],envG:[.26,.23,.18],water:[.14,.16,.2],streak:.8,glow:.2,envI:1},
+ {el:4,turb:7,ray:2.4,mie:.007,mieG:.88,cover:.45,fogD:.00036,sunI:2.6,hemiI:.3,expo:.7,fog:[1.25,.95,.7],sunC:[1,.62,.3],col:[1.45,1,.6],shd:[.6,.48,.5],haze:[1.25,.85,.55],envZ:[.32,.4,.66],envH:[1,.7,.45],envG:[.26,.2,.14],water:[.16,.14,.15],streak:.85,glow:.5,envI:.9},
+ {el:1,turb:9,ray:3,mie:.009,mieG:.9,cover:.48,fogD:.0004,sunI:1.8,hemiI:.28,expo:.8,fog:[1.3,.78,.52],sunC:[1,.46,.18],col:[1.7,.8,.42],shd:[.55,.38,.42],haze:[1.4,.7,.38],envZ:[.3,.34,.6],envH:[1,.55,.3],envG:[.22,.16,.12],water:[.17,.12,.12],streak:.9,glow:.85,envI:.75},
+ {el:-1.5,turb:9,ray:3,mie:.009,mieG:.9,cover:.5,fogD:.00042,sunI:.6,hemiI:.26,expo:.95,fog:[.95,.55,.45],sunC:[1,.35,.2],col:[1.5,.55,.55],shd:[.42,.32,.45],haze:[1.15,.5,.32],envZ:[.24,.26,.5],envH:[.85,.42,.3],envG:[.16,.12,.1],water:[.13,.1,.12],streak:.9,glow:.6,envI:.55},
+ {el:-4,turb:8,ray:2.6,mie:.007,mieG:.88,cover:.5,fogD:.00045,sunI:0,hemiI:.24,expo:1.05,fog:[.45,.36,.42],sunC:[1,.3,.25],col:[.95,.42,.55],shd:[.24,.22,.34],haze:[.7,.36,.3],envZ:[.14,.16,.34],envH:[.5,.3,.28],envG:[.08,.07,.07],water:[.08,.08,.11],streak:.85,glow:.25,envI:.35},
+ {el:-8,turb:6,ray:2,mie:.005,mieG:.85,cover:.45,fogD:.0005,sunI:0,hemiI:.22,expo:1.1,fog:[.16,.17,.24],sunC:[.6,.3,.35],col:[.32,.26,.36],shd:[.12,.12,.18],haze:[.24,.2,.26],envZ:[.06,.08,.18],envH:[.2,.15,.18],envG:[.04,.04,.05],water:[.04,.05,.07],streak:.8,glow:0,envI:.22}];
+function sunsetLook(t,el){let i=0;while(i<SSK.length-2&&el<SSK[i+1].el)i++;const A=SSK[i],B=SSK[i+1],u=clamp((A.el-el)/(A.el-B.el),0,1),e=u*u*(3-2*u);
+  for(const k in A){if(k==='el')continue;const a=A[k],b=B[k];if(Array.isArray(a)){if(!t[k])t[k]=a.slice();for(let j=0;j<a.length;j++)t[k][j]=lerp(a[j],b[j],e)}else t[k]=lerp(a,b,e)}}
+for(const w in WX){if(WX[w].streak===undefined)WX[w].streak=w==='partly'?.15:0;if(WX[w].glow===undefined)WX[w].glow=w==='golden'?.45:.1;if(WX[w].envI===undefined)WX[w].envI=1}
+for(const k of ['streak','glow','envI'])if(cur[k]===undefined)cur[k]=(WX[weather]||WX.sunny)[k];
 function stepWeather(dt){const t=WX[weather],k=Math.min(1,dt*.7);let diff=0;
-  if(CLOCKRUN)CLOCK=(CLOCK+dt*CLOCKSPD/3600)%24;if(weather==='sunset'&&CLOCK>23.25){CLOCKSPD=1}const[se,sa]=sunAt(CLOCK);t.el=se;t.az=sa;
+  if(CLOCKRUN)CLOCK=(CLOCK+dt*CLOCKSPD/3600)%24;if(weather==='sunset'&&CLOCK>23.6){CLOCKSPD=1}const[se,sa]=sunAt(CLOCK);t.el=se;t.az=sa;if(weather==='sunset')sunsetLook(t,se);
   /* clouds crossing the sun on a partly cloudy day: the light drops and returns as each one passes */
   {const sv=clamp(cur.sunI/3,0,1)*smooth(clamp((cur.el+1)/9,0,1)),k=.5*sv*(1-clamp(cur.dark,0,1));CSH.value=k;const c=typeof Pl!=='undefined'?cloudAt(Pl.x,(Pl.y||0)+1,Pl.z):0;SUNOCC+=(c*sv-SUNOCC)*Math.min(1,dt*3);COCC.value=Math.min(.9,k*c)}
   for(const key in t){const a=cur[key],b=t[key];if(Array.isArray(b)){for(let i=0;i<b.length;i++){diff+=Math.abs(a[i]-b[i]);a[i]=lerp(a[i],b[i],k)}}else{diff+=Math.abs(a-b)/(Math.abs(b)+.01);cur[key]=lerp(a,b,k)}}
@@ -2906,10 +2920,10 @@ document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{quality=b.datase
   $('gpuInfo').textContent=quality!==BUILDQ?'Reload the page to also change texture detail and tree counts.':gpuLine()});
 const gpuLine=()=>'Graphics: '+BACKEND+' · '+(GPU.replace(/ANGLE \(|\)$/g,'').replace(/^WebGPU /,'').slice(0,60)||'unknown chip')+(strongGPU&&mobile?' — fast enough for Ultra':'');
 $('gpuInfo').textContent=gpuLine();
-document.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{setWeather(b.dataset.w);CLOCKSPD=1;if(b.dataset.w==='golden')CLOCK=21.7;if(b.dataset.w==='sunset'){CLOCK=22.1;CLOCKSPD=30;CLOCKRUN=true}});   /* sunset: the clock runs 30× so you watch the sun go down (about 22:50 in July) */
+document.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{setWeather(b.dataset.w);CLOCKSPD=1;if(b.dataset.w==='golden')CLOCK=21.7;if(b.dataset.w==='sunset'){CLOCK=21.3;CLOCKSPD=30;CLOCKRUN=true}});   /* sunset: the clock runs 30× so you watch the sun go down (about 22:50 in July) */
 
 const WXO=['sunny','partly','sunset','golden','cloudy','rain','storm'],WXN={sunny:'Sunny',partly:'Partly cloudy',sunset:'Sunset',golden:'Golden hour',cloudy:'Cloudy',rain:'Rain',storm:'Storm'};
-$('wxBtn').onclick=()=>{const w=WXO[(WXO.indexOf(weather)+1)%WXO.length];setWeather(w);CLOCKSPD=1;if(w==='golden')CLOCK=21.7;if(w==='sunset'){CLOCK=22.1;CLOCKSPD=30;CLOCKRUN=true}pop(WXN[w])};
+$('wxBtn').onclick=()=>{const w=WXO[(WXO.indexOf(weather)+1)%WXO.length];setWeather(w);CLOCKSPD=1;if(w==='golden')CLOCK=21.7;if(w==='sunset'){CLOCK=21.3;CLOCKSPD=30;CLOCKRUN=true}pop(WXN[w])};
 {const seg=$('startSeg');for(const s of SPOTS.filter(q=>q.start)){const b=document.createElement('button');b.textContent=s.n.replace(' plaza','');b.dataset.s=s.id;b.setAttribute('aria-pressed',s.id===lastStart);b.onclick=()=>{lastStart=s.id;seg.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));if(state==='menu')spawn(lastStart)};seg.append(b)}}
 
 function show(id,on){$(id).style.display=on?(id==='pause'?'grid':'block'):'none'}

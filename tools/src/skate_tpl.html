@@ -1993,9 +1993,9 @@ async function buildWorld(D){
    /* Helsinki-style street lamps: slim grey pole, arm and a flat luminaire */
    if(LAMPS.length){const n=Math.min(LAMPS.length,UL?9000:FA?2500:6000);
      /* galvanised tapered pole on a flanged foot, a slim arm rising ~8°, a flat LED luminaire whose lens glows at dusk, and a pool of light on the street */
-     const pole=new THREE.CylinderGeometry(.055,.1,1,10);pole.translate(0,.5,0);const foot=new THREE.CylinderGeometry(.17,.19,.35,12);foot.translate(0,.175,0);
-     const arm=new THREE.CylinderGeometry(.035,.045,1.75,8);arm.rotateZ(-Math.PI/2+.14);arm.translate(.86,.12,0);
-     const head=new THREE.CapsuleGeometry(.11,.62,4,10);head.rotateZ(Math.PI/2);head.scale(1,.55,1.25);head.translate(1.72,.2,0);
+     const pole=new THREE.CylinderGeometry(.055,.1,1,6);pole.translate(0,.5,0);const foot=new THREE.CylinderGeometry(.17,.19,.35,7);foot.translate(0,.175,0);
+     const arm=new THREE.CylinderGeometry(.035,.045,1.75,5);arm.rotateZ(-Math.PI/2+.14);arm.translate(.86,.12,0);
+     const head=new THREE.CapsuleGeometry(.11,.62,2,7);head.rotateZ(Math.PI/2);head.scale(1,.55,1.25);head.translate(1.72,.2,0);
      const lens=new THREE.BoxGeometry(.6,.02,.2);lens.translate(1.72,.135,0);
      const pm=M({color:lin('#8a9096'),roughness:.35,metalness:.75}),fm=M({color:lin('#5d6268'),roughness:.6,metalness:.5}),hm=M({color:lin('#4a4f55'),roughness:.4,metalness:.6}),
        lm=new THREE.MeshStandardMaterial({color:lin('#f4f0e2'),emissive:lin('#ffe6b8'),emissiveIntensity:0,roughness:.3});LAMPMAT=lm;
@@ -2006,7 +2006,7 @@ async function buildWorld(D){
      for(let i=0;i<n;i++){const[x,z,a,sc]=LAMPS[i],ht=8*sc,y=T(x,z);Dm.position.set(x,y,z);Dm.rotation.set(0,-a,0);Dm.scale.set(1,ht,1);Dm.updateMatrix();iP.setMatrixAt(i,Dm.matrix);
        Dm.scale.set(1,1,1);Dm.updateMatrix();iF.setMatrixAt(i,Dm.matrix);Dm.position.y=y+ht;Dm.updateMatrix();iA.setMatrixAt(i,Dm.matrix);iH.setMatrixAt(i,Dm.matrix);iL.setMatrixAt(i,Dm.matrix);
        const hx=x+Math.cos(a)*1.72,hz=z+Math.sin(a)*1.72;Dm.position.set(hx,G(hx,hz,y+.5)+.03,hz);Dm.rotation.set(0,0,0);Dm.scale.set(ht*1.9,1,ht*1.9);Dm.updateMatrix();iQ.setMatrixAt(i,Dm.matrix)}
-     for(const im of [iP,iF,iA,iH]){im.castShadow=true;im.userData.split=true;scene.add(im)}iL.userData.split=true;scene.add(iL);iQ.userData.split=true;scene.add(iQ);
+     for(const im of [iP,iF,iA,iH,iL,iQ]){im.castShadow=im!==iL&&im!==iQ;im.userData.split=true;im.userData.splitTS=200;im.userData.maxD=im===iQ?600:450;scene.add(im)}
      for(let i=0;i<n;i++){const[x,z]=LAMPS[i];const k=dkey(Math.floor(x/6),Math.floor(z/6));if(!TH.has(k))TH.set(k,[]);TH.get(k).push([x,z,.35,9])}}}
   for(const b of groundWays){const t=b.t||{};if(b.rail||!/^(footway|pedestrian|path|living_street)$/.test(t.highway||'')||t.area==='yes')continue;const S=[0];for(let i=1;i<b.P.length;i++)S.push(S[i-1]+Math.hypot(b.P[i][0]-b.P[i-1][0],b.P[i][1]-b.P[i-1][1]));
     if(S[S.length-1]>15)PEDW.push({P:b.P,S,L:S[S.length-1],side:Math.random()<.5?1:-1})}   /* walkers' routes */
@@ -2524,8 +2524,8 @@ function drawMap(){if(!mapBg)return;const W=mapC.width,H2=W/2,V=mapView(),s=V.pp
 const CULL=[],CULLSEEN=new WeakSet();let cullT=0,cullScan=0;
 function splitBig(){const TS=600,key=(x,z)=>Math.floor(x/TS)*1000+Math.floor(z/TS);let made=0;
   for(const o of scene.children.slice()){if(!o.isMesh||o.userData.moves||o.userData.keep||o===water||o===sky||o===clouds||o===rain||o.isSkinnedMesh)continue;if(LOD2M.some(q=>q.m===o))continue;
-    if(o.isInstancedMesh){if(!o.userData.split||o.count<60)continue;const B=new Map(),m4=new THREE.Matrix4(),v=new THREE.Vector3();for(let i=0;i<o.count;i++){o.getMatrixAt(i,m4);v.setFromMatrixPosition(m4);const k=key(v.x,v.z);if(!B.has(k))B.set(k,[]);B.get(k).push(i)}
-      for(const L of B.values()){const im=new THREE.InstancedMesh(o.geometry,o.material,L.length);L.forEach((i,j)=>{o.getMatrixAt(i,m4);im.setMatrixAt(j,m4);if(o.instanceColor){const c=new THREE.Color();o.getColorAt(i,c);im.setColorAt(j,c)}});
+    if(o.isInstancedMesh){if(!o.userData.split||o.count<60)continue;const B=new Map(),m4=new THREE.Matrix4(),v=new THREE.Vector3(),ts=o.userData.splitTS||TS;for(let i=0;i<o.count;i++){o.getMatrixAt(i,m4);v.setFromMatrixPosition(m4);const k=Math.floor(v.x/ts)*1000+Math.floor(v.z/ts);if(!B.has(k))B.set(k,[]);B.get(k).push(i)}
+      for(const L of B.values()){const im=new THREE.InstancedMesh(o.geometry,o.material,L.length);im.userData.maxD=o.userData.maxD;L.forEach((i,j)=>{o.getMatrixAt(i,m4);im.setMatrixAt(j,m4);if(o.instanceColor){const c=new THREE.Color();o.getColorAt(i,c);im.setColorAt(j,c)}});
         im.castShadow=o.castShadow;im.receiveShadow=o.receiveShadow;im.renderOrder=o.renderOrder;im.computeBoundingSphere();im.frustumCulled=true;scene.add(im);made++}scene.remove(o);continue}
     const g=o.geometry;if(!g||!g.attributes.position)continue;o.updateMatrixWorld();if(!o.matrixWorld.equals(new THREE.Matrix4()))continue;   /* only meshes built in world coordinates */
     const idx=g.index?g.index.array:null,nt=(idx?idx.length:g.attributes.position.count)/3;if(nt<40000)continue;if(!g.boundingSphere)g.computeBoundingSphere();if(g.boundingSphere.radius<700)continue;
@@ -2540,7 +2540,7 @@ function splitBig(){const TS=600,key=(x,z)=>Math.floor(x/TS)*1000+Math.floor(z/T
 function distCull(dt){if((cullT-=dt)>0)return;cullT=.4;const VIS=(quality==='ultra'?3200:quality==='high'?2000:1300)*(window.VIEWK||1),cx=camera.position.x,cz=camera.position.z;
   if((cullScan-=1)<=0){cullScan=10;for(const o of scene.children){if(CULLSEEN.has(o))continue;CULLSEEN.add(o);if(!(o.isMesh||o.userData.cull)||o===clouds||o===sky||o===water||o===groundMesh||o===rain||o.isInstancedMesh&&!o.frustumCulled||o.userData.moves)continue;
       const b=new THREE.Box3().setFromObject(o);if(b.isEmpty())continue;const c=b.getCenter(new THREE.Vector3()),r=b.getSize(new THREE.Vector3()).length()/2;if(r>350)continue;CULL.push({o,x:c.x,z:c.z,r,h:b.max.y})}}
-  for(const q of CULL){if(q.o.userData.keep)continue;const d=Math.hypot(q.x-cx,q.z-cz)-q.r;q.o.visible=d<VIS+q.h*6||q.o.userData.forceVis}}
+  for(const q of CULL){if(q.o.userData.keep)continue;const d=Math.hypot(q.x-cx,q.z-cz)-q.r;q.o.visible=d<Math.min(VIS+q.h*6,q.o.userData.maxD||1e9)||q.o.userData.forceVis}}
 /* adaptive resolution: the 3D view renders at fewer pixels while the frame rate is low and climbs back when there is headroom
    (the menus and HUD stay sharp; on a big tablet screen the pixel count is what costs the most) */
 let FTA=16,resT=0,DPR=null;const dprCap=()=>Math.min(devicePixelRatio,quality==='ultra'?2:quality==='high'?1.5:1);

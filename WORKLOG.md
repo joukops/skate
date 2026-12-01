@@ -1,0 +1,127 @@
+# Skate Helsinki: work log and hand-over notes
+
+This file is the memory between work sessions. Anyone (or any new Claude session) picking up the work should read it
+first, then `git log --oneline | head -40` for the latest changes. Keep it up to date: when an item is finished, move it
+to "Done recently"; when something new is asked, add it to "Open".
+
+Last updated: 2026-12-01.
+
+---
+
+## 1. How the game is built
+
+- **Live game:** https://joukops.github.io/skate/ (GitHub Pages, branch `main`, file `index.html`).
+- **Tested on:** the owner's Samsung Galaxy Tab, Chrome, WebGPU. Frame rate there is the main constraint.
+- **Engine:** three.js r170 (`three.webgpu.js` from the CDN), WebGPU renderer with WebGL 2 fallback, TSL node materials.
+  Add `#gl=webgl` to the URL to force WebGL (very slow to load on the tablet; not recommended).
+
+### Source files (edit these, never `index.html` directly)
+- `tools/src/skate_tpl.html`: the whole game, except five blocks pasted in at build time.
+- `tools/src/blk_TR.js` (`//@TR`), `blk_RA.js` (`//@RA`), `blk_SK2.js` (`//@SK`, the player rider, ride types,
+  looks guy/girl, pedestrian `person()`), `blk_W.js` (`//@W`, renderer, sky, clouds, weather, clock, sunset),
+  `blk_T.js` (`//@T`).
+- **Everything else is inside `skate_tpl.html`**: trams and stops, passengers, trees, Öljysäiliö 468 (the tank),
+  pedestrians, walking, car, sound, crossings and traffic lights, lamps, loading, quality, culling.
+- `tools/src/old/`: stale copies kept for history. **Do not edit or build from them.**
+
+### Build and check
+```
+python3 tools/build.py        # writes index.html and /tmp/sk.mjs
+node --check /tmp/sk.mjs      # syntax check of the game module
+git add -A && git commit -m "..." && git pull --rebase && git push
+```
+Commit messages end with the attribution lines used throughout the history.
+
+(In the Claude workspace the working copies have lived at `/home/claude/skate_tpl.html` and `/tmp/blk_*.js` with
+`/tmp/hk/build.py`; `/tmp` does not survive a workspace reset, so `tools/src` + `tools/build.py` in the repo are the
+source of truth. Copy changes back into `tools/src` before every commit.)
+
+### Data pipelines (GitHub Actions, all in concurrency group `map-data`; a newer queued run cancels a pending one)
+| Workflow | Script | Output |
+|---|---|---|
+| `city-model.yml` | `tools/osm.mjs`, `tools/city.mjs` | `data/osm-*.json.gz`, buildings |
+| `tiles.yml` | `tools/tiles.mjs` | `data/terrain.bin`, `data/tiles/` textured LOD2 buildings, `data/bridges/` |
+| `facades.yml` | `tools/facades.mjs` | `data/facades/` (Mapillary street photos; needs repo secret `MAPILLARY_TOKEN`) |
+| `textures.yml` | `tools/ortho.mjs`, `tools/cc0.mjs` | `data/ortho/` aerial photos, `data/tex/cc0/` CC0 textures |
+| `mesh.yml`, `colmap.yml`, `mvs.yml`, `mapillary.yml` | experiments | photogrammetry mesh (opt-in `#mesh`) |
+
+Dispatch by REST (the GraphQL `gh workflow run` does not work in the Claude workspace):
+`gh api -X POST repos/joukops/skate/actions/workflows/<file>/dispatches -f ref=main`
+
+Map bounding box (same in the template, osm.mjs, city.mjs, tiles.mjs, ortho.mjs):
+`BB = {s:60.1610, w:24.9300, n:60.2125, e:25.0450}`. Local metres: `x` east, `z` south, origin `LAT0=60.1850, LON0=24.9760`.
+
+### Rules that must not be broken
+- The Mapillary token lives **only** in the repo secret `MAPILLARY_TOKEN`. Never put it in code, logs or chat.
+- No copyrighted artwork: the tram stop ad screens use plain title cards made by us, not cropped film posters.
+- Credits shown in the game: OpenStreetMap contributors; Helsinki 3D and aerial photos © City of Helsinki, CC BY 4.0;
+  textures ambientCG (CC0).
+
+### Debug switches (add to the URL after `#`, combine with `&`)
+- `fps`: frame rate, draw calls, triangles, resolution, view range, plus the heaviest visible object groups.
+- `noortho`: turn the aerial photos off.
+- `gl=webgl`: force WebGL.
+- `q=fast|high|ultra`: quality preset.
+- `test`, `real`: test harness modes (synthetic map / real data).
+
+### Testing
+- Headless Chrome with SwiftShader can only handle the small synthetic map (`#test`) quickly (about 15 s).
+  The full real map takes 10 to 25 minutes headless and often crashes, so **don't wait on it**; push and ask the
+  owner for a screenshot (with `#fps` when frame rate matters).
+- Playwright works in the workspace for real-time checks of the synthetic map (see the loading test pattern).
+- The test hook `window.__T` exposes `scene`, `renderer`, `setLook`, `setWeather`, `Pl`, `TRAMS`, `errs()`, `G`, `T`, etc.
+
+---
+
+## 2. Open (in priority order)
+
+1. **Frame rate on the tablet** (goal 20 to 30 fps; last measured 10 to 12 fps after the first fixes).
+   Last `#fps` breakdown (before the lamp fix) showed: draws 3 000 to 7 000, triangles 23 to 26 million.
+   Heaviest groups: lamp heads (fixed since: 200 m tiles out to 450 m, lighter shapes), textured LOD2 buildings
+   (`Buffer #ffffff`, ~3 M triangles, 150 to 170 meshes in view in the city), road/ground tiles, lamp poles.
+   Next candidates:
+   - Merge city blocks (buildings and street furniture into one mesh per block and material). Owner agreed.
+   - Fewer shadow casters / shorter shadow distance; check that tree crowns and far objects don't cast shadows.
+   - Shorter view range for the LOD2 building tiles on the tablet, or a lower-detail far version.
+   - Waiting for new `#fps` screenshots from Hakaniemi and Korkeasaari after the lamp fix and aerial photos.
+2. **Aerial photo ground (just shipped, untested on the real map)**: `groundPhotos()` / `orthoUpdate()` /
+   `orthoMat()` in the template. Check looks, brightness match, any blank screen (`#noortho` turns it off).
+   Possible follow-ups: sharper 0.25 m tiles for the skate spots; photo on paved-area polygons that don't use RMAT.
+3. **Korkeasaari plaza "black tiles"** and **Hanasaari small bridge fall-through**: need the owner's screenshots again
+   (the earlier ones were lost in a context summary). Bridge decks: `DECKS`/`decksAt`/`addDeck`, `G()` deck rule.
+4. **Tram passengers and staggered stops (shipped untested)**: `paxUpdate()`, `doorsAtStop()`, `SPL`/`stopD`/`stopAt()`.
+   Verify: people wait, board, sit, get off; each direction stops at its own platform (e.g. Vanha talvitie);
+   trams keep to the right-hand track (`twin()` now searches neighbouring cells, up to 12 m).
+5. **Loading**: no 3D drawing until ready (shipped). If a single step still sits long, add finer progress inside it.
+6. **Rider looks** guy/girl (shipped): check against the owner's reference photos; tweak if asked.
+7. **Merge city blocks** (part of 1).
+
+### Deferred (owner said later)
+- Stream map areas on demand instead of loading everything.
+- Suomenlinna, Kuninkaansaari, Vallisaari (needs a map extension).
+- Bark photos for paju, tuomi, tammi, jalava, poppeli (owner will send).
+- Ready-made tree models from the web.
+
+---
+
+## 3. Done recently (newest first)
+- Loading: no 3D drawing while loading (no black/blue flashes), fade-in when ready, elapsed seconds on the loading line.
+- Aerial photos (Helsinki orthophotos 2026, CC BY 4.0) on ground and streets with CC0 grain close up; zebra stripes
+  depth fixed; credits.
+- Frame rate: lamps in 200 m tiles; big ground/road meshes cut into 600 m tiles (`splitBig()`); tram stop platforms
+  merged per material (`mergeGroup()`); close-up trees only near (`LODN`/`TREEMAX`); plain heads and fewer
+  pedestrians; adaptive resolution and view range; `#fps` overlay.
+- Fixed the blank light-blue screen (WebGPU shadow map was disposed while in use) and the "Preparing graphics" hang.
+- Rider looks guy/girl; running up to 20 km/h with walk-jog-run gait; pedestrians' natural cadence.
+- Sunset that progresses with the sun (golden, orange, afterglow, blue hour), streaky clouds.
+- Tram stops: info screens sharper, staggered platforms per direction, passengers.
+- Öljysäiliö 468: daylight interior (dimmed after feedback), trowelled cement floor, glowing holes, sun spots.
+
+---
+
+## 4. If a session is interrupted
+- Anything committed and pushed is safe on GitHub.
+- GitHub Actions runs keep going on GitHub even if the Claude session stops; check them with `gh run list`.
+- Uncommitted edits in the workspace can be lost. Before continuing: `git status`, `git log -5`, compare
+  `tools/src` with any working copies, rebuild with `tools/build.py`, check, commit.
+- Then continue from section 2 above.

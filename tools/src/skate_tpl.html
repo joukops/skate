@@ -15,7 +15,8 @@
 :root{--blue:#0000bf;--green:#009246;--yel:#ffe977;--ink:#0b1440;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;overflow:hidden;background:#c9d6e2;color:#fff;font:16px/1.5 'Inter Tight',system-ui,sans-serif;-webkit-tap-highlight-color:transparent;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
-#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;opacity:0;transition:opacity .8s}#c.shown{opacity:1}
+html,body{background:linear-gradient(180deg,#1b2a52 0%,#3b4a7a 45%,#c98f6a 82%,#e8b27c 100%)}
 #hud{position:fixed;inset:0;pointer-events:none;display:none}
 .panel{background:rgba(0,0,191,.88);border-radius:6px;color:#fff}
 .hp{position:absolute;top:max(12px,env(safe-area-inset-top));padding:8px 14px 10px;min-width:130px}
@@ -1694,7 +1695,7 @@ async function loadGround(){let ix;try{const r=await fetch('data/ground/index.js
     const tx=new THREE.Texture(im);tx.flipY=false;tx.colorSpace=THREE.SRGBColorSpace;tx.anisotropy=maxAniso;tx.needsUpdate=true;const m=MESHMAT(tx);m.transparent=true;m.alphaTest=.3;depthPush(m,.002,.03);diyHoleStd(m);
     const me=new THREE.Mesh(geo,m);me.renderOrder=1;scene.add(me)}
   GCT.needsUpdate=true}
-const BY=async(t,p)=>{status(t,p);await new Promise(r=>setTimeout(r,20))};   /* let the loading screen update between the heavy steps */
+const BY=async(t,p)=>{status(t+'  ·  '+Math.round((performance.now()-T_LOAD0)/1000)+' s',p);await new Promise(r=>setTimeout(r,20))};   /* let the loading screen update between the heavy steps */
 async function buildWorld(D){
   if(D.bridges&&!D.bridgeGeo)D.bridgeGeo=decodeTiles(D.bridges);BRGEO=D.bridgeGeo||null;
   const tags=e=>e.tags||{};
@@ -2817,6 +2818,8 @@ let last=performance.now(),hudT=0;
 function frame(now){
   requestAnimationFrame(frame);
   const raw=now-last,dt=clamp(raw/1000,0,.066);last=Math.max(last,now);tAll+=dt;if(state==='play')adaptRes(raw);
+  /* while the world is being built nothing is drawn (no half-built or empty frames); once ready, a few frames render unseen and then fade in */
+  if(state==='loading')return;if(!frame.shown&&(frame.n=(frame.n||0)+1)>8){frame.shown=1;$('c').classList.add('shown')}
   try{
     stepWeather(dt);CLOUDT+=dt*cur.wind;cloudMat.uniforms.uTime.value=CLOUDT;
     ferryUpdate(dt);tramUpdate(dt);if(TLIGHTS)TLIGHTS.update(dt);distCull(dt);orthoUpdate(dt);pedsUpdate(dt);try{paxUpdate(dt)}catch(e){if(!window.__paxE){window.__paxE=1;report('passengers: '+e.message)}}stopScreens(dt);adsUpdate(dt);switchUpdate(dt);carSwitchUpdate(dt);carsAnimate(dt);carUi();sndUpdate(dt);walkUi();tankUpdate(dt);if(state==='play'&&FERRY.state!=='helm'&&!TRAM.on){updatePlayer(dt);recordHist(dt)}

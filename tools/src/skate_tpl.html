@@ -2034,7 +2034,7 @@ async function buildWorld(D){
    for(const c of XS){if(!c.zebra)continue;const nx=-c.uz,nz=c.ux,half=c.w/2-.3;for(let o=-half;o<=half-.45;o+=1){const cx=c.x+nx*(o+.25),cz=c.z+nz*(o+.25);
        const q=[[-2,-.25],[2,-.25],[2,.25],[-2,.25]].map(([a,b])=>[cx+c.ux*a+nx*b,cz+c.uz*a+nz*b]);const ys=q.map(p=>G(p[0],p[1],T(p[0],p[1])+2)+.03);
        for(const k of [0,1,2,0,2,3])ZP.push(q[k][0],ys[k],q[k][1])}}
-   if(ZP.length){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(ZP,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(new Float32Array(ZP.length/3*2),2));g.computeVertexNormals();const zm=wet(M({color:lin('#eeece4'),roughness:.55,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),.1);depthPush(zm,.0022,.015);const m=new THREE.Mesh(g,zm);m.receiveShadow=true;scene.add(m)}
+   if(ZP.length){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(ZP,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(new Float32Array(ZP.length/3*2),2));g.computeVertexNormals();const zm=wet(M({color:lin('#eeece4'),roughness:.55,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}),.1);depthPush(zm,.0024,.04);const m=new THREE.Mesh(g,zm);m.receiveShadow=true;scene.add(m)}
    /* textures: crossing sign, pedestrian figures */
    const cvT=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t};
    const man=(g,w,h,walk)=>{g.fillStyle='#fff';g.beginPath();g.arc(w*.5,h*.2,w*.09,0,7);g.fill();g.lineCap='round';g.lineWidth=w*.11;g.strokeStyle='#fff';const L=(a,b,c,d)=>{g.beginPath();g.moveTo(a*w,b*h);g.lineTo(c*w,d*h);g.stroke()};
@@ -2200,7 +2200,7 @@ async function buildWorld(D){
   /* ---------- Suvilahti DIY park ---------- */
   buildDIY();
   await BY('Final touches…',0.96);
-  try{splitBig()}catch(e){console.warn('split',e)}   /* big merged meshes and the city-wide lamp set are cut into 600 m tiles, so only the tiles in view and in range are drawn */
+  try{mergeStatic()}catch(e){console.warn('merge',e)}try{splitBig()}catch(e){console.warn('split',e)}   /* big merged meshes and the city-wide lamp set are cut into 600 m tiles, so only the tiles in view and in range are drawn */
   /* ---------- spot markers ---------- */
   for(const s of SPOTS){const ring=new THREE.Mesh(new THREE.RingGeometry(3.2,3.8,40),new THREE.MeshBasicMaterial({color:0xffe977,transparent:true,opacity:.75,side:THREE.DoubleSide,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.set(s.x,G(s.x,s.z,9)+.15,s.z);scene.add(ring);s.ring=ring;
     const c=mk(512,128),g2=c.getContext('2d');g2.fillStyle='rgba(0,0,191,.9)';g2.fillRect(0,20,512,88);g2.fillStyle='#ffe977';g2.font='800 54px Inter Tight, sans-serif';g2.textAlign='center';g2.fillText(s.n,256,83);
@@ -2248,7 +2248,7 @@ function facadeDetail(){const S=256,c=mk(S,S),g=c.getContext('2d');const img=g.c
 const TH=new Map();
 //@TR
 let treeMeshes=null,treeC=[1e9,1e9];
-const TREEMAX=UL?900:FA?300:600,TFAR=UL?5000:FA?2000:3500,LODN=UL?60:FA?30:45,LODT=UL?220:FA?120:170;   /* detailed trees were tens of millions of triangles a frame: full detail only close by */   /* full trees out to LODN m, trunks out to LODT m, crown blobs beyond */
+const TREEMAX=UL?1100:FA?350:700,TFAR=UL?5000:FA?2000:3500,LODN=UL?75:FA?35:55,LODT=UL?240:FA?130:180;   /* detailed trees were tens of millions of triangles a frame: full detail only close by */   /* full trees out to LODN m, trunks out to LODT m, crown blobs beyond */
 /* ---------------- trees and bushes: thirteen species at their usual sizes ----------------
    Natural greenery (Mustikkamaa, Korkeasaari, forest patches, shores) follows the southern Finnish archipelago pattern:
    Scots pine on dry rocky ground, spruce in the moister hollows, birch and aspen throughout, rowan and bird cherry in the
@@ -2563,6 +2563,20 @@ function orthoUpdate(dt){if(!ORTHO.ready||(ORTHO.t-=dt)>0)return;ORTHO.t=.5;cons
   for(const q of need)if(!ORTHO.imgs.has(q.f)){ORTHO.imgs.set(q.f,null);pend++;const im=new Image();im.onload=()=>{ORTHO.imgs.set(q.f,im);ORTHO.dirty=true;ORTHO.t=0};im.src='data/ortho/'+q.f}
   const g=ORTHO.cv.getContext('2d'),px=2048/S;g.clearRect(0,0,2048,2048);let drawn=0;for(const q of need){const im=ORTHO.imgs.get(q.f);if(!im)continue;g.drawImage(im,(q.x0-ox)*px,(q.z0-oz)*px,TS*px,TS*px);drawn++}
   if(!drawn&&ORTHO.U.f.value.w===0)return;ORTHO.cx=cx;ORTHO.cz=cz;ORTHO.fTex.needsUpdate=true;ORTHO.U.f.value.set(ox,oz,S,1)}
+/* many small static meshes straight in the scene (signs, poles, kerbs, benches, fences...) are merged per 200 m cell and material:
+   same look, far fewer draws. Anything named, flagged, animated, transparent or textured per object is left alone. */
+function mergeStatic(){const TS=200,B=new Map(),rm=[];let n0=0;
+  for(const o of scene.children){if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||o.name||Object.keys(o.userData).length||o.onBeforeRender!==THREE.Object3D.prototype.onBeforeRender)continue;
+    const m=o.material;if(!m||Array.isArray(m)||m.transparent||o.morphTargetInfluences)continue;const g=o.geometry;if(!g||!g.attributes.position||g.attributes.position.count>20000)continue;
+    if(!g.boundingSphere)g.computeBoundingSphere();if(g.boundingSphere.radius*Math.max(o.scale.x,o.scale.y,o.scale.z)>80)continue;
+    o.updateMatrixWorld();const c=g.boundingSphere.center.clone().applyMatrix4(o.matrixWorld),k=Math.floor(c.x/TS)+'_'+Math.floor(c.z/TS)+'|'+m.uuid+'|'+Object.keys(g.attributes).sort().join(',')+'|'+o.castShadow+o.receiveShadow+'|'+o.renderOrder;
+    if(!B.has(k))B.set(k,[]);B.get(k).push(o)}
+  for(const L of B.values()){if(L.length<3)continue;const names=Object.keys(L[0].geometry.attributes),parts=L.map(o=>{const g=(o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone());g.applyMatrix4(o.matrixWorld);return g});
+    const n=parts.reduce((s,g)=>s+g.attributes.position.count,0),ng=new THREE.BufferGeometry();
+    for(const nm of names){const sz=parts[0].attributes[nm].itemSize,dst=new Float32Array(n*sz);let off=0;for(const g of parts){dst.set(g.attributes[nm].array,off);off+=g.attributes[nm].array.length}ng.setAttribute(nm,new THREE.BufferAttribute(dst,sz))}
+    for(const g of parts)g.dispose();ng.computeBoundingSphere();const o0=L[0],mm=new THREE.Mesh(ng,o0.material);mm.castShadow=o0.castShadow;mm.receiveShadow=o0.receiveShadow;mm.renderOrder=o0.renderOrder;mm.userData.merged=L.length;
+    for(const o of L){scene.remove(o);n0++}scene.add(mm)}
+  console.log('mergeStatic: '+n0+' meshes merged')}
 function splitBig(){const TS=600,key=(x,z)=>Math.floor(x/TS)*1000+Math.floor(z/TS);let made=0;
   for(const o of scene.children.slice()){if(!o.isMesh||o.userData.moves||o.userData.keep||o===water||o===sky||o===clouds||o===rain||o.isSkinnedMesh)continue;if(LOD2M.some(q=>q.m===o))continue;
     if(o.isInstancedMesh){if(!o.userData.split||o.count<60)continue;const B=new Map(),m4=new THREE.Matrix4(),v=new THREE.Vector3(),ts=o.userData.splitTS||TS;for(let i=0;i<o.count;i++){o.getMatrixAt(i,m4);v.setFromMatrixPosition(m4);const k=Math.floor(v.x/ts)*1000+Math.floor(v.z/ts);if(!B.has(k))B.set(k,[]);B.get(k).push(i)}
@@ -2844,7 +2858,7 @@ function frame(now){
   }catch(e){report(e.message)}
 }
 if(/test/.test(location.hash))window.__MAPBG=()=>mapBg;
-if(/test/.test(location.hash))window.__T={scene,renderer,setLook:k=>setLook(k),setWeather:w=>setWeather(w),get CLOCK(){return CLOCK},set CLOCK(v){CLOCK=v},get sk(){return sk},get RIDE(){return RIDE},errs:()=>errs,TANK,tankLight,CARS,CAR,carEnter,carExit,carSwitchUpdate,tramSit,tramPick,tramSeatStep,PARKED,rideSwitch,setRide,TRAMS,TRAM,tramBoard,setWolt,ferryHelm,blocked,stepMove,wallAt,ferryGo,ferryUpdate,ferryLocal,FERRY,scene,renderer,hemi,sun,bridgeTop,T,blocked,decksAt,wallAt,isWater,Pl,camera,inp,G,surf,DECKS,SPOTS,spawn,toWorld,pxU,pxV,PJ,decksAt,updatePlayer,animateSkater,get state(){return state}};
+if(/test/.test(location.hash))window.__T={scene,renderer,ORTHO,setLook:k=>setLook(k),setWeather:w=>setWeather(w),get CLOCK(){return CLOCK},set CLOCK(v){CLOCK=v},get sk(){return sk},get RIDE(){return RIDE},errs:()=>errs,TANK,tankLight,CARS,CAR,carEnter,carExit,carSwitchUpdate,tramSit,tramPick,tramSeatStep,PARKED,rideSwitch,setRide,TRAMS,TRAM,tramBoard,setWolt,ferryHelm,blocked,stepMove,wallAt,ferryGo,ferryUpdate,ferryLocal,FERRY,scene,renderer,hemi,sun,bridgeTop,T,blocked,decksAt,wallAt,isWater,Pl,camera,inp,G,surf,DECKS,SPOTS,spawn,toWorld,pxU,pxV,PJ,decksAt,updatePlayer,animateSkater,get state(){return state}};
 setWeather(weather);applyQuality();applyWeather();updateEnv();
 resize();requestAnimationFrame(frame);
 let cityOK=false,cityMsg='';

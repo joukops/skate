@@ -1819,7 +1819,7 @@ async function buildWorld(D){
    for(let j=0;j<RH;j++)for(let i=0;i<RW;i++){let v=0;for(let q=-2;q<=2;q++)v+=K[q+2]*A[j*RW+clamp(i+q,0,RW-1)];B[j*RW+i]=v/16}
    for(let j=0;j<RH;j++)for(let i=0;i<RW;i++){let v=0;for(let q=-2;q<=2;q++)v+=K[q+2]*B[clamp(j+q,0,RH-1)*RW+i];A[j*RW+i]=v/16}
    if(QF)for(let p=0;p<N;p++)if(QF[p]>=0)A[p]=QF[p];   /* straight quay edges, sub-cell exact */
-   WF=A;for(let p=0;p<N;p++)d[p]=Math.round(A[p]*255);WTEX=new THREE.DataTexture(d,RW,RH,THREE.LuminanceFormat,THREE.UnsignedByteType);WTEX.magFilter=WTEX.minFilter=THREE.LinearFilter;WTEX.flipY=false;WTEX.needsUpdate=true}
+   WF=A;for(let p=0;p<N;p++)d[p]=Math.round(A[p]*255);WTEX=new THREE.DataTexture(d,RW,RH,THREE.RedFormat,THREE.UnsignedByteType);WTEX.magFilter=WTEX.minFilter=THREE.LinearFilter;WTEX.flipY=false;WTEX.needsUpdate=true}
   await BY('Painting the ground…',0.68);
   /* ---------- ground: texture painted from land use ---------- */
   status('Painting the ground…',.76);
@@ -2527,8 +2527,8 @@ const CULL=[],CULLSEEN=new WeakSet();let cullT=0,cullScan=0;
    colour comes from the photo: the whole map at ~3 m/px everywhere, and a sharp 1 km window at 0.5 m/px that follows you;
    close up a free texture adds the grain of asphalt, paving or grass, so the photo does not look blurry at your feet */
 const ORTHO={on:!/[#&]noortho\b/.test(location.hash),U:{f:uniform(new THREE.Vector4(0,0,1,0)),c:uniform(new THREE.Vector4(0,0,1,1)),k:uniform(0)},imgs:new Map(),cx:1e9,cz:1e9,t:0};
-{const ph=document.createElement('canvas');ph.width=ph.height=4;const mk=()=>{const t=new THREE.CanvasTexture(ph);t.flipY=false;t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;return t};
- ORTHO.cTex=mk();ORTHO.cv=document.createElement('canvas');ORTHO.cv.width=ORTHO.cv.height=2048;ORTHO.fTex=new THREE.CanvasTexture(ORTHO.cv);ORTHO.fTex.flipY=false;ORTHO.fTex.colorSpace=THREE.SRGBColorSpace;ORTHO.fTex.wrapS=ORTHO.fTex.wrapT=THREE.ClampToEdgeWrapping;ORTHO.fTex.anisotropy=maxAniso}
+{/* the sharp window: a fixed 2048 px canvas with a 2D context (WebGPU can only copy canvases that have one) */
+ ORTHO.cv=document.createElement('canvas');ORTHO.cv.width=ORTHO.cv.height=2048;ORTHO.cv.getContext('2d');ORTHO.fTex=new THREE.CanvasTexture(ORTHO.cv);ORTHO.fTex.flipY=false;ORTHO.fTex.colorSpace=THREE.SRGBColorSpace;ORTHO.fTex.wrapS=ORTHO.fTex.wrapT=THREE.ClampToEdgeWrapping;ORTHO.fTex.anisotropy=maxAniso}
 function orthoMat(m,detTex,detScale,detAvg,dk){if(!m||m.userData.ortho)return;m.userData.ortho=1;const prev=m.colorNode||materialColor,U=ORTHO.U;
   m.colorNode=Fn(()=>{const wp=positionWorld.xz,uc=wp.sub(U.c.value?U.c.xy:U.c.xy).div(U.c.zw),uf=wp.sub(U.f.xy).div(U.f.z),cs=texture(ORTHO.cTex,uc),fs=texture(ORTHO.fTex,uf);
     const ed=smoothstep(0,.03,TSL.min(TSL.min(uf.x,float(1).sub(uf.x)),TSL.min(uf.y,float(1).sub(uf.y)))),a=fs.a.mul(ed).mul(U.f.w),photo=mix(cs.rgb,fs.rgb,a);
@@ -2538,14 +2538,16 @@ function orthoMat(m,detTex,detScale,detAvg,dk){if(!m||m.userData.ortho)return;m.
     return vec4(mix(prev.rgb,photo.mul(det).mul(window.cloudShade||float(1)).mul(1.08),k),prev.a)})();m.needsUpdate=true}
 async function groundPhotos(){if(!ORTHO.on)return;let idx,cidx=null;try{idx=await (await fetch('data/ortho/index.json')).json()}catch(e){return}try{cidx=await (await fetch('data/tex/cc0/index.json')).json()}catch(e){}
   if(!idx||!idx.coarse||!idx.tiles)return;ORTHO.idx=idx;const ld=src=>new Promise(r=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>r(im);im.onerror=()=>r(null);im.src=src});
+  /* the coarse texture is made from the loaded image itself (a texture can't change size once used) */
+  const ci=await ld('data/ortho/'+idx.coarse.f);if(!ci)return;ORTHO.cTex=new THREE.Texture(ci);Object.assign(ORTHO.cTex,{flipY:false,colorSpace:THREE.SRGBColorSpace,wrapS:THREE.ClampToEdgeWrapping,wrapT:THREE.ClampToEdgeWrapping,anisotropy:maxAniso});ORTHO.cTex.needsUpdate=true;
+  {const c=idx.coarse;ORTHO.U.c.value.set(c.x0,c.z0,c.w,c.h)}
   /* detail textures: brightness only, normalised to the texture's own average */
   const det={};if(cidx&&cidx.kinds)for(const k of ['road','tiles','gravel','grass']){if(!cidx.kinds[k])continue;const im=await ld('data/tex/cc0/'+k+'_c.jpg');if(!im)continue;const c=document.createElement('canvas');c.width=c.height=1;const g=c.getContext('2d');g.drawImage(im,0,0,1,1);const p=g.getImageData(0,0,1,1).data,avg=(p[0]*.3+p[1]*.59+p[2]*.11)/255;
-    const t=new THREE.Texture(im);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=maxAniso;t.needsUpdate=true;det[k]={t,avg:Math.max(.05,avg)}}
+    const t=new THREE.Texture(im);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=maxAniso;t.needsUpdate=true;det[k]={t,avg:Math.max(.05,avg)}}
   const D=(k,s,amt)=>det[k]?[det[k].t,s,det[k].avg,amt]:[null,1,1,0];
   orthoMat(window.GROUNDMAT,...D('grass',2.2,.55));const R=window.RMATS||{};
   for(const k in R){const kind=/stone|tile|paving|sett|steps/.test(k)?'tiles':/gravel|dirt|sand|track/.test(k)?'gravel':'road';orthoMat(R[k],...D(kind,kind==='road'?1.6:2.4,kind==='road'?.75:.6))}
-  const ci=await ld('data/ortho/'+idx.coarse.f);if(ci){ORTHO.cTex.image=ci;ORTHO.cTex.needsUpdate=true;const c=idx.coarse;ORTHO.U.c.value.set(c.x0,c.z0,c.w,c.h);ORTHO.U.k.value=1}
-  ORTHO.ready=true}
+  ORTHO.U.k.value=1;ORTHO.ready=true}
 function orthoUpdate(dt){if(!ORTHO.ready||(ORTHO.t-=dt)>0)return;ORTHO.t=.5;const S=1024,step=128;
   if(Math.hypot(Pl.x-ORTHO.cx,Pl.z-ORTHO.cz)<200&&!ORTHO.dirty)return;ORTHO.dirty=false;
   const cx=Math.round(Pl.x/step)*step,cz=Math.round(Pl.z/step)*step,ox=cx-S/2,oz=cz-S/2,I=ORTHO.idx,TS=I.tile;let pend=0;

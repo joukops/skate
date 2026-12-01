@@ -184,7 +184,10 @@ if(!THREE.WebGPURenderer){$('status').textContent='The 3D engine could not load.
 const mobile=matchMedia('(pointer:coarse)').matches;
 let quality='high',weather='sunny';
 let storedQ=null;try{storedQ=localStorage.getItem('skh-q');weather=localStorage.getItem('skh-w')||'sunny'}catch(e){}
-const status=(t,p)=>{$('status').textContent=t;if(p!=null)$('bar').firstChild.style.width=Math.round(clamp(p)*100)+'%'};
+/* load timing: every status change closes the previous step; the slowest steps are listed when loading is done */
+const LOADT={steps:[],cur:null,t:0};function loadMark(t){const now=performance.now(),k=String(t).replace(/\b\d[\d.,]*\b(\s*(MB|s|%))?|\/\s*\d+/g,'').replace(/\s*·.*$/,'').trim();if(k===LOADT.cur)return;
+  if(LOADT.cur){const s=LOADT.steps.find(q=>q.k===LOADT.cur);if(s)s.d+=now-LOADT.t;else LOADT.steps.push({k:LOADT.cur,d:now-LOADT.t})}LOADT.cur=k;LOADT.t=now}
+const status=(t,p)=>{if(!LOADT.done)loadMark(t);$('status').textContent=t;if(p!=null)$('bar').firstChild.style.width=Math.round(clamp(p)*100)+'%'};
 
 /* =====================================================================
    GEOGRAPHY — local metres, origin Kalasatama (60.1850 N, 24.9760 E), x east, z south
@@ -2374,6 +2377,8 @@ async function buildWorld(D){
     g3.strokeStyle='#6c6c6c';g3.lineWidth=3;for(const c of chains){if(c.peak<1||c.base.rail)continue;g3.beginPath();c.P.forEach((p,i)=>i?g3.lineTo(RX(p[0]),RZ(p[1])):g3.moveTo(RX(p[0]),RZ(p[1])));g3.stroke()}
     for(const s of SPOTS){g3.fillStyle='#0000bf';g3.beginPath();g3.arc(RX(s.x),RZ(s.z),6,0,7);g3.fill();g3.fillStyle='#ffe977';g3.beginPath();g3.arc(RX(s.x),RZ(s.z),3,0,7);g3.fill()}}
   status('Ready in '+((performance.now()-T_LOAD0)/1000).toFixed(0)+' s — '+BLD.length+' buildings, '+(groundWays.length+bridgeWays.length)+' streets and paths, '+chains.filter(c=>c.peak>=1).length+' bridges',1);
+    {loadMark('done');LOADT.done=1;const top=LOADT.steps.filter(s=>s.d>1500).sort((a,b)=>b.d-a.d).slice(0,6);if(top.length){const e=document.createElement('div');e.id='loadTimes';e.style.cssText='font:12px/1.4 monospace;opacity:.85;margin-top:6px;white-space:pre';
+      e.textContent='Slowest loading steps:\n'+top.map(s=>(s.d/1000).toFixed(0).padStart(4)+' s  '+s.k).join('\n');$('status').after(e);try{localStorage.setItem('skh-loadtimes',e.textContent)}catch(_){}}}
 }
 
 /* facade tiles: one storey (3.2 m) by one window bay (3.6 m) */

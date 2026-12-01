@@ -2034,7 +2034,7 @@ async function buildWorld(D){
      geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));geo.setAttribute('uv',new THREE.BufferAttribute(uv,2));geo.setIndex(new THREE.BufferAttribute(idx,1))}
    else{const N=UL?560:FA?260:420;geo=new THREE.PlaneGeometry(X1-X0,Z1-Z0,N,N);geo.rotateX(-Math.PI/2);geo.translate((X0+X1)/2,0,(Z0+Z1)/2);const p=geo.attributes.position,uv=geo.attributes.uv;
      for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i);p.setY(i,0);uv.setXY(i,(x-X0)*GS/GT,1-(z-Z0)*GS/GT)}}
-    geo.computeVertexNormals();diyHoleStd(groundMat);seaHole(groundMat);groundMesh=new THREE.Mesh(geo,groundMat);groundMesh.receiveShadow=true;scene.add(groundMesh)}
+    geo.computeVertexNormals();diyHoleStd(groundMat);seaHole(groundMat);window.GROUNDMAT=groundMat;groundMesh=new THREE.Mesh(geo,groundMat);groundMesh.receiveShadow=true;scene.add(groundMesh)}
   {const ring=new THREE.Mesh(new THREE.RingGeometry(3200,14000,48,1),M({color:lin('#56685a'),roughness:1}));ring.rotation.x=-Math.PI/2;ring.position.set((X0+X1)/2,-.5,(Z0+Z1)/2);scene.add(ring)}
   /* sea */
   {const wg=new THREE.PlaneGeometry(14000,14000);if(THREE.Water){try{water=new THREE.Water(wg,{waterNormals:tex(waterNormals(),1,1,false),sunDirection:new THREE.Vector3(0,1,0),sunColor:0xffffff,waterColor:0x1b3d4a,distortionScale:2,size:1.6,resolution:UL?.5:.25});water.rotation.x=-Math.PI/2;water.position.set((X0+X1)/2,SEA,(Z0+Z1)/2);{const f0=water.material.fragmentNode;water.material.fragmentNode=Fn(()=>{If(diyIn(positionWorld.xz),()=>{Discard()});const dd=TSL.positionView.z.negate().mul(FOGD),k=float(1).sub(TSL.exp(dd.mul(dd).negate()));const p=positionWorld.xz,t=TSL.time;   /* storm: wind-driven whitecaps on the wave crests */
@@ -2197,7 +2197,7 @@ async function buildWorld(D){
    for(const c of XS){if(!c.zebra)continue;const nx=-c.uz,nz=c.ux,half=c.w/2-.3;for(let o=-half;o<=half-.45;o+=1){const cx=c.x+nx*(o+.25),cz=c.z+nz*(o+.25);
        const q=[[-2,-.25],[2,-.25],[2,.25],[-2,.25]].map(([a,b])=>[cx+c.ux*a+nx*b,cz+c.uz*a+nz*b]);const ys=q.map(p=>G(p[0],p[1],T(p[0],p[1])+2)+.03);
        for(const k of [0,1,2,0,2,3])ZP.push(q[k][0],ys[k],q[k][1])}}
-   if(ZP.length){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(ZP,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(new Float32Array(ZP.length/3*2),2));g.computeVertexNormals();const zm=wet(M({color:lin('#eeece4'),roughness:.55,polygonOffset:true,polygonOffsetFactor:-8,polygonOffsetUnits:-8,side:THREE.DoubleSide}),.1);depthPush(zm,.0002,.05);const m=new THREE.Mesh(g,zm);m.receiveShadow=true;scene.add(m)}
+   if(ZP.length){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(ZP,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(new Float32Array(ZP.length/3*2),2));g.computeVertexNormals();const zm=wet(M({color:lin('#eeece4'),roughness:.55,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),.1);depthPush(zm,.00008,.012);const m=new THREE.Mesh(g,zm);m.receiveShadow=true;scene.add(m)}
    /* textures: crossing sign, pedestrian figures */
    const cvT=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t};
    const man=(g,w,h,walk)=>{g.fillStyle='#fff';g.beginPath();g.arc(w*.5,h*.2,w*.09,0,7);g.fill();g.lineCap='round';g.lineWidth=w*.11;g.strokeStyle='#fff';const L=(a,b,c,d)=>{g.beginPath();g.moveTo(a*w,b*h);g.lineTo(c*w,d*h);g.stroke()};
@@ -2238,7 +2238,7 @@ async function buildWorld(D){
   const addArea=(P,y)=>{if(P.length<4)return;const pts=P.slice(0,-1).map(p=>new THREE.Vector2(p[0],p[1]));if(THREE.ShapeUtils.isClockWise(pts))pts.reverse();const tri=THREE.ShapeUtils.triangulateShape(pts,[]);for(const f of tri)for(const k of [f[0],f[2],f[1]])areaGeo.pos.push(pts[k].x,y,pts[k].y)};
   for(const e of ways){const t=tags(e);if(t.highway&&t.area==='yes'&&!isTunnel(t))addArea(wayPts(e),.12)}
   for(const e of D.land.elements){const t=tags(e);if(e.type==='way'&&(t.place==='square'||t['area:highway']==='footway'||t['area:highway']==='pedestrian'))addArea(wayPts(e),.11)}
-  const RMAT={};for(const k in COLOR){RMAT[k]=wet(M({color:lin(COLOR[k]),map:tex(asphaltTile(k),1,1),roughness:k==='stone'?.7:.85,polygonOffset:true,polygonOffsetFactor:k==='road'?-2:-4,polygonOffsetUnits:k==='road'?-2:-4,side:THREE.DoubleSide}),k==='gravel'?.6:.12);depthPush(RMAT[k],.002,LAYER[k]*.012);diyHoleStd(RMAT[k]);photoGroundHole(RMAT[k])}
+  const RMAT={};for(const k in COLOR){RMAT[k]=wet(M({color:lin(COLOR[k]),map:tex(asphaltTile(k),1,1),roughness:k==='stone'?.7:.85,polygonOffset:true,polygonOffsetFactor:k==='road'?-2:-4,polygonOffsetUnits:k==='road'?-2:-4,side:THREE.DoubleSide}),k==='gravel'?.6:.12);depthPush(RMAT[k],.002,LAYER[k]*.012);diyHoleStd(RMAT[k]);photoGroundHole(RMAT[k])}window.RMATS=RMAT;
   for(const k in RMAT)mulColor(RMAT[k],window.cloudShade);   /* cloud shadows sweep over the streets too */
   for(const k in ribbons){const R=ribbons[k];if(!R.pos.length)continue;const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(R.pos,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(R.uv,2));geo.computeVertexNormals();const m=new THREE.Mesh(geo,RMAT[k]);m.receiveShadow=true;scene.add(m)}
   if(areaGeo.pos.length&&!TER){const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(areaGeo.pos,3));const uv=[];for(let i=0;i<areaGeo.pos.length;i+=3)uv.push(areaGeo.pos[i]/4,areaGeo.pos[i+2]/4);geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geo.computeVertexNormals();const m=new THREE.Mesh(geo,RMAT.stone);m.receiveShadow=true;scene.add(m)}
@@ -2970,6 +2970,36 @@ function drawMap(){if(!mapBg)return;const W=mapC.width,H2=W/2,V=mapView(),s=V.pp
 /* distance culling: buildings, tiles, signs and other small objects further than the view range are not drawn at all
    (the fog already hides them); large merged meshes like the ground are left alone. New meshes are picked up as they stream in. */
 const CULL=[],CULLSEEN=new WeakSet();let cullT=0,cullScan=0;
+/* ---------------- aerial photos on the ground (Helsinki orthophotos 2026, CC BY 4.0) with fine grain from CC0 surface textures ----------------
+   colour comes from the photo: the whole map at ~3 m/px everywhere, and a sharp 1 km window at 0.5 m/px that follows you;
+   close up a free texture adds the grain of asphalt, paving or grass, so the photo does not look blurry at your feet */
+const ORTHO={on:!/[#&]noortho\b/.test(location.hash),U:{f:uniform(new THREE.Vector4(0,0,1,0)),c:uniform(new THREE.Vector4(0,0,1,1)),k:uniform(0)},imgs:new Map(),cx:1e9,cz:1e9,t:0};
+{const ph=document.createElement('canvas');ph.width=ph.height=4;const mk=()=>{const t=new THREE.CanvasTexture(ph);t.flipY=false;t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;return t};
+ ORTHO.cTex=mk();ORTHO.cv=document.createElement('canvas');ORTHO.cv.width=ORTHO.cv.height=2048;ORTHO.fTex=new THREE.CanvasTexture(ORTHO.cv);ORTHO.fTex.flipY=false;ORTHO.fTex.colorSpace=THREE.SRGBColorSpace;ORTHO.fTex.wrapS=ORTHO.fTex.wrapT=THREE.ClampToEdgeWrapping;ORTHO.fTex.anisotropy=maxAniso}
+function orthoMat(m,detTex,detScale,detAvg,dk){if(!m||m.userData.ortho)return;m.userData.ortho=1;const prev=m.colorNode||materialColor,U=ORTHO.U;
+  m.colorNode=Fn(()=>{const wp=positionWorld.xz,uc=wp.sub(U.c.value?U.c.xy:U.c.xy).div(U.c.zw),uf=wp.sub(U.f.xy).div(U.f.z),cs=texture(ORTHO.cTex,uc),fs=texture(ORTHO.fTex,uf);
+    const ed=smoothstep(0,.03,TSL.min(TSL.min(uf.x,float(1).sub(uf.x)),TSL.min(uf.y,float(1).sub(uf.y)))),a=fs.a.mul(ed).mul(U.f.w),photo=mix(cs.rgb,fs.rgb,a);
+    const cin=TSL.step(0,uc.x).mul(TSL.step(uc.x,1)).mul(TSL.step(0,uc.y)).mul(TSL.step(uc.y,1)),dist=TSL.length(positionWorld.sub(TSL.cameraPosition));
+    let det=float(1);if(detTex){const d=texture(detTex,wp.div(detScale)).rgb,l=TSL.dot(d,vec3(.3,.59,.11)).div(detAvg);det=mix(mix(float(1),l,dk),float(1),smoothstep(25,110,dist))}
+    const k=U.k.mul(cin).mul(mix(float(.55),float(.95),smoothstep(4,70,dist)));
+    return vec4(mix(prev.rgb,photo.mul(det).mul(window.cloudShade||float(1)).mul(1.08),k),prev.a)})();m.needsUpdate=true}
+async function groundPhotos(){if(!ORTHO.on)return;let idx,cidx=null;try{idx=await (await fetch('data/ortho/index.json')).json()}catch(e){return}try{cidx=await (await fetch('data/tex/cc0/index.json')).json()}catch(e){}
+  if(!idx||!idx.coarse||!idx.tiles)return;ORTHO.idx=idx;const ld=src=>new Promise(r=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>r(im);im.onerror=()=>r(null);im.src=src});
+  /* detail textures: brightness only, normalised to the texture's own average */
+  const det={};if(cidx&&cidx.kinds)for(const k of ['road','tiles','gravel','grass']){if(!cidx.kinds[k])continue;const im=await ld('data/tex/cc0/'+k+'_c.jpg');if(!im)continue;const c=document.createElement('canvas');c.width=c.height=1;const g=c.getContext('2d');g.drawImage(im,0,0,1,1);const p=g.getImageData(0,0,1,1).data,avg=(p[0]*.3+p[1]*.59+p[2]*.11)/255;
+    const t=new THREE.Texture(im);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=maxAniso;t.needsUpdate=true;det[k]={t,avg:Math.max(.05,avg)}}
+  const D=(k,s,amt)=>det[k]?[det[k].t,s,det[k].avg,amt]:[null,1,1,0];
+  orthoMat(window.GROUNDMAT,...D('grass',2.2,.55));const R=window.RMATS||{};
+  for(const k in R){const kind=/stone|tile|paving|sett|steps/.test(k)?'tiles':/gravel|dirt|sand|track/.test(k)?'gravel':'road';orthoMat(R[k],...D(kind,kind==='road'?1.6:2.4,kind==='road'?.75:.6))}
+  const ci=await ld('data/ortho/'+idx.coarse.f);if(ci){ORTHO.cTex.image=ci;ORTHO.cTex.needsUpdate=true;const c=idx.coarse;ORTHO.U.c.value.set(c.x0,c.z0,c.w,c.h);ORTHO.U.k.value=1}
+  ORTHO.ready=true}
+function orthoUpdate(dt){if(!ORTHO.ready||(ORTHO.t-=dt)>0)return;ORTHO.t=.5;const S=1024,step=128;
+  if(Math.hypot(Pl.x-ORTHO.cx,Pl.z-ORTHO.cz)<200&&!ORTHO.dirty)return;ORTHO.dirty=false;
+  const cx=Math.round(Pl.x/step)*step,cz=Math.round(Pl.z/step)*step,ox=cx-S/2,oz=cz-S/2,I=ORTHO.idx,TS=I.tile;let pend=0;
+  const need=I.tiles.filter(q=>q.x0<ox+S&&q.x0+TS>ox&&q.z0<oz+S&&q.z0+TS>oz);
+  for(const q of need)if(!ORTHO.imgs.has(q.f)){ORTHO.imgs.set(q.f,null);pend++;const im=new Image();im.onload=()=>{ORTHO.imgs.set(q.f,im);ORTHO.dirty=true;ORTHO.t=0};im.src='data/ortho/'+q.f}
+  const g=ORTHO.cv.getContext('2d'),px=2048/S;g.clearRect(0,0,2048,2048);let drawn=0;for(const q of need){const im=ORTHO.imgs.get(q.f);if(!im)continue;g.drawImage(im,(q.x0-ox)*px,(q.z0-oz)*px,TS*px,TS*px);drawn++}
+  if(!drawn&&ORTHO.U.f.value.w===0)return;ORTHO.cx=cx;ORTHO.cz=cz;ORTHO.fTex.needsUpdate=true;ORTHO.U.f.value.set(ox,oz,S,1)}
 function splitBig(){const TS=600,key=(x,z)=>Math.floor(x/TS)*1000+Math.floor(z/TS);let made=0;
   for(const o of scene.children.slice()){if(!o.isMesh||o.userData.moves||o.userData.keep||o===water||o===sky||o===clouds||o===rain||o.isSkinnedMesh)continue;if(LOD2M.some(q=>q.m===o))continue;
     if(o.isInstancedMesh){if(!o.userData.split||o.count<60)continue;const B=new Map(),m4=new THREE.Matrix4(),v=new THREE.Vector3(),ts=o.userData.splitTS||TS;for(let i=0;i<o.count;i++){o.getMatrixAt(i,m4);v.setFromMatrixPosition(m4);const k=Math.floor(v.x/ts)*1000+Math.floor(v.z/ts);if(!B.has(k))B.set(k,[]);B.get(k).push(i)}
@@ -3237,7 +3267,7 @@ function frame(now){
   const raw=now-last,dt=clamp(raw/1000,0,.066);last=Math.max(last,now);tAll+=dt;if(state==='play')adaptRes(raw);
   try{
     stepWeather(dt);CLOUDT+=dt*cur.wind;cloudMat.uniforms.uTime.value=CLOUDT;
-    ferryUpdate(dt);tramUpdate(dt);if(TLIGHTS)TLIGHTS.update(dt);distCull(dt);pedsUpdate(dt);try{paxUpdate(dt)}catch(e){if(!window.__paxE){window.__paxE=1;report('passengers: '+e.message)}}stopScreens(dt);adsUpdate(dt);switchUpdate(dt);carSwitchUpdate(dt);carsAnimate(dt);carUi();sndUpdate(dt);walkUi();tankUpdate(dt);if(state==='play'&&FERRY.state!=='helm'&&!TRAM.on){updatePlayer(dt);recordHist(dt)}
+    ferryUpdate(dt);tramUpdate(dt);if(TLIGHTS)TLIGHTS.update(dt);distCull(dt);orthoUpdate(dt);pedsUpdate(dt);try{paxUpdate(dt)}catch(e){if(!window.__paxE){window.__paxE=1;report('passengers: '+e.message)}}stopScreens(dt);adsUpdate(dt);switchUpdate(dt);carSwitchUpdate(dt);carsAnimate(dt);carUi();sndUpdate(dt);walkUi();tankUpdate(dt);if(state==='play'&&FERRY.state!=='helm'&&!TRAM.on){updatePlayer(dt);recordHist(dt)}
     if(!isFinite(Pl.x+Pl.z+Pl.y+Pl.v+Pl.yaw))spawn(lastStart);
     animateSkater(state==='pause'?0:dt);updateCamera(dt,state!=='play'&&state!=='pause');ferryCam();tramCam();carCam(dt);if(CAR.on||CAR.sw&&!sk.visible)sk.visible=CAR.sw?sk.visible:false;updateRain(dt);
     if(LAMPPOOL&&LAMPMAT)LAMPPOOL.opacity=clamp((LAMPMAT.emissiveIntensity-.3)/2.3,0,1)*.55*(1-dayK()*.85);
@@ -3260,7 +3290,7 @@ let cityOK=false,cityMsg='';
     try{D.city=await loadCity(.52,.58);cityOK=true}catch(e){D.city=null;cityMsg=e.message}
     D.tiles=await loadTiles(.58,.61);D.bridges=await loadTiles(.61,.615,'bridges','LOD3 bridges');
     if(D.tiles){D.plantTiles=D.tiles.filter(x=>x.t.plant);D.tiles=D.tiles.filter(x=>!x.t.plant)}
-    await new Promise(r=>setTimeout(r,30));await buildWorld(D);applyQuality();setTimeout(streamMesh,1500);setTimeout(()=>{paanuReflect();if(!/nofacades/.test(location.hash))loadFacades('facades');if(/[#&]ground\b/.test(location.hash))loadGround();if(/[#&]facades\b/.test(location.hash))loadFacades('mapillary')},2500);   /* both experimental: #facades2 multi-photo, #facades single-photo */
+    await new Promise(r=>setTimeout(r,30));await buildWorld(D);groundPhotos();applyQuality();setTimeout(streamMesh,1500);setTimeout(()=>{paanuReflect();if(!/nofacades/.test(location.hash))loadFacades('facades');if(/[#&]ground\b/.test(location.hash))loadGround();if(/[#&]facades\b/.test(location.hash))loadFacades('mapillary')},2500);   /* both experimental: #facades2 multi-photo, #facades single-photo */
     if(!cityOK)status('Ready — buildings from OpenStreetMap (the city 3D model could not be loaded: '+cityMsg+')',1);
     spawn(lastStart);
     state='menu';$('goBtn').disabled=false}

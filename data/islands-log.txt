@@ -1,6 +1,9 @@
-2026-12-02T18:32:24.932Z
+2026-12-02T23:22:15.291Z
 http 502 https://overpass-api.de/api/interpreter
-http 504 https://overpass.kumi.systems/api/interpreter
-elements 4867
-islands 127 coast pieces 78 buildings 3135 woods 1505
+fail https://overpass.kumi.systems/api/interpreter fetch failed
+elements 4860
+http 502 https://overpass-api.de/api/interpreter
+http 502 https://overpass.kumi.systems/api/interpreter
+sea marks 263
+islands 126 coast pieces 80 buildings 3125 woods 1506
 photo ok 3072 1432

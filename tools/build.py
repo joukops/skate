@@ -6,11 +6,15 @@ Everything else (trams, trees, tank, pedestrians, walking, sound, crossings...) 
 Usage: python3 tools/build.py   (from the repo root). Then check the module parses:
   node --check /tmp/sk.mjs"""
 import re, os
+import subprocess, datetime, zoneinfo
+_n = int(subprocess.run(['git','-C',os.path.join(os.path.dirname(os.path.abspath(__file__)),'..'),'rev-list','--count','HEAD'],capture_output=True,text=True).stdout.strip() or 0) + 1
+VER = 'v0.%d · %s' % (_n, datetime.datetime.now(zoneinfo.ZoneInfo('Europe/Helsinki')).strftime('%-d.%-m. %H:%M'))
 R = os.path.dirname(os.path.abspath(__file__)); S = os.path.join(R, 'src')
 s = open(os.path.join(S, 'skate_tpl.html')).read()
 W = open(os.path.join(S, 'blk_W.js')).read().replace("localStorage.setItem('olp2-w',w)", "localStorage.setItem('skh-w',w)")
 for k, f in [('//@TR', 'TR'), ('//@RA', 'RA'), ('//@SK', 'SK2'), ('//@W', 'W'), ('//@T', 'T')]:
     s = s.replace(k, W if f == 'W' else open(os.path.join(S, f'blk_{f}.js')).read())
+s = s.replace('__VER__', VER)
 open(os.path.join(R, '..', 'index.html'), 'w').write(s)
 open('/tmp/sk.mjs', 'w').write(re.findall(r'<script type="module">(.*?)</script>', s, re.S)[0])
 print('built index.html', len(s) // 1024, 'KB')

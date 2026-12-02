@@ -132,3 +132,6 @@ Map bounding box (same in the template, osm.mjs, city.mjs, tiles.mjs, ortho.mjs)
 - Uncommitted edits in the workspace can be lost. Before continuing: `git status`, `git log -5`, compare
   `tools/src` with any working copies, rebuild with `tools/build.py`, check, commit.
 - Then continue from section 2 above.
+
+## Version tag
+Builds stamp `__VER__` in the template (bottom-right corner on every screen) as `v0.<commit count + 1> · d.m. HH:MM` (Helsinki time). Ask the user for this tag in screenshots to know which build they ran.

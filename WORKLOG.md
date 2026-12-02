@@ -154,3 +154,8 @@ Default start is Korkeasaari (choice saved in localStorage `skh-start`). Nothing
 - Signal/crossing poles moved out of the tram swept path (trackD > 2.1 m) and made solid (addCol into TH); tram shelter back walls solid.
 - Frame rate: shadow map redrawn every 2nd frame (every frame when fast), tablet Ultra shadow map 2048, ~580 tiny static meshes no longer cast shadows.
 - Audit tool: /tmp/aud (audit.js, run.py) on real map at localhost:8766/audit.html#test&norender; the headless page often crashes (8 GB box) - one good report in /tmp/aud/report_v1.json (corridor numbers in chat).
+
+## v0.168 (22:25) draw calls
+- lodify(root,near,force): far copy merged by material for tram sections (40 m; detailed when aboard/doors moving; signs kept live) and parked Smarts (25 m). Ferry and parked scooters mergeGroup outright; faceHead groups merged. mergeGroup skips hidden/moves subtrees.
+- Real-map profile (/tmp/aud/prof.js via run.py, q=fast, main pass only, Korkeasaari): north 1599->1208 draws, west 1656->1080. Remaining big ones: ground tiles (59 draws, 2.1M tris!), LOD2 textured 87 + plain 85, small vertex-coloured bits 77, trees instanced 42+31.
+- Next: ground LOD (far tiles coarser), LOD2 plain prims merged with vertex colours, textured LOD2 far atlases.

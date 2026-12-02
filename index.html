@@ -119,7 +119,7 @@ button.pri{background:var(--yel);border-color:var(--yel);color:var(--ink);font-s
 <div id="pops"></div>
 <div id="diag"></div>
 
-<div id="ver">v0.167 · 2.12. 22:00</div>
+<div id="ver">v0.168 · 2.12. 22:16</div>
 <div id="warm">Preparing the view…<br><small>the first moments can be slow</small></div>
 <div id="menu" class="ov" style="display:block"><div class="col">
   <div class="crest"><i style="background:#0000bf"></i><i style="background:#009246"></i><i style="background:#ffe977"></i><i style="background:#f5a3c7"></i></div>
@@ -1047,6 +1047,7 @@ for(const sd of [-1,1])for(let k=0;k<4;k++)add(new THREE.BoxGeometry(.9,1.4,.03)
   if(!path)path=[[DA.x,DA.z],outA,outB,[DB.x,DB.z]];
   const SL=[0];for(let k=1;k<path.length;k++)SL.push(SL[k-1]+Math.hypot(path[k][0]-path[k-1][0],path[k][1]-path[k-1][1]));
   Object.assign(FERRY,{grp,roofG,deckY,hd,DA,DB,path,SL,len:SL[SL.length-1],s:0,dir:0,v:0,state:'docked',at:'A',x:DA.x,z:DA.z,yaw:DA.yaw,halfW,S0,S1,SW,ready:true,dockSide:1,wheel,tele,hv:0,rud:0,yr:0});FERRY.route={path,SL,len:SL[SL.length-1]};
+  try{mergeGroup(grp)}catch(e){}   /* the ship is rigid: one draw per material */
   {const F=FERRY;F.gA=Math.sign(ferryLocal(...DA.gate)[1])||1;F.x=DB.x;F.z=DB.z;F.yaw=DB.yaw;F.gB=Math.sign(ferryLocal(...DB.gate)[1])||1;F.x=DA.x;F.z=DA.z;F.yaw=DA.yaw}
   ferryPlace();
   SPOTS.push({id:'ferry',n:'Ferry Kökar',s:'Meritullintori — board and sail to Kruunuvuorenranta',x:A.x-A.n[0]*6,z:A.z-A.n[1]*6,r:14})
@@ -1299,7 +1300,7 @@ function buildTram(ways){try{
     for(let k=0;k<NP;k++){const sc=k?buildArtic(SEC,W,L.num,sgF,400+((TRAMS.length*37+11)%70)):secs;
       const T2={num:L.num,ends:L.ends,sgF,sgB,secs:sc,offs,at,stopS,stopD,STOPX,s:stopS[0],dir:1,v:0,state:'dwell',dwell:15,at_:0,next:1,spare:k>=NT,proj:projL,Smax:S[S.length-1]};
       const warm=k*L.head+rnd0;for(let t=0;t<warm;t+=.5)tramStep(T2,.5,true);
-      TRAMS.push(T2);tramPlace(T2);if(T2.spare)tramShow(T2,false);if(!first)first=T2}
+      TRAMS.push(T2);tramPlace(T2);for(const sg of sc.signs||[])sg.userData.moves=true;for(const sec of sc)lodify(sec.g,40,()=>RIDE_T===T2||(T2.doorT||0)>0);if(T2.spare)tramShow(T2,false);if(!first)first=T2}
     const T2=first;
     SPOTS.push({id:'tram'+L.num,n:'Tram '+L.num,s:STOPX[T2.at_].name+' stop — the tram is waiting',x:STOPX[T2.at_].x+STOPX[T2.at_].nx*3.2,z:STOPX[T2.at_].z+STOPX[T2.at_].nz*3.2,r:12,tram:T2})}
  for(const sx of STOPLIST)stopFurniture(sx,LINES);
@@ -1310,7 +1311,7 @@ function buildTram(ways){try{
 const STOPSCR=[];const SV={sv:{'Kalasatama (M)':'Fiskehamnen (M)','Sompasaari':'Sumparn','Korkeasaari':'Högholmen','Kruunuvuori':'Kronberget','Haakoninlahdenpuisto':'Håkansviksparken','Koirasaaret':'Hundholmarna','Hakaniemi (M)':'Hagnäs (M)','Merihaka':'Havshagen','Hopealaakso':'Silverdalen','Gunillankallio':'Gunillaberget','Reiherintie':'Reihersvägen','Kruunuvuorenranta':'Kronbergsstranden','Yliskylä':'Degerö','Hakaniemi':'Hagnäs'}};
 /* many small static parts under one group become one mesh per material (same look, far fewer draws) */
 function mergeGroup(root){root.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(root.matrixWorld).invert(),B=new Map(),rm=[];
-  root.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||o.userData.moves||Array.isArray(o.material))return;const g=o.geometry;const sig=Object.keys(g.attributes).sort().join(',');const k=o.material.uuid+'|'+sig+'|'+o.castShadow+o.receiveShadow;
+  root.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||Array.isArray(o.material))return;for(let p=o;p&&p!==root;p=p.parent)if(p.userData.moves||!p.visible)return;const g=o.geometry;const sig=Object.keys(g.attributes).sort().join(',');const k=o.material.uuid+'|'+sig+'|'+o.castShadow+o.receiveShadow;
     const m4=new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld),ng=(g.index?g.toNonIndexed():g.clone()).applyMatrix4(m4);if(!B.has(k))B.set(k,{m:o.material,cs:o.castShadow,rs:o.receiveShadow,ro:o.renderOrder,G:[]});B.get(k).G.push(ng);rm.push(o)});
   for(const o of rm)o.parent.remove(o);
   for(const b of B.values()){const names=Object.keys(b.G[0].attributes),n=b.G.reduce((s,g)=>s+g.attributes.position.count,0),ng=new THREE.BufferGeometry();
@@ -1590,7 +1591,7 @@ function smartModel(colHex){const C=carMats(),g=new THREE.Group(),bodyG=new THRE
   g.traverse(o=>{if(o.isMesh&&o.castShadow===false&&o.material!==C.glass&&o.parent!==drv.g)o.castShadow=false});
   return{g,bodyG,doorG,wheels,swR,sp,pods,drv,doorT:0}}
 const toCarW=(c,lx,lz)=>{const s=Math.sin(c.yaw),co=Math.cos(c.yaw);return[c.x+lx*co+lz*s,c.z-lx*s+lz*co]};
-function parkSmart(x,z,yaw,colHex){const m=smartModel(colHex);const c=Object.assign(m,{x,z,yaw,y:G(x,z),v:0,col:colHex});scene.add(c.g);CARS.push(c);carPose(c,0,0);return c}
+function parkSmart(x,z,yaw,colHex){const m=smartModel(colHex);const c=Object.assign(m,{x,z,yaw,y:G(x,z),v:0,col:colHex});scene.add(c.g);CARS.push(c);carPose(c,0,0);m.drv.g.userData.moves=true;lodify(c.g,25,()=>CAR.cur===c||(CAR.sw&&CAR.sw.c===c)||(c.doorT||0)>0);return c}
 function placeSmarts(){const spots=[[60,690,'#c8141c'],[-870,770,'#f2c200'],[2190,1775,'#1c5fbf'],[350,890,'#111214'],[-40,190,'#e2e4e6']];
   for(const[x0,z0,c]of spots){const[x,z]=nearestOpen(x0,z0);if(!blockedCar(x,z,0))parkSmart(x,z,Math.random()*6.28,c)}
   if(CARS.length)SPOTS.push({id:'smart',n:'smart fortwo',s:'2005 smart fortwo — get in and drive',x:toCarW(CARS[0],-2.2,0)[0],z:toCarW(CARS[0],-2.2,0)[1],r:6})}
@@ -1914,7 +1915,7 @@ function paxUpdate(dt){if(!TRAMS.length||state!=='play')return;const cam=camera.
 const PARKED=[];let SWITCH=null;
 function placeScooters(){const spots=[[38,712],[330,858],[-260,560],[-60,180],[-905,762],[-1370,752],[2165,1762],[2430,1785],[-900,1690],[180,300]];const B=Object.keys(BRANDS);let k=0;
   for(const[x0,z0]of spots){const[x,z]=nearestOpen(x0,z0);const a=Math.random()*6.28;for(let i=0;i<3;i++){const b=B[(k++)%3],x1=x+Math.cos(a)*i*.7,z1=z+Math.sin(a)*i*.7;parkScooter(b,x1,z1,a+Math.PI/2+(Math.random()-.5)*.3)}}}
-function parkScooter(brand,x,z,yaw){const m=kickModel(brand,false);m.g.position.set(x,T(x,z)+.02,z);m.g.rotation.set(0,yaw,.12);scene.add(m.g);PARKED.push({brand,x,z,g:m.g})}
+function parkScooter(brand,x,z,yaw){const m=kickModel(brand,false);m.g.position.set(x,T(x,z)+.02,z);m.g.rotation.set(0,yaw,.12);scene.add(m.g);mergeGroup(m.g);PARKED.push({brand,x,z,g:m.g})}
 function rideSwitch(target){if(SWITCH)return;SWITCH={t:0,target,swapped:false};Pl.v=0}
 function switchUpdate(dt){
   const btn=$('kickBtn');if(btn){let show=false;if(state==='play'&&!SWITCH&&!TRAM.on&&FERRY.state!=='helm'&&!WOLT.on&&!CAR.on&&!CAR.sw){if(KICK.on){show=Math.abs(Pl.v)<1.5;btn.textContent='🛹 Park the scooter'}else{const n=PARKED.find(p=>Math.hypot(p.x-Pl.x,p.z-Pl.z)<3.5);if(n){show=true;btn.textContent='🛴 Ride '+n.brand;btn.dataset.i=PARKED.indexOf(n)}}}btn.style.display=show?'block':'none'}
@@ -2813,6 +2814,7 @@ function faceHead(par,skinM,hairM,capM,capB,opt={}){const g=new THREE.Group();pa
     const cap=new THREE.Mesh(cg,capM);cap.castShadow=true;cap.rotation.x=.08;g.add(cap);
     const brim=new THREE.Mesh(new THREE.CylinderGeometry(.078,.078,.006,28,1,false,Math.PI*.55,Math.PI*.9),capM);brim.scale.set(1,1,.78);brim.position.set(0,C.y+.042,-.066);brim.rotation.x=.16;brim.castShadow=true;g.add(brim);
     if(capB){const band=new THREE.Mesh(new THREE.TorusGeometry(1,.06,6,36),capB);band.scale.set(RX*1.12,RZ*1.12,.12);band.rotation.x=Math.PI/2;band.position.y=C.y+.03;g.add(band);const bt=new THREE.Mesh(new THREE.SphereGeometry(.008,8,6),capM);bt.position.set(0,C.y+RY*1.08+.024,.0);g.add(bt)}}
+  if(typeof mergeGroup==='function')mergeGroup(g);   /* a head is rigid: ~30 parts drawn as a few */
   return g}
 add(taper(.085,[.041,.044,.047],12),skin,head,0,.085,0);   /* neck */
 const HEAD0=faceHead(head,skin,hairM,capM,capB);
@@ -3186,10 +3188,25 @@ function splitBig(){const TS=600,key=(x,z)=>Math.floor(x/TS)*1000+Math.floor(z/T
       const m=new THREE.Mesh(ng,o.material);m.castShadow=o.castShadow;m.receiveShadow=o.receiveShadow;m.renderOrder=o.renderOrder;m.userData={...o.userData};if(o===groundMesh)m.userData.keep=true;scene.add(m);made++}
     if(o===groundMesh)groundMesh=null;scene.remove(o);g.dispose()}
   console.log('split into '+made)}
-function distCull(dt){if((cullT-=dt)>0)return;cullT=.4;const VIS=(quality==='ultra'?3200:quality==='high'?2000:1300)*(window.VIEWK||1),cx=camera.position.x,cz=camera.position.z;
+function distCull(dt){if((cullT-=dt)>0)return;cullT=.4;try{lodUpdate()}catch(e){}const VIS=(quality==='ultra'?3200:quality==='high'?2000:1300)*(window.VIEWK||1),cx=camera.position.x,cz=camera.position.z;
   if((cullScan-=1)<=0){cullScan=10;for(const o of scene.children){if(CULLSEEN.has(o))continue;CULLSEEN.add(o);if(!(o.isMesh||o.userData.cull)||o===clouds||o===sky||o===water||o===groundMesh||o===rain||o.isInstancedMesh&&!o.frustumCulled||o.userData.moves)continue;
       const b=new THREE.Box3().setFromObject(o);if(b.isEmpty())continue;const c=b.getCenter(new THREE.Vector3()),r=b.getSize(new THREE.Vector3()).length()/2;if(r>350)continue;CULL.push({o,x:c.x,z:c.z,r,h:b.max.y})}}
   for(const q of CULL){if(q.o.userData.keep)continue;const d=Math.hypot(q.x-cx,q.z-cz)-q.r;q.o.visible=d<Math.min(VIS+q.h*6,q.o.userData.maxD||1e9)||q.o.userData.forceVis}}
+
+/* ---------------- far versions of detailed vehicles: up close every part is its own object (doors slide, gauges turn, wheels steer);
+   further away the whole thing is drawn from a copy merged by material, a few draw calls instead of a hundred. Same look, same place. */
+const LODS=[];
+function lodify(root,near,force){root.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(root.matrixWorld).invert(),B=new Map(),orig=[];
+  root.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||Array.isArray(o.material))return;for(let p=o;p&&p!==root;p=p.parent)if(p.userData.moves||!p.visible)return;
+    const g=o.geometry,sig=Object.keys(g.attributes).sort().join(','),k=o.material.uuid+'|'+sig+'|'+o.castShadow;const m4=new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld),ng=(g.index?g.toNonIndexed():g.clone()).applyMatrix4(m4);
+    if(!B.has(k))B.set(k,{m:o.material,cs:o.castShadow,G:[]});B.get(k).G.push(ng);orig.push(o)});
+  if(orig.length<6)return null;const px=new THREE.Group();px.userData.lodProxy=true;
+  for(const b of B.values()){const names=Object.keys(b.G[0].attributes),n=b.G.reduce((s,g)=>s+g.attributes.position.count,0),ng=new THREE.BufferGeometry();
+    for(const nm of names){const A0=b.G[0].attributes[nm],dst=new Float32Array(n*A0.itemSize);let o=0;for(const g of b.G){dst.set(g.attributes[nm].array,o);o+=g.attributes[nm].array.length}ng.setAttribute(nm,new THREE.BufferAttribute(dst,A0.itemSize))}
+    for(const g of b.G)g.dispose();const m=new THREE.Mesh(ng,b.m);m.castShadow=b.cs;m.receiveShadow=true;px.add(m)}
+  px.visible=false;root.add(px);const L={root,px,orig,near,force,far:false};LODS.push(L);return L}
+function lodUpdate(){const cx=camera.position.x,cz=camera.position.z,V=new THREE.Vector3();for(const L of LODS){if(!L.root.parent)continue;L.root.getWorldPosition(V);
+  const far=Math.hypot(V.x-cx,V.z-cz)>L.near&&!(L.force&&L.force());if(far===L.far)continue;L.far=far;L.px.visible=far;for(const o of L.orig)o.visible=!far}}
 /* adaptive resolution: the 3D view renders at fewer pixels while the frame rate is low and climbs back when there is headroom
    (the menus and HUD stay sharp; on a big tablet screen the pixel count is what costs the most) */
 let FTA=16,resT=0,DPR=null;const dprCap=()=>Math.min(devicePixelRatio,quality==='ultra'?2:quality==='high'?1.5:1);
@@ -3469,7 +3486,7 @@ function frame(now){
   }catch(e){report(e.message)}
 }
 if(/test/.test(location.hash))window.__MAPBG=()=>mapBg;
-if(/test/.test(location.hash))window.__A={DECKS,decksAt,G,blocked,T,isWater,get DECKALL(){return DECKALL},get SEA(){return SEA},Pl,CAR,wallAt,BRIDGES,deckLat,setRide:r=>setRide(r),get RIDE(){return RIDE}};
+if(/test/.test(location.hash))window.__A={DECKS,decksAt,G,blocked,T,isWater,get DECKALL(){return DECKALL},get SEA(){return SEA},Pl,CAR,wallAt,BRIDGES,deckLat,camera,SPOTS,spawn:id=>spawn(id),makeFr:c=>{const f=new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse));return o=>{if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();return f.intersectsObject(o)}},distCull:()=>{cullScan=0;cullT=0;distCull(1)},scene,setRide:r=>setRide(r),get RIDE(){return RIDE}};
 if(/test/.test(location.hash))window.__T={scene,renderer,ORTHO,setLook:k=>setLook(k),setWeather:w=>setWeather(w),get CLOCK(){return CLOCK},set CLOCK(v){CLOCK=v},get sk(){return sk},get RIDE(){return RIDE},errs:()=>errs,TANK,tankLight,CARS,CAR,carEnter,carExit,carSwitchUpdate,tramSit,tramPick,tramSeatStep,PARKED,rideSwitch,setRide,TRAMS,TRAM,tramBoard,setWolt,ferryHelm,blocked,stepMove,wallAt,ferryGo,ferryUpdate,ferryLocal,FERRY,scene,renderer,hemi,sun,bridgeTop,T,blocked,decksAt,wallAt,isWater,Pl,camera,inp,G,surf,DECKS,SPOTS,spawn,toWorld,pxU,pxV,PJ,decksAt,updatePlayer,animateSkater,get state(){return state}};
 setWeather(weather);applyQuality();applyWeather();updateEnv();
 resize();requestAnimationFrame(frame);

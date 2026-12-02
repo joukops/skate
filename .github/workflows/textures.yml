@@ -2,7 +2,7 @@ name: Build ground textures (aerial photos, CC0 surfaces)
 # Downloads Helsinki's open orthophotos for the game area (CC BY 4.0) and CC0 surface textures from ambientCG.
 on:
   push:
-    paths: ['tools/ortho.mjs', 'tools/cc0.mjs', '.github/workflows/textures.yml']
+    paths: ['tools/ortho.mjs', 'tools/cc0.mjs', 'tools/islands.mjs', '.github/workflows/textures.yml']
   workflow_dispatch:
 concurrency:
   group: map-data
@@ -18,8 +18,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - run: node tools/cc0.mjs || true
-      - run: node tools/ortho.mjs || true
+      - run: node tools/islands.mjs || true
       - name: Commit result
         run: |
           git config user.name "github-actions[bot]"

@@ -174,3 +174,12 @@ Default start is Korkeasaari (choice saved in localStorage `skh-start`). Nothing
 - Bridge railings from the LOD3 model: upright faces rasterised into 0.4 m cells (RAILC, railCells, railHit); on a lod3 deck any cell whose face rises >0.35 m above you (and starts <0.9 m above) blocks. Probe on Kruunuvuorensilta: 147/150 sideways probes stopped.
 - Rails drawn over paving (polygonOffset + depthPush).
 - Note: the WebGPU destroyed-texture banner on 0.169 stayed up while the game rendered fine (28 fps on the bridge).
+
+## v0.172 (00:15)
+- Paanu reflection cube rendered with renderer.shadowMap.enabled=false (cube faces made their own shadow nodes that got freed while bound -> likely the recurring destroyed-texture error).
+- No paving ribbon on lod3 bridges (the model deck is the surface). Bridge deck heights smoothed over ~10 m after model resampling. Rails on bridges placed on the model surface (DECKALL nearest within 2.5 m).
+- Deck ends in mid-air (>1.2 m drop, no continuing deck) are walls.
+- Reverse x3: board vback 9 (accel 3.6), walk 3.6, car -15 m/s.
+- Ferry: helm vmax 20.8 m/s (75 km/h), autopilot 20.8.
+- Trees: NEARN (ultra 260/high 170/fast 90) nearest trees full detail regardless of distance (<350 m), trees behind count 2.5x further; re-placed when the view turns >35 deg.
+- Bridge probe (/tmp/aud/probe4.js): no falls through; max step 0.17 m Finkensilta, 0.34 m Kruunuvuorensilta; sideways blocked 113/124 and 366/376.

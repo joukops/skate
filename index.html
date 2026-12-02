@@ -119,7 +119,7 @@ button.pri{background:var(--yel);border-color:var(--yel);color:var(--ink);font-s
 <div id="pops"></div>
 <div id="diag"></div>
 
-<div id="ver">v0.171 · 2.12. 23:55</div>
+<div id="ver">v0.172 · 3.12. 00:10</div>
 <div id="warm">Preparing the view…<br><small>the first moments can be slow</small></div>
 <div id="menu" class="ov" style="display:block"><div class="col">
   <div class="crest"><i style="background:#0000bf"></i><i style="background:#009246"></i><i style="background:#ffe977"></i><i style="background:#f5a3c7"></i></div>
@@ -857,7 +857,7 @@ function paPlankCanvas(){const c=document.createElement('canvas');c.width=c.heig
 let PAGLASS=null;function paanuReflect(){if(!PAGLASS)return;try{const Fr=PAANU.slice(0,PAANU_FRONT),m=Fr[Fr.length>>1],m2=Fr[Math.min(Fr.length-1,(Fr.length>>1)+1)],dx=m2[0]-m[0],dz=m2[1]-m[1],dl=Math.hypot(dx,dz)||1;let nx=-dz/dl,nz=dx/dl;if(inRing(m[0]+nx*3,m[1]+nz*3,PAANU)){nx=-nx;nz=-nz}const cx=m[0]+nx*2.5,cz=m[1]+nz*2.5;   /* just outside the glass front, not inside the building */
   if(BACKEND==='WebGPU'){PAGLASS.map=null;PAGLASS.color=new THREE.Color(lin('#8fa3b4'));PAGLASS.roughness=.02;PAGLASS.metalness=1;PAGLASS.needsUpdate=true;return}   /* WebGPU: a cube-camera pass leaves other materials compiled black, so the glass mirrors the sky light instead */
   const rt=new (THREE.CubeRenderTarget||THREE.WebGLCubeRenderTarget)(256),cc=new THREE.CubeCamera(1,3000,rt);cc.position.set(cx,T(cx,cz)+2,cz);scene.add(cc);
-  const snap=()=>{const v=sk.visible;sk.visible=false;cc.update(renderer,scene);sk.visible=v};snap();setInterval(snap,30000);
+  const snap=()=>{const v=sk.visible,se=renderer.shadowMap.enabled,ca=sun.castShadow;sk.visible=false;renderer.shadowMap.enabled=false;try{cc.update(renderer,scene)}finally{renderer.shadowMap.enabled=se;sk.visible=v}};   /* the reflection is drawn without shadows: each cube face would otherwise get its own shadow map, later freed while still bound (the 'destroyed texture' error) */snap();setInterval(snap,30000);
   PAGLASS.envMap=rt.texture;PAGLASS.envMapIntensity=1;PAGLASS.map=null;PAGLASS.color=new THREE.Color(lin('#8fa3b4'));PAGLASS.roughness=.02;PAGLASS.metalness=1;window.__PAR=1;PAGLASS.needsUpdate=true}catch(e){console.warn('reflect',e)}}
 function buildPaanu(){if(!TER)return;const F=PAANU.slice(0,PAANU_FRONT),y0=T(385,898)+.02;
   const L=[0];for(let i=1;i<F.length;i++)L.push(L[i-1]+Math.hypot(F[i][0]-F[i-1][0],F[i][1]-F[i-1][1]));const LT=L[L.length-1];
@@ -1074,13 +1074,13 @@ function ferryHull(x,z,yaw){const fx=-Math.sin(yaw),fz=-Math.cos(yaw);for(const[
 function ferryUpdate(dt){const F=FERRY;if(!F.ready)return;let nx,nz,ny;
   if(F.state==='helm'||F.state==='free'){   /* under your command: telegraph and rudder; she carries way, turns only with speed, and the bow thruster helps at a crawl */
     const k=inp.keys,hl=F.state==='helm'&&state!=='pause';let thr=0,rd=0;if(hl){thr=(k.w||k.arrowup?1:0)-(k.s||k.arrowdown?1:0)||-(inp.jy||0)*0;if(Math.abs(inp.jy)>.15)thr=inp.jy;rd=(k.a||k.arrowleft?1:0)-(k.d||k.arrowright?1:0);if(Math.abs(inp.jx)>.15)rd=-inp.jx}
-    F.rud+=(rd-F.rud)*Math.min(1,dt*2.2);const vmax=13.9,acc=thr>0?thr*1.4:thr<0?thr*2:0;F.hv+=(acc-F.hv*Math.abs(F.hv)*.0075-F.hv*.02)*dt;F.hv=clamp(F.hv,-3.5,vmax);
+    F.rud+=(rd-F.rud)*Math.min(1,dt*2.2);const vmax=20.8,acc=thr>0?thr*1.6:thr<0?thr*2:0;F.hv+=(acc-F.hv*Math.abs(F.hv)*.0026-F.hv*.02)*dt;   /* full ahead: 75 km/h */F.hv=clamp(F.hv,-3.5,vmax);
     const yrT=F.rud*(.05+.26*Math.min(1,Math.abs(F.hv)/5))*(F.hv<-.2?-1:1);F.yr+=(yrT-F.yr)*Math.min(1,dt*1.3);
     ny=F.yaw+F.yr*dt;const fx=-Math.sin(ny),fz=-Math.cos(ny);nx=F.x+fx*F.hv*dt;nz=F.z+fz*F.hv*dt;
     if(ferryHull(F.x,F.z,F.yaw)&&!ferryHull(nx,nz,ny)){if(Math.abs(F.hv)>2)pop('Kolahdus!');F.hv*=-.15;F.yr=0;nx=F.x;nz=F.z;ny=F.yaw}
     F.wheel.rotation.x=-F.rud*2.6;F.tele.rotation.z=-clamp(F.hv/vmax,-.4,1)*.9}
   else{
-    if(F.state==='sailing'){const tgt=F.dir>0?F.len:0,rem=Math.abs(tgt-F.s),vmax=(F.fast?28:11);F.v=Math.min(vmax,F.v+dt*(F.fast?3:.7),Math.sqrt(2*.5*rem)+.3);
+    if(F.state==='sailing'){const tgt=F.dir>0?F.len:0,rem=Math.abs(tgt-F.s),vmax=(F.fast?28:20.8);F.v=Math.min(vmax,F.v+dt*(F.fast?3:1.2),Math.sqrt(2*.5*rem)+.3);
       F.s+=F.dir*F.v*dt;if(F.dir>0?F.s>=F.len:F.s<=0){F.s=tgt;F.state='docked';F.at=F.retTo||(F.dir>0?'B':'A');F.v=0;F.fast=false;
         if(F.retTo){Object.assign(F,{path:F.route.path,SL:F.route.SL,len:F.route.len,s:F.at==='B'?F.route.len:0});F.retTo=null}pop(F.at==='B'?'Kruunuvuorenranta':'Meritullintori')}}
     let k=0;while(k<F.SL.length-2&&F.SL[k+1]<F.s)k++;const t=clamp((F.s-F.SL[k])/((F.SL[k+1]-F.SL[k])||1),0,1),a=F.path[k],b=F.path[k+1];
@@ -1623,7 +1623,7 @@ function carUpdate(dt){const c=CAR.cur,k=inp.keys,up=k.arrowup||k.w,dn=k.arrowdo
   else if(inp.fwd<-.05){if(v>.3)a-=SM.brake*-inp.fwd;else if(v>-5)a-=-inp.fwd*1.6}
   const grade=(G(Pl.x+fx*.9,Pl.z+fz*.9,Pl.y+.5)-G(Pl.x-fx*.9,Pl.z-fz*.9,Pl.y+.5))/1.8;a-=g*Math.sin(Math.atan(clamp(grade,-1,1)));
   const res=.013*g+.5*1.2*SM.cda*v*v/SM.m;if(av>.05)a-=Math.sign(v)*res;else if(Math.abs(a)<res)a=0;
-  let nv=v+a*dt;if(inp.fwd<-.05&&v>.3&&nv<0)nv=0;if(inp.fwd>.05&&v<-.3&&nv>0)nv=0;if(Math.abs(inp.fwd)<.05&&Math.sign(nv)!==Math.sign(v)&&av<.3)nv=0;Pl.v=clamp(nv,-5,SM.vmax);
+  let nv=v+a*dt;if(inp.fwd<-.05&&v>.3&&nv<0)nv=0;if(inp.fwd>.05&&v<-.3&&nv>0)nv=0;if(Math.abs(inp.fwd)<.05&&Math.sign(nv)!==Math.sign(v)&&av<.3)nv=0;Pl.v=clamp(nv,-15,SM.vmax);
   {const du=deckUnder(Pl.x,Pl.z,Pl.y);Pl.deck=du?du.d:null}
   /* move with the footprint checked against walls, water, buildings and parked cars */
   const tot=Math.abs(Pl.v)*dt,ns=Math.max(1,Math.ceil(tot/.15)),sg=Math.sign(Pl.v);let moved=0;
@@ -1634,7 +1634,7 @@ function carUpdate(dt){const c=CAR.cur,k=inp.keys,up=k.arrowup||k.w,dn=k.arrowdo
   Object.assign(c,{x:Pl.x,z:Pl.z,yaw:Pl.yaw,y:Pl.y});const ax=(Pl.v-(CAR.pv??Pl.v))/Math.max(dt,1e-3);CAR.pv=Pl.v;CAR.ax=lerp(CAR.ax||0,ax,Math.min(1,dt*4));carPose(c,CAR.ax,Pl.v*w);
   St.dist+=moved;St.top=Math.max(St.top,Math.abs(Pl.v));St.t+=dt;
   for(const s of SPOTS){if(seen.has(s.id))continue;if(Math.hypot(Pl.x-s.x,Pl.z-s.z)<s.r){seen.add(s.id);landPop(s.n,s.s);buildTele();if(s.ring)s.ring.material.color.set(0x7fd18f)}}
-  if(Math.hypot(Pl.x-tuftC[0],Pl.z-tuftC[1])>8)placeTufts(Pl.x,Pl.z);if(Math.hypot(Pl.x-treeC[0],Pl.z-treeC[1])>28)placeTrees(Pl.x,Pl.z)}
+  if(Math.hypot(Pl.x-tuftC[0],Pl.z-tuftC[1])>8)placeTufts(Pl.x,Pl.z);if(Math.hypot(Pl.x-treeC[0],Pl.z-treeC[1])>28||(treeC.yaw!==undefined&&(placeTrees.t=(placeTrees.t||0)+dt)>.5&&(()=>{placeTrees.t=0;const v=new THREE.Vector3();camera.getWorldDirection(v);let d=Math.atan2(v.x,v.z)-treeC.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));return Math.abs(d)>.6})()))placeTrees(Pl.x,Pl.z)}
 /* every frame: wheels roll and steer, the steering wheel and gauges move, the doors swing */
 function carsAnimate(dt){const now=new Date();for(const c of CARS){const drive=CAR.on&&c===CAR.cur,v=drive?Pl.v:0;
     for(const w of c.wheels){w.spin.rotation.x-=v*dt/w.r;if(w.front)w.st.rotation.y=drive?CAR.steer:w.st.rotation.y}
@@ -2250,7 +2250,8 @@ async function buildWorld(D){
      if(c.lod3&&D.deckAll){const P2=[],H2=[],S2=[];for(let i=0;i<c.P.length-1;i++){const a=c.P[i],b=c.P[i+1],l=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.ceil(l/2));
          for(let k=0;k<n;k++){const t=k/n,x=lerp(a[0],b[0],t),z=lerp(a[1],b[1],t);let h=lerp(c.hs[i],c.hs[i+1],t);if(k){let best=null;for(const q of D.deckAll(x,z)){const v=q+.06;if(v>h-.6&&v<h+1&&(best===null||v>best))best=v}if(best!==null)h=best}   /* the top of the deck slab, not its underside or the railing */
            P2.push([x,z]);H2.push(h);S2.push(lerp(c.s[i],c.s[i+1],t))}}
-       P2.push(c.P[c.P.length-1]);H2.push(c.hs[c.hs.length-1]);S2.push(c.s[c.s.length-1]);c.P=P2;c.hs=H2;c.s=S2}
+       P2.push(c.P[c.P.length-1]);H2.push(c.hs[c.hs.length-1]);S2.push(c.s[c.s.length-1]);c.P=P2;c.hs=H2;c.s=S2;
+       for(let r=0;r<3;r++){const o=c.hs.slice();for(let i=2;i<o.length-2;i++)c.hs[i]=(o[i-2]+o[i-1]+o[i]+o[i+1]+o[i+2])/5}}   /* an even ride: the sampled surface is smoothed over ~10 m (seams, drains and kerb tops in the model no longer jolt you) */
      /* every deck end lands on the ground it meets: walk out from the end (up to 14 m) to the first dry ground and ramp the deck to it (at most ~7%),
         so no end hangs in the air or sits under the quay; a deck never sags below its two ends in between */
      {const n=c.hs.length;const land=e=>{const p=c.P[e],q=c.P[e?e-1:1],dx=p[0]-q[0],dz=p[1]-q[1],l=Math.hypot(dx,dz)||1;for(let s2=0;s2<=14;s2++){const x=p[0]+dx/l*s2,z=p[1]+dz/l*s2;if(!isWater(x,z))return T(x,z)+.06}return null};
@@ -2263,7 +2264,7 @@ async function buildWorld(D){
       if(n>=2){c.P=[ext(c.P[0],c.P[1]),...c.P,ext(c.P[n-1],c.P[n-2])];{const E0=c.P[0],E1=c.P[c.P.length-1],gh=(p,h)=>c.base.rail||isWater(p[0],p[1])?h:T(p[0],p[1])+.06;c.hs=[gh(E0,c.hs[0]),...c.hs,gh(E1,c.hs[n-1])]}   /* the extension lands on the ground */if(c.s)c.s=[c.s[0]-6,...c.s,c.s[n-1]+6]}}
      addDeck(c.P,c.hs,c.base.w,c.name,c.base.rail);if(c.lod3)DECKS[DECKS.length-1].lod3=true}
    if(longest){let mi=0;for(let i=1;i<longest.hs.length;i++)if(longest.hs[i]>longest.hs[mi])mi=i;longest.tgt=longest.s[mi]}}
-  for(const c of chains){if(c.base.rail||c.peak<.5)continue;const k=surfKey(c.base.t);
+  for(const c of chains){if(c.base.rail||c.peak<.5||c.lod3)continue;const k=surfKey(c.base.t);
     /* a path deck beside the tram tracks is paved only up to the tracks: its mapped width would cover the rails */
     let w=c.base.w;{const RD=DECKS.filter(d=>d.rail&&/tram|light_rail/.test(d.rail));if(RD.length){const ds=[];for(let i=0;i<c.P.length;i+=3){let b=1e9;for(const d of RD){if(Math.abs(d.pts[0][0]-c.P[i][0])>3000)continue;const v=deckLat(d,c.P[i][0],c.P[i][1]);if(v<b)b=v}ds.push(b)}ds.sort((a,b)=>a-b);const dm=ds[ds.length>>1];if(dm<w/2+1.6)w=clamp(2*(dm-1.6),1.2,w)}}
     ribbon(c.P,w,i=>c.hs[i],k,.2)}
@@ -2373,6 +2374,7 @@ async function buildWorld(D){
      const deckH=x=>{const L=DH.get(dkey(Math.floor(x[0]/DC),Math.floor(x[1]/DC)));let h=null;   /* rail decks only (decksAt skips them, so the rails used to drop to the ground under every bridge) */
        if(L)for(const[d,k]of L){if(!d.rail||/tram|light_rail/.test(d.rail)!==tram)continue;const a=d.pts[k],c=d.pts[k+1],dx=c[0]-a[0],dz=c[1]-a[1],t=clamp(((x[0]-a[0])*dx+(x[1]-a[1])*dz)/(dx*dx+dz*dz||1)),px=a[0]+dx*t,pz=a[1]+dz*t;
          if((x[0]-px)**2+(x[1]-pz)**2>(d.w/2+.5)**2)continue;const hh=lerp(d.hs[k],d.hs[k+1],t);if(h===null||hh>h)h=hh}
+       if(h!==null&&DECKALL){let b=null;for(const v of DECKALL(x[0],x[1])){if(Math.abs(v-h)<2.5&&(b===null||Math.abs(v-h)<Math.abs(b-h)))b=v}if(b!==null)h=b+.02}   /* rails sit on the bridge model's own track bed */
        return h===null?T(x[0],x[1]):h};
      /* on bridges the rails run to an even grade: the deck model's seams are smoothed out */
      let RH=P.map(deckH);if(bridgeWays.includes(b)||b.bridge)for(let r=0;r<3;r++){const o=RH.slice();for(let i=1;i<RH.length-1;i++){let a2=0,c2=0;for(let q=Math.max(0,i-3);q<=Math.min(RH.length-1,i+3);q++){a2+=RH[q];c2++}o[i]=a2/c2}RH=o}
@@ -2552,7 +2554,7 @@ const SPECIES=[{cards:crownCards(3.3,2.9,7.6,mobile?85:120),core:coreBlob(2.2,1.
 const trunkG=new THREE.CylinderGeometry(.18,.32,6,7);trunkG.translate(0,3,0);
 
 let treeMeshes=null,treeC=[1e9,1e9];
-const TREEMAX=UL?1100:FA?350:700,TFAR=UL?5000:FA?2000:3500,LODN=UL?75:FA?35:55,LODT=UL?240:FA?130:180;   /* detailed trees were tens of millions of triangles a frame: full detail only close by */   /* full trees out to LODN m, trunks out to LODT m, crown blobs beyond */
+const NEARN=UL?260:FA?90:170,TREEMAX=UL?1100:FA?350:700,TFAR=UL?5000:FA?2000:3500,LODN=UL?75:FA?35:55,LODT=UL?240:FA?130:180;   /* detailed trees were tens of millions of triangles a frame: full detail only close by */   /* full trees out to LODN m, trunks out to LODT m, crown blobs beyond */
 /* ---------------- trees and bushes: thirteen species at their usual sizes ----------------
    Natural greenery (Mustikkamaa, Korkeasaari, forest patches, shores) follows the southern Finnish archipelago pattern:
    Scots pine on dry rocky ground, spruce in the moister hollows, birch and aspen throughout, rowan and bird cherry in the
@@ -2661,9 +2663,11 @@ function buildTreeMeshes(){const leafT=tex(leafCanvas()),needT=tex(needleCanvas(
     TSP.push({S,tr,tr2,cards,core,far,wood})}
   const bc=lin('#4d7236');TSP.bush=BUSHDEF.map(b=>{const c={cards:crownCards(b.rx,b.ry,b.cy,mobile?22:34),core:coreBlob(b.rx*.75,b.ry*.7,b.cy*.92)};return{cards:mkI(c.cards,M({map:leafT,alphaTest:.5,vertexColors:true,roughness:.9,color:bc.clone().multiplyScalar(1.5)}),BH),core:mkI(c.core,M({vertexColors:true,roughness:1,color:bc}),BH)}});
   treeMeshes=true}
-function placeTrees(px,pz){if(!treeMeshes)return;treeC=[px,pz];const near=[];for(const t of RD){const d=(t[0]-px)**2+(t[1]-pz)**2;if(d<760*760)near.push([d,t])}near.sort((a,b)=>a[0]-b[0]);
+function placeTrees(px,pz){if(!treeMeshes)return;treeC=[px,pz];const near=[];const cd=new THREE.Vector3();camera.getWorldDirection(cd);const cl=Math.hypot(cd.x,cd.z)||1,cx=cd.x/cl,cz=cd.z/cl;treeC.yaw=Math.atan2(cx,cz);
+  /* ranking: distance, but trees behind you count as 2.5 times further, so the full-detail budget goes to the nearest trees you are looking at */
+  for(const t of RD){const dx=t[0]-px,dz=t[1]-pz,d=dx*dx+dz*dz;if(d<760*760){const dl=Math.sqrt(d)||1,fr=(dx*cx+dz*cz)/dl;near.push([d,t,d*(fr>.2||d<400?1:6.25)])}}near.sort((a,b)=>a[2]-b[2]);
   const D=new THREE.Object3D(),nN=TSP.map(()=>0),nT=TSP.map(()=>0),nF=TSP.map(()=>0),tint=new THREE.Color(),LN=LODN*LODN,LT=LODT*LODT;let full=0;
-  for(const[d2,t]of near){const vi=(t[3]||0)*TNV+Math.floor(hash2(t[0]*1.7,t[1]*.9)*TNV),sp=TSP[vi]||TSP[0];const nearT=d2<LN&&full<TREEMAX;
+  for(const[d2,t]of near){const vi=(t[3]||0)*TNV+Math.floor(hash2(t[0]*1.7,t[1]*.9)*TNV),sp=TSP[vi]||TSP[0];const nearT=full<NEARN&&d2<350*350;   /* the nearest NEARN trees (in view first) are always fully detailed, however far they stand */
     if(!nearT&&nF[vi]>=TFAR/TSP.length*2)continue;
     D.position.set(t[0],T(t[0],t[1])-.05,t[1]);D.rotation.set(0,hash2(t[0],t[1])*6.3,0);D.scale.set(t[2]*(.92+hash2(t[1],t[0]+3)*.16),t[2],t[2]*(.92+hash2(t[0]+5,t[1])*.16));D.updateMatrix();
     tint.setRGB(.82+hash2(t[1],t[0])*.26,.86+hash2(t[0]+1,t[1])*.2,.8+hash2(t[0],t[1]+2)*.24);if(sp.S.berries&&hash2(t[0]+9,t[1])<.55)tint.setRGB(1.35,.78,.55);
@@ -3022,7 +3026,7 @@ function kickModel(brand,withRider){const g=new THREE.Group(),c=MAT(BRANDS[brand
   return{g,ws,rider}}
 /* switch rides; 'board' | 'wolt' | 'kick' */
 let RIDE='board';
-function setRide(r,brand){try{if(!SK0.vmax)Object.assign(SK0,SK);Object.assign(SK,SK0);if(r==='wolt')SK.vmax=12.5;if(r==='walk')Object.assign(SK,{vmax:5.56,P:1700,F:340,brake:9,pivot:4,rmin:.25,vback:1.2,maxLean:.15})}catch(e){}RIDE=r;WOLT.on=r==='wolt';KICK.on=r==='kick';wolt.visible=WOLT.on;rollI.visible=r==='board'||r==='walk';board.visible=r==='board';for(const t of TRK)t.visible=r==='board';
+function setRide(r,brand){try{if(!SK0.vmax)Object.assign(SK0,SK);Object.assign(SK,SK0);if(r==='wolt')SK.vmax=12.5;if(r==='walk')Object.assign(SK,{vmax:5.56,P:1700,F:340,brake:9,pivot:4,rmin:.25,vback:3.6,maxLean:.15})}catch(e){}RIDE=r;WOLT.on=r==='wolt';KICK.on=r==='kick';wolt.visible=WOLT.on;rollI.visible=r==='board'||r==='walk';board.visible=r==='board';for(const t of TRK)t.visible=r==='board';
   if(KICK.on){kick.clear();const m=kickModel(brand||'Voi',true);kick.add(m.g);KICK.wheels=m.ws;KICK.rider=m.rider;KICK.brand=brand}kick.visible=KICK.on}
 function setWolt(on){setRide(on?'wolt':'board');try{localStorage.setItem('skh-wolt',on?1:0)}catch(e){}}
 
@@ -3341,7 +3345,8 @@ function blocked(x,z){
   {const tb=tankBlocked(x,z);if(tb)return tb}
   if(Pl.deck&&!Pl.deck.step&&!/ferry pier/.test(Pl.deck.name||'')){const d=Pl.deck;let bl=1e9,end=false;const n=d.pts.length;
     for(let k=0;k<n-1;k++){const a=d.pts[k],b=d.pts[k+1],dx=b[0]-a[0],dz=b[1]-a[1],l2=dx*dx+dz*dz||1,t0=((x-a[0])*dx+(z-a[1])*dz)/l2,t=clamp(t0),q=Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t);if(q<bl){bl=q;end=(k===0&&t0<.02)||(k===n-2&&t0>.98)}}
-    if(!end&&bl>d.w/2-.1){const L=decksAt(x,z);const g2=isWater(x,z)?SEA:T(x,z);if(!(L&&L.some(c=>Math.abs(c.h-Pl.y)<.5))&&Pl.y-g2>.3)return 7}}   /* the railing: no way off the side of a raised deck, only off its ends */
+    if(!end&&bl>d.w/2-.1){const L=decksAt(x,z);const g2=isWater(x,z)?SEA:T(x,z);if(!(L&&L.some(c=>Math.abs(c.h-Pl.y)<.5))&&Pl.y-g2>.3)return 7}
+    else if(end){const L=decksAt(x,z);const g2=isWater(x,z)?SEA:T(x,z);if(!(L&&L.some(c=>Math.abs(c.h-Pl.y)<.6))&&Pl.y-g2>1.2)return 7}}   /* a deck that ends in mid-air (a mapped track or path that stops) is a wall, not a cliff */   /* the railing: no way off the side of a raised deck, only off its ends */
   if(Pl.deck&&Pl.y-(isWater(x,z)?SEA:T(x,z))>1.2){const L=decksAt(x,z);if(!L||!L.some(c=>Math.abs(c.h-Pl.y)<1.2))return 7;
     /* on the city's bridge models the railings are in the model: near a deck's edge, ground must be the model's deck surface too */
     if(DECKALL&&L.every(c=>c.d.lod3||Math.abs(c.h-Pl.y)>=1.2)){const on=L.find(c=>Math.abs(c.h-Pl.y)<1.2);if(on&&deckLat(on.d,x,z)>1.3){const S=DECKALL(x,z);if(!S.some(h=>h>on.h-.8&&h<on.h+.6))return 7}}
@@ -3372,7 +3377,7 @@ function stepMove(dx,dz,fx,fz){const nx=Pl.x+dx,nz=Pl.z+dz;if(inPoly(Pl.x,Pl.z,S
    - heel brake 3.5 m/s^2; backwards C-cuts at lower power, max ~5.5 m/s
    - inline skates roll only along their heading: turning curvature is limited by grip/lean
      (lateral accel <= g*tan(50°)) and by geometry (radius >= 3 m, pivoting allowed at walking pace); lean = atan(v*omega/g) */
-const SK={m:83,P:4200,F:520,vmax:20.8,brake:8.5,cda:.45,rho:1.2,maxLean:.78,rmin:1.5,pivot:2.4,vback:3};   /* rider + powered board: 3.8 kW belt drive, 75 km/h, regenerative brake, slow reverse */
+const SK={m:83,P:4200,F:520,vmax:20.8,brake:8.5,cda:.45,rho:1.2,maxLean:.78,rmin:1.5,pivot:2.4,vback:9};   /* rider + powered board: 3.8 kW belt drive, 75 km/h, regenerative brake, slow reverse */
 function updatePlayer(dt){
   if(CAR.sw){Pl.v=0;return}if(CAR.on){carUpdate(dt);return}
   YREF=Pl.y;
@@ -3398,7 +3403,7 @@ function updatePlayer(dt){
   let a=0;Pl.mode='coast';
   if(!Pl.air){
     if(inp.fwd>.05){ if(Pl.v<-.3){a+=SK.brake*inp.fwd;Pl.mode='brakeB'}else if(Pl.v<SK.vmax){a+=inp.fwd*Math.min(SK.F,SK.P/Math.max(.5,Pl.v))/SK.m*Math.min(1,(SK.vmax-Pl.v)*2);Pl.mode='push'}}   /* throttle */
-    else if(inp.fwd<-.05){ if(Pl.v>.35){a-=SK.brake*(-inp.fwd);Pl.mode='brake'}else if(Pl.v>-SK.vback){a-=(-inp.fwd)*1.2;Pl.mode='back'}}   /* regen brake, then reverse */
+    else if(inp.fwd<-.05){ if(Pl.v>.35){a-=SK.brake*(-inp.fwd);Pl.mode='brake'}else if(Pl.v>-SK.vback){a-=(-inp.fwd)*3.6;Pl.mode='back'}}   /* regen brake, then reverse */
     const grade=(G(Pl.x+fx*.3,Pl.z+fz*.3)-G(Pl.x-fx*.3,Pl.z-fz*.3))/.6;Pl.grade=grade;a-=g*Math.sin(Math.atan(clamp(grade,-2,2)));
     const crr=cur.wet>.5?.022:.015,drag=.5*SK.rho*SK.cda*Pl.v*Pl.v/SK.m;
     const res=crr*g+drag+(Math.abs(Pl.w)*av*.04);   /* carving scrubs a little speed */

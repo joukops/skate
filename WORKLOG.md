@@ -135,3 +135,6 @@ Map bounding box (same in the template, osm.mjs, city.mjs, tiles.mjs, ortho.mjs)
 
 ## Version tag
 Builds stamp `__VER__` in the template (bottom-right corner on every screen) as `v0.<commit count + 1> · d.m. HH:MM` (Helsinki time). Ask the user for this tag in screenshots to know which build they ran.
+
+## Start menu (v0.165)
+Default start is Korkeasaari (choice saved in localStorage `skh-start`). Nothing is spawned or drawn behind the start menu (except #test); pause menu draws one frame then stops. On first Start a "Preparing the view…" note (#warm) shows for the shader-compile frames.

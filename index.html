@@ -15,6 +15,7 @@
 :root{--blue:#0000bf;--green:#009246;--yel:#ffe977;--ink:#0b1440;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;overflow:hidden;background:#c9d6e2;color:#fff;font:16px/1.5 'Inter Tight',system-ui,sans-serif;-webkit-tap-highlight-color:transparent;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
+#warm{display:none;position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);z-index:50;padding:14px 20px;border-radius:12px;background:rgba(0,0,40,.7);color:#fff;font:600 17px/1.4 system-ui,sans-serif;text-align:center;pointer-events:none}#warm small{font-weight:400;opacity:.75}
 #ver{position:fixed;right:6px;bottom:4px;z-index:9999;font:500 10px/1 ui-monospace,monospace;color:rgba(255,255,255,.55);text-shadow:0 1px 2px rgba(0,0,0,.6);pointer-events:none}
 #loadTick{display:flex;align-items:center;gap:8px;font:600 14px/1 ui-monospace,monospace;opacity:.85;margin:4px 0 6px}#loadTick .spin{width:14px;height:14px;border:2px solid rgba(255,255,255,.25);border-top-color:#ffe37a;border-radius:50%;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}#loadTick.done{display:none}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;opacity:0;transition:opacity .8s}#c.shown{opacity:1}
@@ -118,7 +119,8 @@ button.pri{background:var(--yel);border-color:var(--yel);color:var(--ink);font-s
 <div id="pops"></div>
 <div id="diag"></div>
 
-<div id="ver">v0.164 · 2.12. 21:06</div>
+<div id="ver">v0.165 · 2.12. 21:12</div>
+<div id="warm">Preparing the view…<br><small>the first moments can be slow</small></div>
 <div id="menu" class="ov" style="display:block"><div class="col">
   <div class="crest"><i style="background:#0000bf"></i><i style="background:#009246"></i><i style="background:#ffe977"></i><i style="background:#f5a3c7"></i></div>
   <h1>Skate Helsinki</h1>
@@ -2937,7 +2939,7 @@ const HIST=[];let histT=0;let CAMD=3.4;try{const v=parseFloat(localStorage.getIt
 const Pl={x:0,z:0,y:0,yaw:0,v:0,vy:0,air:false,airTurn:0,turnRate:0,wallT:0,visY:null,ph:0,lean:0,hitT:0,warn:0,grade:0,gvy:0,camYaw:0,camPitch:.18,lookT:9,camD:4.6,w:0,mode:'coast',avx:0,avz:0,brakeT:0};
 function openAt(x,z){if(surf(x,z)!==4||treeHit(x,z)||decksAt(x,z))return false;for(let k=0;k<12;k++){const a=k/12*6.283;for(const r of [2.5,5,7]){const s2=surf(x+Math.cos(a)*r,z+Math.sin(a)*r);if(s2===2||s2===1)return false}}return true}
 function nearestOpen(x,z){if(openAt(x,z))return[x,z];for(let r=2;r<300;r+=2)for(let a=0;a<6.28;a+=.2){const xx=x+Math.cos(a)*r,zz=z+Math.sin(a)*r;if(openAt(xx,zz))return[xx,zz]}for(let r=2;r<260;r+=2)for(let a=0;a<6.28;a+=.25){const xx=x+Math.cos(a)*r,zz=z+Math.sin(a)*r;if(surf(xx,zz)===4)return[xx,zz]}return[x,z]}
-let lastStart='diy';
+let lastStart=(()=>{try{const v=localStorage.getItem('skh-start');if(v&&SPOTS.some(q=>q.id===v&&q.start))return v}catch(e){}return 'korkeasaari'})();
 function spawn(id){const s=SPOTS.find(q=>q.id===id)||SPOTS[0];let[x,z]=s.id==='diy'?toWorld(pxU(330),pxV(470)):nearestOpen(s.x,s.z);
   const tgt=SPOTS.find(q=>q.id==='diy');const yaw=s.id==='diy'?Math.atan2(-DCA,DSA):-Math.PI/2;
   Object.assign(Pl,{x,z,yaw,v:0,vy:0,air:false,gvy:0,visY:null,camYaw:yaw,w:0,lean:0});HIST.length=0;YREF=9;Pl.y=G(x,z,isWater(x,z)?30:1);YREF=Pl.y;camera.position.set(0,0,0);placeTrees(x,z);placeTufts(x,z)}
@@ -3118,7 +3120,7 @@ document.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{setWeather(b.dat
 
 const WXO=['sunny','partly','sunset','golden','cloudy','rain','storm'],WXN={sunny:'Sunny',partly:'Partly cloudy',sunset:'Sunset',golden:'Golden hour',cloudy:'Cloudy',rain:'Rain',storm:'Storm'};
 $('wxBtn').onclick=()=>{const w=WXO[(WXO.indexOf(weather)+1)%WXO.length];setWeather(w);CLOCKSPD=1;if(w==='golden')CLOCK=21.7;if(w==='sunset'){CLOCK=21.3;CLOCKSPD=30;CLOCKRUN=true}pop(WXN[w])};
-{const seg=$('startSeg');for(const s of SPOTS.filter(q=>q.start)){const b=document.createElement('button');b.textContent=s.n.replace(' plaza','');b.dataset.s=s.id;b.setAttribute('aria-pressed',s.id===lastStart);b.onclick=()=>{lastStart=s.id;seg.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));if(state==='menu')spawn(lastStart)};seg.append(b)}}
+{const seg=$('startSeg');for(const s of SPOTS.filter(q=>q.start)){const b=document.createElement('button');b.textContent=s.n.replace(' plaza','');b.dataset.s=s.id;b.setAttribute('aria-pressed',s.id===lastStart);b.onclick=()=>{lastStart=s.id;try{localStorage.setItem('skh-start',s.id)}catch(e){}seg.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));};seg.append(b)}}
 
 function show(id,on){$(id).style.display=on?(id==='pause'?'grid':'block'):'none'}
 function resetPos(){spawn(lastStart);inp.fwd=0;inp.turn=0;HIST.length=0;pop('Reset')}
@@ -3127,7 +3129,7 @@ function recordHist(dt){if((histT+=dt)<.2)return;histT=0;if(Pl.air)return;HIST.p
 function rewind(){if(!HIST.length){pop('Nothing to rewind');return}const k=Math.max(0,HIST.length-35),h=HIST[k];HIST.length=k;
   Object.assign(Pl,{x:h[0],z:h[1],y:h[2],yaw:h[3],camYaw:h[4],v:0,vy:0,air:false,gvy:0,visY:null,w:0,lean:0,hitT:0,wallT:0});YREF=h[2];inp.fwd=0;inp.turn=0;placeTrees(h[0],h[1]);placeTufts(h[0],h[1]);pop('Rewind')}
 function start(){try{sndInit();if(AC)AC.resume()}catch(e){}try{const r=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();if(r&&r.catch)r.catch(()=>{})}catch(e){}
-  spawn(lastStart);show('menu',false);show('hud',true);state='play';buildTele();try{applyRide(rideSel)}catch(e){}showCtrls();$('joyHint').style.display='block';$('joyHint').style.opacity=1}
+  spawn(lastStart);show('menu',false);show('hud',true);state='play';if(!frame.shown){$('warm').style.display='block';frame.hold=2;frame.warm=4}buildTele();try{applyRide(rideSel)}catch(e){}showCtrls();$('joyHint').style.display='block';$('joyHint').style.opacity=1}
 $('goBtn').onclick=start;
 $('reloadBtn').onclick=async()=>{await cacheClear();location.reload()};
 function togglePause(){if(state==='play'){state='pause';$('posInfo').textContent='You are at '+(LAT0-Pl.z/KZ).toFixed(5)+', '+(LON0+Pl.x/KX).toFixed(5);$('pT').textContent=fmtT(St.t);$('pD').textContent=fmtD(St.dist);$('pB').textContent=seen.size+' / '+SPOTS.length;$('pV').textContent=Math.round(St.top*3.6)+' km/h';show('pause',true)}
@@ -3341,7 +3343,11 @@ function frame(now){
   requestAnimationFrame(frame);
   const raw=now-last,dt=clamp(raw/1000,0,.066);last=Math.max(last,now);tAll+=dt;if(state==='play')adaptRes(raw);
   /* while the world is being built nothing is drawn (no half-built or empty frames); once ready, a few frames render unseen and then fade in */
-  if(state==='loading')return;if(!frame.shown&&(frame.n=(frame.n||0)+1)>8){frame.shown=1;$('c').classList.add('shown')}
+  if(state==='loading')return;
+  /* menus stay responsive: the 3D view is not drawn behind the start menu, and only once behind the pause menu */
+  if(state==='menu'&&!/test/.test(location.hash))return;if(state==='pause'){if(frame.paused)return;frame.paused=1}else frame.paused=0;
+  if(frame.hold>0){frame.hold--;return}if(frame.warm>0&&!--frame.warm)$('warm').style.display='none';
+  if(!frame.shown&&(frame.n=(frame.n||0)+1)>8){frame.shown=1;$('c').classList.add('shown')}
   try{
     stepWeather(dt);CLOUDT+=dt*cur.wind;cloudMat.uniforms.uTime.value=CLOUDT;
     ferryUpdate(dt);tramUpdate(dt);if(TLIGHTS)TLIGHTS.update(dt);distCull(dt);orthoUpdate(dt);pedsUpdate(dt);try{paxUpdate(dt)}catch(e){if(!window.__paxE){window.__paxE=1;report('passengers: '+e.message)}}stopScreens(dt);adsUpdate(dt);switchUpdate(dt);carSwitchUpdate(dt);carsAnimate(dt);carUi();sndUpdate(dt);walkUi();tankUpdate(dt);if(state==='play'&&FERRY.state!=='helm'&&!TRAM.on){updatePlayer(dt);recordHist(dt)}
@@ -3374,7 +3380,6 @@ let cityOK=false,cityMsg='';
       if(D.city&&D.city.b)D.city={...D.city,b:D.city.b.filter(b=>{const f=b.f[0][0];return !f||inFocus(f[0],f[1],250)})}}
     await yieldUI();await buildWorld(D);groundPhotos();loadIslands();applyQuality();setTimeout(streamMesh,1500);setTimeout(()=>{paanuReflect();if(!/nofacades/.test(location.hash))loadFacades('facades');if(/[#&]ground\b/.test(location.hash))loadGround();if(/[#&]facades\b/.test(location.hash))loadFacades('mapillary')},2500);   /* both experimental: #facades2 multi-photo, #facades single-photo */
     if(!cityOK)status('Ready — buildings from OpenStreetMap (the city 3D model could not be loaded: '+cityMsg+')',1);
-    spawn(lastStart);
     {const msg=$('status').textContent;status('Preparing graphics…',1);camera.updateMatrixWorld();
      /* (three r170's compileAsync left WebGPU drawing nothing afterwards, so shaders are made on the first frames instead) */
      status(msg,1)}

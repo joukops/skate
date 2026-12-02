@@ -119,7 +119,7 @@ button.pri{background:var(--yel);border-color:var(--yel);color:var(--ink);font-s
 <div id="pops"></div>
 <div id="diag"></div>
 
-<div id="ver">v0.169 · 2.12. 22:38</div>
+<div id="ver">v0.170 · 2.12. 23:51</div>
 <div id="warm">Preparing the view…<br><small>the first moments can be slow</small></div>
 <div id="menu" class="ov" style="display:block"><div class="col">
   <div class="crest"><i style="background:#0000bf"></i><i style="background:#009246"></i><i style="background:#ffe977"></i><i style="background:#f5a3c7"></i></div>
@@ -2631,6 +2631,15 @@ function pickSpecies(x,z,ctx){const r=Math.random();const P=L=>{let a=0;for(cons
   if(rel<-.4)return P([['kuusi',.34],['koivu',.18],['haapa',.12],['tuomi',.1],['leppa',.1],['pihlaja',.08],['tammi',.08]]);   /* moist hollows */
   return P([['manty',.26],['kuusi',.2],['koivu',.2],['haapa',.1],['pihlaja',.08],['tammi',.08],['tuomi',.05],['leppa',.03]])}
 const BU=[];const BH=UL?1200:FA?400:800;
+
+function farTree(S,coreG,lc){coreG.computeBoundingBox();const b=coreG.boundingBox,cx=(b.min.x+b.max.x)/2,cz=(b.min.z+b.max.z)/2,rx=Math.max(.6,(b.max.x-b.min.x)/2),rz=Math.max(.6,(b.max.z-b.min.z)/2),y0=b.min.y,y1=b.max.y,hy=(y1-y0)/2;
+  const parts=[];const crown=S.spruce?new THREE.ConeGeometry(1,2,8,2):new THREE.IcosahedronGeometry(1,1);
+  if(S.spruce){crown.scale(Math.max(rx,rz)*1.12,hy*1.04,Math.max(rx,rz)*1.12)}else crown.scale(rx*1.32,hy*1.22,rz*1.32);crown.translate(cx,y0+hy,cz);
+  const top=y0+hy*(S.spruce?.6:.9),r0=(S.trunk&&S.trunk.r0||.2)*1.15,trunk=new THREE.CylinderGeometry(r0*.55,r0,top,6,1,true);trunk.translate(0,top/2,0);
+  const tc=S.k==='koivu'?lin('#cfcbbf'):lin('#4a3c2e'),cc=lc.clone().multiplyScalar(1.25);
+  for(const[g,c]of [[crown,cc],[trunk,tc]]){const n=g.attributes.position.count,a=new Float32Array(n*3);for(let i=0;i<n;i++){a[i*3]=c.r;a[i*3+1]=c.g;a[i*3+2]=c.b}g.setAttribute('color',new THREE.BufferAttribute(a,3));parts.push(g.index?g.toNonIndexed():g)}
+  const n=parts.reduce((s,g)=>s+g.attributes.position.count,0),out=new THREE.BufferGeometry();for(const nm of ['position','normal','color']){const d=new Float32Array(n*3);let o=0;for(const g of parts){d.set(g.attributes[nm].array,o);o+=g.attributes[nm].array.length}out.setAttribute(nm,new THREE.BufferAttribute(d,3))}
+  out.computeVertexNormals();return out}
 function buildTreeMeshes(){const leafT=tex(leafCanvas()),needT=tex(needleCanvas());
   const mkI=(g,m,n)=>{const im=new THREE.InstancedMesh(g,m,n);im.count=0;im.castShadow=im.receiveShadow=true;im.frustumCulled=false;scene.add(im);return im};
   const PHC={},ph=(n,ry)=>{if(PHC[n])return PHC[n];const t=PHC[n]=new THREE.TextureLoader().load('data/tex/'+n+'.jpg');t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,ry);t.anisotropy=4;return t};
@@ -2644,8 +2653,9 @@ function buildTreeMeshes(){const leafT=tex(leafCanvas()),needT=tex(needleCanvas(
     if(S.spruce){core=mkI(spruceGeo(S.spruce[0],S.spruce[1]*.82),M({vertexColors:true,roughness:.95,color:lc.clone().multiplyScalar(1.15)}),TREEMAX);cards=mkI(spruceCards(...S.spruce,mobile?170:260),M({map:needT,alphaTest:.45,vertexColors:true,roughness:.85,side:THREE.DoubleSide,color:lc.clone().multiplyScalar(2.6),emissive:lc.clone().multiplyScalar(.25)}),TREEMAX)}
     else{const c=S.crown();if(c.wood){wood=mkI(c.wood,bm,TREEMAX);wood.castShadow=true}cards=mkI(c.cards,M({map:S.needles?needT:leafT,alphaTest:.5,vertexColors:true,roughness:.9,color:lc.clone().multiplyScalar(1.5)}),TREEMAX);core=mkI(c.core,M({vertexColors:true,roughness:1,color:lc}),TREEMAX)}
     /* far version: the solid crown core swelled out to the crown's full size, no leaf cards; it stands in beyond the near band */
-    const fg=core.geometry.clone(),fp=fg.attributes.position;let ym=0;for(let q=0;q<fp.count;q++)ym+=fp.getY(q);ym/=fp.count;const kx=S.spruce?1.18:1.42,ky=S.spruce?1.02:1.25;
-    for(let q=0;q<fp.count;q++){fp.setXYZ(q,fp.getX(q)*kx,ym+(fp.getY(q)-ym)*ky,fp.getZ(q)*kx)}fg.computeVertexNormals();const far=mkI(fg,core.material,TFAR);
+    /* far version (beyond the near band): a whole tree in ~100 triangles, a 6-sided trunk that runs up into a low-poly crown of the real crown's
+       size and colour, so no crown ever floats; one instanced mesh per species, no shadow (the sun's shadow box only covers the near band) */
+    const far=mkI(farTree(S,core.geometry,lc),M({vertexColors:true,roughness:1}),TFAR);far.castShadow=false;
     TSP.push({S,tr,tr2,cards,core,far,wood})}
   const bc=lin('#4d7236');TSP.bush=BUSHDEF.map(b=>{const c={cards:crownCards(b.rx,b.ry,b.cy,mobile?22:34),core:coreBlob(b.rx*.75,b.ry*.7,b.cy*.92)};return{cards:mkI(c.cards,M({map:leafT,alphaTest:.5,vertexColors:true,roughness:.9,color:bc.clone().multiplyScalar(1.5)}),BH),core:mkI(c.core,M({vertexColors:true,roughness:1,color:bc}),BH)}});
   treeMeshes=true}
@@ -2655,7 +2665,7 @@ function placeTrees(px,pz){if(!treeMeshes)return;treeC=[px,pz];const near=[];for
     if(!nearT&&nF[vi]>=TFAR/TSP.length*2)continue;
     D.position.set(t[0],T(t[0],t[1])-.05,t[1]);D.rotation.set(0,hash2(t[0],t[1])*6.3,0);D.scale.set(t[2]*(.92+hash2(t[1],t[0]+3)*.16),t[2],t[2]*(.92+hash2(t[0]+5,t[1])*.16));D.updateMatrix();
     tint.setRGB(.82+hash2(t[1],t[0])*.26,.86+hash2(t[0]+1,t[1])*.2,.8+hash2(t[0],t[1]+2)*.24);if(sp.S.berries&&hash2(t[0]+9,t[1])<.55)tint.setRGB(1.35,.78,.55);
-    if(d2<LT&&nT[vi]<TREEMAX){const k=nT[vi]++;sp.tr.setMatrixAt(k,D.matrix);if(sp.tr2)sp.tr2.setMatrixAt(k,D.matrix)}
+    if(nearT&&nT[vi]<TREEMAX){const k=nT[vi]++;sp.tr.setMatrixAt(k,D.matrix);if(sp.tr2)sp.tr2.setMatrixAt(k,D.matrix)}
     if(nearT){full++;const i=nN[vi]++;if(sp.wood)sp.wood.setMatrixAt(i,D.matrix);if(sp.cards){sp.cards.setMatrixAt(i,D.matrix);sp.cards.setColorAt(i,tint)}sp.core.setMatrixAt(i,D.matrix);sp.core.setColorAt(i,tint)}
     else if(nF[vi]<TFAR){const i=nF[vi]++;tint.multiplyScalar(.92);sp.far.setMatrixAt(i,D.matrix);sp.far.setColorAt(i,tint)}}
   TSP.forEach((sp,k)=>{sp.tr.count=nT[k];if(sp.tr2)sp.tr2.count=nT[k];sp.core.count=nN[k];if(sp.cards)sp.cards.count=nN[k];sp.far.count=nF[k];if(sp.wood)sp.wood.count=nN[k];for(const m of [sp.tr,sp.tr2,sp.cards,sp.core,sp.far,sp.wood]){if(!m)continue;m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true}});
@@ -3252,7 +3262,7 @@ function adaptRes(raw){if(!(raw>0)||raw>400)return;FTA+=(raw-FTA)*.06;if((resT+=
       adaptRes.br='visible meshes '+nm+'\n'+Object.entries(by).sort((a,b)=>b[1][1]-a[1][1]).slice(0,8).map(([k,v])=>k+': '+v[0]+' × → '+Math.round(v[1]/1000)+'k tris').join('\n')+'\nmost meshes: '+Object.entries(by).sort((a,b)=>b[1][0]-a[1][0]).slice(0,4).map(([k,v])=>k+' '+v[0]).join(' · ')}
     e.textContent=Math.round(1000/FTA)+' fps · '+I[0]+' draws · '+Math.round((I[1]||0)/1000)+'k tris · res '+DPR.toFixed(2)+' · view '+Math.round(100*(window.VIEWK||1))+'%\n'+(adaptRes.br||'')}}
 function applyQuality(){const ul=quality==='ultra',hi=ul||quality==='high';DPR=null;renderer.setPixelRatio(Math.min(devicePixelRatio,ul?2:hi?1.5:1));cw=0;
-  renderer.shadowMap.enabled=true;sun.castShadow=true;const sm=BACKEND==='WebGPU'&&frame.n?sun.shadow.mapSize.x:ul&&!mobile?4096:hi||ul?2048:1024;   /* WebGPU: the size is fixed once drawing has begun */   /* tablets: 2048 even on Ultra (drawing a 4096 map costs more than it shows) */sun.shadow.mapSize.set(sm,sm);const sr=ul?80:hi?60:45;Object.assign(sun.shadow.camera,{left:-sr,right:sr,top:sr,bottom:-sr});sun.shadow.camera.updateProjectionMatrix();sun.shadow.bias=-.0004;sun.shadow.normalBias=ul?.03:.05;if(sun.shadow.map&&BACKEND!=='WebGPU'){sun.shadow.map.dispose();sun.shadow.map=null}   /* WebGPU: the shadow node keeps its own map and resizes it; disposing it here left a destroyed texture in every frame (an empty light-blue screen) */
+  renderer.shadowMap.enabled=true;sun.castShadow=true;const sm=ul&&!mobile?4096:hi||ul?2048:1024;if(BACKEND!=='WebGPU'||!sun.shadow.__fixed){sun.shadow.__fixed=true;sun.shadow.mapSize.set(sm,sm)}   /* WebGPU: the size is set once and never changed (a resize destroys a map that is still bound) */const sr=ul?80:hi?60:45;Object.assign(sun.shadow.camera,{left:-sr,right:sr,top:sr,bottom:-sr});sun.shadow.camera.updateProjectionMatrix();sun.shadow.bias=-.0004;sun.shadow.normalBias=ul?.03:.05;if(sun.shadow.map&&BACKEND!=='WebGPU'){sun.shadow.map.dispose();sun.shadow.map=null}   /* WebGPU: the shadow node keeps its own map and resizes it; disposing it here left a destroyed texture in every frame (an empty light-blue screen) */
   scene.fog.density=ul?.00022:hi?.0003:.0005;
   if(water)water.visible=hi;if(simpleWater)simpleWater.visible=!(hi&&water);
   scene.traverse(o=>{if(o.material){(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.needsUpdate=true)}});

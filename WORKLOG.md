@@ -165,3 +165,7 @@ Default start is Korkeasaari (choice saved in localStorage `skh-start`). Nothing
 - groundTiles(): ground in 640 m tiles, near (4 m grid) / far (16 m grid + skirt) switched at 820 m in distCull; sea floor >2 m under water dropped; normals from the grid. #oldground = old single mesh.
 - Plain-coloured LOD2 parts merged per 1.2 km with vertex colours (not with #mesh).
 - Real-map profile (main pass, Korkeasaari): north 1599 -> 1054 draws, 8.3M -> 6.4M tris; west 1656 -> 1076.
+
+## v0.170 (23:58)
+- FIX attempt 2 for WebGPU "Destroyed texture 2048 Depth24Plus": shadow mapSize is set once (first applyQuality at startup, sun.shadow.__fixed) and never changed on WebGPU. Likely trigger: a quality button press in the menu after the Paanu cube-camera render (2.5 s after load) had already drawn the shadow map.
+- Trees: far version = farTree() (6-sided trunk into a low-poly crown of the real crown size/colour, ~100 tris, no shadow). Detailed trunks only in the near band with the detailed crowns, so no floating crowns anywhere. Real-map tris (fast) 6.4M -> 3.2-3.7M.

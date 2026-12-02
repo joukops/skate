@@ -169,3 +169,8 @@ Default start is Korkeasaari (choice saved in localStorage `skh-start`). Nothing
 ## v0.170 (23:58)
 - FIX attempt 2 for WebGPU "Destroyed texture 2048 Depth24Plus": shadow mapSize is set once (first applyQuality at startup, sun.shadow.__fixed) and never changed on WebGPU. Likely trigger: a quality button press in the menu after the Paanu cube-camera render (2.5 s after load) had already drawn the shadow map.
 - Trees: far version = farTree() (6-sided trunk into a low-poly crown of the real crown size/colour, ~100 tris, no shadow). Detailed trunks only in the near band with the detailed crowns, so no floating crowns anywhere. Real-map tris (fast) 6.4M -> 3.2-3.7M.
+
+## v0.171 (00:10)
+- Bridge railings from the LOD3 model: upright faces rasterised into 0.4 m cells (RAILC, railCells, railHit); on a lod3 deck any cell whose face rises >0.35 m above you (and starts <0.9 m above) blocks. Probe on Kruunuvuorensilta: 147/150 sideways probes stopped.
+- Rails drawn over paving (polygonOffset + depthPush).
+- Note: the WebGPU destroyed-texture banner on 0.169 stayed up while the game rendered fine (28 fps on the bridge).

@@ -119,7 +119,7 @@ button.pri{background:var(--yel);border-color:var(--yel);color:var(--ink);font-s
 <div id="pops"></div>
 <div id="diag"></div>
 
-<div id="ver">v0.170 · 2.12. 23:51</div>
+<div id="ver">v0.171 · 2.12. 23:55</div>
 <div id="warm">Preparing the view…<br><small>the first moments can be slow</small></div>
 <div id="menu" class="ov" style="display:block"><div class="col">
   <div class="crest"><i style="background:#0000bf"></i><i style="background:#009246"></i><i style="background:#ffe977"></i><i style="background:#f5a3c7"></i></div>
@@ -2229,7 +2229,9 @@ async function buildWorld(D){
      for(const c of ch){c.peak=peak;c.name=named||c.names[0]||[...names][0]||''}}
    /* LOD3 bridge models: the deck height under each point of the mapped path, from the model's upward faces */
    if(D.bridgeGeo){const BT=new Map(),bk=(i,j)=>i*100003+j;for(const{F,I}of D.bridgeGeo)for(let t=0;t<I.length;t+=3){const a=I[t]*3,b=I[t+1]*3,c=I[t+2]*3;
-       const ux=F[b]-F[a],uy=F[b+1]-F[a+1],uz=F[b+2]-F[a+2],vx=F[c]-F[a],vy=F[c+1]-F[a+1],vz=F[c+2]-F[a+2],nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,nl=Math.hypot(nx,ny,nz);if(nl<.1||Math.abs(ny)/nl<.8)continue;   /* nl is twice the area: skip tiny slivers */
+       const ux=F[b]-F[a],uy=F[b+1]-F[a+1],uz=F[b+2]-F[a+2],vx=F[c]-F[a],vy=F[c+1]-F[a+1],vz=F[c+2]-F[a+2],nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,nl=Math.hypot(nx,ny,nz);
+       if(nl>.004&&Math.abs(ny)/nl<.35){railCells(F[a],F[a+1],F[a+2],F[b],F[b+1],F[b+2],F[c],F[c+1],F[c+2]);continue}   /* upright faces: railings, posts, pylons */
+       if(nl<.1||Math.abs(ny)/nl<.8)continue;   /* nl is twice the area: skip tiny slivers */
        const tr=[F[a],F[a+1],F[a+2],F[b],F[b+1],F[b+2],F[c],F[c+1],F[c+2]];for(let i=Math.floor(Math.min(F[a],F[b],F[c])/4);i<=Math.floor(Math.max(F[a],F[b],F[c])/4);i++)for(let j=Math.floor(Math.min(F[a+2],F[b+2],F[c+2])/4);j<=Math.floor(Math.max(F[a+2],F[b+2],F[c+2])/4);j++){const k=bk(i,j);if(!BT.has(k))BT.set(k,[]);BT.get(k).push(tr)}}
      DECKALL=D.deckAll=(x,z)=>{const L2=BT.get(bk(Math.floor(x/4),Math.floor(z/4)));const out=[];if(!L2)return out;for(const q of L2){const d=(q[5]-q[8])*(q[0]-q[6])+(q[6]-q[3])*(q[2]-q[8]);if(Math.abs(d)<1e-9)continue;
          const l1=((q[5]-q[8])*(x-q[6])+(q[6]-q[3])*(z-q[8]))/d,l2=((q[8]-q[2])*(x-q[6])+(q[0]-q[6])*(z-q[8]))/d,l3=1-l1-l2;if(l1<-.001||l2<-.001||l3<-.001)continue;out.push(l1*q[1]+l2*q[4]+l3*q[7])}return out};
@@ -2378,7 +2380,7 @@ async function buildWorld(D){
        for(const o of [-.72,.72]){const q=(s2,y)=>[a[0]+nx*(o+s2)+(c2[0]-a[0])*y,0,a[1]+nz*(o+s2)+(c2[1]-a[1])*y];const A=q(-.035,0),B=q(.035,0),C=q(.035,1),E=q(-.035,1);A[1]=B[1]=ha;C[1]=E[1]=hb;
          const lo=v=>[v[0],v[1]-(tram?.055:.12),v[2]];rails.push(...A,...C,...B,...A,...E,...C,...lo(A),...E,...A,...lo(A),...lo(E),...E,...B,...C,...lo(C),...B,...lo(C),...lo(B))}
        if(!tram){const w=1.8,y0=ha-.25,y1=hb-.25;ball.pos.push(a[0]-nx*w,y0,a[1]-nz*w,c2[0]-nx*w,y1,c2[1]-nz*w,c2[0]+nx*w,y1,c2[1]+nz*w,a[0]-nx*w,y0,a[1]-nz*w,c2[0]+nx*w,y1,c2[1]+nz*w,a[0]+nx*w,y0,a[1]+nz*w)}}}
-   if(rails.length){const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(rails,3));geo.computeVertexNormals();const m=new THREE.Mesh(geo,M({color:lin('#8a8783'),roughness:.35,metalness:.8,side:THREE.DoubleSide}));m.receiveShadow=true;scene.add(m)}   /* steel rails with a head and web, visible from afar */
+   if(rails.length){const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(rails,3));geo.computeVertexNormals();const rm=M({color:lin('#8a8783'),roughness:.35,metalness:.8,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-6});depthPush(rm,.003,.05);const m=new THREE.Mesh(geo,rm);m.receiveShadow=true;scene.add(m)}   /* rails always show over paving laid around them;   steel rails with a head and web, visible from afar */
    if(ball.pos.length){const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(ball.pos,3));geo.computeVertexNormals();const m=new THREE.Mesh(geo,M({color:lin('#7d766c'),roughness:1,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1,side:THREE.DoubleSide}));m.receiveShadow=true;scene.add(m)}}
 
   await BY('Bridge decks…',0.86);
@@ -3323,7 +3325,16 @@ function wallNormal(x,z,fx,fz){const e=.18,hx=G(x+e,z)-G(x-e,z),hz=G(x,z+e)-G(x,
   if(l>.05)return[hx/l,hz/l];
   if(blocked(x+.4,z))return[1,0];if(blocked(x-.4,z))return[-1,0];if(blocked(x,z+.4))return[0,1];if(blocked(x,z-.4))return[0,-1];
   return Math.abs(fx)>Math.abs(fz)?[Math.sign(fx),0]:[0,Math.sign(fz)]}
+
+/* the bridge models' upright faces (railings, posts, pylons), in 0.4 m cells with their height range: on a bridge you cannot pass one
+   that rises above your knees (kerbs and deck edges stay rideable, cables overhead are no obstacle) */
+const RAILC=new Map(),RC=.4,rck=(i,j)=>i*1000003+j;
+function railCells(ax,ay,az,bx,by,bz,cx,cy,cz){const P=[[ax,az],[bx,bz],[cx,cz]];let a=P[0],b=P[1],d=0;for(let i=0;i<3;i++)for(let j=i+1;j<3;j++){const q=Math.hypot(P[i][0]-P[j][0],P[i][1]-P[j][1]);if(q>=d){d=q;a=P[i];b=P[j]}}
+  const y0=Math.min(ay,by,cy),y1=Math.max(ay,by,cy);if(y1-y0<.25)return;const n=Math.max(1,Math.ceil(d/(RC*.5)));
+  for(let k=0;k<=n;k++){const x=a[0]+(b[0]-a[0])*k/n,z=a[1]+(b[1]-a[1])*k/n,key=rck(Math.floor(x/RC),Math.floor(z/RC));const e=RAILC.get(key);if(e){if(y0<e[0])e[0]=y0;if(y1>e[1])e[1]=y1}else RAILC.set(key,[y0,y1])}}
+function railHit(x,z,y){const e=RAILC.get(rck(Math.floor(x/RC),Math.floor(z/RC)));return !!e&&e[1]>y+.35&&e[0]<y+.9}
 function blocked(x,z){
+  if(RAILC.size&&Pl.deck&&Pl.deck.lod3&&railHit(x,z,Pl.y))return 7;   /* the real railing in the bridge model */
   if(tramHit(x,z,Pl.y))return 2;   /* trams are solid */
   {const fb=ferryBlocked(x,z);if(fb!==null)return fb}
   if(CARS.length&&carHit(x,z))return 2;   /* parked smarts */

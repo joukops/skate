@@ -75,6 +75,13 @@ Map bounding box (same in the template, osm.mjs, city.mjs, tiles.mjs, ortho.mjs)
 
 ## 2. Open (in priority order)
 
+0. **Focus area (2026-12-02)**: to get frame rate up, the game only builds Kalasatama, Nihti, Sompasaari, Suvilahti,
+   Hanasaari, Merihaka, Korkeasaari, Kruunuvuorenranta and the shore street to the Kökar ferry (`FOCUS` boxes, `inFocus()`).
+   `#full` restores the whole map. Pedestrians are off (`#peds` turns them on). Skyline LOD2 tiles only within 1.6 km,
+   no shadows outside the area. The archipelago to the south comes from `tools/islands.mjs` (`data/islands.json.gz`,
+   `data/ortho/islands.jpg`) and is drawn by `loadIslands()`. Owner reports the game was often below 1 fps and stalling
+   before this; check the new numbers.
+
 1. **Frame rate on the tablet** (goal 20 to 30 fps; last measured 10 to 12 fps after the first fixes).
    Last `#fps` breakdown (before the lamp fix) showed: draws 3 000 to 7 000, triangles 23 to 26 million.
    Heaviest groups: lamp heads (fixed since: 200 m tiles out to 450 m, lighter shapes), textured LOD2 buildings

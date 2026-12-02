@@ -51,7 +51,7 @@ function paintEnvSky(){const p=envSkyG.attributes.position,c=envSkyG.attributes.
   c.setXYZ(i,r,g,b)}c.needsUpdate=true}
 const hemi=new THREE.HemisphereLight(lin('#cfe2ff'),lin('#6b7a45'),.3);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xffffff,3);
-sun.shadow.mapSize.set(mobile?1024:2048,mobile?1024:2048);
+sun.shadow.mapSize.set(2048,2048);
 Object.assign(sun.shadow.camera,{left:-55,right:55,top:55,bottom:-55,near:1,far:500});
 sun.shadow.bias=-.0004;sun.shadow.normalBias=.04;scene.add(sun,sun.target);
 const pmrem=new THREE.PMREMGenerator(renderer);let envRT=null;

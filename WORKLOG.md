@@ -159,3 +159,9 @@ Default start is Korkeasaari (choice saved in localStorage `skh-start`). Nothing
 - lodify(root,near,force): far copy merged by material for tram sections (40 m; detailed when aboard/doors moving; signs kept live) and parked Smarts (25 m). Ferry and parked scooters mergeGroup outright; faceHead groups merged. mergeGroup skips hidden/moves subtrees.
 - Real-map profile (/tmp/aud/prof.js via run.py, q=fast, main pass only, Korkeasaari): north 1599->1208 draws, west 1656->1080. Remaining big ones: ground tiles (59 draws, 2.1M tris!), LOD2 textured 87 + plain 85, small vertex-coloured bits 77, trees instanced 42+31.
 - Next: ground LOD (far tiles coarser), LOD2 plain prims merged with vertex colours, textured LOD2 far atlases.
+
+## v0.169 (22:45)
+- FIX: WebGPU "Destroyed texture 2048 used in a submit": shadow map was resized (1024 -> 2048) after creation. Initial size now 2048; on WebGPU applyQuality never resizes once frames have been drawn.
+- groundTiles(): ground in 640 m tiles, near (4 m grid) / far (16 m grid + skirt) switched at 820 m in distCull; sea floor >2 m under water dropped; normals from the grid. #oldground = old single mesh.
+- Plain-coloured LOD2 parts merged per 1.2 km with vertex colours (not with #mesh).
+- Real-map profile (main pass, Korkeasaari): north 1599 -> 1054 draws, 8.3M -> 6.4M tris; west 1656 -> 1076.

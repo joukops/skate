@@ -330,17 +330,23 @@ function rasterTiles(geo,g){const toR=(x,z)=>[(x-X0)/RS,(z-Z0)/RS];let n=0;g.beg
       if(ar<0){const tx=bx,tz=bz;bx=cx;bz=cz;cx=tx;cz=tz}g.moveTo(ax,az);g.lineTo(bx,bz);g.lineTo(cx,cz);g.closePath();if(++n%20000===0){g.fill();g.beginPath()}}}
   g.fill()}
 const MESHMATS=window.MESHMATS=[],LOD2M=[];let PLANTG=[];function MESHMAT(tx){const m=new THREE.MeshBasicMaterial({map:tx,side:THREE.DoubleSide});MESHMATS.push(m);return m}
-function buildTiles(geo,opt={}){const TL=new THREE.TextureLoader();let tris=0;
+function buildTiles(geo,opt={}){const TL=new THREE.TextureLoader();let tris=0;const PB=new Map();
   const FD=tex(facadeDetail(),1,1,false);
   const ao=m=>mulColor(mulColor(m,window.cloudShade),mix(.6,1,smoothstep(0,4,positionWorld.y.sub(attribute('aB','float')))).mul(mix(.86,1.1,texture(FD,vec2(positionWorld.x.add(positionWorld.z),positionWorld.y).mul(.45)).r)));
   for(const{F,I:I0,UF,p,dir}of geo){let I=I0;
     if(opt.hideMeshZones&&MESHZ.length){const keep=[];for(let t=0;t<I0.length;t+=3){const cx=(F[I0[t]*3]+F[I0[t+1]*3]+F[I0[t+2]*3])/3,cz=(F[I0[t]*3+2]+F[I0[t+1]*3+2]+F[I0[t+2]*3+2])/3;if(!inMeshZone(cx,cz))keep.push(I0[t],I0[t+1],I0[t+2])}if(!keep.length)continue;I=I0 instanceof Uint32Array?new Uint32Array(keep):new Uint16Array(keep)}
     if(opt.unlit){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(F,3));g.setIndex(new THREE.BufferAttribute(I,1));if(!UF)continue;g.setAttribute('uv',new THREE.BufferAttribute(UF,2));
       const tx=TL.load('data/'+dir+'/'+p.tex);tx.flipY=false;tx.colorSpace=THREE.SRGBColorSpace;tx.anisotropy=maxAniso;const m=new THREE.Mesh(g,MESHMAT(tx));m.receiveShadow=false;m.castShadow=true;scene.add(m);tris+=I.length/3;continue}   /* photo mesh: the lighting is in the photos */
+    if(!UF&&!opt.unlit&&!/[#&]mesh\b/.test(location.hash)&&p.color){   /* plain-coloured parts: gathered per 1.2 km square into one mesh with the colour in its vertices */
+      let x=0,z=0;for(let i=0;i<F.length;i+=3){x+=F[i];z+=F[i+2]}const n=F.length/3,k=Math.floor(x/n/1200)+'_'+Math.floor(z/n/1200);let b=PB.get(k);if(!b)PB.set(k,b={P:[],I:[],C:[],B:[],cx:0,cz:0,n:0});
+      const o=b.P.length/3,col=new THREE.Color(`rgb(${p.color.join(',')})`).convertSRGBToLinear();for(let i=0;i<F.length;i++)b.P.push(F[i]);for(let i=0;i<n;i++){b.C.push(col.r,col.g,col.b);b.B.push(T(F[i*3],F[i*3+2]))}for(let i=0;i<I.length;i++)b.I.push(I[i]+o);b.cx+=x;b.cz+=z;b.n+=n;tris+=I.length/3;continue}
     const g=new THREE.BufferGeometry();{const B=new Float32Array(F.length/3);for(let i=0;i<B.length;i++)B[i]=T(F[i*3],F[i*3+2]);g.setAttribute('aB',new THREE.BufferAttribute(B,1))}g.setAttribute('position',new THREE.BufferAttribute(F,3));g.setIndex(new THREE.BufferAttribute(I,1));
     let mat;if(UF){g.setAttribute('uv',new THREE.BufferAttribute(UF,2));const tx=TL.load('data/'+dir+'/'+p.tex);tx.flipY=false;tx.colorSpace=THREE.SRGBColorSpace;tx.anisotropy=maxAniso;mat=wet(M({map:tx,roughness:.88,side:THREE.DoubleSide}),.35)}
     else mat=wet(M({color:new THREE.Color(`rgb(${p.color.join(',')})`).convertSRGBToLinear(),roughness:.85,side:THREE.DoubleSide}),.35);
     g.computeVertexNormals();const m=new THREE.Mesh(g,ao(mat));m.castShadow=m.receiveShadow=true;if(FOCUSON){if(!g.boundingSphere)g.computeBoundingSphere();const c=g.boundingSphere.center;if(!inFocus(c.x,c.z,150))m.castShadow=m.receiveShadow=false}scene.add(m);tris+=I.length/3;if(opt.hideMeshZones)LOD2M.push({m,F,I:I0})}
+  if(PB.size){const pm=ao(wet(M({color:0xffffff,vertexColors:true,roughness:.85,side:THREE.DoubleSide}),.35));
+    for(const b of PB.values()){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(b.P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(b.C,3));g.setAttribute('aB',new THREE.Float32BufferAttribute(b.B,1));
+      g.setIndex(b.P.length/3>65535?new THREE.Uint32BufferAttribute(b.I,1):new THREE.Uint16BufferAttribute(b.I,1));g.computeVertexNormals();const m=new THREE.Mesh(g,pm);const cx=b.cx/b.n,cz=b.cz/b.n;m.castShadow=m.receiveShadow=!FOCUSON||inFocus(cx,cz,150);scene.add(m)}}
   return tris}
 /* compact model built by the repo's GitHub Action (tools/city.mjs) and served with the game */
 function decodeCity(ab){const dv=new DataView(ab);if(String.fromCharCode(dv.getUint8(0),dv.getUint8(1),dv.getUint8(2),dv.getUint8(3))!=='HKB1')throw new Error('bad city file');
@@ -1972,7 +1978,9 @@ async function buildWorld(D){
      geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));geo.setAttribute('uv',new THREE.BufferAttribute(uv,2));geo.setIndex(new THREE.BufferAttribute(idx,1))}
    else{const N=UL?560:FA?260:420;geo=new THREE.PlaneGeometry(X1-X0,Z1-Z0,N,N);geo.rotateX(-Math.PI/2);geo.translate((X0+X1)/2,0,(Z0+Z1)/2);const p=geo.attributes.position,uv=geo.attributes.uv;
      for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i);p.setY(i,0);uv.setXY(i,(x-X0)*GS/GT,1-(z-Z0)*GS/GT)}}
-    geo.computeVertexNormals();diyHoleStd(groundMat);seaHole(groundMat);window.GROUNDMAT=groundMat;groundMesh=new THREE.Mesh(geo,groundMat);groundMesh.receiveShadow=true;scene.add(groundMesh)}
+    diyHoleStd(groundMat);seaHole(groundMat);window.GROUNDMAT=groundMat;
+    if(TER&&!/[#&]oldground\b/.test(location.hash)){geo.dispose();groundTiles(groundMat,GS,GT)}
+    else{geo.computeVertexNormals();groundMesh=new THREE.Mesh(geo,groundMat);groundMesh.receiveShadow=true;scene.add(groundMesh)}}
   {const ring=new THREE.Mesh(new THREE.RingGeometry(3200,14000,48,1,-.35,Math.PI+.7),M({color:lin('#56685a'),roughness:1}));ring.rotation.x=-Math.PI/2;ring.position.set((X0+X1)/2,-.5,(Z0+Z1)/2);scene.add(ring)}
   /* sea */
   {const wg=new THREE.PlaneGeometry(14000,14000);if(THREE.Water){try{water=new THREE.Water(wg,{waterNormals:tex(waterNormals(),1,1,false),sunDirection:new THREE.Vector3(0,1,0),sunColor:0xffffff,waterColor:0x1b3d4a,distortionScale:2,size:1.6,resolution:UL?.5:.25});water.rotation.x=-Math.PI/2;water.position.set((X0+X1)/2,SEA,(Z0+Z1)/2);{const f0=water.material.fragmentNode;water.material.fragmentNode=Fn(()=>{If(diyIn(positionWorld.xz),()=>{Discard()});const dd=TSL.positionView.z.negate().mul(FOGD),k=float(1).sub(TSL.exp(dd.mul(dd).negate()));const p=positionWorld.xz,t=TSL.time;   /* storm: wind-driven whitecaps on the wave crests */
@@ -2714,6 +2722,27 @@ async function loadIslands(){try{const r=await fetch('data/islands.json.gz');if(
      pts.forEach(([x,z],i)=>{const r=2.2+Math.random()*2.2;s.set(r,r*(1.1+Math.random()*.7),r);v.set(x,top+r*.9,z);m4.compose(v,q,s);im.setMatrixAt(i,m4)});im.computeBoundingSphere();im.userData.keep=true;scene.add(im)}}
   for(const[x,z,h]of J.towers||[]){const c=new THREE.Mesh(new THREE.CylinderGeometry(1.2,1.6,h,8),M({color:lin('#e8e2d4'),roughness:.8}));c.position.set(x,top+h/2,z);c.userData.keep=true;scene.add(c)}
   console.log('islands',LAND.length,J.buildings.length)}catch(e){console.warn('islands',e)}}
+
+/* the ground in 640 m tiles, each in two versions: every 4 m grid point near you, every 16 m further out (1/16 of the triangles; a skirt
+   hides the seams). Sea floor more than 2 m under water is left out: it is never seen. Normals come from the grid itself, so tiles join seamlessly. */
+const GLOD=[];
+function groundTiles(mat,GS,GT){const c=TER.cs*TK,ni=Math.floor((TER.nx-1)/TK)+1,nj=Math.floor((TER.nz-1)/TK)+1,TS=160,H=(i,j)=>TER.h[Math.min(TER.nz-1,j*TK)*TER.nx+Math.min(TER.nx-1,i*TK)];
+  const X=i=>TER.x0+i*c,Z=j=>Math.max(Z0,TER.z0+j*c);let tris=0,trisF=0;
+  const build=(i0,j0,i1,j1,st,skirt)=>{const ci=Math.floor((i1-i0)/st)+1,cj=Math.floor((j1-j0)/st)+1,pos=[],uv=[],nor=[],idx=[];
+    const V=(i,j,dy)=>{const x=X(i),z=Z(j),h=H(i,j)+dy;pos.push(x,h,z);uv.push((x-X0)*GS/GT,1-(z-Z0)*GS/GT);const hx=H(Math.min(ni-1,i+1),j)-H(Math.max(0,i-1),j),hz=H(i,Math.min(nj-1,j+1))-H(i,Math.max(0,j-1)),l=Math.hypot(hx,2*c,hz);nor.push(-hx/l,2*c/l,-hz/l);return pos.length/3-1};
+    const G2=[];for(let b=0;b<cj;b++){const row=[];for(let a=0;a<ci;a++)row.push(V(Math.min(i1,i0+a*st),Math.min(j1,j0+b*st),0));G2.push(row)}
+    const deep=(...k)=>k.every(q=>pos[q*3+1]<SEA-2.2);
+    for(let b=0;b<cj-1;b++)for(let a=0;a<ci-1;a++){const p0=G2[b][a],p1=G2[b][a+1],p2=G2[b+1][a],p3=G2[b+1][a+1];if(!deep(p0,p2,p1))idx.push(p0,p2,p1);if(!deep(p1,p2,p3))idx.push(p1,p2,p3)}
+    if(skirt){const edge=[];for(let a=0;a<ci;a++)edge.push([a,0]);for(let b=1;b<cj;b++)edge.push([ci-1,b]);for(let a=ci-2;a>=0;a--)edge.push([a,cj-1]);for(let b=cj-2;b>0;b--)edge.push([0,b]);edge.push([0,0]);
+      for(let k=0;k<edge.length-1;k++){const[a,b]=edge[k],[a2,b2]=edge[k+1],t0=G2[b][a],t1=G2[b2][a2];if(pos[t0*3+1]<SEA-2.2&&pos[t1*3+1]<SEA-2.2)continue;const d0=V(Math.min(i1,i0+a*st),Math.min(j1,j0+b*st),-3),d1=V(Math.min(i1,i0+a2*st),Math.min(j1,j0+b2*st),-3);idx.push(t0,t1,d0,t1,d1,d0,t0,d0,t1,t1,d0,d1)}}
+    if(!idx.length)return null;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));
+    g.setIndex(pos.length/3>65535?new THREE.Uint32BufferAttribute(idx,1):new THREE.Uint16BufferAttribute(idx,1));g.computeBoundingSphere();return g};
+  for(let j0=0;j0<nj-1;j0+=TS)for(let i0=0;i0<ni-1;i0+=TS){const i1=Math.min(ni-1,i0+TS),j1=Math.min(nj-1,j0+TS);const gN=build(i0,j0,i1,j1,1,false);if(!gN)continue;const gF=build(i0,j0,i1,j1,4,true);
+    const mN=new THREE.Mesh(gN,mat);mN.receiveShadow=true;mN.userData.keep=true;scene.add(mN);tris+=gN.index.count/3;let mF=null;
+    if(gF){mF=new THREE.Mesh(gF,mat);mF.receiveShadow=true;mF.userData.keep=true;mF.visible=false;scene.add(mF);trisF+=gF.index.count/3}
+    GLOD.push({mN,mF,x:(X(i0)+X(i1))/2,z:(Z(j0)+Z(j1))/2,far:false})}
+  console.log('ground tiles',GLOD.length,'near tris',tris,'far tris',trisF)}
+function groundLod(){const cx=camera.position.x,cz=camera.position.z;for(const T of GLOD){if(!T.mF)continue;const far=Math.hypot(T.x-cx,T.z-cz)>820;if(far===T.far)continue;T.far=far;T.mN.visible=!far;T.mF.visible=far}}
 function splitBig(){const TS=600,key=(x,z)=>Math.floor(x/TS)*1000+Math.floor(z/TS);let made=0;
   for(const o of scene.children.slice()){if(!o.isMesh||o.userData.moves||o.userData.keep||o===water||o===sky||o===clouds||o===rain||o.isSkinnedMesh)continue;if(LOD2M.some(q=>q.m===o))continue;
     if(o.isInstancedMesh){if(!o.userData.split||o.count<60)continue;const B=new Map(),m4=new THREE.Matrix4(),v=new THREE.Vector3(),ts=o.userData.splitTS||TS;for(let i=0;i<o.count;i++){o.getMatrixAt(i,m4);v.setFromMatrixPosition(m4);const k=Math.floor(v.x/ts)*1000+Math.floor(v.z/ts);if(!B.has(k))B.set(k,[]);B.get(k).push(i)}
@@ -2729,7 +2758,7 @@ function splitBig(){const TS=600,key=(x,z)=>Math.floor(x/TS)*1000+Math.floor(z/T
       const m=new THREE.Mesh(ng,o.material);m.castShadow=o.castShadow;m.receiveShadow=o.receiveShadow;m.renderOrder=o.renderOrder;m.userData={...o.userData};if(o===groundMesh)m.userData.keep=true;scene.add(m);made++}
     if(o===groundMesh)groundMesh=null;scene.remove(o);g.dispose()}
   console.log('split into '+made)}
-function distCull(dt){if((cullT-=dt)>0)return;cullT=.4;try{lodUpdate()}catch(e){}const VIS=(quality==='ultra'?3200:quality==='high'?2000:1300)*(window.VIEWK||1),cx=camera.position.x,cz=camera.position.z;
+function distCull(dt){if((cullT-=dt)>0)return;cullT=.4;try{lodUpdate();groundLod()}catch(e){}const VIS=(quality==='ultra'?3200:quality==='high'?2000:1300)*(window.VIEWK||1),cx=camera.position.x,cz=camera.position.z;
   if((cullScan-=1)<=0){cullScan=10;for(const o of scene.children){if(CULLSEEN.has(o))continue;CULLSEEN.add(o);if(!(o.isMesh||o.userData.cull)||o===clouds||o===sky||o===water||o===groundMesh||o===rain||o.isInstancedMesh&&!o.frustumCulled||o.userData.moves)continue;
       const b=new THREE.Box3().setFromObject(o);if(b.isEmpty())continue;const c=b.getCenter(new THREE.Vector3()),r=b.getSize(new THREE.Vector3()).length()/2;if(r>350)continue;CULL.push({o,x:c.x,z:c.z,r,h:b.max.y})}}
   for(const q of CULL){if(q.o.userData.keep)continue;const d=Math.hypot(q.x-cx,q.z-cz)-q.r;q.o.visible=d<Math.min(VIS+q.h*6,q.o.userData.maxD||1e9)||q.o.userData.forceVis}}
@@ -2764,7 +2793,7 @@ function adaptRes(raw){if(!(raw>0)||raw>400)return;FTA+=(raw-FTA)*.06;if((resT+=
       adaptRes.br='visible meshes '+nm+'\n'+Object.entries(by).sort((a,b)=>b[1][1]-a[1][1]).slice(0,8).map(([k,v])=>k+': '+v[0]+' × → '+Math.round(v[1]/1000)+'k tris').join('\n')+'\nmost meshes: '+Object.entries(by).sort((a,b)=>b[1][0]-a[1][0]).slice(0,4).map(([k,v])=>k+' '+v[0]).join(' · ')}
     e.textContent=Math.round(1000/FTA)+' fps · '+I[0]+' draws · '+Math.round((I[1]||0)/1000)+'k tris · res '+DPR.toFixed(2)+' · view '+Math.round(100*(window.VIEWK||1))+'%\n'+(adaptRes.br||'')}}
 function applyQuality(){const ul=quality==='ultra',hi=ul||quality==='high';DPR=null;renderer.setPixelRatio(Math.min(devicePixelRatio,ul?2:hi?1.5:1));cw=0;
-  renderer.shadowMap.enabled=true;sun.castShadow=true;const sm=ul&&!mobile?4096:hi||ul?2048:1024;   /* tablets: 2048 even on Ultra (drawing a 4096 map costs more than it shows) */sun.shadow.mapSize.set(sm,sm);const sr=ul?80:hi?60:45;Object.assign(sun.shadow.camera,{left:-sr,right:sr,top:sr,bottom:-sr});sun.shadow.camera.updateProjectionMatrix();sun.shadow.bias=-.0004;sun.shadow.normalBias=ul?.03:.05;if(sun.shadow.map&&BACKEND!=='WebGPU'){sun.shadow.map.dispose();sun.shadow.map=null}   /* WebGPU: the shadow node keeps its own map and resizes it; disposing it here left a destroyed texture in every frame (an empty light-blue screen) */
+  renderer.shadowMap.enabled=true;sun.castShadow=true;const sm=BACKEND==='WebGPU'&&frame.n?sun.shadow.mapSize.x:ul&&!mobile?4096:hi||ul?2048:1024;   /* WebGPU: the size is fixed once drawing has begun */   /* tablets: 2048 even on Ultra (drawing a 4096 map costs more than it shows) */sun.shadow.mapSize.set(sm,sm);const sr=ul?80:hi?60:45;Object.assign(sun.shadow.camera,{left:-sr,right:sr,top:sr,bottom:-sr});sun.shadow.camera.updateProjectionMatrix();sun.shadow.bias=-.0004;sun.shadow.normalBias=ul?.03:.05;if(sun.shadow.map&&BACKEND!=='WebGPU'){sun.shadow.map.dispose();sun.shadow.map=null}   /* WebGPU: the shadow node keeps its own map and resizes it; disposing it here left a destroyed texture in every frame (an empty light-blue screen) */
   scene.fog.density=ul?.00022:hi?.0003:.0005;
   if(water)water.visible=hi;if(simpleWater)simpleWater.visible=!(hi&&water);
   scene.traverse(o=>{if(o.material){(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.needsUpdate=true)}});

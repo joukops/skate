@@ -53,6 +53,15 @@ for (const e of els) {
   else if (/tower|lighthouse/.test(t.man_made || '')) out.towers.push([r[0][0], r[0][1], parseFloat(t.height) || 15]);
   else out.woods.push(r);
 }
+/* sea marks (buoys and beacons) in the waters seen and sailed from the game: the archipelago box plus the map's own waters */
+out.buoys = [];
+try {
+  const sb = `${BOX.s},${BOX.w},60.195,${BOX.e}`;
+  const sm = await op(`[out:json][timeout:120];(node["seamark:type"~"buoy|beacon"](${sb}););out tags;`);
+  for (const e of sm) { const t = e.tags || {}, ty = t['seamark:type'] || '', k = ty.replace(/^(buoy|beacon)_/, '');
+    out.buoys.push({ x: PJ(e.lat, e.lon)[0], z: PJ(e.lat, e.lon)[1], t: ty, cat: t[`seamark:${ty}:category`] || '', col: t[`seamark:${ty}:colour`] || '', pat: t[`seamark:${ty}:colour_pattern`] || '', shape: t[`seamark:${ty}:shape`] || '', top: t['seamark:topmark:shape'] || '', light: t['seamark:light:colour'] || '', name: t['seamark:name'] || t.name || '' }) }
+  log('sea marks', out.buoys.length);
+} catch (e) { log('sea marks failed', e.message) }
 fs.writeFileSync('data/islands.json.gz', zlib.gzipSync(JSON.stringify({ generated: new Date().toISOString(), box: BOX, ...out })));
 log('islands', out.islands.length, 'coast pieces', out.coast.length, 'buildings', out.buildings.length, 'woods', out.woods.length);
 

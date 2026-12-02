@@ -119,7 +119,7 @@ button.pri{background:var(--yel);border-color:var(--yel);color:var(--ink);font-s
 <div id="pops"></div>
 <div id="diag"></div>
 
-<div id="ver">v0.174 · 3.12. 01:05</div>
+<div id="ver">v0.177 · 3.12. 01:40</div>
 <div id="warm">Preparing the view…<br><small>the first moments can be slow</small></div>
 <div id="menu" class="ov" style="display:block"><div class="col">
   <div class="crest"><i style="background:#0000bf"></i><i style="background:#009246"></i><i style="background:#ffe977"></i><i style="background:#f5a3c7"></i></div>
@@ -546,7 +546,7 @@ let SURF=null,VEG=null;                 /* Uint8: 0 soft ground, 1 water, 2 bloc
 const RX=x=>(x-X0)/RS,RZ=z=>(z-Z0)/RS;
 function surf(x,z){if(!SURF)return 4;const i=Math.floor(RX(x)),j=Math.floor(RZ(z));if(i<0||j<0||i>=RW||j>=RH)return 2;return SURF[j*RW+i]}
 function veg(x,z){if(!VEG)return 0;const i=Math.floor(RX(x)),j=Math.floor(RZ(z));if(i<0||j<0||i>=RW||j>=RH)return 0;return VEG[j*RW+i]}
-let WMASK=null;function isWater(x,z){if(!WMASK)return false;const i=Math.floor(RX(x)),j=Math.floor(RZ(z));if(i<0||j<0||i>=RW||j>=RH)return false;return WMASK[j*RW+i]===1}
+let WMASK=null;function isWater(x,z){if(!WMASK)return false;const i=Math.floor(RX(x)),j=Math.floor(RZ(z));if(i<0||j<0||i>=RW||j>=RH)return z>Z1-5&&z<9000&&x>-6000&&x<9000&&!onIsland(x,z);return WMASK[j*RW+i]===1}   /* beyond the map's south edge: the open sea of the archipelago, islands excepted */
 const SEA=-3;let BRGEO=null;
 /* zones covered by the photogrammetry mesh (from data/mesh/index.json): LOD2 buildings, the plant model and our trees are left out there */
 let MESHZ=[];const inMeshZone=(x,z)=>MESHZ.some(([a,b,c,d])=>x>=a&&x<=c&&z>=b&&z<=d);
@@ -568,7 +568,7 @@ function T(x,z){if(!TER)return 0;const c=TER.cs*TK,ni=Math.floor((TER.nx-1)/TK),
   const i=Math.floor(fi),j=Math.floor(fj),a=fi-i,b=fj-j,nx=TER.nx,H=TER.h,h00=H[j*TK*nx+i*TK],h10=H[j*TK*nx+(i+1)*TK],h01=H[(j+1)*TK*nx+i*TK],h11=H[(j+1)*TK*nx+(i+1)*TK];
   return a+b<1?h00+(h10-h00)*a+(h01-h00)*b:h11+(h01-h11)*(1-a)+(h10-h11)*(1-b)}
 const dens=(P,st)=>{const Q=[P[0]];for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.floor(l/st);for(let k=1;k<=n;k++){const t=k/(n+1);Q.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t])}Q.push(b)}return Q};
-function Hground(x,z){return isWater(x,z)?SEA-.5:T(x,z)}
+function Hground(x,z){if(z>Z1&&onIsland(x,z))return SEA+1.6;return isWater(x,z)?SEA-.5:T(x,z)}
 /* bridge decks: polylines with heights, in a spatial hash */
 const DECKS=[],DH=new Map(),DC=16;let DECKALL=null;
 function dkey(i,j){return i*100003+j}
@@ -3173,15 +3173,22 @@ function mergeStatic(){const TS=200,B=new Map(),rm=[];let n0=0;
   console.log('mergeStatic: '+n0+' meshes merged')}
 /* ---------------- the archipelago to the south (Suomenlinna, Vallisaari, Kuninkaansaari, Santahamina, Lonna...): seen from the shore,
    so drawn simply: island land with the aerial photo on it, plain block buildings, wooded patches as low-poly crowns. One mesh each. */
+function islandHaze(m){m.setupOutput=function(b,o){if(!scene.fog)return o;const fc=TSL.reference('color','color',scene.fog),dn=TSL.reference('density','float',scene.fog),d=TSL.length(positionWorld.sub(TSL.cameraPosition)),k=d.mul(dn).mul(.38),f=TSL.float(1).sub(TSL.exp(k.mul(k).negate()));return vec4(TSL.mix(o.rgb,fc,f),o.a)};return m}   /* own, thinner haze: the islands stay in sight across the water */
+/* islands as land: a 4 m raster of the island outlines, so the sea south of the map is sailable around them and their shores are solid */
+var ISL=null;function onIsland(x,z){if(!ISL)return false;const i=Math.floor((x-ISL.x0)/ISL.cs),j=Math.floor((z-ISL.z0)/ISL.cs);return i>=0&&j>=0&&i<ISL.w&&j<ISL.h&&ISL.d[j*ISL.w+i]>0}
 async function loadIslands(){try{const r=await fetch('data/islands.json.gz');if(!r.ok||!window.DecompressionStream)return;const J=JSON.parse(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).text());
   const closed=P=>P.length>3&&Math.hypot(P[0][0]-P[P.length-1][0],P[0][1]-P[P.length-1][1])<2,rings=[...J.islands.map(i=>i.P),...J.coast].filter(closed),seen=new Set(),LAND=[];
   for(const P of rings){let a=0;for(let i=0;i<P.length-1;i++)a+=P[i][0]*P[i+1][1]-P[i+1][0]*P[i][1];if(Math.abs(a)<40)continue;const k=Math.round(P[0][0])+'_'+Math.round(P[0][1])+'_'+P.length;if(seen.has(k))continue;seen.add(k);LAND.push(P)}
+  {let ax=1e9,bx=-1e9,az=1e9,bz=-1e9;for(const P of LAND)for(const p of P){if(!p||!isFinite(p[0])||!isFinite(p[1]))continue;ax=Math.min(ax,p[0]);bx=Math.max(bx,p[0]);az=Math.min(az,p[1]);bz=Math.max(bz,p[1])}
+   const x0=ax-20,z0=az-20,cs=4,w=Math.min(4096,Math.ceil((bx+20-x0)/cs)),h=Math.min(4096,Math.ceil((bz+20-z0)/cs));
+   const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.fillStyle='#fff';for(const P of LAND){g.beginPath();P.forEach((p,i)=>i?g.lineTo((p[0]-x0)/cs,(p[1]-z0)/cs):g.moveTo((p[0]-x0)/cs,(p[1]-z0)/cs));g.closePath();g.fill()}
+   const im=g.getImageData(0,0,w,h).data,d=new Uint8Array(w*h);for(let i=0;i<w*h;i++)d[i]=im[i*4]>100?1:0;ISL={x0,z0,cs,w,h,d}}
   const top=SEA+1.6,pos=[],idx=[];
   for(const P of LAND){const pts=P.slice(0,-1).map(p=>new THREE.Vector2(p[0],p[1]));let tri;try{tri=THREE.ShapeUtils.triangulateShape(pts,[])}catch(e){continue}const b=pos.length/3;
     for(const p of pts)pos.push(p.x,top,p.y);for(const t3 of tri)idx.push(b+t3[0],b+t3[2],b+t3[1]);
     const b2=pos.length/3;for(const p of pts){pos.push(p.x,top,p.y,p.x,SEA-1,p.y)}for(let i=0;i<pts.length;i++){const j=(i+1)%pts.length,a=b2+i*2,c=b2+j*2;idx.push(a,a+1,c,c,a+1,c+1)}}   /* shore edge */
   if(!pos.length)return;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();
-  const lm=M({color:lin('#6f7b5e'),roughness:.95,side:THREE.DoubleSide});
+  const lm=islandHaze(M({color:lin('#6f7b5e'),roughness:.95,side:THREE.DoubleSide}));
   if(J.photo){const im=await new Promise(res=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src='data/ortho/'+J.photo.f});if(im){const tx=new THREE.Texture(im);Object.assign(tx,{flipY:false,colorSpace:THREE.SRGBColorSpace,anisotropy:maxAniso});tx.needsUpdate=true;
     const PH=J.photo;lm.colorNode=Fn(()=>{const uv=positionWorld.xz.sub(vec2(PH.x0,PH.z0)).div(vec2(PH.w,PH.h));return vec4(texture(tx,uv).rgb.mul(1.05).mul(window.cloudShade||float(1)),1)})();lm.color.set(0xffffff)}}
   const land=new THREE.Mesh(g,lm);land.receiveShadow=false;land.userData.keep=true;land.frustumCulled=true;scene.add(land);
@@ -3191,14 +3198,31 @@ async function loadIslands(){try{const r=await fetch('data/islands.json.gz');if(
      for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];bp.push(a[0],y0,a[1],b[0],y0,b[1],b[0],y1,b[1],a[0],y0,a[1],b[0],y1,b[1],a[0],y1,a[1]);for(let k=0;k<6;k++)bc.push(col.r*.85,col.g*.85,col.b*.85)}
      let tri=[];try{tri=THREE.ShapeUtils.triangulateShape(P.map(p=>new THREE.Vector2(p[0],p[1])),[])}catch(e){}const rc=new THREE.Color('#6e5a4c').convertSRGBToLinear();for(const t3 of tri)for(const k of [t3[0],t3[2],t3[1]]){bp.push(P[k][0],y1,P[k][1]);bc.push(rc.r,rc.g,rc.b)}}
    if(bp.length){const bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.Float32BufferAttribute(bp,3));bg.setAttribute('color',new THREE.Float32BufferAttribute(bc,3));bg.computeVertexNormals();
-     const bm=new THREE.Mesh(bg,M({vertexColors:true,roughness:.9,side:THREE.DoubleSide}));bm.userData.keep=true;scene.add(bm)}}
+     const bm=new THREE.Mesh(bg,islandHaze(M({vertexColors:true,roughness:.9,side:THREE.DoubleSide})));bm.userData.keep=true;scene.add(bm)}}
   /* woods: low-poly crowns scattered in the mapped wooded areas */
   {const pts=[];for(const P of J.woods){if(!closed(P))continue;let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const p of P){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);z0=Math.min(z0,p[1]);z1=Math.max(z1,p[1])}
      const n=Math.min(400,Math.floor((x1-x0)*(z1-z0)/90));for(let k=0;k<n&&pts.length<9000;k++){const x=x0+Math.random()*(x1-x0),z=z0+Math.random()*(z1-z0);if(inRing(x,z,P))pts.push([x,z])}}
-   if(pts.length){const geo=new THREE.IcosahedronGeometry(1,0),im=new THREE.InstancedMesh(geo,M({color:lin('#3d5232'),roughness:1,flatShading:true}),pts.length),m4=new THREE.Matrix4(),q=new THREE.Quaternion(),s=new THREE.Vector3(),v=new THREE.Vector3();
+   if(pts.length){const geo=new THREE.IcosahedronGeometry(1,0),im=new THREE.InstancedMesh(geo,islandHaze(M({color:lin('#3d5232'),roughness:1,flatShading:true})),pts.length),m4=new THREE.Matrix4(),q=new THREE.Quaternion(),s=new THREE.Vector3(),v=new THREE.Vector3();
      pts.forEach(([x,z],i)=>{const r=2.2+Math.random()*2.2;s.set(r,r*(1.1+Math.random()*.7),r);v.set(x,top+r*.9,z);m4.compose(v,q,s);im.setMatrixAt(i,m4)});im.computeBoundingSphere();im.userData.keep=true;scene.add(im)}}
-  for(const[x,z,h]of J.towers||[]){const c=new THREE.Mesh(new THREE.CylinderGeometry(1.2,1.6,h,8),M({color:lin('#e8e2d4'),roughness:.8}));c.position.set(x,top+h/2,z);c.userData.keep=true;scene.add(c)}
+  for(const[x,z,h]of J.towers||[]){const c=new THREE.Mesh(new THREE.CylinderGeometry(1.2,1.6,h,8),islandHaze(M({color:lin('#e8e2d4'),roughness:.8})));c.position.set(x,top+h/2,z);c.userData.keep=true;scene.add(c)}
+  if(J.buoys&&J.buoys.length)buildBuoys(J.buoys);
   console.log('islands',LAND.length,J.buildings.length)}catch(e){console.warn('islands',e)}}
+/* sea marks from OpenStreetMap at their charted places: lateral buoys (red can to port, green cone to starboard), cardinal marks (yellow and
+   black with their two cone topmarks), isolated danger, safe water and special marks, and fixed beacons. All in one mesh, colours in the vertices. */
+function buildBuoys(B){const pos=[],col=[],C=new THREE.Color(),M4=new THREE.Matrix4(),put=(g,x,y,z,c,ry=0,flip=false)=>{const q=new THREE.Quaternion().setFromEuler(new THREE.Euler(flip?Math.PI:0,ry,0));M4.compose(new THREE.Vector3(x,y,z),q,new THREE.Vector3(1,1,1));const n=(g.index?g.toNonIndexed():g).applyMatrix4(M4),P=n.attributes.position.array;C.set(c).convertSRGBToLinear();for(let i=0;i<P.length;i+=3){pos.push(P[i],P[i+1],P[i+2]);col.push(C.r,C.g,C.b)}};
+  const CL={red:'#c8202a',green:'#1f8a3a',yellow:'#f2c400',black:'#1a1a1a',white:'#f2f2ee',orange:'#ef7d1a'};
+  for(const b of B){const x=b.x,z=b.z;if(!isFinite(x)||!isFinite(z)||onIsland(x,z))continue;const cols=(b.col||'').split(';').map(c=>CL[c]||null).filter(Boolean);const c0=cols[0]||(b.cat==='port'?CL.red:b.cat==='starboard'?CL.green:CL.yellow),beacon=/^beacon/.test(b.t),y0=SEA;
+    const cardinal=/cardinal/.test(b.t),tall=beacon||cardinal||/pillar|spar/.test(b.shape)||/isolated_danger|safe_water/.test(b.t);
+    if(!beacon)put(new THREE.CylinderGeometry(.75,.85,.7,12),x,y0+.1,z,c0);   /* the float */
+    if(tall){const H=beacon?4:3,n=Math.max(1,cols.length);for(let k=0;k<n;k++)put(new THREE.CylinderGeometry(.22,.26,H/n,10),x,y0+.45+H*(k+.5)/n+(beacon?-.4:0),z,cols[k]||c0);
+      const ty=y0+.45+H+(beacon?-.4:0),cat=b.cat||'',cone=()=>new THREE.ConeGeometry(.32,.42,10);
+      if(cardinal){const up=(o,f)=>put(cone(),x,ty+.25+o,z,CL.black,0,f);if(cat==='north'){up(0,false);up(.5,false)}else if(cat==='south'){up(0,true);up(.5,true)}else if(cat==='east'){up(0,true);up(.5,false)}else{up(0,false);up(.5,true)}}
+      else if(/isolated_danger/.test(b.t)){put(new THREE.SphereGeometry(.18,8,6),x,ty+.2,z,CL.black);put(new THREE.SphereGeometry(.18,8,6),x,ty+.6,z,CL.black)}
+      else if(/safe_water/.test(b.t))put(new THREE.SphereGeometry(.22,8,6),x,ty+.25,z,CL.red)}
+    else if(b.cat==='starboard'||/conical/.test(b.shape))put(new THREE.ConeGeometry(.6,1.3,12),x,y0+1.1,z,c0);   /* starboard cone */
+    else put(new THREE.CylinderGeometry(.55,.55,1.2,12),x,y0+1.05,z,c0)}   /* port can */
+  if(!pos.length)return;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.computeVertexNormals();
+  const m=new THREE.Mesh(g,islandHaze(M({vertexColors:true,roughness:.55}))),bob=m;m.userData.keep=true;m.castShadow=true;scene.add(m);console.log('sea marks',B.length)}
 
 /* the ground in 640 m tiles, each in two versions: every 4 m grid point near you, every 16 m further out (1/16 of the triangles; a skirt
    hides the seams). Sea floor more than 2 m under water is left out: it is never seen. Normals come from the grid itself, so tiles join seamlessly. */

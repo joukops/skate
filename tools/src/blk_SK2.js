@@ -23,8 +23,8 @@ const skin=M({color:lin('#c99476'),roughness:.6}),
 const add=(g,m,p,x=0,y=0,z=0)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;p.add(o);return o};
 const pelvis=new THREE.Group();sk.add(pelvis);
 /* hips and seat of the jeans */
-add(new THREE.SphereGeometry(.15,22,16),pants,pelvis,0,.03,0).scale.set(1.1,.75,.8);
-add(new THREE.SphereGeometry(.1,16,12),pants,pelvis,0,-.02,.05).scale.set(1.35,.75,.75);
+add(new THREE.SphereGeometry(.15,22,16),pants,pelvis,0,.03,0).scale.set(1.1,.75,.7);
+add(new THREE.SphereGeometry(.1,16,12),pants,pelvis,0,-.02,.035).scale.set(1.35,.75,.62);
 const torso=new THREE.Group();pelvis.add(torso);const BASEUP=[];
 {const n0=torso.children.length;/* windbreaker torso: waist -> ribcage -> chest -> shoulders */
  const pr=[[.001,0],[.15,.0],[.158,.06],[.152,.16],[.165,.28],[.185,.40],[.192,.47],[.175,.53],[.12,.585],[.06,.6],[.001,.6]].map(([r,y])=>new THREE.Vector2(r,y));
@@ -88,7 +88,7 @@ const [hipL,knL]=limb(pelvis,-.088,-.01,.44,.42,.082,.056,pants,pants),[hipR,knR
 /* ---- two riders, modelled on street-skating photos ----
    guy: dark tee under an open plaid overshirt, blue jeans, cap over longer wavy hair, bare hands
    girl: light cropped tee, high-waisted black jeans, long loose brown hair, no cap; a slimmer build */
-const LOOK={kind:null,parts:{guy:[],girl:[]}};
+const ME=[];const LOOK={kind:null,parts:{guy:[],girl:[]}};
 {const plaid=(a,b,c)=>{const cv=mk(128,128),g=cv.getContext('2d');g.fillStyle=a;g.fillRect(0,0,128,128);g.globalAlpha=.55;g.fillStyle=b;for(let i=0;i<128;i+=32){g.fillRect(i,0,14,128);g.fillRect(0,i,128,14)}
    g.globalAlpha=.35;g.fillStyle=c;for(let i=20;i<128;i+=32){g.fillRect(i,0,3,128);g.fillRect(0,i,128,3)}g.globalAlpha=1;speckle(g,128,128,1500,.05,.05);return cv};
  const shirtM=M({map:tex(plaid('#9e2a2b','#1b1b1d','#e9e2d0'),2,2),roughness:.85,side:THREE.DoubleSide}),teeD=M({map:tex(fabric('#ffffff',false),2,2),color:lin('#24272b'),roughness:.9}),
@@ -98,7 +98,7 @@ const LOOK={kind:null,parts:{guy:[],girl:[]}};
  const G=LOOK.parts.guy,W=LOOK.parts.girl;
  /* guy: tee, and the overshirt open at the front (the face looks to -z, which is the lathe angle pi) */
  {const tee=lathe([[.001,-.02],[.148,-.02],[.155,.06],[.15,.16],[.162,.28],[.182,.40],[.19,.47],[.172,.53],[.118,.585],[.06,.6],[.001,.6]],teeD,torso);tee.scale.set(1,1,.66);G.push(tee);
-  const sh=lathe([[.158,-.09],[.166,.02],[.162,.16],[.174,.28],[.194,.40],[.2,.47],[.182,.535],[.13,.588]],shirtM,torso,Math.PI+.42,Math.PI*2-.84);sh.scale.set(1,1,.7);G.push(sh);
+  const sh=lathe([[.168,-.09],[.172,.02],[.162,.16],[.174,.28],[.194,.40],[.2,.47],[.182,.535],[.13,.588]],shirtM,torso,Math.PI+.42,Math.PI*2-.84);sh.scale.set(1,1,.72);G.push(sh);
   for(const s2 of [-1,1]){const c=add(new THREE.BoxGeometry(.05,.015,.12),shirtM,torso,s2*.06,.585,-.05);c.rotation.set(-.5,s2*.5,s2*.25);G.push(c);G.push(add(new THREE.SphereGeometry(.064,14,10),shirtM,torso,s2*.18,.5,0))}   /* collar, shoulders */
   G[G.length-1].scale.set(1,.85,.95);G[G.length-3].scale.set(1,.85,.95);
   /* longer wavy hair out from under the cap at the back and over the ears */
@@ -125,7 +125,8 @@ function setLook(k){if(k!=='girl')k='guy';LOOK.kind=k;try{localStorage.setItem('
   const den=g?LOOK.mat.denimK:LOOK.mat.denimB;for(const o of [...pelvis.children.filter(c=>c.isMesh),hipL.children[0],hipR.children[0],knL.children[0],knR.children[0]])o.material=den;
   /* a slimmer build for her: narrower shoulders and arms, a touch shorter */
   const sc=g?.95:1;sk.userData.lookScale=sc;torso.scale.set(g?.94:1,1,g?.96:1);for(const a of [shL,shR])a.scale.set(g?.86:1,1,g?.86:1);for(const a of [hipL,hipR])a.scale.set(g?.92:1,1,g?.92:1);head.scale.x=g?1/.94:1;
-  shL.position.x=g?-.185:-.2;shR.position.x=g?.185:.2}
+  shL.position.x=g?-.185:-.2;shR.position.x=g?.185:.2;
+  for(let i=ME.length-1;i>=0;i--){if(!ME[i].g.parent&&ME[i].kick){ME.splice(i,1);continue}styleMe(ME[i])}}
 let LOOK0='guy';try{LOOK0=localStorage.getItem('skh-look')||'guy'}catch(e){}setLook(LOOK0);
 /* inline skate: side profile of the hard-shell boot (u = from heel to toe, y = up from the sole) */
 function bootGeo(P){const s=new THREE.Shape();
@@ -157,7 +158,7 @@ const SN=(()=>{const L0=-.035,L1=.3,len=L1-L0,wid=u=>{const t=(u-L0)/len;return 
 for(const kn of [knL,knR]){
   const f=new THREE.Group();f.position.y=-.42;kn.add(f);ANK.push(f);
   /* sneaker: heel at +z, toe at -z; sole 8.5 cm below the ankle */
-  const sk3=new THREE.Group();sk3.position.set(0,-.072,.045);sk3.rotation.y=Math.PI/2;sk3.scale.set(.78,1,.95);f.add(sk3);
+  const sk3=new THREE.Group();sk3.position.set(0,-.072,.045);sk3.rotation.y=Math.PI/2;sk3.scale.set(.74,1,.95);f.add(sk3);
   add(SN.upper,shoeM,sk3);add(SN.sole,shoeS,sk3);
   for(const z of [-1,1])for(let k=0;k<3;k++){const u=.07+k*.028,st=add(new THREE.BoxGeometry(.011,.06,.004),shoeS,sk3,u,SN.top(u)*.55+.02,z*(.038+.014*Math.sin(Math.PI*Math.min(1,(u+.035)/.335*1.15))));st.rotation.z=-.55}   /* the three stripes */
   for(let i=0;i<5;i++){const u=.115+i*.026,o=add(new THREE.CapsuleGeometry(.0028,.045,2,6),shoeS,sk3,u,SN.top(u)+.002,0);o.rotation.x=Math.PI/2;o.rotation.z=-.35*(1-i*.12)}   /* laces */
@@ -187,8 +188,8 @@ const board=new THREE.Group();rollI.add(board);const DECKY=.128;
      add(new THREE.CylinderGeometry(.024,.024,.052,10).rotateZ(Math.PI/2),coreM,hub);
      for(let k=0;k<3;k++)add(new THREE.BoxGeometry(.054,.006,.03),coreM,hub).rotation.x=k*Math.PI/3;
      WHEELS.push(hub);SPIN.push(hub)}}
- for(const sx of [-1,1]){add(new THREE.CylinderGeometry(.027,.027,.055,14).rotateX(Math.PI/2),motM,TRK[1],sx*.075,.06,.07);   /* motors on the rear truck */
-   add(new THREE.BoxGeometry(.012,.07,.1),M({color:lin('#202224'),roughness:.6}),TRK[1],sx*.15,.05,.04)}                     /* belt covers */
+ for(const sx of [-1,1]){add(new THREE.CylinderGeometry(.026,.026,.05,14).rotateZ(Math.PI/2),motM,TRK[1],sx*.058,.05,.068);   /* motors on the rear truck */
+   add(new THREE.BoxGeometry(.008,.06,.1),M({color:lin('#202224'),roughness:.6}),TRK[1],sx*.087,.047,.035)}                     /* belt covers */
  add(new THREE.BoxGeometry(.17,.032,.5),batM,board,0,DECKY-.03,0);                 /* battery enclosure */
  add(new THREE.BoxGeometry(.004,.008,.42),ledM,board,.087,DECKY-.035,0);add(new THREE.BoxGeometry(.004,.008,.42),ledM,board,-.087,DECKY-.035,0)}
 /* throttle remote in the back hand */
@@ -210,7 +211,16 @@ function person(jacketC,pantsC,helmetC){const g=new THREE.Group(),J={},skinM=MAT
   for(const sx of [-1,1]){const S=new THREE.Group();S.position.set(sx*.23,.46,0);J.chest.add(S);const u=limb(.06,.05,.29,jk);S.add(u);const E=new THREE.Group();E.position.y=-.29;S.add(E);const f=limb(.05,.04,.27,jk);E.add(f);const hd=ball(.045,sh);hd.position.y=-.3;E.add(hd);
     const H=new THREE.Group();H.position.set(sx*.1,-.05,0);J.hip.add(H);const th=limb(.085,.065,.43,pn);H.add(th);const K=new THREE.Group();K.position.y=-.43;H.add(K);const sn=limb(.06,.045,.42,pn);K.add(sn);
     const ft=new THREE.Mesh(new THREE.CapsuleGeometry(.045,.16,4,8),sh);ft.rotation.x=Math.PI/2;ft.position.set(0,-.45,-.06);ft.castShadow=true;K.add(ft);J[sx<0?'L':'R']={S,E,H,K}}
-  return{g,J}}
+  return{g,J,jk,pn,skinM}}
+/* the player on any ride (car, Wolt scooter, rental kick scooter) wears the same clothes, hair and face as the skater/walker */
+function asMe(P){const mm=[],pm=[];P.g.traverse(o=>{if(!o.isMesh)return;if(o.material===P.jk)mm.push(o);else if(o.material===P.pn)pm.push(o)});P.jkM=mm;P.pnM=pm;
+  for(const o of P.J.head.children)if(o.isMesh&&(o.geometry===PHEAD||o.geometry===PHAIR))o.visible=false;
+  const hG=new THREE.Group(),hW=new THREE.Group();P.J.head.add(hG,hW);
+  faceHead(hG,skin,hairM,capM,capB);{const hb=new THREE.Mesh(new THREE.SphereGeometry(1,20,14),hairM);hb.position.set(0,.13,.045);hb.scale.set(.085,.07,.075);hG.add(hb)}
+  faceHead(hW,skin,hairM,null,null);{const cr=new THREE.Mesh(new THREE.SphereGeometry(1,28,16,0,Math.PI*2,0,Math.PI*.55),hairM);cr.position.set(0,.18,.006);cr.scale.set(.081,.122,.104);hW.add(cr);
+   const fall=new THREE.LatheGeometry([[.001,0],[.07,-.02],[.085,-.12],[.088,-.24],[.075,-.33],[.05,-.37],[.001,-.375]].map(([r,y])=>new THREE.Vector2(r,y)),20,-.55,Math.PI+1.1);const f=new THREE.Mesh(fall,hairM);f.position.set(0,.24,0);f.scale.set(1.08,1,.95);hW.add(f)}
+  P.hG=hG;P.hW=hW;ME.push(P);styleMe(P);return P}
+function styleMe(P){const g=LOOK.kind==='girl';for(const o of P.jkM)o.material=g?LOOK.mat.teeL:LOOK.mat.shirtM;for(const o of P.pnM)o.material=g?LOOK.mat.denimK:LOOK.mat.denimB;P.hG.visible=!g;P.hW.visible=g}
 const wolt=new THREE.Group();wolt.visible=false;sk.add(wolt);
 {const body=MAT('#eef0f2',.3,.1),trim=MAT('#2a2d31',.5),tyre=MAT('#141414',.85),rim=MAT('#c4c8cc',.25,.85),blue=MAT('#00c2e8',.45);
  const wheel=(r)=>{const g=new THREE.Group(),t=new THREE.Mesh(new THREE.TorusGeometry(r,.055,12,28),tyre);t.rotation.y=Math.PI/2;g.add(t);const h=new THREE.Mesh(new THREE.CylinderGeometry(r*.68,r*.68,.07,20).rotateZ(Math.PI/2),rim);g.add(h);WOLT.wheels.push(g);return g};
@@ -231,7 +241,7 @@ const wolt=new THREE.Group();wolt.visible=false;sk.add(wolt);
   const bx=new THREE.Mesh(g,blue);bx.position.set(0,1.13,.6);bx.castShadow=true;wolt.add(bx);
   const c=document.createElement('canvas');c.width=256;c.height=128;const gg=c.getContext('2d');gg.fillStyle='#fff';gg.font="800 92px 'Inter Tight', sans-serif";gg.textAlign='center';gg.textBaseline='middle';gg.fillText('Wolt',128,66);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const lm=new THREE.MeshBasicMaterial({map:t,transparent:true});
   for(const[x,z,ry]of [[.236,.6,Math.PI/2],[-.236,.6,-Math.PI/2],[0,.834,0]]){const pl=new THREE.Mesh(new THREE.PlaneGeometry(.4,.2),lm);pl.position.set(x,1.13,z);pl.rotation.y=ry;wolt.add(pl)}}
- const R=person('#00a7d6','#23262b','#f2f4f6');R.g.position.set(0,.88,.2);wolt.add(R.g);WOLT.rider=R;const J=R.J;
+ const R=asMe(person('#00a7d6','#23262b',null));R.g.position.set(0,.88,.2);wolt.add(R.g);WOLT.rider=R;const J=R.J;
  J.chest.rotation.x=-.28;J.head.rotation.x=.2;for(const s2 of ['L','R']){const j=J[s2],sx=s2==='L'?-1:1;j.H.rotation.x=1.45;j.K.rotation.x=-1.5;j.S.rotation.x=1.05;j.S.rotation.z=-sx*.18;j.E.rotation.x=.45}}
 const kick=new THREE.Group();kick.visible=false;sk.add(kick);
 const BRANDS={Voi:'#f26961',Dott:'#00a6e0',Ryde:'#79c143'};
@@ -245,7 +255,7 @@ function kickModel(brand,withRider){const g=new THREE.Group(),c=MAT(BRANDS[brand
    const lb=document.createElement('canvas');lb.width=256;lb.height=64;const q=lb.getContext('2d');q.fillStyle='#fff';q.font="800 50px 'Inter Tight', sans-serif";q.textAlign='center';q.textBaseline='middle';q.fillText(brand.toUpperCase(),128,34);
    const t=new THREE.CanvasTexture(lb);t.colorSpace=THREE.SRGBColorSpace;for(const sx of [-1,1]){const p=new THREE.Mesh(new THREE.PlaneGeometry(.22,.055),new THREE.MeshBasicMaterial({map:t,transparent:true}));p.position.set(sx*.034,.7,-.47);p.rotation.set(-.18,sx*Math.PI/2,0,'YXZ');g.add(p)}}
   g.traverse(o=>{if(o.isMesh)o.castShadow=true});
-  let rider=null;if(withRider){rider=person('#2f55b8','#1c2230','#d4461e');rider.g.position.set(0,1.12,.12);g.add(rider.g);const J=rider.J;J.chest.rotation.x=-.12;
+  let rider=null;if(withRider){rider=asMe(person('#2f55b8','#1c2230',null));rider.kick=1;rider.g.position.set(0,1.12,.12);g.add(rider.g);const J=rider.J;J.chest.rotation.x=-.12;
     J.L.H.rotation.x=-.1;J.L.K.rotation.x=.15;J.R.H.rotation.x=.25;J.R.K.rotation.x=.1;for(const s2 of ['L','R']){J[s2].S.rotation.x=.95;J[s2].E.rotation.x=.5;J[s2].S.rotation.z=(s2==='L'?1:-1)*.15}}   /* one foot ahead of the other on the deck, hands on the bar */
   return{g,ws,rider}}
 /* switch rides; 'board' | 'wolt' | 'kick' */

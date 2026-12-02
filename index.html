@@ -119,7 +119,7 @@ button.pri{background:var(--yel);border-color:var(--yel);color:var(--ink);font-s
 <div id="pops"></div>
 <div id="diag"></div>
 
-<div id="ver">v0.165 · 2.12. 21:12</div>
+<div id="ver">v0.166 · 2.12. 21:31</div>
 <div id="warm">Preparing the view…<br><small>the first moments can be slow</small></div>
 <div id="menu" class="ov" style="display:block"><div class="col">
   <div class="crest"><i style="background:#0000bf"></i><i style="background:#009246"></i><i style="background:#ffe977"></i><i style="background:#f5a3c7"></i></div>
@@ -1221,7 +1221,7 @@ function buildTram(ways){try{
       const t=clamp(((p[0]-a[0])*dx+(p[1]-a[1])*dz)/(l*l)),qx=a[0]+dx*t-p[0],qz=a[1]+dz*t-p[1],d=Math.hypot(qx,qz);if(d>2.4&&d<12&&d<bd){bd=d;best=[qx,qz]}}return best};
   const near=p=>{let b=null,bd=1e18;for(const n of adj.keys()){const q=pos.get(n),d=(q[0]-p[0])**2+(q[1]-p[1])**2;if(d<bd){bd=d;b=n}}return b};
   const route=(a,b)=>{const D=new Map([[a,0]]),pr=new Map(),H=[[0,a]],pop2=()=>{let bi=0;for(let i=1;i<H.length;i++)if(H[i][0]<H[bi][0])bi=i;const v=H[bi];H[bi]=H[H.length-1];H.pop();return v};
-    while(H.length){const[c,n]=pop2();if(n===b)break;if(c>D.get(n))continue;for(const[m,l]of adj.get(n)||[]){if(c+l<(D.get(m)??1e18)){D.set(m,c+l);pr.set(m,n);H.push([c+l,m])}}}
+    while(H.length){const[c,n]=pop2();if(n===b)break;if(c>D.get(n))continue;for(const[m,l0]of adj.get(n)||[]){const l=l0;if(c+l<(D.get(m)??1e18)){D.set(m,c+l);pr.set(m,n);H.push([c+l,m])}}}
     if(!pr.has(b))return null;const P=[b];while(P[P.length-1]!==a)P.push(pr.get(P[P.length-1]));return P.reverse().map(n=>pos.get(n))};
   /* stop positions: OSM platforms where mapped (Hakaniemi, Merihaka, Korkeasaari, Kruunuvuori, Hopealaakso, Haakoninlahdenpuisto, Koirasaaret, Gunillankallio, Reiherintie); Kalasatama and Sompasaari on the track */
   /* stop positions from OpenStreetMap (tram_stop / platform nodes, both directions averaged); a few fall back to coordinates set by hand */
@@ -1250,17 +1250,17 @@ function buildTram(ways){try{
     const ext=(a,b,d)=>{const l=Math.hypot(a[0]-b[0],a[1]-b[1])||1;return[a[0]+(a[0]-b[0])/l*d,a[1]+(a[1]-b[1])/l*d]};P=[ext(P[0],P[1],25),...P,ext(P[P.length-1],P[P.length-2],25)];
     P=dens(P,2);const S=[0];for(let i=1;i<P.length;i++)S.push(S[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));const Y0=P.map(p=>railY(p[0],p[1]));let Y=Y0.slice();for(let r=0;r<3;r++){const o=Y.slice();for(let i=0;i<Y.length;i++){let a2=0,c2=0;for(let q=Math.max(0,i-5);q<=Math.min(Y.length-1,i+5);q++){a2+=Y[q];c2++}o[i]=a2/c2}Y=o}Y=Y.map((y,i)=>Math.max(y,Y0[i]-.03));   /* rails are laid to an even grade: smooth out deck seams, never sinking under the deck */
     /* the other track of the double line, point by point (smoothed; none where the line is single) */
-    let O=P.map((p,i)=>{const q=P[Math.min(P.length-1,i+1)],o=P[Math.max(0,i-1)],dx=q[0]-o[0],dz=q[1]-o[1],l=Math.hypot(dx,dz)||1;return twin(p,dx/l,dz/l)});
-    /* follow the twin track continuously: a candidate that jumps from the last one is a different track (a junction), so it is dropped; short gaps are bridged,
-       and where the twin really ends the offset fades out over 60 m instead of snapping */
-    {let last=null;for(let i=0;i<O.length;i++){if(O[i]&&last&&Math.hypot(O[i][0]-last[0],O[i][1]-last[1])>1.2)O[i]=null;if(O[i])last=O[i]}
-     last=null;for(let i=O.length-1;i>=0;i--){if(O[i]&&last&&Math.hypot(O[i][0]-last[0],O[i][1]-last[1])>1.2)O[i]=null;if(O[i])last=O[i]}
-     const V=O.map(q=>q?q.slice():null);for(let i=0;i<V.length;i++){if(V[i])continue;let a=i-1,b=i+1;while(a>=0&&!V[a])a--;while(b<V.length&&!V[b])b++;const A=a>=0?V[a]:null,B=b<V.length?V[b]:null;
-       if(A&&B&&b-a<40){const t=(i-a)/(b-a);O[i]=[lerp(A[0],B[0],t),lerp(A[1],B[1],t)]}else{const E=A&&(!B||i-a<b-i)?[A,i-a]:B?[B,b-i]:null;O[i]=E?[E[0][0]*clamp(1-E[1]/30),E[0][1]*clamp(1-E[1]/30)]:[0,0]}}
-     for(let r=0;r<3;r++){const o2=O.map(q=>q.slice());for(let i=8;i<O.length-8;i++){let ax=0,az=0;for(let q=-8;q<=8;q++){ax+=o2[i+q][0];az+=o2[i+q][1]}O[i]=[ax/17,az/17]}}}
-    /* right-hand running: each direction takes the track on its right */
-    const PR=[],PLf=[];for(let i=0;i<P.length;i++){const q=P[Math.min(P.length-1,i+1)],o=P[Math.max(0,i-1)],dx=q[0]-o[0],dz=q[1]-o[1],l=Math.hypot(dx,dz)||1,nx=-dz/l,nz=dx/l,side=O[i][0]*nx+O[i][1]*nz,tw=[P[i][0]+O[i][0],P[i][1]+O[i][1]];
-      if(side>0){PR.push(tw);PLf.push(P[i])}else{PR.push(P[i]);PLf.push(tw)}}
+    /* the other track of the double line, as a signed sideways distance (+ = on the right going forward) point by point; none where the line is single */
+    const NRM=P.map((p,i)=>{const q=P[Math.min(P.length-1,i+1)],o=P[Math.max(0,i-1)],dx=q[0]-o[0],dz=q[1]-o[1],l=Math.hypot(dx,dz)||1;return[dx/l,dz/l,-dz/l,dx/l]});
+    let SD=P.map((p,i)=>{const[ux,uz,nx,nz]=NRM[i],o=twin(p,ux,uz);if(!o)return null;const al=o[0]*ux+o[1]*uz,sd=o[0]*nx+o[1]*nz;return Math.abs(al)>1.2||Math.abs(sd)<2.2?null:sd});
+    /* follow the twin continuously: an odd value that jumps from its neighbours (a junction, a track end) is dropped; a change that lasts is accepted */
+    {const ok=SD.map((v,i)=>{if(v===null)return false;let agree=0,n=0;for(let q=Math.max(0,i-6);q<=Math.min(SD.length-1,i+6);q++){if(q===i||SD[q]===null)continue;n++;if(Math.abs(SD[q]-v)<1.2)agree++}return n===0||agree*2>=n});SD=SD.map((v,i)=>ok[i]?v:null)}
+    {const V=SD.slice();for(let i=0;i<V.length;i++){if(V[i]!==null)continue;let a=i-1,b=i+1;while(a>=0&&V[a]===null)a--;while(b<V.length&&V[b]===null)b++;const A=a>=0?V[a]:null,B=b<V.length?V[b]:null;
+       if(A!==null&&B!==null&&b-a<40&&Math.sign(A)===Math.sign(B)){SD[i]=lerp(A,B,(i-a)/(b-a))}else{const E=A!==null&&(B===null||i-a<b-i)?[A,i-a]:B!==null?[B,b-i]:null;SD[i]=E?E[0]*clamp(1-E[1]/30):0}}
+     for(let r=0;r<3;r++){const o2=SD.slice();for(let i=4;i<SD.length-4;i++){let a=0;for(let q=-4;q<=4;q++)a+=o2[i+q];SD[i]=a/9}}}
+    let O=P.map((p,i)=>[NRM[i][2]*SD[i],NRM[i][3]*SD[i]]);
+    /* right-hand running, a hard rule: going forward a tram takes the track on its right, coming back the other one (also on its right) */
+    const PR=[],PLf=[];for(let i=0;i<P.length;i++){const tw=[P[i][0]+O[i][0],P[i][1]+O[i][1]];if(SD[i]>0){PR.push(tw);PLf.push(P[i])}else{PR.push(P[i]);PLf.push(tw)}}
     for(const A of [PR,PLf])for(let r=0;r<3;r++){const o=A.map(p=>p.slice());for(let i=4;i<A.length-4;i++){let ax=0,az=0;for(let q=-4;q<=4;q++){ax+=o[i+q][0];az+=o[i+q][1]}A[i]=[ax/9,az/9]}}   /* curves without kinks */
     const stopS=L.stops.map(([,q])=>{let bi=0,bd=1e18;P.forEach((p,i)=>{const d=(p[0]-q[0])**2+(p[1]-q[1])**2;if(d<bd){bd=d;bi=i}});return S[bi]});
     /* staggered stops: each direction halts at its own platform, on its right-hand side */
@@ -1293,10 +1293,10 @@ function buildTram(ways){try{
       sx.off={};if(!SPL[i])buildSides(c,ux,uz,nx,nz,s0,[-1,1]);else{sx.pos={};for(const d of [1,-1]){const s1=SPL[i][d],a1=at(s1-12),b1=at(s1+12),dx1=b1[0]-a1[0],dz1=b1[2]-a1[2],l1=Math.hypot(dx1,dz1)||1,u1x=dx1/l1,u1z=dz1/l1,c1=at(s1);buildSides(c1,u1x,u1z,-u1z,u1x,s1,[d]);sx.pos[d]=[c1[0],c1[2],-u1z,u1x]}}
       return sx});
     /* the timetable: trams leave each end every L.head seconds, so the line carries about one round trip / headway trams */
-    const one=S[S.length-1]/8.5+stopS.length*15,NT=clamp(Math.round(2*one/L.head),1,mobile?2:3);let first=null;
+    const one=S[S.length-1]/8.5+stopS.length*15,NT=clamp(Math.round(2*one/L.head),1,mobile?2:3);let first=null;const rnd0=Math.random()*L.head;   /* each game starts at a different point of the timetable */
     for(let k=0;k<NT;k++){const sc=k?buildArtic(SEC,W,L.num,sgF,400+((TRAMS.length*37+11)%70)):secs;
       const T2={num:L.num,ends:L.ends,sgF,sgB,secs:sc,offs,at,stopS,stopD,STOPX,s:stopS[0],dir:1,v:0,state:'dwell',dwell:15,at_:0,next:1};
-      const warm=k*L.head+(L.num==='12'?300:L.num==='13'?150:0);for(let t=0;t<warm;t+=.5)tramStep(T2,.5,true);
+      const warm=k*L.head+rnd0;for(let t=0;t<warm;t+=.5)tramStep(T2,.5,true);
       TRAMS.push(T2);tramPlace(T2);if(!first)first=T2}
     const T2=first;
     SPOTS.push({id:'tram'+L.num,n:'Tram '+L.num,s:STOPX[T2.at_].name+' stop — the tram is waiting',x:STOPX[T2.at_].x+STOPX[T2.at_].nx*3.2,z:STOPX[T2.at_].z+STOPX[T2.at_].nz*3.2,r:12,tram:T2})}
@@ -1349,15 +1349,23 @@ function stopFurniture(sx,LINES){if(!inFocus(sx.x,sx.z,120))return;const gr=M({c
       bx(1.0,.58,.1,-sd*.35,2.08,zE-o*.35);bx(.04,.16,.04,-sd*.35-.35,2.43,zE-o*.35);bx(.04,.16,.04,-sd*.35+.35,2.43,zE-o*.35);
       for(const f of [1,-1]){const q=new THREE.Mesh(new THREE.PlaneGeometry(.92,.5),s2.m);q.position.set(-sd*.35,2.08,zE-o*.35+o*f*.052);q.rotation.y=f>0?ry:ry+Math.PI;sh.add(q)}}try{mergeGroup(G0)}catch(e){console.warn("merge",e)}}}
 /* films in Finnish cinemas now (late November 2026); plain title cards, no studio artwork */
-const ADS=[['Wild Horse Nine','Ensi-ilta 6.11.','#1d2a44','#e8b04a'],['Järki ja tunteet','Sense and Sensibility','#3d2a3a','#f3d9c0'],['Uusin painajainen perheessä','Focker In-Law','#20403a','#ffd34d'],['The Running Man','Elokuvateattereissa nyt','#2b1414','#ff6a3d']];
+const ADS=[['Wild Horse Nine','Ensi-ilta 6.11.','#1d2a44','#e8b04a'],['Järki ja tunteet','Sense and Sensibility','#3d2a3a','#f3d9c0'],['Uusin painajainen perheessä','Focker In-Law','#20403a','#ffd34d'],['The Running Man','Elokuvateattereissa nyt','#2b1414','#ff6a3d'],
+  /* classic prize-winning books: plain title cards (title, author, prize), no cover art */
+  ['The Old Man and the Sea','Ernest Hemingway · Pulitzer 1953','#0f2c3f','#f2e3b3','b'],['The Grapes of Wrath','John Steinbeck · Pulitzer 1940','#3b2614','#e9b44c','b'],
+  ['To Kill a Mockingbird','Harper Lee · Pulitzer 1961','#22301f','#f4efe2','b'],['Gone with the Wind','Margaret Mitchell · Pulitzer 1937','#4a1717','#f6c9a0','b'],
+  ['The Good Earth','Pearl S. Buck · Pulitzer 1932 · Nobel 1938','#3a3418','#e8d58a','b'],['The Age of Innocence','Edith Wharton · Pulitzer 1921','#2c2340','#e6d3f0','b'],
+  ['Beloved','Toni Morrison · Pulitzer 1988 · Nobel 1993','#1e1a2a','#f0b8a8','b'],['Nuorena nukkunut','F. E. Sillanpää · Nobel 1939','#1d3424','#dfe9d2','b'],
+  ['Sadan vuoden yksinäisyys','Gabriel García Márquez · Nobel 1982','#173a35','#ffd166','b'],['Taikavuori','Thomas Mann · Nobel 1929','#1c2633','#cfe0ee','b']];
 const ADSCR=[];let ADT=0,ADI=0;
-function drawAd(c,k){const g=c.getContext('2d'),w=c.width,h=c.height,[t,sub,bg,fg]=ADS[k%ADS.length];const gr=g.createLinearGradient(0,0,w,h);gr.addColorStop(0,bg);gr.addColorStop(1,'#000');g.fillStyle=gr;g.fillRect(0,0,w,h);
-  g.globalAlpha=.25;for(let i=0;i<7;i++){g.fillStyle=fg;g.beginPath();g.arc(w*(.2+.13*i),h*(.25+.08*((i*37)%5)),w*(.12+.03*(i%3)),0,7);g.fill()}g.globalAlpha=1;
-  g.fillStyle='rgba(255,255,255,.85)';g.font="600 22px 'Inter Tight',sans-serif";g.fillText('NYT ELOKUVISSA',26,48);g.fillStyle=fg;let size=70;g.font=`800 ${size}px 'Inter Tight',sans-serif`;
+function drawAd(c,k){const g=c.getContext('2d'),w=c.width,h=c.height,[t,sub,bg,fg,kind]=ADS[k%ADS.length],book=kind==='b';const gr=g.createLinearGradient(0,0,w,h);gr.addColorStop(0,bg);gr.addColorStop(1,'#000');g.fillStyle=gr;g.fillRect(0,0,w,h);
+  g.globalAlpha=.25;if(book){g.strokeStyle=fg;g.lineWidth=3;g.strokeRect(16,16,w-32,h-32);g.lineWidth=1;g.strokeRect(24,24,w-48,h-48);g.fillStyle=fg;g.fillRect(w*.3,h*.3,w*.4,3)}
+  else for(let i=0;i<7;i++){g.fillStyle=fg;g.beginPath();g.arc(w*(.2+.13*i),h*(.25+.08*((i*37)%5)),w*(.12+.03*(i%3)),0,7);g.fill()}g.globalAlpha=1;
+  g.fillStyle='rgba(255,255,255,.85)';g.font="600 22px 'Inter Tight',sans-serif";g.fillText(book?'KIRJASTOSSA · KLASSIKKO':'NYT ELOKUVISSA',26,book?56:48);g.fillStyle=fg;let size=t.length>18?54:70;g.font=`${book?'italic 700':'800'} ${size}px ${book?'Georgia,serif':"'Inter Tight',sans-serif"}`;
   const words=t.split(' ');let lines=[],L='';for(const wd of words){const tt=L?L+' '+wd:wd;if(g.measureText(tt).width>w-52&&L){lines.push(L);L=wd}else L=tt}lines.push(L);lines.forEach((ln,i)=>g.fillText(ln,26,h*.55+i*size*1.05-(lines.length-1)*size*.5));
-  g.fillStyle='rgba(255,255,255,.8)';g.font="500 24px 'Inter Tight',sans-serif";g.fillText(sub,26,h-60)}
-let ADN=0;function adScreen(){const k0=ADN++%2;if(ADSCR[k0])return ADSCR[k0];const c=document.createElement('canvas');c.width=320;c.height=512;const k=k0*2;drawAd(c,k);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const m=new THREE.MeshBasicMaterial({map:t,toneMapped:false});m.color.setScalar(.9);const o={c,t,m,k};ADSCR[k0]=o;return o}   /* two shared screens' worth of content: cheap to update */
-function adsUpdate(dt){if((ADT+=dt)<20)return;ADT=0;ADI++;for(const a of ADSCR){if(Math.hypot(a.x||0,0)<0)continue;drawAd(a.c,a.k+ADI);a.t.needsUpdate=true}}
+  g.fillStyle='rgba(255,255,255,.8)';g.font="500 22px 'Inter Tight',sans-serif";{const sw=sub.split(' · '),sl=[];let L2='';for(const p2 of sw){const tt=L2?L2+' · '+p2:p2;if(g.measureText(tt).width>w-52&&L2){sl.push(L2);L2=p2}else L2=tt}sl.push(L2);sl.forEach((ln,i)=>g.fillText(ln,26,h-60-(sl.length-1-i)*28))}}
+const ADNS=4,adPick=old=>{let k;do k=(Math.random()*ADS.length)|0;while(k===old||ADSCR.some(a=>a&&a.k===k));return k};
+function adScreen(){const k0=(Math.random()*ADNS)|0;if(ADSCR[k0])return ADSCR[k0];const c=document.createElement('canvas');c.width=320;c.height=512;const k=adPick(-1);drawAd(c,k);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const m=new THREE.MeshBasicMaterial({map:t,toneMapped:false});m.color.setScalar(.9);const o={c,t,m,k,due:12+Math.random()*25};ADSCR[k0]=o;return o}   /* a few shared screens' worth of content: cheap to update */
+function adsUpdate(dt){if((ADT+=dt)<1)return;const d=ADT;ADT=0;for(const a of ADSCR){if(!a||(a.due-=d)>0)continue;a.due=15+Math.random()*20;a.k=adPick(a.k);drawAd(a.c,a.k);a.t.needsUpdate=true}}
 /* minutes until each line's tram reaches this stop going this way (it runs end to end and back) */
 function tramEta(R,name,D){const i=R.STOPX.findIndex(q=>q.name===name);if(i<0)return null;const N=R.stopS.length,S=R.stopS,V=8.5,DW=15;
   if(R.state==='dwell'&&R.at_===i){const nd=(R.next>=N||R.next<0)?-R.dir:R.dir;if(nd===D)return 0}
@@ -1505,7 +1513,7 @@ function smartModel(colHex){const C=carMats(),g=new THREE.Group(),bodyG=new THRE
     wheels.push({st,spin,r,front,x,z});return st};
   wheel(SM.rf,.145,-SM.tf/2,ZW[0],1);wheel(SM.rf,.145,SM.tf/2,ZW[0],1);wheel(SM.rr,.175,-SM.tr/2,ZW[1],0);wheel(SM.rr,.175,SM.tr/2,ZW[1],0);
   /* driver: same look as the skater (blue jacket, cap) */
-  const drv=person('#2f62c4','#1c2230','#c4531f');drv.g.scale.setScalar(.9);drv.g.visible=false;g.add(drv.g);
+  const drv=asMe(person('#2f62c4','#1c2230',null));drv.g.scale.setScalar(.9);drv.g.visible=false;g.add(drv.g);
   g.traverse(o=>{if(o.isMesh&&o.castShadow===false&&o.material!==C.glass&&o.parent!==drv.g)o.castShadow=false});
   return{g,bodyG,doorG,wheels,swR,sp,pods,drv,doorT:0}}
 const toCarW=(c,lx,lz)=>{const s=Math.sin(c.yaw),co=Math.cos(c.yaw);return[c.x+lx*co+lz*s,c.z-lx*s+lz*co]};
@@ -2674,8 +2682,8 @@ const skin=M({color:lin('#c99476'),roughness:.6}),
 const add=(g,m,p,x=0,y=0,z=0)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;p.add(o);return o};
 const pelvis=new THREE.Group();sk.add(pelvis);
 /* hips and seat of the jeans */
-add(new THREE.SphereGeometry(.15,22,16),pants,pelvis,0,.03,0).scale.set(1.1,.75,.8);
-add(new THREE.SphereGeometry(.1,16,12),pants,pelvis,0,-.02,.05).scale.set(1.35,.75,.75);
+add(new THREE.SphereGeometry(.15,22,16),pants,pelvis,0,.03,0).scale.set(1.1,.75,.7);
+add(new THREE.SphereGeometry(.1,16,12),pants,pelvis,0,-.02,.035).scale.set(1.35,.75,.62);
 const torso=new THREE.Group();pelvis.add(torso);const BASEUP=[];
 {const n0=torso.children.length;/* windbreaker torso: waist -> ribcage -> chest -> shoulders */
  const pr=[[.001,0],[.15,.0],[.158,.06],[.152,.16],[.165,.28],[.185,.40],[.192,.47],[.175,.53],[.12,.585],[.06,.6],[.001,.6]].map(([r,y])=>new THREE.Vector2(r,y));
@@ -2739,7 +2747,7 @@ const [hipL,knL]=limb(pelvis,-.088,-.01,.44,.42,.082,.056,pants,pants),[hipR,knR
 /* ---- two riders, modelled on street-skating photos ----
    guy: dark tee under an open plaid overshirt, blue jeans, cap over longer wavy hair, bare hands
    girl: light cropped tee, high-waisted black jeans, long loose brown hair, no cap; a slimmer build */
-const LOOK={kind:null,parts:{guy:[],girl:[]}};
+const ME=[];const LOOK={kind:null,parts:{guy:[],girl:[]}};
 {const plaid=(a,b,c)=>{const cv=mk(128,128),g=cv.getContext('2d');g.fillStyle=a;g.fillRect(0,0,128,128);g.globalAlpha=.55;g.fillStyle=b;for(let i=0;i<128;i+=32){g.fillRect(i,0,14,128);g.fillRect(0,i,128,14)}
    g.globalAlpha=.35;g.fillStyle=c;for(let i=20;i<128;i+=32){g.fillRect(i,0,3,128);g.fillRect(0,i,128,3)}g.globalAlpha=1;speckle(g,128,128,1500,.05,.05);return cv};
  const shirtM=M({map:tex(plaid('#9e2a2b','#1b1b1d','#e9e2d0'),2,2),roughness:.85,side:THREE.DoubleSide}),teeD=M({map:tex(fabric('#ffffff',false),2,2),color:lin('#24272b'),roughness:.9}),
@@ -2749,7 +2757,7 @@ const LOOK={kind:null,parts:{guy:[],girl:[]}};
  const G=LOOK.parts.guy,W=LOOK.parts.girl;
  /* guy: tee, and the overshirt open at the front (the face looks to -z, which is the lathe angle pi) */
  {const tee=lathe([[.001,-.02],[.148,-.02],[.155,.06],[.15,.16],[.162,.28],[.182,.40],[.19,.47],[.172,.53],[.118,.585],[.06,.6],[.001,.6]],teeD,torso);tee.scale.set(1,1,.66);G.push(tee);
-  const sh=lathe([[.158,-.09],[.166,.02],[.162,.16],[.174,.28],[.194,.40],[.2,.47],[.182,.535],[.13,.588]],shirtM,torso,Math.PI+.42,Math.PI*2-.84);sh.scale.set(1,1,.7);G.push(sh);
+  const sh=lathe([[.168,-.09],[.172,.02],[.162,.16],[.174,.28],[.194,.40],[.2,.47],[.182,.535],[.13,.588]],shirtM,torso,Math.PI+.42,Math.PI*2-.84);sh.scale.set(1,1,.72);G.push(sh);
   for(const s2 of [-1,1]){const c=add(new THREE.BoxGeometry(.05,.015,.12),shirtM,torso,s2*.06,.585,-.05);c.rotation.set(-.5,s2*.5,s2*.25);G.push(c);G.push(add(new THREE.SphereGeometry(.064,14,10),shirtM,torso,s2*.18,.5,0))}   /* collar, shoulders */
   G[G.length-1].scale.set(1,.85,.95);G[G.length-3].scale.set(1,.85,.95);
   /* longer wavy hair out from under the cap at the back and over the ears */
@@ -2776,7 +2784,8 @@ function setLook(k){if(k!=='girl')k='guy';LOOK.kind=k;try{localStorage.setItem('
   const den=g?LOOK.mat.denimK:LOOK.mat.denimB;for(const o of [...pelvis.children.filter(c=>c.isMesh),hipL.children[0],hipR.children[0],knL.children[0],knR.children[0]])o.material=den;
   /* a slimmer build for her: narrower shoulders and arms, a touch shorter */
   const sc=g?.95:1;sk.userData.lookScale=sc;torso.scale.set(g?.94:1,1,g?.96:1);for(const a of [shL,shR])a.scale.set(g?.86:1,1,g?.86:1);for(const a of [hipL,hipR])a.scale.set(g?.92:1,1,g?.92:1);head.scale.x=g?1/.94:1;
-  shL.position.x=g?-.185:-.2;shR.position.x=g?.185:.2}
+  shL.position.x=g?-.185:-.2;shR.position.x=g?.185:.2;
+  for(let i=ME.length-1;i>=0;i--){if(!ME[i].g.parent&&ME[i].kick){ME.splice(i,1);continue}styleMe(ME[i])}}
 let LOOK0='guy';try{LOOK0=localStorage.getItem('skh-look')||'guy'}catch(e){}setLook(LOOK0);
 /* inline skate: side profile of the hard-shell boot (u = from heel to toe, y = up from the sole) */
 function bootGeo(P){const s=new THREE.Shape();
@@ -2808,7 +2817,7 @@ const SN=(()=>{const L0=-.035,L1=.3,len=L1-L0,wid=u=>{const t=(u-L0)/len;return 
 for(const kn of [knL,knR]){
   const f=new THREE.Group();f.position.y=-.42;kn.add(f);ANK.push(f);
   /* sneaker: heel at +z, toe at -z; sole 8.5 cm below the ankle */
-  const sk3=new THREE.Group();sk3.position.set(0,-.072,.045);sk3.rotation.y=Math.PI/2;sk3.scale.set(.78,1,.95);f.add(sk3);
+  const sk3=new THREE.Group();sk3.position.set(0,-.072,.045);sk3.rotation.y=Math.PI/2;sk3.scale.set(.74,1,.95);f.add(sk3);
   add(SN.upper,shoeM,sk3);add(SN.sole,shoeS,sk3);
   for(const z of [-1,1])for(let k=0;k<3;k++){const u=.07+k*.028,st=add(new THREE.BoxGeometry(.011,.06,.004),shoeS,sk3,u,SN.top(u)*.55+.02,z*(.038+.014*Math.sin(Math.PI*Math.min(1,(u+.035)/.335*1.15))));st.rotation.z=-.55}   /* the three stripes */
   for(let i=0;i<5;i++){const u=.115+i*.026,o=add(new THREE.CapsuleGeometry(.0028,.045,2,6),shoeS,sk3,u,SN.top(u)+.002,0);o.rotation.x=Math.PI/2;o.rotation.z=-.35*(1-i*.12)}   /* laces */
@@ -2838,8 +2847,8 @@ const board=new THREE.Group();rollI.add(board);const DECKY=.128;
      add(new THREE.CylinderGeometry(.024,.024,.052,10).rotateZ(Math.PI/2),coreM,hub);
      for(let k=0;k<3;k++)add(new THREE.BoxGeometry(.054,.006,.03),coreM,hub).rotation.x=k*Math.PI/3;
      WHEELS.push(hub);SPIN.push(hub)}}
- for(const sx of [-1,1]){add(new THREE.CylinderGeometry(.027,.027,.055,14).rotateX(Math.PI/2),motM,TRK[1],sx*.075,.06,.07);   /* motors on the rear truck */
-   add(new THREE.BoxGeometry(.012,.07,.1),M({color:lin('#202224'),roughness:.6}),TRK[1],sx*.15,.05,.04)}                     /* belt covers */
+ for(const sx of [-1,1]){add(new THREE.CylinderGeometry(.026,.026,.05,14).rotateZ(Math.PI/2),motM,TRK[1],sx*.058,.05,.068);   /* motors on the rear truck */
+   add(new THREE.BoxGeometry(.008,.06,.1),M({color:lin('#202224'),roughness:.6}),TRK[1],sx*.087,.047,.035)}                     /* belt covers */
  add(new THREE.BoxGeometry(.17,.032,.5),batM,board,0,DECKY-.03,0);                 /* battery enclosure */
  add(new THREE.BoxGeometry(.004,.008,.42),ledM,board,.087,DECKY-.035,0);add(new THREE.BoxGeometry(.004,.008,.42),ledM,board,-.087,DECKY-.035,0)}
 /* throttle remote in the back hand */
@@ -2861,7 +2870,16 @@ function person(jacketC,pantsC,helmetC){const g=new THREE.Group(),J={},skinM=MAT
   for(const sx of [-1,1]){const S=new THREE.Group();S.position.set(sx*.23,.46,0);J.chest.add(S);const u=limb(.06,.05,.29,jk);S.add(u);const E=new THREE.Group();E.position.y=-.29;S.add(E);const f=limb(.05,.04,.27,jk);E.add(f);const hd=ball(.045,sh);hd.position.y=-.3;E.add(hd);
     const H=new THREE.Group();H.position.set(sx*.1,-.05,0);J.hip.add(H);const th=limb(.085,.065,.43,pn);H.add(th);const K=new THREE.Group();K.position.y=-.43;H.add(K);const sn=limb(.06,.045,.42,pn);K.add(sn);
     const ft=new THREE.Mesh(new THREE.CapsuleGeometry(.045,.16,4,8),sh);ft.rotation.x=Math.PI/2;ft.position.set(0,-.45,-.06);ft.castShadow=true;K.add(ft);J[sx<0?'L':'R']={S,E,H,K}}
-  return{g,J}}
+  return{g,J,jk,pn,skinM}}
+/* the player on any ride (car, Wolt scooter, rental kick scooter) wears the same clothes, hair and face as the skater/walker */
+function asMe(P){const mm=[],pm=[];P.g.traverse(o=>{if(!o.isMesh)return;if(o.material===P.jk)mm.push(o);else if(o.material===P.pn)pm.push(o)});P.jkM=mm;P.pnM=pm;
+  for(const o of P.J.head.children)if(o.isMesh&&(o.geometry===PHEAD||o.geometry===PHAIR))o.visible=false;
+  const hG=new THREE.Group(),hW=new THREE.Group();P.J.head.add(hG,hW);
+  faceHead(hG,skin,hairM,capM,capB);{const hb=new THREE.Mesh(new THREE.SphereGeometry(1,20,14),hairM);hb.position.set(0,.13,.045);hb.scale.set(.085,.07,.075);hG.add(hb)}
+  faceHead(hW,skin,hairM,null,null);{const cr=new THREE.Mesh(new THREE.SphereGeometry(1,28,16,0,Math.PI*2,0,Math.PI*.55),hairM);cr.position.set(0,.18,.006);cr.scale.set(.081,.122,.104);hW.add(cr);
+   const fall=new THREE.LatheGeometry([[.001,0],[.07,-.02],[.085,-.12],[.088,-.24],[.075,-.33],[.05,-.37],[.001,-.375]].map(([r,y])=>new THREE.Vector2(r,y)),20,-.55,Math.PI+1.1);const f=new THREE.Mesh(fall,hairM);f.position.set(0,.24,0);f.scale.set(1.08,1,.95);hW.add(f)}
+  P.hG=hG;P.hW=hW;ME.push(P);styleMe(P);return P}
+function styleMe(P){const g=LOOK.kind==='girl';for(const o of P.jkM)o.material=g?LOOK.mat.teeL:LOOK.mat.shirtM;for(const o of P.pnM)o.material=g?LOOK.mat.denimK:LOOK.mat.denimB;P.hG.visible=!g;P.hW.visible=g}
 const wolt=new THREE.Group();wolt.visible=false;sk.add(wolt);
 {const body=MAT('#eef0f2',.3,.1),trim=MAT('#2a2d31',.5),tyre=MAT('#141414',.85),rim=MAT('#c4c8cc',.25,.85),blue=MAT('#00c2e8',.45);
  const wheel=(r)=>{const g=new THREE.Group(),t=new THREE.Mesh(new THREE.TorusGeometry(r,.055,12,28),tyre);t.rotation.y=Math.PI/2;g.add(t);const h=new THREE.Mesh(new THREE.CylinderGeometry(r*.68,r*.68,.07,20).rotateZ(Math.PI/2),rim);g.add(h);WOLT.wheels.push(g);return g};
@@ -2882,7 +2900,7 @@ const wolt=new THREE.Group();wolt.visible=false;sk.add(wolt);
   const bx=new THREE.Mesh(g,blue);bx.position.set(0,1.13,.6);bx.castShadow=true;wolt.add(bx);
   const c=document.createElement('canvas');c.width=256;c.height=128;const gg=c.getContext('2d');gg.fillStyle='#fff';gg.font="800 92px 'Inter Tight', sans-serif";gg.textAlign='center';gg.textBaseline='middle';gg.fillText('Wolt',128,66);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const lm=new THREE.MeshBasicMaterial({map:t,transparent:true});
   for(const[x,z,ry]of [[.236,.6,Math.PI/2],[-.236,.6,-Math.PI/2],[0,.834,0]]){const pl=new THREE.Mesh(new THREE.PlaneGeometry(.4,.2),lm);pl.position.set(x,1.13,z);pl.rotation.y=ry;wolt.add(pl)}}
- const R=person('#00a7d6','#23262b','#f2f4f6');R.g.position.set(0,.88,.2);wolt.add(R.g);WOLT.rider=R;const J=R.J;
+ const R=asMe(person('#00a7d6','#23262b',null));R.g.position.set(0,.88,.2);wolt.add(R.g);WOLT.rider=R;const J=R.J;
  J.chest.rotation.x=-.28;J.head.rotation.x=.2;for(const s2 of ['L','R']){const j=J[s2],sx=s2==='L'?-1:1;j.H.rotation.x=1.45;j.K.rotation.x=-1.5;j.S.rotation.x=1.05;j.S.rotation.z=-sx*.18;j.E.rotation.x=.45}}
 const kick=new THREE.Group();kick.visible=false;sk.add(kick);
 const BRANDS={Voi:'#f26961',Dott:'#00a6e0',Ryde:'#79c143'};
@@ -2896,7 +2914,7 @@ function kickModel(brand,withRider){const g=new THREE.Group(),c=MAT(BRANDS[brand
    const lb=document.createElement('canvas');lb.width=256;lb.height=64;const q=lb.getContext('2d');q.fillStyle='#fff';q.font="800 50px 'Inter Tight', sans-serif";q.textAlign='center';q.textBaseline='middle';q.fillText(brand.toUpperCase(),128,34);
    const t=new THREE.CanvasTexture(lb);t.colorSpace=THREE.SRGBColorSpace;for(const sx of [-1,1]){const p=new THREE.Mesh(new THREE.PlaneGeometry(.22,.055),new THREE.MeshBasicMaterial({map:t,transparent:true}));p.position.set(sx*.034,.7,-.47);p.rotation.set(-.18,sx*Math.PI/2,0,'YXZ');g.add(p)}}
   g.traverse(o=>{if(o.isMesh)o.castShadow=true});
-  let rider=null;if(withRider){rider=person('#2f55b8','#1c2230','#d4461e');rider.g.position.set(0,1.12,.12);g.add(rider.g);const J=rider.J;J.chest.rotation.x=-.12;
+  let rider=null;if(withRider){rider=asMe(person('#2f55b8','#1c2230',null));rider.kick=1;rider.g.position.set(0,1.12,.12);g.add(rider.g);const J=rider.J;J.chest.rotation.x=-.12;
     J.L.H.rotation.x=-.1;J.L.K.rotation.x=.15;J.R.H.rotation.x=.25;J.R.K.rotation.x=.1;for(const s2 of ['L','R']){J[s2].S.rotation.x=.95;J[s2].E.rotation.x=.5;J[s2].S.rotation.z=(s2==='L'?1:-1)*.15}}   /* one foot ahead of the other on the deck, hands on the bar */
   return{g,ws,rider}}
 /* switch rides; 'board' | 'wolt' | 'kick' */
@@ -3295,8 +3313,8 @@ function animateSkater(dt){
   T(shL,.15+ln*.2-Pl.acc*.25+yw*.4,sway,-(.3+ln*.7+st*.15+Pl.land*.4)+sway,kk);T(shR,.5+Pl.acc*.2,-sway*.5,.22+ln*.3+Pl.land*.3,kk);
   /* legs: two-bone IK so the feet stay planted on the deck, knees toward the toe side */
   sk.updateMatrixWorld(true);
-  for(let i=0;i<2;i++){const hip=i?hipR:hipL,kn=i?knR:knL,zf=i?.21:-.21;
-    TV.set(0,DECKY+.085,zf).applyMatrix4(sk.matrixWorld);pelvis.worldToLocal(TV);
+  for(let i=0;i<2;i++){const hip=i?hipR:hipL,kn=i?knR:knL,zf=i?.21:-.21,fa=i?-Math.PI/2-.08:-Math.PI/2+.4;
+    TV.set(.053*Math.sin(fa),DECKY+.085,zf+.053*Math.cos(fa)).applyMatrix4(sk.matrixWorld);pelvis.worldToLocal(TV);
     IKd.copy(TV).sub(hip.position);const Lt=.44,Ls=.42,dist=clamp(IKd.length(),.25,Lt+Ls-.004);IKd.normalize();
     const kb=Math.PI-Math.acos(clamp((Lt*Lt+Ls*Ls-dist*dist)/(2*Lt*Ls),-1,1)),al=Math.acos(clamp((Lt*Lt+dist*dist-Ls*Ls)/(2*Lt*dist),-1,1));
     IKk.set(0,0,-1).addScaledVector(IKd,IKd.z).normalize();   /* knee direction: body forward, square to the hip-ankle line */
@@ -3320,9 +3338,9 @@ function updateCamera(dt,orbit){
     /* classic third-person orbit: pivot over the skater's shoulder, yaw/pitch from the mouse (or drag),
        touch mode swings back behind the direction of travel when you stop looking around */
     Pl.lookT+=dt;
-    if(locked){const tgt=(Pl.v<-.8?Pl.yaw+Math.PI:Pl.yaw)*.6+(Pl.v<-.8?Pl.yaw+Math.PI:(Pl.mYaw??Pl.yaw))*.4;let d=tgt-Pl.camYaw;d=Math.atan2(Math.sin(d),Math.cos(d));Pl.camYaw+=d*Math.min(1,dt*5)}
-    if(RIDE==='walk'&&!drag&&!locked&&Pl.lookT>.4){const tg=Pl.v<-.4?Pl.yaw+Math.PI:Pl.yaw;let d=tg-Pl.camYaw;d=Math.atan2(Math.sin(d),Math.cos(d));Pl.camYaw+=d*Math.min(1,dt*9)}
-    else if(Pl.lookT>1.6&&!drag){const tgt=Pl.v<-.8?Pl.yaw+Math.PI:Pl.yaw;let d=tgt-Pl.camYaw;d=Math.atan2(Math.sin(d),Math.cos(d));Pl.camYaw+=d*Math.min(1,dt*(Math.abs(Pl.v)>.5?3.6:1));Pl.camPitch+=(.18-Pl.camPitch)*Math.min(1,dt*1.5)}
+    if(locked){const tgt=Pl.yaw*.6+(Pl.mYaw??Pl.yaw)*.4;let d=tgt-Pl.camYaw;d=Math.atan2(Math.sin(d),Math.cos(d));Pl.camYaw+=d*Math.min(1,dt*5)}
+    if(RIDE==='walk'&&!drag&&!locked&&Pl.lookT>.4){const tg=Pl.yaw;let d=tg-Pl.camYaw;d=Math.atan2(Math.sin(d),Math.cos(d));Pl.camYaw+=d*Math.min(1,dt*9)}
+    else if(Pl.lookT>1.6&&!drag){const tgt=Pl.yaw;   /* backing up keeps the camera where it is: no swing round to face the way you roll */let d=tgt-Pl.camYaw;d=Math.atan2(Math.sin(d),Math.cos(d));Pl.camYaw+=d*Math.min(1,dt*(Math.abs(Pl.v)>.5?3.6:1));Pl.camPitch+=(.18-Pl.camPitch)*Math.min(1,dt*1.5)}
     const fx=-Math.sin(Pl.camYaw),fz=-Math.cos(Pl.camYaw),rx=-fz,rz=fx,pit=Pl.camPitch,vy=Pl.visY===null?Pl.y:Pl.visY;
     const inCar=CAR.on,tp=new THREE.Vector3(Pl.x+rx*(inCar?0:.45),vy+(inCar?2.05:1.55),Pl.z+rz*(inCar?0:.45));if(camPiv.lengthSq()===0||camPiv.distanceTo(tp)>8)camPiv.copy(tp);else camPiv.lerp(tp,1-Math.exp(-dt*18));
     const want=(inCar?Math.max(6,CAMD*1.7)*(1+Math.abs(Pl.v)*.005):CAMD*(1+Math.abs(Pl.v)*.012)),bx=-fx*Math.cos(pit),bz=-fz*Math.cos(pit),by=Math.sin(pit);

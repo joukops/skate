@@ -138,3 +138,11 @@ Builds stamp `__VER__` in the template (bottom-right corner on every screen) as 
 
 ## Start menu (v0.165)
 Default start is Korkeasaari (choice saved in localStorage `skh-start`). Nothing is spawned or drawn behind the start menu (except #test); pause menu draws one frame then stops. On first Start a "Preparing the view…" note (#warm) shows for the shader-compile frames.
+
+## v0.166 batch
+- Trams: twin-track offset is now a signed sideways distance per point (SD); the old vector jump filter dropped whole stretches at bends, so both directions ran on one (often the left) track. Offline check /tmp/tc/chk.mjs against data/osm-ways.json.gz: wrong-side points 1644 -> 4 (line 11).
+- Tram start positions random per game (rnd0).
+- Ads: 4 shared screens, random ad per stop, each changes every 15-35 s; 10 classic Pulitzer/Nobel book title cards added.
+- Camera no longer swings round when reversing.
+- asMe(person): car driver, Wolt and kick-scooter riders wear the player look (styleMe on setLook).
+- Board: motors/belt covers moved inboard (were black boxes outside rear wheels); guy shirt hem deeper, hips shallower; shoes .74 and ankles shifted so feet sit on the deck.

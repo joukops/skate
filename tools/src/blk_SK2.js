@@ -200,7 +200,7 @@ const WOLT={on:false,wheels:[]},KICK={on:false,wheels:[],brand:null};
 const MAT=(c,r=.5,m=0)=>M({color:lin(c),roughness:r,metalness:m});
 /* a rounded person: tapered limbs, shoulders, hands, shoes; returns joints to pose */
 const PHEAD=new THREE.SphereGeometry(1,16,12).scale(.074,.11,.092),PHAIR=new THREE.SphereGeometry(1,16,10,0,Math.PI*2,0,Math.PI*.55).scale(.08,.118,.1).translate(0,.004,.006),PHAIRM=['#2b1d14','#6b4426','#c9a46a','#1a1a1a','#8a5a2e'].map(c=>MAT(c,.9));
-function person(jacketC,pantsC,helmetC){const g=new THREE.Group(),J={},skinM=MAT('#c99476',.6),jk=MAT(jacketC,.7),pn=MAT(pantsC,.8),sh=MAT('#1d1f22',.6),hm=helmetC?MAT(helmetC,.3):null;
+function person(jacketC,pantsC,helmetC){const g=new THREE.Group();g.userData.moves=true;const J={},skinM=MAT('#c99476',.6),jk=MAT(jacketC,.7),pn=MAT(pantsC,.8),sh=MAT('#1d1f22',.6),hm=helmetC?MAT(helmetC,.3):null;
   const limb=(r0,r1,l,m)=>{const geo=new THREE.CylinderGeometry(r1,r0,l,12,1);geo.translate(0,-l/2,0);const o=new THREE.Mesh(geo,m);o.castShadow=true;return o},ball=(r,m)=>{const o=new THREE.Mesh(new THREE.SphereGeometry(r,14,10),m);o.castShadow=true;return o};
   J.hip=new THREE.Group();g.add(J.hip);{const p=ball(.17,pn);p.scale.set(1.15,.7,.85);J.hip.add(p)}
   J.chest=new THREE.Group();J.chest.position.y=.05;J.hip.add(J.chest);{const t=limb(.15,.19,.5,jk);t.rotation.x=Math.PI;t.position.y=0;J.chest.add(t);t.scale.set(1.15,1,.78);const sh2=ball(.2,jk);sh2.scale.set(1.25,.55,.8);sh2.position.y=.48;J.chest.add(sh2)}

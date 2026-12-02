@@ -119,7 +119,7 @@ button.pri{background:var(--yel);border-color:var(--yel);color:var(--ink);font-s
 <div id="pops"></div>
 <div id="diag"></div>
 
-<div id="ver">v0.166 · 2.12. 21:31</div>
+<div id="ver">v0.167 · 2.12. 22:00</div>
 <div id="warm">Preparing the view…<br><small>the first moments can be slow</small></div>
 <div id="menu" class="ov" style="display:block"><div class="col">
   <div class="crest"><i style="background:#0000bf"></i><i style="background:#009246"></i><i style="background:#ffe977"></i><i style="background:#f5a3c7"></i></div>
@@ -571,11 +571,11 @@ function addDeck(pts,hs,w,name,rail){const d={pts,hs,w,name,rail,id:DECKS.length
   for(let k=0;k<pts.length-1;k++){const a=pts[k],b=pts[k+1];const x0=Math.floor((Math.min(a[0],b[0])-w)/DC),x1=Math.floor((Math.max(a[0],b[0])+w)/DC),z0=Math.floor((Math.min(a[1],b[1])-w)/DC),z1=Math.floor((Math.max(a[1],b[1])+w)/DC);
     for(let i=x0;i<=x1;i++)for(let j=z0;j<=z1;j++){const kk=dkey(i,j);if(!DH.has(kk))DH.set(kk,[]);DH.get(kk).push([d,k])}}}
 function decksAt(x,z){const L=DH.get(dkey(Math.floor(x/DC),Math.floor(z/DC)));if(!L)return null;let out=null;
-  for(const[d,k]of L){if(d.rail&&!(CAR.on&&/tram|light_rail/.test(d.rail)))continue;const a=d.pts[k],b=d.pts[k+1],dx=b[0]-a[0],dz=b[1]-a[1],l2=dx*dx+dz*dz||1;let t=clamp(((x-a[0])*dx+(z-a[1])*dz)/l2);   /* capsule per segment: round joins leave no gaps at bends */
+  for(const[d,k]of L){if(d.rail&&!/tram|light_rail/.test(d.rail))continue;const a=d.pts[k],b=d.pts[k+1],dx=b[0]-a[0],dz=b[1]-a[1],l2=dx*dx+dz*dz||1;let t=clamp(((x-a[0])*dx+(z-a[1])*dz)/l2);   /* capsule per segment: round joins leave no gaps at bends */
     const px=a[0]+dx*t,pz=a[1]+dz*t;if((x-px)**2+(z-pz)**2>(d.w/2)**2)continue;(out||(out=[])).push({h:lerp(d.hs[k],d.hs[k+1],t),d})}return out}
 /* the surface under the skater: the highest deck within step reach, else the ground (or the DIY park) */
 let YREF=0;
-function G(x,z,yr){const y=yr===undefined?YREF:yr;const dp=diyAt(x,z);if(dp!==null)return dp;let g=Hground(x,z);{const fg=ferryG(x,z,y);if(fg!==null)return fg+.05}const L=decksAt(x,z);if(L){const wk=RIDE==='walk'&&!Pl.air;for(const c of L)if(c.h<=y+(c.d.step?.7:wk?.55:c.d===Pl.deck?.45:.1)&&c.h>g)g=c.h}return g+.05}   /* a bump on the bridge you ride carries you up instead of dropping you through */   /* stay on the deck you ride; a parallel lane a kerb higher is not a wall */
+function G(x,z,yr){const y=yr===undefined?YREF:yr;const dp=diyAt(x,z);if(dp!==null)return dp;let g=Hground(x,z);{const fg=ferryG(x,z,y);if(fg!==null)return fg+.05}const L=decksAt(x,z);if(L){const wk=RIDE==='walk'&&!Pl.air;let own=null;for(const c of L){if(c.h<=y+(c.d.step?.7:wk?.55:c.d===Pl.deck?.45:.1)&&c.h>g)g=c.h;if(c.d===Pl.deck&&!c.d.step&&Math.abs(c.h-y)<.5)own=c.h}if(own!==null&&g-own<.45)g=Math.max(own,Hground(x,z))}return g+.05}   /* a bump on the bridge you ride carries you up instead of dropping you through */   /* stay on the deck you ride; a parallel lane a kerb higher is not a wall */
 function deckUnder(x,z,y){const L=decksAt(x,z);if(!L)return null;let best=null;for(const c of L)if(Math.abs(c.h-y+.05)<.8&&(!best||c.h>best.h))best=c;return best}
 
 /* =====================================================================
@@ -1293,11 +1293,13 @@ function buildTram(ways){try{
       sx.off={};if(!SPL[i])buildSides(c,ux,uz,nx,nz,s0,[-1,1]);else{sx.pos={};for(const d of [1,-1]){const s1=SPL[i][d],a1=at(s1-12),b1=at(s1+12),dx1=b1[0]-a1[0],dz1=b1[2]-a1[2],l1=Math.hypot(dx1,dz1)||1,u1x=dx1/l1,u1z=dz1/l1,c1=at(s1);buildSides(c1,u1x,u1z,-u1z,u1x,s1,[d]);sx.pos[d]=[c1[0],c1[2],-u1z,u1x]}}
       return sx});
     /* the timetable: trams leave each end every L.head seconds, so the line carries about one round trip / headway trams */
-    const one=S[S.length-1]/8.5+stopS.length*15,NT=clamp(Math.round(2*one/L.head),1,mobile?2:3);let first=null;const rnd0=Math.random()*L.head;   /* each game starts at a different point of the timetable */
-    for(let k=0;k<NT;k++){const sc=k?buildArtic(SEC,W,L.num,sgF,400+((TRAMS.length*37+11)%70)):secs;
-      const T2={num:L.num,ends:L.ends,sgF,sgB,secs:sc,offs,at,stopS,stopD,STOPX,s:stopS[0],dir:1,v:0,state:'dwell',dwell:15,at_:0,next:1};
+    const one=S[S.length-1]/8.5+stopS.length*15,NT=clamp(Math.round(2*one/L.head),1,mobile?2:3),NP=4;const projL=(x,z)=>{let bs=0,bd=1e18,bk=0;for(let i=0;i<P.length-1;i+=1){const a=P[i],b=P[i+1],dx=b[0]-a[0],dz=b[1]-a[1],l2=dx*dx+dz*dz||1,t=clamp(((x-a[0])*dx+(z-a[1])*dz)/l2),qx=a[0]+dx*t-x,qz=a[1]+dz*t-z,d=qx*qx+qz*qz;if(d<bd){bd=d;bs=S[i]+(S[i+1]-S[i])*t;bk=i}}
+      const a=P[bk],b=P[Math.min(P.length-1,bk+1)],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1;return[bs,Math.sqrt(bd),(b[0]-a[0])/l,(b[1]-a[1])/l]};   /* map point -> distance along the line, offset, tangent */
+    let first=null;const rnd0=Math.random()*L.head;   /* each game starts at a different point of the timetable */
+    for(let k=0;k<NP;k++){const sc=k?buildArtic(SEC,W,L.num,sgF,400+((TRAMS.length*37+11)%70)):secs;
+      const T2={num:L.num,ends:L.ends,sgF,sgB,secs:sc,offs,at,stopS,stopD,STOPX,s:stopS[0],dir:1,v:0,state:'dwell',dwell:15,at_:0,next:1,spare:k>=NT,proj:projL,Smax:S[S.length-1]};
       const warm=k*L.head+rnd0;for(let t=0;t<warm;t+=.5)tramStep(T2,.5,true);
-      TRAMS.push(T2);tramPlace(T2);if(!first)first=T2}
+      TRAMS.push(T2);tramPlace(T2);if(T2.spare)tramShow(T2,false);if(!first)first=T2}
     const T2=first;
     SPOTS.push({id:'tram'+L.num,n:'Tram '+L.num,s:STOPX[T2.at_].name+' stop — the tram is waiting',x:STOPX[T2.at_].x+STOPX[T2.at_].nx*3.2,z:STOPX[T2.at_].z+STOPX[T2.at_].nz*3.2,r:12,tram:T2})}
  for(const sx of STOPLIST)stopFurniture(sx,LINES);
@@ -1325,7 +1327,8 @@ function stopFurniture(sx,LINES){if(!inFocus(sx.x,sx.z,120))return;const gr=M({c
     /* shelter, from photos: two 4.8 m units side by side, dark green steel, glass back and end panes in frames with a mid rail, two benches,
        a lit digital ad screen at each end (films now showing, changing every 20 s), a bin outside; the stop number on the roof fascia */
     const SL=9.6,sh=new THREE.Group();sh.position.set(0,.37,2.5);G0.add(sh);const bx=(w,h,d,x,y,z,m)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m||gr);o.position.set(x,y,z);o.castShadow=true;sh.add(o);return o};
-    const bk=-sd*1.07;for(let k=0;k<=6;k++){const z=-SL/2+k*SL/6;bx(.07,2.45,.07,bk,1.22,z)}for(const z of [-SL/2,SL/2])bx(.07,2.45,.07,sd*.25,1.22,z);
+    const bk=-sd*1.07;for(let k=0;k<=6;k++){const z=-SL/2+k*SL/6;bx(.07,2.45,.07,bk,1.22,z)}
+    {G0.updateMatrixWorld(true);sh.updateMatrixWorld(true);const V=new THREE.Vector3();for(let z=-SL/2;z<=SL/2+1e-6;z+=.4){V.set(bk,0,z);sh.localToWorld(V);addCol(V.x,V.z,.3)}for(const z of [-SL/2,SL/2]){V.set(sd*.25,0,z);sh.localToWorld(V);addCol(V.x,V.z,.3)}}   /* the shelter's glass back and end posts are solid */for(const z of [-SL/2,SL/2])bx(.07,2.45,.07,sd*.25,1.22,z);
     bx(1.95,.05,SL+.5,-sd*.35,2.5,0);bx(.05,.24,SL+.5,sd*.62,2.42,0);bx(.05,.24,SL+.5,-sd*1.32,2.42,0);for(const z of [-(SL+.5)/2,(SL+.5)/2])bx(1.95,.24,.05,-sd*.35,2.42,z);
     for(let k=0;k<6;k++){const z=-SL/2+(k+.5)*SL/6;bx(.02,2.05,SL/6-.08,bk,1.22,z,glass);bx(.04,.04,SL/6,bk,1.0,z)}   /* glass panes with a mid rail */
     for(const z of [-SL/2,SL/2]){bx(1.25,2.05,.02,-sd*.42,1.22,z,glass);bx(1.3,.04,.04,-sd*.42,1.0,z)}
@@ -1381,25 +1384,95 @@ function stopScreens(dt){if((stopScreens.t=(stopScreens.t||0)-dt)>0)return;stopS
       g.textAlign='right';g.font="800 28px 'Inter Tight',sans-serif";g.fillText(e<45?'0':e<20*60?String(Math.round(e/60)):'~'+hm(new Date(now.getTime()+e*1000)),w-12,y);g.textAlign='left'});
     S2.s2.t.needsUpdate=true}}
 function tramPlace(R){for(let i=0;i<5;i++){const c=R.s+R.dir*R.offs[i],a=R.at(c-R.secs[i].l*.45,R.dir),b=R.at(c+R.secs[i].l*.45,R.dir),g=R.secs[i].g;
-    g.position.set((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2);g.rotation.set(0,0,0);const f=R.dir>0?b:a;g.lookAt(f[0],f[1],f[2])}}   /* each section pitches with the track; the joints take up the angle */
+    g.position.set((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2);g.rotation.set(0,0,0);const f=R.dir>0?b:a;g.lookAt(f[0],f[1],f[2]);R.secs[i].seg=[a[0],a[2],b[0],b[2],(a[1]+b[1])/2]}}   /* each section pitches with the track; the joints take up the angle */
 function tramDoors(R,dt){const want=R.state==='dwell'&&R.dwell>2&&R.dwell<13.5?1:0;const o=R.doorT||0,n=clamp(o+(want?dt/1.2:-dt/1.4),0,1);R.doorT=n;if(n===o&&!R.doorsDirty)return;R.doorsDirty=false;
   const side=-R.dir;   /* sections face their travel direction, so the platform (right of travel) is local -x */
   for(const sc of R.secs)for(const lf of sc.leaves||[]){const k=lf.sx===-1?n:0,step=Math.min(1,k*3),slide=clamp((k-.25)/.75,0,1);lf.lg.position.x=lf.x0+lf.sx*.07*step;lf.lg.position.z=lf.z0+lf.h*slide*lf.L*.48}
   if(o<.02&&n>=.02&&typeof sfx==='function')sfx('doorOpen',R);if(o>.98&&n<=.98&&typeof sfx==='function')sfx('doorClose',R)}
 const stopAt=(R,i)=>R.stopD?R.stopD[R.dir>0?0:1][i]:R.stopS[i];
-function tramStep(R,dt,quiet){if(!quiet)tramDoors(R,dt);
+function tramStep(R,dt,quiet){if(LIVE.on&&!quiet){liveStep(R,dt);return}if(R.spare)return;if(!quiet)tramDoors(R,dt);
   if(R.state==='dwell'){const hold=R.busy&&R.dwell<2.6&&R.dwell>2&&(R.holdT=(R.holdT||0)+dt)<20;if(!hold)R.holdT=0;R.dwell-=hold?0:dt;if(R.dwell<=0){if(R.next>=R.stopS.length||R.next<0){R.dir=-R.dir;R.next=R.at_+R.dir;for(const m of R.secs.signs)m.material=R.dir>0?R.sgF:R.sgB}R.state='run'}}
   else{const tgt=stopAt(R,R.next),rem=(tgt-R.s)*R.dir;let lim=1e9;
     if(!quiet){const f=R.at(R.s+R.dir*17.5,R.dir),f2=R.at(R.s+R.dir*19.5,R.dir),hx=f2[0]-f[0],hz=f2[2]-f[2],hl=Math.hypot(hx,hz)||1;
       for(const O of TRAMS){if(O===R)continue;for(const e of [-17.5,17.5]){const q=O.at(O.s+e,O.dir),q2=O.at(O.s+e+O.dir*2,O.dir),oh=((q2[0]-q[0])*hx+(q2[2]-q[2])*hz)/(2*hl),dx=q[0]-f[0],dz=q[2]-f[2],ahead=(dx*hx+dz*hz)/hl,lat=Math.abs((dx*hz-dz*hx)/hl);
-        if(oh>.6&&ahead>-1&&ahead<80&&lat<1.4&&Math.abs(q[1]-f[1])<3){const need=O.state==='dwell'&&rem<40?1:5;lim=Math.min(lim,Math.sqrt(2*1.1*Math.max(0,ahead-need)))}}}}   /* keep 5 m to the tram ahead, close up to 1 m behind one at a stop */
-    R.v=Math.min(13.9,R.v+dt*1.1,Math.sqrt(Math.max(0,2*rem))+.2,lim);R.s+=R.dir*Math.min(R.v*dt,Math.max(0,rem));
+        if(oh>.6&&ahead>-1&&ahead<80&&lat<1.4&&Math.abs(q[1]-f[1])<3){const need=O.state==='dwell'&&rem<40?1:5;lim=Math.min(lim,Math.sqrt(2*1.1*Math.max(0,ahead-need)))}}}
+      {const yv=tramYield(R);if(yv!==null)lim=Math.min(lim,yv)}}   /* keep 5 m to the tram ahead, close up to 1 m behind one at a stop */
+    {const vt=Math.min(13.9,Math.sqrt(Math.max(0,2*rem))+.2,lim);R.v=vt>R.v?Math.min(vt,R.v+dt*1.1):Math.max(vt,R.v-dt*(vt<R.v-1.5?2.8:1.4))}   /* a 50-tonne tram: about 1.1 m/s² to speed up, 1.4 to brake (2.8 in an emergency), never instantly */R.s+=R.dir*Math.min(R.v*dt,Math.max(0,rem));
     if(rem<=.05){R.s=tgt;R.v=0;R.state='dwell';R.dwell=14;R.at_=R.next;R.next+=R.dir;if(quiet)return;if(RIDE_T===R&&R.leave)tramOff(R.at_);else if(RIDE_T===R)pop(R.STOPX[R.at_].name)}}
   if(!quiet)tramPlace(R)}
-function tramUpdate(dt){for(const R of TRAMS)tramStep(R,dt);
+
+/* ---------------- live HSL trams: real positions of lines 11, 12 and 13 over HSL's open high-frequency positioning feed
+   (MQTT over a secure WebSocket, wss://mqtt.hsl.fi, no key needed). Each real tram on the part of its line that is on this map
+   drives one of the line's tram models; the rest are hidden. With no data (night, offline, #nolive) the timetable simulation runs. */
+const LIVE={on:false,ws:null,veh:new Map(),last:0,t0:0,buf:new Uint8Array(0),ping:0,msgs:0,said:false};
+function tramShow(R,on){R.hidden=!on;for(const sc of R.secs)sc.g.visible=on}
+function liveConnect(){if(/[#&]nolive\b/.test(location.hash)||typeof WebSocket==='undefined')return;try{
+  const ws=new WebSocket('wss://mqtt.hsl.fi:443/','mqtt');ws.binaryType='arraybuffer';LIVE.ws=ws;LIVE.t0=performance.now();
+  const str=t=>{const b=new TextEncoder().encode(t);return[b.length>>8,b.length&255,...b]},len=n=>{const o=[];do{let d=n%128;n=Math.floor(n/128);if(n>0)d|=128;o.push(d)}while(n>0);return o};
+  const pkt=(h,body)=>new Uint8Array([h,...len(body.length),...body]);
+  ws.onopen=()=>{ws.send(pkt(0x10,[...str('MQTT'),4,2,0,60,...str('skh'+Math.random().toString(36).slice(2,10))]));
+    ws.send(pkt(0x82,[0,1,...str('/hfp/v2/journey/ongoing/vp/tram/#'),0]));LIVE.ping=setInterval(()=>{try{ws.send(new Uint8Array([0xC0,0]))}catch(e){}},30000)};
+  ws.onmessage=e=>{const nb=new Uint8Array(e.data),b=new Uint8Array(LIVE.buf.length+nb.length);b.set(LIVE.buf);b.set(nb,LIVE.buf.length);let o=0;
+    while(o+2<=b.length){let m=1,rl=0,i=o+1,d;do{if(i>=b.length){LIVE.buf=b.slice(o);return}d=b[i++];rl+=(d&127)*m;m*=128}while(d&128);if(i+rl>b.length)break;
+      if((b[o]>>4)===3){const tl=(b[i]<<8)|b[i+1],topic=new TextDecoder().decode(b.subarray(i+2,i+2+tl)),q=(b[o]>>1)&3,ps=i+2+tl+(q?2:0);livePub(topic,b.subarray(ps,i+rl))}o=i+rl}
+    LIVE.buf=b.slice(o)};
+  ws.onclose=()=>{clearInterval(LIVE.ping);LIVE.ws=null;setTimeout(liveConnect,15000)};ws.onerror=()=>{try{ws.close()}catch(e){}}}catch(e){}}
+const LIVEDEC=new TextDecoder();
+function livePub(topic,pl){const f=topic.split('/'),rt=f[9]||'';if(!/1[123][A-Z]*$/.test(rt))return;   /* route ids 1011, 1012, 1013 (maybe with a variant letter) */
+  let v;try{v=JSON.parse(LIVEDEC.decode(pl)).VP}catch(e){return}if(!v||v.lat==null||v.long==null)return;const num=String(v.desi||rt.slice(-2)).replace(/^0+/,'');if(!/^1[123]$/.test(num))return;
+  const[x,z]=PJ(v.lat,v.long),T0=TRAMS.find(q=>q.num===num);if(!T0)return;const[sp,off,tx,tz]=T0.proj(x,z),key=num+':'+v.oper+'/'+v.veh;
+  if(off>30||sp<5||sp>T0.Smax-5){LIVE.veh.delete(key);return}   /* off this map's part of the line */
+  const hd=(v.hdg||0)*Math.PI/180,hx=Math.sin(hd),hz=-Math.cos(hd),dot=hx*tx+hz*tz;const o=LIVE.veh.get(key)||{key,num,R:null};
+  o.dir=Math.abs(dot)>.3?(dot>0?1:-1):(o.dir||1);o.s=sp;o.spd=+v.spd||0;o.t=performance.now();o.door=v.drst===1;LIVE.veh.set(key,o);LIVE.last=o.t;LIVE.msgs++}
+function liveTick(){const now=performance.now();if(!LIVE.ws&&!LIVE.t0)liveConnect();
+  for(const[k,o]of LIVE.veh)if(now-o.t>45000){if(o.R)o.R.lv=null;LIVE.veh.delete(k)}
+  const was=LIVE.on;LIVE.on=LIVE.msgs>0&&now-LIVE.last<60000;
+  if(LIVE.on&&!was){if(!LIVE.said){LIVE.said=true;pop('Trams: live positions from HSL')}for(const R of TRAMS){R.lv=null}}
+  if(!LIVE.on&&was){for(const R of TRAMS){R.lv=null;tramShow(R,!R.spare)}}
+  if(!LIVE.on)return;
+  /* give every real tram a model of its line (keep the pairing; free models go to newcomers) */
+  for(const o of LIVE.veh.values()){if(o.R&&o.R.lv===o)continue;const R=TRAMS.find(q=>q.num===o.num&&!q.lv&&q!==RIDE_T)||null;if(R){R.lv=o;o.R=R;R.s=o.s;R.v=o.spd;if(R.dir!==o.dir){R.dir=o.dir;for(const m of R.secs.signs)m.material=R.dir>0?R.sgF:R.sgB}tramShow(R,true)}}}
+function liveStep(R,dt){const o=R.lv;
+  if(!o){if(RIDE_T!==R){if(!R.hidden)tramShow(R,false);return}R.v=Math.max(0,R.v-dt*1.2);R.s=clamp(R.s+R.dir*R.v*dt,0,R.Smax);tramPlace(R);return}   /* you are aboard and its signal ran off the map: it coasts to a stop */
+  if(R.dir!==o.dir){R.dir=o.dir;for(const m of R.secs.signs)m.material=R.dir>0?R.sgF:R.sgB}
+  const age=(performance.now()-o.t)/1000;let tgt=clamp(o.s+R.dir*o.spd*Math.min(age,3),0,R.Smax);R.v=o.spd;
+  if(tramYield(R)!==null){const A=tramAhead(R);if(A){const mx=Math.max(0,A.ahead-3.5);if((tgt-R.s)*R.dir>mx)tgt=R.s+R.dir*mx}}   /* the model waits for you; the real tram's position is caught up once you are clear */   /* the feed is ~1 s behind: run on at its speed for up to 3 s */
+  const err=tgt-R.s;if(Math.abs(err)>60){R.s=tgt;R.mv=o.spd*R.dir}else{const want=clamp(err*1.2,-14,14);R.mv=(R.mv||0)+clamp(want-(R.mv||0),-2.8*dt,2.8*dt);R.s+=R.mv*dt}R.v=Math.abs(R.mv||0);   /* the model has a tram's inertia too */
+  /* state for doors, boarding and the stop screens: stopped with doors open at a platform = dwell */
+  let si=-1,bd=30;for(let i=0;i<R.stopS.length;i++){const d=Math.abs(stopAt(R,i)-R.s);if(d<bd){bd=d;si=i}}
+  const atStop=si>=0&&o.spd<.6&&(o.door||bd<12);const prev=R.state;
+  if(atStop){R.state='dwell';R.dwell=o.door?8:1;R.at_=si;R.next=si+R.dir}else{R.state='run';let n=-1;for(let i=0;i<R.stopS.length;i++)if((stopAt(R,i)-R.s)*R.dir>2){if(n<0||(stopAt(R,i)-stopAt(R,n))*R.dir<0)n=i}R.next=n<0?(R.dir>0?R.stopS.length:-1):n}
+  if(RIDE_T===R&&prev!=='dwell'&&R.state==='dwell'){if(R.leave)tramOff(R.at_);else pop(R.STOPX[R.at_].name)}
+  tramDoors(R,dt);tramPlace(R)}
+/* ---------------- trams and the player: trams are solid; a tram rings its bell and brakes for anyone on its track ahead;
+   one that still hits you (you stepped out right in front of it) knocks you down: you are thrown, tumble, slide and lie a moment */
+function tramHit(x,z,y){for(const R of TRAMS){if(R.hidden||R===RIDE_T)continue;const m=R.secs[2].g.position;if(Math.abs(m.x-x)>30||Math.abs(m.z-z)>30)continue;
+  for(const sc of R.secs){const q=sc.seg;if(!q||y>q[4]+3.6||y<q[4]-1.2)continue;const dx=q[2]-q[0],dz=q[3]-q[1],l2=dx*dx+dz*dz||1,t=((x-q[0])*dx+(z-q[1])*dz)/l2,l=Math.sqrt(l2),ext=sc.l*.05/l;
+    if(t<-ext||t>1+ext)continue;const px=q[0]+dx*t,pz=q[1]+dz*t;if(Math.hypot(x-px,z-pz)<1.32)return R}}return null}
+function tramAhead(R){if(state!=='play'||R.hidden||RIDE_T===R||Pl.knock)return null;const f=R.at(R.s+R.dir*17.5,R.dir),f2=R.at(R.s+R.dir*19.5,R.dir),hx=f2[0]-f[0],hz=f2[2]-f[2],hl=Math.hypot(hx,hz)||1;
+  const dx=Pl.x-f[0],dz=Pl.z-f[2],ahead=(dx*hx+dz*hz)/hl,lat=Math.abs((dx*hz-dz*hx)/hl);if(lat>2.1||ahead<-2||ahead>80||Math.abs(Pl.y-f[1])>3)return null;return{ahead,lat,hx:hx/hl,hz:hz/hl}}
+function tramYield(R){const A=tramAhead(R);if(!A)return null;
+  if(A.ahead<50&&R.v>1&&performance.now()-(R.bellT||0)>2600){R.bellT=performance.now();sfx('bell',R)}
+  if(A.ahead<1.2&&A.lat<1.35&&R.v>1.2&&!CAR.on){knockDown(A.hx*(R.v+1.5),A.hz*(R.v+1.5),R.v);return 0}
+  return Math.sqrt(2*1.4*Math.max(0,A.ahead-3.5))}   /* stop 3.5 m short of you */
+function knockDown(vx,vz,sp){if(Pl.knock)return;const k=Math.min(1,sp/8);Pl.knock={t:0,vx:vx+(Math.random()-.5),vz:vz+(Math.random()-.5),vy:2+3*k,rot:0,spin:4+6*k,roll:(Math.random()-.5)*3,ground:false,ride:RIDE};Pl.v=0;Pl.air=true;
+  try{if(SND&&AC)sfx('bell',null)}catch(e){}pop('Hit by a tram!')}
+function knockStep(dt){const K=Pl.knock;K.t+=dt;K.vy-=9.81*dt;const nx=Pl.x+K.vx*dt,nz=Pl.z+K.vz*dt;
+  if(blocked(nx,nz)&&!tramHit(nx,nz,Pl.y)){K.vx*=-.3;K.vz*=-.3}else{Pl.x=nx;Pl.z=nz}
+  Pl.y+=K.vy*dt;const g=G(Pl.x,Pl.z,Pl.y+.6);
+  if(Pl.y<=g){Pl.y=g;if(K.vy<-2.5){K.vy=-K.vy*.28;K.spin*=.6}else K.vy=0;K.ground=true;const f=Math.max(0,1-dt*(K.vy?1.5:3.2));K.vx*=f;K.vz*=f}
+  const sp=Math.hypot(K.vx,K.vz);K.rot+=K.spin*dt*(K.ground?Math.min(1,sp/2):1);if(K.ground)K.spin*=Math.max(0,1-dt*2.5);
+  /* come to rest lying down (face down, flat), then get back up */
+  const lie=-Math.PI/2+Math.round((K.rot+Math.PI/2)/(Math.PI*2))*Math.PI*2;if(K.ground&&sp<.6)K.rot+=(lie-K.rot)*Math.min(1,dt*4);
+  Pl.visY=null;if(K.t>3.6&&sp<.3){Pl.knock=null;Pl.air=false;Pl.y=G(Pl.x,Pl.z,Pl.y+.6);sk.rotation.set(0,0,0);board.visible=K.ride==='board';if(K.ride!=='walk')pelvis.rotation.y=-Math.PI/2;pop('Back on your feet')}}
+function knockAnim(dt){const K=Pl.knock;board.visible=false;const lying=Math.abs(Math.sin(K.rot));sk.position.set(Pl.x,Pl.y+.16*lying,Pl.z);sk.rotation.order='YXZ';sk.rotation.set(-K.rot,Math.atan2(-K.vx,-K.vz)||Pl.yaw,K.roll*Math.min(1,K.t),'YXZ');
+  pelvis.rotation.y+=(0-pelvis.rotation.y)*Math.min(1,dt*8);const w=K.ground&&Math.hypot(K.vx,K.vz)<.6?0:1,fl=Math.sin(K.t*13)*w;   /* limbs flail while flying, go slack when resting */
+  shL.rotation.set(-2.2+fl*.6,0,.4);shR.rotation.set(-2.0-fl*.6,0,-.4);elL.rotation.x=.4;elR.rotation.x=.5;hipL.rotation.set(.3+fl*.4,0,.15);hipR.rotation.set(-.2-fl*.4,0,-.15);knL.rotation.set(-.4-w*.5,0,0);knR.rotation.set(-.2-w*.8,0,0);torso.rotation.set(.1,0,0)}
+
+function tramUpdate(dt){liveTick();for(const R of TRAMS)tramStep(R,dt);
   const btn=$('tramBtn');if(!btn)return;let show=false;const R=RIDE_T;
   if(R){show=true;const nx=R.STOPX[R.next]||R.STOPX[R.at_];btn.textContent=R.state==='dwell'?'Get off · '+R.STOPX[R.at_].name:(R.leave?'Getting off at '+nx.name:'Get off at '+nx.name)}
-  else if(state==='play'&&FERRY.state!=='helm'&&!CAR.on&&!CAR.sw){for(const T2 of TRAMS){if(T2.state!=='dwell')continue;const m=T2.secs[2].g.position;if(Math.hypot(Pl.x-m.x,Pl.z-m.z)<22){show=true;btn.textContent='🚋 Board tram '+T2.num;btn.dataset.t=TRAMS.indexOf(T2);break}}}
+  else if(state==='play'&&FERRY.state!=='helm'&&!CAR.on&&!CAR.sw){for(const T2 of TRAMS){if(T2.state!=='dwell'||T2.hidden)continue;const m=T2.secs[2].g.position;if(Math.hypot(Pl.x-m.x,Pl.z-m.z)<22){show=true;btn.textContent='🚋 Board tram '+T2.num;btn.dataset.t=TRAMS.indexOf(T2);break}}}
   btn.style.display=show?'block':'none'}
 function tramBoard(){const R=RIDE_T;if(R){if(R.state==='dwell')tramOff(R.at_);else R.leave=true;return}const T2=TRAMS[+$('tramBtn').dataset.t];if(!T2)return;RIDE_T=T2;T2.leave=false;sk.visible=false;T2.seat=null;$('seatBar').style.display='flex';setTimeout(()=>pop('Drag to look around · tap a window seat to move there'),1600);
   const toEnd=T2.next>=T2.stopS.length||T2.next<0?-T2.dir:T2.dir;pop('Tram '+T2.num+' → '+(toEnd>0?T2.ends[1]:T2.ends[0]))}
@@ -1747,6 +1820,7 @@ function sndInit(){if(AC||!SNDON)return;try{AC=new (window.AudioContext||window.
   SND={master,outside,outG,city,hiss,wind,roll,tw,tw2,twf,twg,trum,ce,ce2,cef,ceg,tyre,noise}}
 const sset=(p,v,t=.15)=>{if(AC)p.setTargetAtTime(v,AC.currentTime,t)};
 function sfx(kind,R){if(!AC||!SND||!SNDON)return;const near=R?Math.hypot(R.secs[2].g.position.x-camera.position.x,R.secs[2].g.position.z-camera.position.z):0;const vol=(RIDE_T===R?1:1/(1+near/12));if(vol<.03)return;const t=AC.currentTime;
+  if(kind==='bell'){/* the tram's warning bell: two quick strikes of a bright bell (partials of a struck bell, fast decay) */for(const k of [0,.22])for(const[f,a,d]of [[1180,.22,.9],[2950,.1,.5],[4230,.05,.3],[590,.06,.7]]){const o=AC.createOscillator();o.type='sine';o.frequency.value=f;const g=AC.createGain();g.gain.setValueAtTime(0,t+k);g.gain.linearRampToValueAtTime(a*Math.max(vol,.35),t+k+.004);g.gain.exponentialRampToValueAtTime(.001,t+k+d);o.connect(g);g.connect(SND.master);o.start(t+k);o.stop(t+k+d+.05)}return}
   if(kind==='doorOpen'||kind==='doorClose'){/* two-tone chime, then the air */const tones=kind==='doorOpen'?[880,660]:[660,880,660];tones.forEach((f,i)=>{const o=AC.createOscillator();o.type='sine';o.frequency.value=f;const g=AC.createGain();g.gain.setValueAtTime(0,t+i*.28);g.gain.linearRampToValueAtTime(.18*vol,t+i*.28+.02);g.gain.exponentialRampToValueAtTime(.001,t+i*.28+.45);o.connect(g);g.connect(SND.master);o.start(t+i*.28);o.stop(t+i*.28+.5)});
     const n=SND.noise(),f=AC.createBiquadFilter();f.type='highpass';f.frequency.value=2500;const g=AC.createGain();const t0=t+(kind==='doorOpen'?.5:.9);g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.22*vol,t0+.05);g.gain.exponentialRampToValueAtTime(.001,t0+.9);n.connect(f);f.connect(g);g.connect(SND.master);n.stop(t0+1)}}
 function sndUpdate(dt){if(!AC||!SND)return;if(AC.state==='suspended')return;const S=SND;
@@ -2178,7 +2252,10 @@ async function buildWorld(D){
       if(n>=2){c.P=[ext(c.P[0],c.P[1]),...c.P,ext(c.P[n-1],c.P[n-2])];{const E0=c.P[0],E1=c.P[c.P.length-1],gh=(p,h)=>c.base.rail||isWater(p[0],p[1])?h:T(p[0],p[1])+.06;c.hs=[gh(E0,c.hs[0]),...c.hs,gh(E1,c.hs[n-1])]}   /* the extension lands on the ground */if(c.s)c.s=[c.s[0]-6,...c.s,c.s[n-1]+6]}}
      addDeck(c.P,c.hs,c.base.w,c.name,c.base.rail);if(c.lod3)DECKS[DECKS.length-1].lod3=true}
    if(longest){let mi=0;for(let i=1;i<longest.hs.length;i++)if(longest.hs[i]>longest.hs[mi])mi=i;longest.tgt=longest.s[mi]}}
-  for(const c of chains){if(c.base.rail||c.peak<.5)continue;const k=surfKey(c.base.t);ribbon(c.P,c.base.w,i=>c.hs[i],k,.2)}
+  for(const c of chains){if(c.base.rail||c.peak<.5)continue;const k=surfKey(c.base.t);
+    /* a path deck beside the tram tracks is paved only up to the tracks: its mapped width would cover the rails */
+    let w=c.base.w;{const RD=DECKS.filter(d=>d.rail&&/tram|light_rail/.test(d.rail));if(RD.length){const ds=[];for(let i=0;i<c.P.length;i+=3){let b=1e9;for(const d of RD){if(Math.abs(d.pts[0][0]-c.P[i][0])>3000)continue;const v=deckLat(d,c.P[i][0],c.P[i][1]);if(v<b)b=v}ds.push(b)}ds.sort((a,b)=>a-b);const dm=ds[ds.length>>1];if(dm<w/2+1.6)w=clamp(2*(dm-1.6),1.2,w)}}
+    ribbon(c.P,w,i=>c.hs[i],k,.2)}
   await BY('Paving roads and paths…',0.76);
   /* ground ribbons */
   for(const b of groundWays){await YL();if(b.rail){continue}const k=surfKey(b.t);ribbon(b.P,b.w,null,k,LAYER[k]*.02+.04,true)}
@@ -2223,6 +2300,10 @@ async function buildWorld(D){
    const RSG=new Map();for(const b of groundWays){if(b.rail||surfKey(b.t)!=='road')continue;for(let i=0;i<b.P.length-1;i++){const sg=[b.P[i],b.P[i+1],b.w,b.t],seen=new Set();for(let u=0;u<=1;u+=.25){const k=Math.floor((sg[0][0]+(sg[1][0]-sg[0][0])*u)/40)*100003+Math.floor((sg[0][1]+(sg[1][1]-sg[0][1])*u)/40);if(seen.has(k))continue;seen.add(k);if(!RSG.has(k))RSG.set(k,[]);RSG.get(k).push(sg)}}}
    const roadAt=(x,z)=>{let best=null,bd=6;const RS=[];for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const L=RSG.get((Math.floor(x/40)+i)*100003+Math.floor(z/40)+j);if(L)RS.push(...L)}for(const[a,c,w,t]of RS){const dx=c[0]-a[0],dz=c[1]-a[1],l2=dx*dx+dz*dz;if(l2<.01)continue;const u=clamp(((x-a[0])*dx+(z-a[1])*dz)/l2),px=a[0]+dx*u,pz=a[1]+dz*u,d=Math.hypot(x-px,z-pz);if(d<bd){bd=d;const l=Math.sqrt(l2);best={x:px,z:pz,ux:dx/l,uz:dz/l,w,t}}}return best};
    const ZP=[],XS=[],SIG=[];
+   /* tram tracks: no pole may stand within the tram's swept path (2.4 m car + clearance: 1.9 m either side of a rail line's centre) */
+   const TSG=new Map();for(const b of groundWays){if(!b.rail||!/tram|light_rail/.test(b.t&&b.t.railway||''))continue;for(let i=0;i<b.P.length-1;i++){const a=b.P[i],c=b.P[i+1];for(let u=0;u<=1;u+=.25){const k=Math.floor((a[0]+(c[0]-a[0])*u)/40)*100003+Math.floor((a[1]+(c[1]-a[1])*u)/40);if(!TSG.has(k))TSG.set(k,new Set());TSG.get(k).add(i+'/'+groundWays.indexOf(b))}}}
+   const trackD=(x,z)=>{let bd=1e9;for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const L=TSG.get((Math.floor(x/40)+i)*100003+Math.floor(z/40)+j);if(!L)continue;for(const key of L){const[si,bi]=key.split('/').map(Number),P=groundWays[bi].P,a=P[si],c=P[si+1],dx=c[0]-a[0],dz=c[1]-a[1],l2=dx*dx+dz*dz||1,u=clamp(((x-a[0])*dx+(z-a[1])*dz)/l2);bd=Math.min(bd,Math.hypot(x-a[0]-dx*u,z-a[1]-dz*u))}}return bd};
+   const clearOfTracks=(px,pz,ox,oz)=>{for(let k=0;k<=8;k++){const x=px+ox*k*.5,z=pz+oz*k*.5;if(trackD(x,z)>2.1)return[x,z]}return null};   /* step outward from the road until clear, else no pole */
    for(const e of NODES){const[x,z]=PJ(e.lat,e.lon),r=roadAt(x,z);if(!r)continue;const t=e.tags,sig=t.highway==='traffic_signals'||t.crossing==='traffic_signals'||t['crossing:signals']==='yes',
        zebra=t.highway==='crossing'&&t.crossing!=='unmarked'&&t.crossing!=='no'&&t['crossing:markings']!=='no';
      if(XS.some(q=>Math.hypot(q.x-r.x,q.z-r.z)<5))continue;XS.push({x:r.x,z:r.z,ux:r.ux,uz:r.uz,w:r.w,sig,zebra,junction:t.highway==='traffic_signals'})}
@@ -2244,7 +2325,7 @@ async function buildWorld(D){
    /* controllers: signals within 45 m share one */
    const CTL=[];for(const c of XS){if(!c.sig)continue;let k=CTL.find(q=>Math.hypot(q.x-c.x,q.z-c.z)<45);if(!k){k={x:c.x,z:c.z,ax:Math.atan2(c.uz,c.ux),off:hash2(c.x,c.z)*70};CTL.push(k)}c.ctl=k;c.grp=Math.abs(Math.cos(Math.atan2(c.uz,c.ux)-k.ax))>.7?0:1}
    for(const c of XS){const nx=-c.uz,nz=c.ux,hw=c.w/2+.9;
-     for(const s of [-1,1]){const px=c.x+nx*s*hw+c.ux*s*2.6,pz=c.z+nz*s*hw+c.uz*s*2.6,y=T(px,pz),face=Math.atan2(-c.ux*s,-c.uz*s);   /* the pole stands right of the lane it serves, before the bars */
+     for(const s of [-1,1]){const cl=clearOfTracks(c.x+nx*s*hw+c.ux*s*2.6,c.z+nz*s*hw+c.uz*s*2.6,nx*s,nz*s);if(!cl)continue;const px=cl[0],pz=cl[1],y=T(px,pz),face=Math.atan2(-c.ux*s,-c.uz*s);addCol(px,pz,.32);   /* the pole stands right of the lane it serves, before the bars */
        if(!c.sig){put(parts.pole,px,y,pz,0,1,2.7,1);put(parts.sign,px,y+2.35,pz,face);continue}
        put(parts.pole,px,y,pz,0,1,3.6,1);put(parts.sign,px,y+2.15,pz,face+Math.PI*.0);
        /* car signal: three lenses facing the approaching traffic */
@@ -2442,7 +2523,7 @@ function facadeDetail(){const S=256,c=mk(S,S),g=c.getContext('2d');const img=g.c
   return c}
 
 /* trees: hashed for collisions, rendered near the skater */
-const TH=new Map();
+const TH=new Map(),addCol=(x,z,r)=>{const k=dkey(Math.floor(x/6),Math.floor(z/6));if(!TH.has(k))TH.set(k,[]);TH.get(k).push([x,z,r,'c'])}   /* solid posts and walls: a circle the rider's centre cannot enter */;
 function leafCanvas(){const c=mk(128,128),g=c.getContext('2d');for(let i=0;i<300;i++){const a=rnd(0,6.3),rr=Math.sqrt(Math.random())*54,x=64+Math.cos(a)*rr,y=64+Math.sin(a)*rr,r=rnd(3.2,6);g.save();g.translate(x,y);g.rotate(rnd(0,6.3));
   g.fillStyle=`rgb(${rnd(52,100)|0},${rnd(96,150)|0},${rnd(28,55)|0})`;g.beginPath();g.ellipse(0,0,r,r*.52,0,0,7);g.fill();g.strokeStyle='rgba(35,55,18,.45)';g.lineWidth=1;g.beginPath();g.moveTo(-r,0);g.lineTo(r,0);g.stroke();g.restore()}return c}
 function crownCards(rx,ry,cy,n,droop){const pos=[],nor=[],uv=[],col=[],q=new THREE.Quaternion(),e=new THREE.Euler(),v=new THREE.Vector3(),UVS=[[0,0],[1,0],[1,1],[0,1]];
@@ -2574,7 +2655,7 @@ function placeTrees(px,pz){if(!treeMeshes)return;treeC=[px,pz];const near=[];for
   for(const[,b]of nb.slice(0,BH*2)){const v=b[3],i=m[v];if(i>=BH)continue;m[v]++;D.position.set(b[0],T(b[0],b[1])-.1,b[1]);D.rotation.set(0,hash2(b[0],b[1])*6.3,0);D.scale.set(b[2]*(.8+hash2(b[1],b[0])*.4),b[2],b[2]*(.8+hash2(b[0],b[1]+1)*.4));D.updateMatrix();
     tint.setRGB(.7+hash2(b[1]+3,b[0])*.45,.8+hash2(b[0]+4,b[1])*.3,.6+hash2(b[0],b[1]+5)*.4);const B=TSP.bush[v];B.cards.setMatrixAt(i,D.matrix);B.core.setMatrixAt(i,D.matrix);B.cards.setColorAt(i,tint);B.core.setColorAt(i,tint)}
   TSP.bush.forEach((B,v)=>{B.cards.count=B.core.count=m[v];for(const q of [B.cards,B.core]){q.instanceMatrix.needsUpdate=true;if(q.instanceColor)q.instanceColor.needsUpdate=true}})}
-function treeHit(x,z){for(let di=-1;di<=1;di++)for(let dj=-1;dj<=1;dj++){const L=TH.get(dkey(Math.floor(x/6)+di,Math.floor(z/6)+dj));if(!L)continue;for(const t of L){const dx=x-t[0],dz=z-t[1];if(dx*dx+dz*dz<((TREEDEF[t[3]]||TREEDEF[0]).r*t[2]+.18)**2)return true}}return false}
+function treeHit(x,z){for(let di=-1;di<=1;di++)for(let dj=-1;dj<=1;dj++){const L=TH.get(dkey(Math.floor(x/6)+di,Math.floor(z/6)+dj));if(!L)continue;for(const t of L){const dx=x-t[0],dz=z-t[1];if(dx*dx+dz*dz<(t[3]==='c'?t[2]:(TREEDEF[t[3]]||TREEDEF[0]).r*t[2]+.18)**2)return true}}return false}
 
 function buildDIY(){
   const grp=new THREE.Group();grp.position.set(DCX,DIYB,DCZ);grp.rotation.y=DA;scene.add(grp);
@@ -2859,7 +2940,7 @@ const WOLT={on:false,wheels:[]},KICK={on:false,wheels:[],brand:null};
 const MAT=(c,r=.5,m=0)=>M({color:lin(c),roughness:r,metalness:m});
 /* a rounded person: tapered limbs, shoulders, hands, shoes; returns joints to pose */
 const PHEAD=new THREE.SphereGeometry(1,16,12).scale(.074,.11,.092),PHAIR=new THREE.SphereGeometry(1,16,10,0,Math.PI*2,0,Math.PI*.55).scale(.08,.118,.1).translate(0,.004,.006),PHAIRM=['#2b1d14','#6b4426','#c9a46a','#1a1a1a','#8a5a2e'].map(c=>MAT(c,.9));
-function person(jacketC,pantsC,helmetC){const g=new THREE.Group(),J={},skinM=MAT('#c99476',.6),jk=MAT(jacketC,.7),pn=MAT(pantsC,.8),sh=MAT('#1d1f22',.6),hm=helmetC?MAT(helmetC,.3):null;
+function person(jacketC,pantsC,helmetC){const g=new THREE.Group();g.userData.moves=true;const J={},skinM=MAT('#c99476',.6),jk=MAT(jacketC,.7),pn=MAT(pantsC,.8),sh=MAT('#1d1f22',.6),hm=helmetC?MAT(helmetC,.3):null;
   const limb=(r0,r1,l,m)=>{const geo=new THREE.CylinderGeometry(r1,r0,l,12,1);geo.translate(0,-l/2,0);const o=new THREE.Mesh(geo,m);o.castShadow=true;return o},ball=(r,m)=>{const o=new THREE.Mesh(new THREE.SphereGeometry(r,14,10),m);o.castShadow=true;return o};
   J.hip=new THREE.Group();g.add(J.hip);{const p=ball(.17,pn);p.scale.set(1.15,.7,.85);J.hip.add(p)}
   J.chest=new THREE.Group();J.chest.position.y=.05;J.hip.add(J.chest);{const t=limb(.15,.19,.5,jk);t.rotation.x=Math.PI;t.position.y=0;J.chest.add(t);t.scale.set(1.15,1,.78);const sh2=ball(.2,jk);sh2.scale.set(1.25,.55,.8);sh2.position.y=.48;J.chest.add(sh2)}
@@ -3125,7 +3206,7 @@ function adaptRes(raw){if(!(raw>0)||raw>400)return;FTA+=(raw-FTA)*.06;if((resT+=
       adaptRes.br='visible meshes '+nm+'\n'+Object.entries(by).sort((a,b)=>b[1][1]-a[1][1]).slice(0,8).map(([k,v])=>k+': '+v[0]+' × → '+Math.round(v[1]/1000)+'k tris').join('\n')+'\nmost meshes: '+Object.entries(by).sort((a,b)=>b[1][0]-a[1][0]).slice(0,4).map(([k,v])=>k+' '+v[0]).join(' · ')}
     e.textContent=Math.round(1000/FTA)+' fps · '+I[0]+' draws · '+Math.round((I[1]||0)/1000)+'k tris · res '+DPR.toFixed(2)+' · view '+Math.round(100*(window.VIEWK||1))+'%\n'+(adaptRes.br||'')}}
 function applyQuality(){const ul=quality==='ultra',hi=ul||quality==='high';DPR=null;renderer.setPixelRatio(Math.min(devicePixelRatio,ul?2:hi?1.5:1));cw=0;
-  renderer.shadowMap.enabled=true;sun.castShadow=true;const sm=ul?4096:hi?2048:1024;sun.shadow.mapSize.set(sm,sm);const sr=ul?80:hi?60:45;Object.assign(sun.shadow.camera,{left:-sr,right:sr,top:sr,bottom:-sr});sun.shadow.camera.updateProjectionMatrix();sun.shadow.bias=-.0004;sun.shadow.normalBias=ul?.03:.05;if(sun.shadow.map&&BACKEND!=='WebGPU'){sun.shadow.map.dispose();sun.shadow.map=null}   /* WebGPU: the shadow node keeps its own map and resizes it; disposing it here left a destroyed texture in every frame (an empty light-blue screen) */
+  renderer.shadowMap.enabled=true;sun.castShadow=true;const sm=ul&&!mobile?4096:hi||ul?2048:1024;   /* tablets: 2048 even on Ultra (drawing a 4096 map costs more than it shows) */sun.shadow.mapSize.set(sm,sm);const sr=ul?80:hi?60:45;Object.assign(sun.shadow.camera,{left:-sr,right:sr,top:sr,bottom:-sr});sun.shadow.camera.updateProjectionMatrix();sun.shadow.bias=-.0004;sun.shadow.normalBias=ul?.03:.05;if(sun.shadow.map&&BACKEND!=='WebGPU'){sun.shadow.map.dispose();sun.shadow.map=null}   /* WebGPU: the shadow node keeps its own map and resizes it; disposing it here left a destroyed texture in every frame (an empty light-blue screen) */
   scene.fog.density=ul?.00022:hi?.0003:.0005;
   if(water)water.visible=hi;if(simpleWater)simpleWater.visible=!(hi&&water);
   scene.traverse(o=>{if(o.material){(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.needsUpdate=true)}});
@@ -3180,16 +3261,20 @@ $('menuBtn').onclick=()=>{show('pause',false);show('hud',false);joy.style.displa
 const inDIY=(x,z)=>diyAt(x,z)!==null;
 function wallAt(x,z,fx,fz,air){
   if(air){for(const[a,b]of [[0,0],[.24,0],[.14,.12],[.14,-.12]]){if(G(x+fx*a-fz*b,z+fz*a+fx*b)>Pl.y+.03)return true}return false}
-  let prev=G(x,z);for(const a of [.12,.24]){const g=G(x+fx*a,z+fz*a);if(g-prev>.19)return true;prev=g}return false}
+  let prev=G(x,z);const lim=Pl.deck&&!Pl.deck.step?.3:.19;for(const a of [.12,.24]){const g=G(x+fx*a,z+fz*a);if(g-prev>lim)return true;prev=g}return false}   /* on a bridge, a seam of a few cm between lanes is rolled over */
 function wallNormal(x,z,fx,fz){const e=.18,hx=G(x+e,z)-G(x-e,z),hz=G(x,z+e)-G(x,z-e),l=Math.hypot(hx,hz);
   const d=Pl.deck;if(d&&blocked(x,z)===7){   /* bridge railing: square to the deck's own line, not to the map grid */let bx=0,bz=0,bd=1e9;for(let k=0;k<d.pts.length-1;k++){const a=d.pts[k],b=d.pts[k+1],dx=b[0]-a[0],dz=b[1]-a[1],l2=dx*dx+dz*dz||1,t=clamp(((x-a[0])*dx+(z-a[1])*dz)/l2),px=a[0]+dx*t,pz=a[1]+dz*t,dd=(px-x)**2+(pz-z)**2;if(dd<bd){bd=dd;bx=px;bz=pz}}const l3=Math.hypot(x-bx,z-bz)||1;return[(x-bx)/l3,(z-bz)/l3]}
   if(l>.05)return[hx/l,hz/l];
   if(blocked(x+.4,z))return[1,0];if(blocked(x-.4,z))return[-1,0];if(blocked(x,z+.4))return[0,1];if(blocked(x,z-.4))return[0,-1];
   return Math.abs(fx)>Math.abs(fz)?[Math.sign(fx),0]:[0,Math.sign(fz)]}
 function blocked(x,z){
+  if(tramHit(x,z,Pl.y))return 2;   /* trams are solid */
   {const fb=ferryBlocked(x,z);if(fb!==null)return fb}
   if(CARS.length&&carHit(x,z))return 2;   /* parked smarts */
   {const tb=tankBlocked(x,z);if(tb)return tb}
+  if(Pl.deck&&!Pl.deck.step&&!/ferry pier/.test(Pl.deck.name||'')){const d=Pl.deck;let bl=1e9,end=false;const n=d.pts.length;
+    for(let k=0;k<n-1;k++){const a=d.pts[k],b=d.pts[k+1],dx=b[0]-a[0],dz=b[1]-a[1],l2=dx*dx+dz*dz||1,t0=((x-a[0])*dx+(z-a[1])*dz)/l2,t=clamp(t0),q=Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t);if(q<bl){bl=q;end=(k===0&&t0<.02)||(k===n-2&&t0>.98)}}
+    if(!end&&bl>d.w/2-.1){const L=decksAt(x,z);const g2=isWater(x,z)?SEA:T(x,z);if(!(L&&L.some(c=>Math.abs(c.h-Pl.y)<.5))&&Pl.y-g2>.3)return 7}}   /* the railing: no way off the side of a raised deck, only off its ends */
   if(Pl.deck&&Pl.y-(isWater(x,z)?SEA:T(x,z))>1.2){const L=decksAt(x,z);if(!L||!L.some(c=>Math.abs(c.h-Pl.y)<1.2))return 7;
     /* on the city's bridge models the railings are in the model: near a deck's edge, ground must be the model's deck surface too */
     if(DECKALL&&L.every(c=>c.d.lod3||Math.abs(c.h-Pl.y)>=1.2)){const on=L.find(c=>Math.abs(c.h-Pl.y)<1.2);if(on&&deckLat(on.d,x,z)>1.3){const S=DECKALL(x,z);if(!S.some(h=>h>on.h-.8&&h<on.h+.6))return 7}}
@@ -3290,6 +3375,7 @@ function updatePlayer(dt){
 /* body: forward strides with side push, backward C-cuts looking over the shoulder,
    heel brake with the braking foot ahead, and a lean into curves that grows with speed */
 function animateSkater(dt){
+  if(Pl.knock){knockAnim(dt);return}
   if(RIDE==='walk'){walkAnim(dt);return}
   YREF=Pl.y;
   const av=Math.abs(Pl.v),st=Math.min(1,av/8),md=Pl.air?'air':Pl.mode,stroking=md==='push'||md==='back';
@@ -3357,18 +3443,19 @@ function whereName(){const[lat,lon]=[LAT0-Pl.z/KZ,LON0+Pl.x/KX];if(Pl.deck&&Pl.d
   const A=[['Vallila',60.1985,60.1900,24.940,24.965],['Hermanni',60.1985,60.1880,24.965,24.985],['Kallio',60.1900,60.1800,24.937,24.957],['Suvilahti',60.1895,60.1830,24.965,24.980],['Sörnäinen',60.1900,60.1820,24.957,24.965],['Kalasatama',60.1925,60.1795,24.976,24.992],['Hakaniemi',60.1800,60.1760,24.937,24.955],['Merihaka',60.1800,60.1750,24.955,24.966],['Hanasaari',60.1840,60.1780,24.964,24.976],['Sompasaari',60.1810,60.1750,24.976,24.990],['Korkeasaari',60.1795,60.1715,24.978,24.995],['Mustikkamaa',60.1880,60.1795,24.990,25.010],['Kruunuvuorenselkä',60.1790,60.1680,24.995,25.017]];
   for(const a of A)if(lat<=a[1]&&lat>=a[2]&&lon>=a[3]&&lon<=a[4])return a[0];return'Helsinki'}
 let last=performance.now(),hudT=0;
+const NORENDER=/[#&]norender\b/.test(location.hash);   /* tools: build the world without drawing it */
 function frame(now){
   requestAnimationFrame(frame);
   const raw=now-last,dt=clamp(raw/1000,0,.066);last=Math.max(last,now);tAll+=dt;if(state==='play')adaptRes(raw);
   /* while the world is being built nothing is drawn (no half-built or empty frames); once ready, a few frames render unseen and then fade in */
-  if(state==='loading')return;
+  if(state==='loading'||NORENDER)return;
   /* menus stay responsive: the 3D view is not drawn behind the start menu, and only once behind the pause menu */
   if(state==='menu'&&!/test/.test(location.hash))return;if(state==='pause'){if(frame.paused)return;frame.paused=1}else frame.paused=0;
   if(frame.hold>0){frame.hold--;return}if(frame.warm>0&&!--frame.warm)$('warm').style.display='none';
   if(!frame.shown&&(frame.n=(frame.n||0)+1)>8){frame.shown=1;$('c').classList.add('shown')}
   try{
     stepWeather(dt);CLOUDT+=dt*cur.wind;cloudMat.uniforms.uTime.value=CLOUDT;
-    ferryUpdate(dt);tramUpdate(dt);if(TLIGHTS)TLIGHTS.update(dt);distCull(dt);orthoUpdate(dt);pedsUpdate(dt);try{paxUpdate(dt)}catch(e){if(!window.__paxE){window.__paxE=1;report('passengers: '+e.message)}}stopScreens(dt);adsUpdate(dt);switchUpdate(dt);carSwitchUpdate(dt);carsAnimate(dt);carUi();sndUpdate(dt);walkUi();tankUpdate(dt);if(state==='play'&&FERRY.state!=='helm'&&!TRAM.on){updatePlayer(dt);recordHist(dt)}
+    ferryUpdate(dt);tramUpdate(dt);if(TLIGHTS)TLIGHTS.update(dt);distCull(dt);orthoUpdate(dt);pedsUpdate(dt);try{paxUpdate(dt)}catch(e){if(!window.__paxE){window.__paxE=1;report('passengers: '+e.message)}}stopScreens(dt);adsUpdate(dt);switchUpdate(dt);carSwitchUpdate(dt);carsAnimate(dt);carUi();sndUpdate(dt);walkUi();tankUpdate(dt);if(state==='play'&&FERRY.state!=='helm'&&!TRAM.on){if(Pl.knock)knockStep(dt);else{updatePlayer(dt);recordHist(dt)}}
     if(!isFinite(Pl.x+Pl.z+Pl.y+Pl.v+Pl.yaw))spawn(lastStart);
     animateSkater(state==='pause'?0:dt);updateCamera(dt,state!=='play'&&state!=='pause');ferryCam();tramCam();carCam(dt);if(CAR.on||CAR.sw&&!sk.visible)sk.visible=CAR.sw?sk.visible:false;updateRain(dt);
     if(LAMPPOOL&&LAMPMAT)LAMPPOOL.opacity=clamp((LAMPMAT.emissiveIntensity-.3)/2.3,0,1)*.55*(1-dayK()*.85);
@@ -3376,10 +3463,13 @@ function frame(now){
     for(const s of SPOTS)if(s.label){const d=Math.hypot(camera.position.x-s.x,camera.position.z-s.z);s.label.material.opacity=clamp((d-14)/16)}
     if(state==='play'&&(hudT+=dt)>.12){hudT=0;{const v=FERRY.state==='helm'?FERRY.hv:TRAM.on?TRAM.v*TRAM.dir:Pl.v;$('spd').textContent=Math.round(Math.abs(v)*3.6)+(v<-.3?' km/h ↓':' km/h')}$('dist').textContent=fmtD(St.dist);$('spots').textContent=seen.size+' / '+SPOTS.length;$('time').textContent=fmtT(St.t);$('where').textContent=whereName();drawMap()}
     if(window.__CAM){const c=window.__CAM;camera.position.set(c[0],c[1],c[2]);camera.lookAt(c[3],c[4],c[5]);camera.fov=c[6]||50;camera.updateProjectionMatrix()}
+    /* shadows are redrawn every second frame (every frame when moving fast): the shadow pass draws every caster again, so this saves a good share of the frame */
+    sun.shadow.autoUpdate=false;if((frame.sh=(frame.sh||0)+1)%2===0||Math.abs(Pl.v)>7||RIDE_T||CAR.on&&Math.abs(Pl.v)>4)sun.shadow.needsUpdate=true;
     resize();renderer.render(scene,camera);{const I=renderer.info.render;window.__DC=[I.drawCalls??I.calls,I.triangles,I.frameCalls]}
   }catch(e){report(e.message)}
 }
 if(/test/.test(location.hash))window.__MAPBG=()=>mapBg;
+if(/test/.test(location.hash))window.__A={DECKS,decksAt,G,blocked,T,isWater,get DECKALL(){return DECKALL},get SEA(){return SEA},Pl,CAR,wallAt,BRIDGES,deckLat,setRide:r=>setRide(r),get RIDE(){return RIDE}};
 if(/test/.test(location.hash))window.__T={scene,renderer,ORTHO,setLook:k=>setLook(k),setWeather:w=>setWeather(w),get CLOCK(){return CLOCK},set CLOCK(v){CLOCK=v},get sk(){return sk},get RIDE(){return RIDE},errs:()=>errs,TANK,tankLight,CARS,CAR,carEnter,carExit,carSwitchUpdate,tramSit,tramPick,tramSeatStep,PARKED,rideSwitch,setRide,TRAMS,TRAM,tramBoard,setWolt,ferryHelm,blocked,stepMove,wallAt,ferryGo,ferryUpdate,ferryLocal,FERRY,scene,renderer,hemi,sun,bridgeTop,T,blocked,decksAt,wallAt,isWater,Pl,camera,inp,G,surf,DECKS,SPOTS,spawn,toWorld,pxU,pxV,PJ,decksAt,updatePlayer,animateSkater,get state(){return state}};
 setWeather(weather);applyQuality();applyWeather();updateEnv();
 resize();requestAnimationFrame(frame);
@@ -3401,6 +3491,8 @@ let cityOK=false,cityMsg='';
     {const msg=$('status').textContent;status('Preparing graphics…',1);camera.updateMatrixWorld();
      /* (three r170's compileAsync left WebGPU drawing nothing afterwards, so shaders are made on the first frames instead) */
      status(msg,1)}
+    /* small static things (posts, signs, bins, kerb pieces) cast no shadow: the shadow pass would draw each of them once more for a shadow too small to see */
+    {let n=0;const V=new THREE.Vector3();scene.traverse(o=>{if(!o.isMesh||!o.castShadow||o.isInstancedMesh)return;for(let p=o;p;p=p.parent)if(p===sk||p.userData.moves)return;const g=o.geometry;if(!g.boundingSphere)g.computeBoundingSphere();o.getWorldScale(V);if(g.boundingSphere.radius*Math.max(V.x,V.y,V.z)<.7){o.castShadow=false;n++}});console.log('shadow casters dropped',n)}
     clearInterval(LOADCLK);$('loadTick').classList.add('done');
     state='menu';$('goBtn').disabled=false}
   catch(e){status(e.message,0);report(e.message)}

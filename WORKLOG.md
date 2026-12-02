@@ -146,3 +146,11 @@ Default start is Korkeasaari (choice saved in localStorage `skh-start`). Nothing
 - Camera no longer swings round when reversing.
 - asMe(person): car driver, Wolt and kick-scooter riders wear the player look (styleMe on setLook).
 - Board: motors/belt covers moved inboard (were black boxes outside rear wheels); guy shirt hem deeper, hips shallower; shoes .74 and ankles shifted so feet sit on the deck.
+
+## v0.167 batch (21:58)
+- LIVE trams: minimal MQTT 3.1.1 client over wss://mqtt.hsl.fi (topic /hfp/v2/journey/ongoing/vp/tram/#, routes 1011/1012/1013). Each real tram on the map part of its line drives one model (4 per line, spares hidden); projection R.proj -> s along line; direction from hdg vs tangent; dwell from drst/speed at a stop. No data for 60 s -> timetable simulation. #nolive disables. Verified the feed from node (/tmp/tc/mq.mjs): 9 vehicles of 11/12/13 live at 21:40.
+- Trams solid (tramHit in blocked), bell + braking for anyone ahead (tramYield, stops 3.5 m short), knockDown/knockStep/knockAnim tumble when hit. Tram accel 1.1, brake 1.4 (2.8 emergency) m/s^2; live models move with the same inertia.
+- Bridges: tram/light_rail decks rideable by all; hard railing (no lateral exit off a raised deck except at its ends); G keeps the deck you ride over overlapping lanes; wallAt tolerates 0.3 m seams on bridges; path paving on bridges narrowed so it stops short of tram tracks.
+- Signal/crossing poles moved out of the tram swept path (trackD > 2.1 m) and made solid (addCol into TH); tram shelter back walls solid.
+- Frame rate: shadow map redrawn every 2nd frame (every frame when fast), tablet Ultra shadow map 2048, ~580 tiny static meshes no longer cast shadows.
+- Audit tool: /tmp/aud (audit.js, run.py) on real map at localhost:8766/audit.html#test&norender; the headless page often crashes (8 GB box) - one good report in /tmp/aud/report_v1.json (corridor numbers in chat).

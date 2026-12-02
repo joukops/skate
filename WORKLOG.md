@@ -183,3 +183,6 @@ Default start is Korkeasaari (choice saved in localStorage `skh-start`). Nothing
 - Ferry: helm vmax 20.8 m/s (75 km/h), autopilot 20.8.
 - Trees: NEARN (ultra 260/high 170/fast 90) nearest trees full detail regardless of distance (<350 m), trees behind count 2.5x further; re-placed when the view turns >35 deg.
 - Bridge probe (/tmp/aud/probe4.js): no falls through; max step 0.17 m Finkensilta, 0.34 m Kruunuvuorensilta; sideways blocked 113/124 and 366/376.
+
+## v0.173 (00:45)
+- ROOT CAUSE of WebGPU "Destroyed texture ... used in a submit": the every-other-frame shadow update (sun.shadow.autoUpdate=false + needsUpdate). Reproduced on the real map with WebGPU swiftshader + mobile UA (/tmp/aud/gpu.py): errors with throttle, none without. Throttle removed. The red banner was also covering the area buttons at the top.

@@ -3077,7 +3077,7 @@ function frame(now){
     if(state==='play'&&(hudT+=dt)>.12){hudT=0;{const v=FERRY.state==='helm'?FERRY.hv:TRAM.on?TRAM.v*TRAM.dir:Pl.v;$('spd').textContent=Math.round(Math.abs(v)*3.6)+(v<-.3?' km/h ↓':' km/h')}$('dist').textContent=fmtD(St.dist);$('spots').textContent=seen.size+' / '+SPOTS.length;$('time').textContent=fmtT(St.t);$('where').textContent=whereName();drawMap()}
     if(window.__CAM){const c=window.__CAM;camera.position.set(c[0],c[1],c[2]);camera.lookAt(c[3],c[4],c[5]);camera.fov=c[6]||50;camera.updateProjectionMatrix()}
     /* shadows are redrawn every second frame (every frame when moving fast): the shadow pass draws every caster again, so this saves a good share of the frame */
-    sun.shadow.autoUpdate=false;if((frame.sh=(frame.sh||0)+1)%2===0||Math.abs(Pl.v)>7||RIDE_T||CAR.on&&Math.abs(Pl.v)>4)sun.shadow.needsUpdate=true;
+    /* (redrawing shadows only every other frame made WebGPU free the shadow map while still in use: the 'destroyed texture' error) */
     resize();renderer.render(scene,camera);{const I=renderer.info.render;window.__DC=[I.drawCalls??I.calls,I.triangles,I.frameCalls]}
   }catch(e){report(e.message)}
 }

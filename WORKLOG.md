@@ -186,3 +186,9 @@ Default start is Korkeasaari (choice saved in localStorage `skh-start`). Nothing
 
 ## v0.173 (00:45)
 - ROOT CAUSE of WebGPU "Destroyed texture ... used in a submit": the every-other-frame shadow update (sun.shadow.autoUpdate=false + needsUpdate). Reproduced on the real map with WebGPU swiftshader + mobile UA (/tmp/aud/gpu.py): errors with throttle, none without. Throttle removed. The red banner was also covering the area buttons at the top.
+
+## v0.174 (01:25)
+- deckTop(): rails and tram heights on lod3 bridges use the highest model surface within +-0.5 m of the deck height (rails were under the surface at Kruunuvuorensilta Korkeasaari end; trams sank ~0.2 m). Rider G stays on deck heights (deckTop in G made 0.5 m flicker).
+- railCells skips faces taller than 4 m with footprint > 3 m (stay cables walled off the deck near the pylon -> stuck).
+- Bridge paving ribbon kept where the model covers < 85% of the chain (small Sompasaari bridges had no visible deck).
+- Probe: along-centreline blocked 0 (Finkensilta) / 5 single spots (Kruunuvuorensilta).

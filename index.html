@@ -119,7 +119,7 @@ button.pri{background:var(--yel);border-color:var(--yel);color:var(--ink);font-s
 <div id="pops"></div>
 <div id="diag"></div>
 
-<div id="ver">v0.173 · 3.12. 00:43</div>
+<div id="ver">v0.174 · 3.12. 01:05</div>
 <div id="warm">Preparing the view…<br><small>the first moments can be slow</small></div>
 <div id="menu" class="ov" style="display:block"><div class="col">
   <div class="crest"><i style="background:#0000bf"></i><i style="background:#009246"></i><i style="background:#ffe977"></i><i style="background:#f5a3c7"></i></div>
@@ -1211,9 +1211,10 @@ function tramSeatStep(d){const R=RIDE_T;if(!R)return;const L=tramSeatList(R);con
    11: Pasila – Kalasatama – Sompasaari – Korkeasaari – Kruunuvuorenranta;  12: Rautatientori – Hakaniemi – Merihaka – Korkeasaari – Laajasalo – Yliskylä.
    The parts inside the map are run end to end and back. Škoda Transtech Artic XL: ~34.5 m, 2.4 m wide, five sections, HSL green and light grey. */
 const TRAMS=[];let RIDE_T=null;const TRAM={get on(){return !!RIDE_T},get v(){return RIDE_T?RIDE_T.v:0},get dir(){return RIDE_T?RIDE_T.dir:1}};
+function deckTop(x,z,h){if(!DECKALL)return h;let b=null;for(const v of DECKALL(x,z)){const t=v+.03;if(t>h-.5&&t<h+.5&&(b===null||t>b))b=t}return b===null?h:b}   /* the top of the bridge model's deck near a mapped height */
 function railY(x,z){const L=DH.get(dkey(Math.floor(x/DC),Math.floor(z/DC)));let h=null;
   if(L)for(const[d,k]of L){if(!d.rail||!/tram|light_rail/.test(d.rail))continue;const a=d.pts[k],c=d.pts[k+1],dx=c[0]-a[0],dz=c[1]-a[1],t=clamp(((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1)),px=a[0]+dx*t,pz=a[1]+dz*t;
-    if((x-px)**2+(z-pz)**2>(d.w/2+.5)**2)continue;const hh=lerp(d.hs[k],d.hs[k+1],t);if(h===null||hh>h)h=hh}
+    if((x-px)**2+(z-pz)**2>(d.w/2+.5)**2)continue;let hh=lerp(d.hs[k],d.hs[k+1],t);if(d.lod3)hh=deckTop(x,z,hh);if(h===null||hh>h)h=hh}
   return(h===null?T(x,z):h)+.07}
 function buildTram(ways){try{
   const pos=new Map(),adj=new Map(),link=(a,b,l)=>{if(!adj.has(a))adj.set(a,[]);adj.get(a).push([b,l])};
@@ -2264,7 +2265,8 @@ async function buildWorld(D){
       if(n>=2){c.P=[ext(c.P[0],c.P[1]),...c.P,ext(c.P[n-1],c.P[n-2])];{const E0=c.P[0],E1=c.P[c.P.length-1],gh=(p,h)=>c.base.rail||isWater(p[0],p[1])?h:T(p[0],p[1])+.06;c.hs=[gh(E0,c.hs[0]),...c.hs,gh(E1,c.hs[n-1])]}   /* the extension lands on the ground */if(c.s)c.s=[c.s[0]-6,...c.s,c.s[n-1]+6]}}
      addDeck(c.P,c.hs,c.base.w,c.name,c.base.rail);if(c.lod3)DECKS[DECKS.length-1].lod3=true}
    if(longest){let mi=0;for(let i=1;i<longest.hs.length;i++)if(longest.hs[i]>longest.hs[mi])mi=i;longest.tgt=longest.s[mi]}}
-  for(const c of chains){if(c.base.rail||c.peak<.5||c.lod3)continue;const k=surfKey(c.base.t);
+  for(const c of chains){if(c.base.rail||c.peak<.5)continue;if(c.lod3&&DECKALL){let n=0;for(let i=0;i<c.P.length;i++)if(DECKALL(c.P[i][0],c.P[i][1]).some(v=>Math.abs(v+.06-c.hs[i])<.6))n++;if(n>=c.P.length*.85)continue}   /* where the bridge model has its own deck all along, it is the surface; where it has gaps, the path is paved */
+    const k=surfKey(c.base.t);
     /* a path deck beside the tram tracks is paved only up to the tracks: its mapped width would cover the rails */
     let w=c.base.w;{const RD=DECKS.filter(d=>d.rail&&/tram|light_rail/.test(d.rail));if(RD.length){const ds=[];for(let i=0;i<c.P.length;i+=3){let b=1e9;for(const d of RD){if(Math.abs(d.pts[0][0]-c.P[i][0])>3000)continue;const v=deckLat(d,c.P[i][0],c.P[i][1]);if(v<b)b=v}ds.push(b)}ds.sort((a,b)=>a-b);const dm=ds[ds.length>>1];if(dm<w/2+1.6)w=clamp(2*(dm-1.6),1.2,w)}}
     ribbon(c.P,w,i=>c.hs[i],k,.2)}
@@ -2374,7 +2376,7 @@ async function buildWorld(D){
      const deckH=x=>{const L=DH.get(dkey(Math.floor(x[0]/DC),Math.floor(x[1]/DC)));let h=null;   /* rail decks only (decksAt skips them, so the rails used to drop to the ground under every bridge) */
        if(L)for(const[d,k]of L){if(!d.rail||/tram|light_rail/.test(d.rail)!==tram)continue;const a=d.pts[k],c=d.pts[k+1],dx=c[0]-a[0],dz=c[1]-a[1],t=clamp(((x[0]-a[0])*dx+(x[1]-a[1])*dz)/(dx*dx+dz*dz||1)),px=a[0]+dx*t,pz=a[1]+dz*t;
          if((x[0]-px)**2+(x[1]-pz)**2>(d.w/2+.5)**2)continue;const hh=lerp(d.hs[k],d.hs[k+1],t);if(h===null||hh>h)h=hh}
-       if(h!==null&&DECKALL){let b=null;for(const v of DECKALL(x[0],x[1])){if(Math.abs(v-h)<2.5&&(b===null||Math.abs(v-h)<Math.abs(b-h)))b=v}if(b!==null)h=b+.02}   /* rails sit on the bridge model's own track bed */
+       if(h!==null)h=deckTop(x[0],x[1],h);   /* rails sit on top of the bridge model's deck */
        return h===null?T(x[0],x[1]):h};
      /* on bridges the rails run to an even grade: the deck model's seams are smoothed out */
      let RH=P.map(deckH);if(bridgeWays.includes(b)||b.bridge)for(let r=0;r<3;r++){const o=RH.slice();for(let i=1;i<RH.length-1;i++){let a2=0,c2=0;for(let q=Math.max(0,i-3);q<=Math.min(RH.length-1,i+3);q++){a2+=RH[q];c2++}o[i]=a2/c2}RH=o}
@@ -3334,7 +3336,7 @@ function wallNormal(x,z,fx,fz){const e=.18,hx=G(x+e,z)-G(x-e,z),hz=G(x,z+e)-G(x,
    that rises above your knees (kerbs and deck edges stay rideable, cables overhead are no obstacle) */
 const RAILC=new Map(),RC=.4,rck=(i,j)=>i*1000003+j;
 function railCells(ax,ay,az,bx,by,bz,cx,cy,cz){const P=[[ax,az],[bx,bz],[cx,cz]];let a=P[0],b=P[1],d=0;for(let i=0;i<3;i++)for(let j=i+1;j<3;j++){const q=Math.hypot(P[i][0]-P[j][0],P[i][1]-P[j][1]);if(q>=d){d=q;a=P[i];b=P[j]}}
-  const y0=Math.min(ay,by,cy),y1=Math.max(ay,by,cy);if(y1-y0<.25)return;const n=Math.max(1,Math.ceil(d/(RC*.5)));
+  const y0=Math.min(ay,by,cy),y1=Math.max(ay,by,cy);if(y1-y0<.25)return;if(y1-y0>4&&d>3)return;   /* long slanted faces (stay cables, pylon legs) would wall off everything under them */const n=Math.max(1,Math.ceil(d/(RC*.5)));
   for(let k=0;k<=n;k++){const x=a[0]+(b[0]-a[0])*k/n,z=a[1]+(b[1]-a[1])*k/n,key=rck(Math.floor(x/RC),Math.floor(z/RC));const e=RAILC.get(key);if(e){if(y0<e[0])e[0]=y0;if(y1>e[1])e[1]=y1}else RAILC.set(key,[y0,y1])}}
 function railHit(x,z,y){const e=RAILC.get(rck(Math.floor(x/RC),Math.floor(z/RC)));return !!e&&e[1]>y+.35&&e[0]<y+.9}
 function blocked(x,z){

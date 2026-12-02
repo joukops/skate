@@ -15,6 +15,7 @@
 :root{--blue:#0000bf;--green:#009246;--yel:#ffe977;--ink:#0b1440;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;overflow:hidden;background:#c9d6e2;color:#fff;font:16px/1.5 'Inter Tight',system-ui,sans-serif;-webkit-tap-highlight-color:transparent;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
+#loadTick{display:flex;align-items:center;gap:8px;font:600 14px/1 ui-monospace,monospace;opacity:.85;margin:4px 0 6px}#loadTick .spin{width:14px;height:14px;border:2px solid rgba(255,255,255,.25);border-top-color:#ffe37a;border-radius:50%;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}#loadTick.done{display:none}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;opacity:0;transition:opacity .8s}#c.shown{opacity:1}
 html,body{background:linear-gradient(180deg,#1b2a52 0%,#3b4a7a 45%,#c98f6a 82%,#e8b27c 100%)}
 #hud{position:fixed;inset:0;pointer-events:none;display:none}
@@ -121,7 +122,7 @@ button.pri{background:var(--yel);border-color:var(--yel);color:var(--ink);font-s
   <h1>Skate Helsinki</h1>
   <p class="sub">Kallio → Hermanni → Suvilahti → Kalasatama → Kruunusillat</p>
   <p class="lede" id="lede">Every street, path, bridge and building between Vallila, Kallio, Hakaniemi, Sörnäinen, Hermanni, Kalasatama and Korkeasaari, built from OpenStreetMap. Skate your spots, roll over Merihaansilta, Finkensilta and Kruunuvuorensilta, and session the Suvilahti DIY.</p>
-  <div id="status">Starting…</div><div id="bar"><i></i></div>
+  <div id="status">Starting…</div><div id="loadTick"><span class="spin"></span><span id="loadClock">0:00</span></div><div id="bar"><i></i></div>
   <div class="ctrl" id="ctrlTouch">
     <div><b>Joystick up</b><span>Push further for more throttle. Pull down to brake, keep holding to reverse slowly.</span></div>
     <div><b>Sideways</b><span>Steer. Smooth asphalt is fast, grass rolls just as well.</span></div>
@@ -187,6 +188,7 @@ let storedQ=null;try{storedQ=localStorage.getItem('skh-q');weather=localStorage.
 /* load timing: every status change closes the previous step; the slowest steps are listed when loading is done */
 const LOADT={steps:[],cur:null,t:0};function loadMark(t){const now=performance.now(),k=String(t).replace(/\b\d[\d.,]*\b(\s*(MB|s|%))?|\/\s*\d+/g,'').replace(/\s*·.*$/,'').trim();if(k===LOADT.cur)return;
   if(LOADT.cur){const s=LOADT.steps.find(q=>q.k===LOADT.cur);if(s)s.d+=now-LOADT.t;else LOADT.steps.push({k:LOADT.cur,d:now-LOADT.t})}LOADT.cur=k;LOADT.t=now}
+const LOADCLK=setInterval(()=>{const e=document.getElementById('loadClock');if(!e)return;const s=Math.round((performance.now()-T_LOAD0)/1000);e.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')},250);
 const status=(t,p)=>{if(!LOADT.done)loadMark(t);$('status').textContent=t;if(p!=null)$('bar').firstChild.style.width=Math.round(clamp(p)*100)+'%'};
 
 /* =====================================================================
@@ -2922,6 +2924,10 @@ let cityOK=false,cityMsg='';
     await yieldUI();await buildWorld(D);groundPhotos();loadIslands();applyQuality();setTimeout(streamMesh,1500);setTimeout(()=>{paanuReflect();if(!/nofacades/.test(location.hash))loadFacades('facades');if(/[#&]ground\b/.test(location.hash))loadGround();if(/[#&]facades\b/.test(location.hash))loadFacades('mapillary')},2500);   /* both experimental: #facades2 multi-photo, #facades single-photo */
     if(!cityOK)status('Ready — buildings from OpenStreetMap (the city 3D model could not be loaded: '+cityMsg+')',1);
     spawn(lastStart);
+    {const msg=$('status').textContent;status('Preparing graphics…',1);camera.updateMatrixWorld();
+     try{if(renderer.compileAsync)await Promise.race([renderer.compileAsync(scene,camera),new Promise(r=>setTimeout(r,60000))])}catch(e){}
+     status(msg,1)}
+    clearInterval(LOADCLK);$('loadTick').classList.add('done');
     state='menu';$('goBtn').disabled=false}
   catch(e){status(e.message,0);report(e.message)}
 })();

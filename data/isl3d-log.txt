@@ -1,0 +1,37 @@
+layer Valitse aineistolähteen tyyppi  https://kartta.hel.fi/3d/Sy%C3%B6t%C3%A4%20palvelun%20URL-osoite
+layer CesiumTilesetLayer Siltasaari (2024) https://kartta.hel.fi/3d/mesh/Helsinki_2024
+layer CesiumTilesetLayer Mesh (2024) https://kartta.hel.fi/3d/mesh/Helsinki_2024
+layer WMSLayer Ortoilmakuva (2025) https://kartta.hel.fi/ws/geoserver/avoindata/wms
+layer WMSLayer Ortoilmakuva (2024) https://kartta.hel.fi/ws/geoserver/avoindata/wms
+layer WMSLayer Ortoilmakuva (2023) https://kartta.hel.fi/ws/geoserver/avoindata/wms
+layer WMSLayer Ortoilmakuva (2018) https://kartta.hel.fi/ws/geoserver/avoindata/wms
+layer WMSLayer Tosiortoilmakuva (2017) https://kartta.hel.fi/ws/geoserver/avoindata/wms
+layer WMSLayer Ilmakuva (2015) https://kartta.hel.fi/ws/geoserver/avoindata/wms
+layer CesiumTilesetLayer Mesh (2015) https://kartta.hel.fi/3d/mesh/Helsinki_2015
+layer CesiumTilesetLayer Mesh (2017) https://kartta.hel.fi/3d/mesh/Helsinki_2017
+layer CesiumTilesetLayer Alppila mesh https://kartta.hel.fi/3d/mesh/Alppila_2023
+layer CesiumTilesetLayer Sompasaari 2019 https://kartta.hel.fi/3d/mesh/Sompasaari_2019
+layer TerrainLayer 2021_terrain https://kartta.hel.fi/3d/datasource-data/4383570b-33a3-4a9f-ae16-93373aff5ffa/
+layer CesiumTilesetLayer Rakennukset_LOD2_tekstuureilla https://kartta.hel.fi/3d/datasource-data/e5e7158a-52df-45a1-9be0-1be8f2828abd/tileset.json
+layer CesiumTilesetLayer Rakennukset_LOD2 https://kartta.hel.fi/3d/datasource-data/16fc3fd5-df6d-4f48-bfd5-9aeee430a02f/tileset.json
+layer CesiumTilesetLayer Rakennukset_LOD1 https://kartta.hel.fi/3d/datasource-data/28b3e52b-761b-4211-aff8-682c11648c3e/tileset.json
+layer CesiumTilesetLayer Rakennukset_LOD2_puretut_tekstuureilla https://kartta.hel.fi/3d/datasource-data/da3f20e1-6b5c-41f1-8fd9-60d3835018e5/tileset.json
+layer CesiumTilesetLayer Rakennukset_LOD2_puretut https://kartta.hel.fi/3d/datasource-data/7b918ec0-7694-436b-8787-d8cc7fa9f30b/tileset.json
+layer CesiumTilesetLayer Rakennukset_LOD1_puretut https://kartta.hel.fi/3d/datasource-data/9f75214e-0db3-4e7f-ad35-10509cb0d4e5/tileset.json
+layer CesiumTilesetLayer Katu_ja_puistopuut https://kartta.hel.fi/3d/datasource-data/7afdc4b9-9a23-4a6f-a1ae-cf71495a731e/tileset.json
+layer CesiumTilesetLayer Tontti_ja_metsapuut https://kartta.hel.fi/3d/datasource-data/561e9651-878a-45a6-99e3-e4e4704d8001/tileset.json
+layer CesiumTilesetLayer Sillat_LOD3 https://kartta.hel.fi/3d//datasource-data/b1300b5d-3ebb-4bd4-9ade-5c810c4a3a4b/tileset.json
+layer CesiumTilesetLayer Saarinen mesh https://kartta.hel.fi/3d/mesh/Saarinen/Scene/Malli_I_Cesium.json
+layer CesiumTilesetLayer Solar_rakennukset https://kartta.hel.fi/3d/datasource-data/a43e65e7-b2b1-4204-b428-e1c627fbf00f/tileset.json
+layer CesiumTilesetLayer Solar_bldg_tree_3d https://kartta.hel.fi/3d/datasource-data/a5c57582-2eef-4c41-847b-8aec0b7a5c33/tileset.json
+layer CesiumTilesetLayer Uunisaari (2026) https://kartta.hel.fi/3d/mesh/Uunisaari_2026
+using terrain https://kartta.hel.fi/3d/datasource-data/4383570b-33a3-4a9f-ae16-93373aff5ffa/ | buildings https://kartta.hel.fi/3d/datasource-data/e5e7158a-52df-45a1-9be0-1be8f2828abd/tileset.json | bridges Sillat_LOD3 https://kartta.hel.fi/3d//datasource-data/b1300b5d-3ebb-4bd4-9ade-5c810c4a3a4b/tileset.json
+terrain format quantized-mesh-1.0 scheme tms projection EPSG:4326 maxzoom 18 ext ["octvertexnormals"] tiles ["{z}/{x}/{y}.terrain?v={version}"]
+terrain zoom 17 tiles 5698
+terrain tiles 4158 missing 1540 heights (source datum) p1 -0.09 p5 -0.09 p25 0.00 p50 0.11 p95 9.99 max 35.52
+sea surface (source datum) 0
+sea datum from the main map 0.2 (own estimate 0)
+terrain written 1454x679 game height range -8.17 32.32
+buildings tiles in area 91
+buildings height of lowest point above terrain: median -0.65 p10 -2.49 p90 0.03 using -0.65
+buildings done files 86 triangles 228115

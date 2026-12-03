@@ -119,7 +119,7 @@ button.pri{background:var(--yel);border-color:var(--yel);color:var(--ink);font-s
 <div id="pops"></div>
 <div id="diag"></div>
 
-<div id="ver">v0.186 · 3.12. 04:16</div>
+<div id="ver">v0.187 · 3.12. 17:19</div>
 <div id="warm">Preparing the view…<br><small>the first moments can be slow</small></div>
 <div id="menu" class="ov" style="display:block"><div class="col">
   <div class="crest"><i style="background:#0000bf"></i><i style="background:#009246"></i><i style="background:#ffe977"></i><i style="background:#f5a3c7"></i></div>
@@ -2722,7 +2722,8 @@ function buildTreeMeshes(){const leafT=tex(leafCanvas()),needT=tex(needleCanvas(
      overflow later. Each starts full (all instances scaled to nothing) and is emptied only after its first frame. */
   const Z0M=new THREE.Matrix4().makeScale(0,0,0);
   const FRESH=window.FRESHI||(window.FRESHI=[]);
-  const mkI=(g,m,n)=>{const im=new THREE.InstancedMesh(g,m,n);for(let i=0;i<n;i++)im.setMatrixAt(i,Z0M);im.__fresh=true;im.__c=0;Object.defineProperty(im,'count',{get(){return this.__fresh?n:this.__c},set(v){this.__c=v},configurable:true});FRESH.push(im);im.castShadow=im.receiveShadow=true;im.frustumCulled=false;scene.add(im);return im};
+  let IMID=0;const mkI=(g,m,n)=>{{const id=++IMID,base=m.customProgramCacheKey.bind(m);m.customProgramCacheKey=()=>base()+'|im'+id}   /* WebGPU caches shaders by material and geometry layout; instanced meshes alike would share one instance buffer */
+    const im=new THREE.InstancedMesh(g,m,n);for(let i=0;i<n;i++)im.setMatrixAt(i,Z0M);im.__fresh=true;im.__c=0;Object.defineProperty(im,'count',{get(){return this.__fresh?n:this.__c},set(v){this.__c=v},configurable:true});FRESH.push(im);im.castShadow=im.receiveShadow=true;im.frustumCulled=false;scene.add(im);return im};
   const PHC={},ph=(n,ry)=>{if(PHC[n])return PHC[n];const t=PHC[n]=new THREE.TextureLoader().load('data/tex/'+n+'.jpg');t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,ry);t.anisotropy=4;return t};
   for(const S of TREEDEF)for(let v=0;v<TNV;v++){TVO=v*1.27;TRH=S.trunk.h;let tg=trunkFor(S),bm,tr2=null,wood=null;if(S.photo){const p=tg.attributes.position,c=tg.attributes.color;
       if(S.k==='koivu')for(let i=0;i<p.count;i++){const y=p.getY(i),k=y<2.4?.22+.78*smooth(y/2.4):1;c.setXYZ(i,k,k,k)}   /* birch: black and fissured toward the foot */
@@ -2738,7 +2739,7 @@ function buildTreeMeshes(){const leafT=tex(leafCanvas()),needT=tex(needleCanvas(
        size and colour, so no crown ever floats; one instanced mesh per species, no shadow (the sun's shadow box only covers the near band) */
     const far=mkI(farTree(S,core.geometry,lc),M({vertexColors:true,roughness:1}),Math.ceil(TFAR/(TREEDEF.length*TNV)*2)+10);far.castShadow=false;
     TSP.push({S,tr,tr2,cards,core,far,wood})}
-  TSP.bush=BUSHDEF.map(b=>{const bc=lin(b.c);const c={cards:crownCards(b.rx,b.ry,b.cy,mobile?22:34),core:coreBlob(b.rx*.75,b.ry*.7,b.cy*.92)};return{cards:mkI(c.cards,M({map:leafT,alphaTest:.5,vertexColors:true,roughness:.9,color:bc.clone().multiplyScalar(1.5)}),BH),core:mkI(c.core,M({vertexColors:true,roughness:1,color:bc}),BH)}});
+  TSP.bush=BUSHDEF.map(b=>{const bc=lin(b.c);const c={cards:crownCards(b.rx,b.ry,b.cy,mobile?12:18),core:coreBlob(b.rx*.75,b.ry*.7,b.cy*.92)};return{cards:mkI(c.cards,M({map:leafT,alphaTest:.5,vertexColors:true,roughness:.9,color:bc.clone().multiplyScalar(1.5)}),BH),core:mkI(c.core,M({vertexColors:true,roughness:1,color:bc}),BH)}});for(const B of TSP.bush){B.cards.castShadow=B.core.castShadow=false}   /* bushes: lighter, and no shadow pass (their shadows were barely visible) */
   treeMeshes=true}
 function placeTrees(px,pz){if(!treeMeshes)return;treeC=[px,pz];const near=[];const cd=new THREE.Vector3();camera.getWorldDirection(cd);const cl=Math.hypot(cd.x,cd.z)||1,cx=cd.x/cl,cz=cd.z/cl;treeC.yaw=Math.atan2(cx,cz);
   /* ranking: distance, but trees behind you count as 2.5 times further, so the full-detail budget goes to the nearest trees you are looking at */
@@ -3701,7 +3702,8 @@ function frame(now){
     if(window.__CAM){const c=window.__CAM;camera.position.set(c[0],c[1],c[2]);camera.lookAt(c[3],c[4],c[5]);camera.fov=c[6]||50;camera.updateProjectionMatrix()}
     /* shadows are redrawn every second frame (every frame when moving fast): the shadow pass draws every caster again, so this saves a good share of the frame */
     /* (redrawing shadows only every other frame made WebGPU free the shadow map while still in use: the 'destroyed texture' error) */
-    resize();renderer.render(scene,camera);if(window.FRESHI&&window.FRESHI.length){for(const im of window.FRESHI)im.__fresh=false;window.FRESHI.length=0};{const I=renderer.info.render;window.__DC=[I.drawCalls??I.calls,I.triangles,I.frameCalls]}
+    resize();{const FR=window.FRESHI;if(FR&&FR.length){if(FR.__r){for(const im of FR)im.__fresh=false;FR.length=0;FR.__r=0}else FR.__r=1}}   /* new instanced meshes draw full for one frame (their shaders are built then), and are emptied before the next, even if a render throws */
+    renderer.render(scene,camera);{const I=renderer.info.render;window.__DC=[I.drawCalls??I.calls,I.triangles,I.frameCalls]}
   }catch(e){report(e.message)}
 }
 if(/test/.test(location.hash))window.__MAPBG=()=>mapBg;

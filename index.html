@@ -119,7 +119,7 @@ button.pri{background:var(--yel);border-color:var(--yel);color:var(--ink);font-s
 <div id="pops"></div>
 <div id="diag"></div>
 
-<div id="ver">v0.199 · 4.12. 01:43</div>
+<div id="ver">v0.200 · 4.12. 01:46</div>
 <div id="warm">Preparing the view…<br><small>the first moments can be slow</small></div>
 <div id="menu" class="ov" style="display:block"><div class="col">
   <div class="crest"><i style="background:#0000bf"></i><i style="background:#009246"></i><i style="background:#ffe977"></i><i style="background:#f5a3c7"></i></div>
@@ -1693,27 +1693,23 @@ function smartModel(){const C=carMats(),g=new THREE.Group(),bodyG=new THREE.Grou
   const LM=C.leather||(C.leather=(()=>{const m=new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:.48});try{m.emissiveNode=TSL.attribute('color','vec3').mul(.14)}catch(e){}return m})());
   const FM=C.cloth||(C.cloth=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g2=c.getContext('2d');g2.fillStyle='#1d1e21';g2.fillRect(0,0,64,64);g2.fillStyle='#34363b';for(let y=0;y<64;y+=8)for(let x=(y/8%2)*4;x<64;x+=8){g2.beginPath();g2.arc(x+2,y+2,2.1,0,7);g2.fill()}
     const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(9,9);t.colorSpace=THREE.SRGBColorSpace;const m=new THREE.MeshStandardMaterial({map:t,color:0xffffff,vertexColors:true,roughness:.9});try{m.emissiveNode=TSL.attribute('color','vec3').mul(.1)}catch(e){}return m})());
-  const SK=boxKit(),lea=pc(LM,'#3e4146'),leaD=pc(LM,'#2a2c30'),clo=pc(FM,'#ffffff'),frm=pc(C.int,'#121314'),red=pc(C.int,'#c41a14');
+  const SK=boxKit(),lea=pc(LM,'#303236'),leaD=pc(LM,'#1f2023'),clo=pc(FM,'#6a6a6a'),frm=pc(C.int,'#121314'),red=pc(C.int,'#c41a14');
   const ext=(sh,d,bv)=>{const g2=new THREE.ExtrudeGeometry(sh,{depth:d,bevelEnabled:true,bevelThickness:bv,bevelSize:bv,bevelSegments:4,curveSegments:14});g2.translate(0,0,-d/2);return g2};
   const backShape=(wb,wt,h,inset)=>{const s=new THREE.Shape(),a=wb-inset,b=wt-inset,hh=h-inset;s.moveTo(-a,inset);s.lineTo(a,inset);s.bezierCurveTo(a+.01,hh*.45,b+.005,hh*.78,b,hh*.86);s.quadraticCurveTo(b-.01,hh,0,hh+.005);s.quadraticCurveTo(-b+.01,hh,-b,hh*.86);s.bezierCurveTo(-b-.005,hh*.78,-a-.01,hh*.45,-a,inset);return s};
   const rr=(w,h,r)=>{const s=new THREE.Shape();s.moveTo(-w/2+r,-h/2);s.lineTo(w/2-r,-h/2);s.quadraticCurveTo(w/2,-h/2,w/2,-h/2+r);s.lineTo(w/2,h/2-r);s.quadraticCurveTo(w/2,h/2,w/2-r,h/2);s.lineTo(-w/2+r,h/2);s.quadraticCurveTo(-w/2,h/2,-w/2,h/2-r);s.lineTo(-w/2,-h/2+r);s.quadraticCurveTo(-w/2,-h/2,-w/2+r,-h/2);return s};
-  for(const[x,z]of [[-.3,.2],[.3,.27]]){const sy=.29,lean=-.2,bz=z+.25,by=sy+.2;   /* cushion top ~.5 m, backrest from its rear edge, leaning back */
+  for(const[x,z]of [[-.3,.17],[.3,.24]]){const sy=.29,lean=.26,bz=z+.22,by=sy+.19;   /* the photo: tall one-piece back, tapering to a rounded top, leaning back; slim */
     const rot=(px,py,pz)=>[x+px,by+py*Math.cos(lean)-pz*Math.sin(lean),bz+py*Math.sin(lean)+pz*Math.cos(lean)];
-    { /* backrest: a shell, a raised rim (bolsters and head part) round a cloth centre */
-      SK.geo(lea,ext(backShape(.25,.17,.84,0),.08,.03),...rot(0,0,0),lean,0,0);
-      const rim=backShape(.245,.165,.83,.005);rim.holes.push(new THREE.Path(rr(.25,.42,.06).getPoints(12).map(p=>new THREE.Vector2(p.x,p.y+.36)).reverse()));
-      SK.geo(lea,ext(rim,.03,.018),...rot(0,0,-.075),lean,0,0);
-      const ins=ext(rr(.25,.42,.06),.012,.008);SK.geo(clo,ins,...rot(0,.36,-.07),lean,0,0);
-      for(const yy of [.22,.36,.5])SK.rbox(leaD,.24,.006,.012,.003,...rot(0,yy,-.083),lean);
-      SK.rbox(leaD,.3,.008,.03,.004,...rot(0,.63,-.096),lean);   /* seam under the head part */
-      for(const s of [-1,1])SK.rbox(leaD,.008,.5,.02,.004,...rot(s*.155,.37,-.09),lean,0,-s*.03)}
-    { /* cushion with raised side bolsters and a cloth centre */
-      const cu=ext(rr(.48,.46,.09),.07,.03);cu.rotateX(-Math.PI/2);SK.geo(lea,cu,x,sy+.12,z);
-      for(const s of [-1,1])SK.rbox(lea,.09,.06,.42,.03,x+s*.19,sy+.2,z+.01,0,0,s*.12);
-      const ci=ext(rr(.27,.34,.05),.01,.008);ci.rotateX(-Math.PI/2);SK.geo(clo,ci,x,sy+.18,z-.01);
-      SK.rbox(leaD,.27,.006,.01,.003,x,sy+.188,z-.12)}
-    for(const s of [-1,1])SK.rbox(frm,.035,.05,.56,.01,x+s*.17,sy-.03,z+.02);SK.rbox(frm,.36,.03,.03,.01,x,sy+.04,z-.2);SK.rbox(frm,.3,.1,.36,.02,x,sy+.06,z+.02);
-    SK.rbox(red,.025,.05,.02,.006,x-Math.sign(x)*.27,sy+.25,z+.18)}   /* the belt buckle on the inner side */
+    { /* backrest: thin leather shell, piping rim, the mesh panel in the middle, a leather band under it */
+      SK.geo(lea,ext(backShape(.245,.15,.74,0),.045,.022),...rot(0,0,0),lean,0,0);
+      const ins=new THREE.Shape();ins.moveTo(-.125,.095);ins.lineTo(.125,.095);ins.lineTo(.128,.45);ins.quadraticCurveTo(.128,.485,.093,.485);ins.lineTo(-.093,.485);ins.quadraticCurveTo(-.128,.485,-.128,.45);ins.closePath();
+      SK.geo(clo,ext(ins,.006,.004),...rot(0,0,-.039),lean,0,0);
+      SK.rbox(lea,.27,.075,.02,.01,...rot(0,.055,-.04),lean);   /* the lumbar band */
+      for(const s of [-1,1])SK.rbox(leaD,.004,.1,.006,.002,...rot(s*.155,.53,-.044),lean,0,-s*.55)}   /* seams from the panel's corners out to the edges */
+    { /* cushion: one leather piece, a rolled front, the stitched centre */
+      const cu=ext(rr(.5,.46,.12),.085,.035);cu.rotateX(-Math.PI/2);SK.geo(lea,cu,x,sy+.09,z,.07);
+      for(const s of [-1,1])SK.rbox(leaD,.004,.004,.36,.002,x+s*.12,sy+.17,z+.02,.07);SK.rbox(leaD,.24,.004,.004,.002,x,sy+.184,z-.15,.07)}
+    for(const s of [-1,1])SK.rbox(frm,.03,.04,.6,.008,x+s*.2,sy-.05,z+.03);SK.rbox(frm,.4,.03,.04,.01,x,sy-.02,z+.02);SK.rbox(frm,.04,.12,.04,.01,x+.2,sy+.02,z+.2);SK.rbox(frm,.04,.12,.04,.01,x-.2,sy+.02,z+.2);   /* black runners and frame */
+    SK.rbox(red,.025,.05,.02,.006,x-Math.sign(x)*.27,sy+.22,z+.2)}
   SK.build(bodyG,new Set([LM,FM,C.int]));
   /* ---- door cards, drawn from the photo of the open door: charcoal plastic, a sweep of cloth, the grey grab loop, the speaker, the painted rim ---- */
   {const Z0=-.6,Z1=.72,Y0=.3,Y1=1.16,cvs=document.createElement('canvas');cvs.width=512;cvs.height=360;const g2=cvs.getContext('2d'),W=512,H=360;
@@ -1766,7 +1762,8 @@ function blockedCar(x,z,yaw){const s=Math.sin(yaw),c=Math.cos(yaw);for(const[lx,
 /* parked cars are solid for the skater */
 function carHit(x,z){for(const c of CARS){if(CAR.on&&c===CAR.cur)continue;const dx=x-c.x,dz=z-c.z;if(dx*dx+dz*dz>4)continue;const s=Math.sin(c.yaw),co=Math.cos(c.yaw),lx=dx*co-dz*s,lz=dx*s+dz*co;if(Math.abs(lx)<.8&&lz>-1.37&&lz<1.37)return true}return false}
 /* body on its wheels: pitch and roll from the ground under the four tyres, plus a little roll and dive from the forces */
-function carPose(c,ax,ay){const h=c.wheels.map(w=>{const[x,z]=toCarW(c,w.x,w.z);return G(x,z,c.y+.5)});const fr=(h[0]+h[1])/2,rr=(h[2]+h[3])/2,lf=(h[0]+h[2])/2,rt=(h[1]+h[3])/2;
+const CARFOOT=[[0,0],[0,.13],[0,-.13],[.07,0],[-.07,0],[0,.24],[0,-.24]];
+function carPose(c,ax,ay){const h=c.wheels.map(w=>{let m=-1e9;for(const[ox,oz]of CARFOOT){const[x,z]=toCarW(c,w.x+ox,w.z+oz);m=Math.max(m,G(x,z,c.y+.5))}return m+.012});   /* the highest ground under each tyre's footprint: tyres sit on the drawn ground, not in it */const fr=(h[0]+h[1])/2,rr=(h[2]+h[3])/2,lf=(h[0]+h[2])/2,rt=(h[1]+h[3])/2;
   c.y=(fr+rr)/2;const pitch=Math.atan2(fr-rr,SM.L),roll=Math.atan2(rt-lf,1.31);c.g.position.set(c.x,c.y,c.z);c.g.rotation.set(0,0,0);c.g.rotateY(c.yaw);c.g.rotateX(-pitch);c.g.rotateZ(roll);
   c.bodyG.rotation.z=clamp(-ay*.012,-.06,.06);c.bodyG.rotation.x=clamp(ax*.006,-.03,.03);c.bodyG.position.y=.0}
 function carNear(){if(CAR.on||CAR.sw)return null;let b=null,bd=5;for(const c of CARS){const[dx,dz]=toCarW(c,-1.15,-.05),d=Math.hypot(Pl.x-dx,Pl.z-dz);if(d<bd){bd=d;b=c}}return b}

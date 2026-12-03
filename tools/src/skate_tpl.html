@@ -1365,156 +1365,116 @@ function carMats(){if(CARMAT.ok)return CARMAT;CARMAT.ok=1;const C=CARMAT;
     g.fillStyle='#d8dbde';g.beginPath();g.arc(c,c,13,0,7);g.fill();g.strokeStyle='#333';g.lineWidth=3;g.beginPath();g.arc(c,c,7,.6,5.7);g.stroke()})});
   return C}
 /* body shell: superellipse sections lofted along the length; open over the cabin; door patch and wheel arches cut out */
-/* ---------------- smart fortwo coupé (451, 2007–2014), built from photographs to the published dimensions:
-   length 2.695 m, width 1.559, height 1.542, wheelbase 1.867, track 1.283 front / 1.385 rear, 155/60 R15 front, 175/55 R15 rear.
-   Lower body: one smooth lofted skin (rounded plan and section). Above the belt: the greenhouse, a second loft whose window
-   areas are glass and the rest is the tridion frame. Separate door (hinged at its front edge), lamps, grille, mirrors, wheels, cabin.
-   Front is -z, the driver sits on the left (-x). */
-function smartModel(colHex){const C=carMats(),g=new THREE.Group(),bodyG=new THREE.Group();g.add(bodyG);
-  const col=lin(colHex),cc=new THREE.Color(colHex),isDark=cc.r+cc.g+cc.b<.35,tri=lin(isDark?'#aeb3b7':'#1b1c1e'),plas=lin('#1d1e20'),silver=lin('#b8bdc1');
-  const hMat=new THREE.MeshStandardMaterial({color:col,roughness:.25,metalness:.25});const HL=1.3475,ZF=-.9375,ZR=.9295,WR=.29,AR=.375,HW=.7795;
-  /* Catmull-Rom through (z,y) points */
-  const spline=pts=>z=>{if(z<=pts[0][0])return pts[0][1];for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1];if(z<=b[0]){const p0=pts[Math.max(0,i-1)],p3=pts[Math.min(pts.length-1,i+2)],t=(z-a[0])/(b[0]-a[0]||1),t2=t*t,t3=t2*t;
-      const m1=(b[1]-p0[1])/((b[0]-p0[0])||1)*(b[0]-a[0]),m2=(p3[1]-a[1])/((p3[0]-a[0])||1)*(b[0]-a[0]);return (2*t3-3*t2+1)*a[1]+(t3-2*t2+t)*m1+(-2*t3+3*t2)*b[1]+(t3-t2)*m2}}return pts[pts.length-1][1]};
-  /* side profile of the lower body (z front→rear, height above ground) */
-  const yTop=spline([[-HL,.6],[-1.335,.72],[-1.3,.8],[-1.22,.89],[-1.08,.955],[-.92,.995],[-.82,1.03],[0,1.05],[.8,1.07],[1.1,1.08],[1.22,1.06],[1.3,1.0],[HL,.92]]);
-  const yBot=spline([[-HL,.34],[-1.25,.26],[-1.05,.23],[0,.215],[1.05,.23],[1.25,.27],[HL,.36]]);
-  /* plan: half width, rounder at the nose than at the tail */
-  const hwP=z=>{const t=z<0?Math.min(1,-z/HL):Math.min(1,z/HL),p=z<0?2.6:3.4;return HW*Math.pow(Math.max(0,1-Math.pow(t,p)),1/p)};
-  const cabinOpen=(z,s)=>z>-.83&&z<1.02&&s>S0;
-  /* the tridion band behind the door: front and rear edges lean back with height */
-  const zf=y=>.38+(y-.3)*.467,zr=y=>.71+(y-.3)*.443;
-  const doorFront=-.53;
-  /* where the lower skin's open top edge runs (the belt): the greenhouse starts there */
-  const S0=.82,edge=z=>{const hw=hwP(z),y0=yBot(z),y1=yTop(z),yc=(y0+y1)/2,hh=(y1-y0)/2,y=yc+hh*Math.pow(S0,.62);return[hw*Math.pow(Math.sqrt(1-S0*S0),.42)*(1-.055*clamp((y-.72)/.36,0,1)),y]};
-  const belt=z=>edge(Math.max(-.82,Math.min(.95,z)))[1];
-  const paint=(x,y,z)=>{if(y<.33)return plas;if(z<-1.2&&y<.36)return plas;if(z>1.14&&y<.37)return plas;if(y>.3&&z>zf(y)&&z<zr(y)&&Math.abs(x)>.35)return tri;return col};
-  /* ---- lower skin ---- */
-  const NI=110,NJ=64,P=[],CL=[],V=[];
-  for(let i=0;i<=NI;i++){const u=i/NI,z0=-HL+2*HL*(.5-.5*Math.cos(Math.PI*u));const hw=hwP(z0),y0=yBot(z0),y1=yTop(z0),yc=(y0+y1)/2,hh=(y1-y0)/2;
-    for(let j=0;j<=NJ;j++){let z=z0;const t=j/NJ*Math.PI*2-Math.PI/2,c=Math.cos(t),s=Math.sin(t);let y=yc+hh*Math.sign(s)*Math.pow(Math.abs(s),.62);let x=hw*Math.sign(c)*Math.pow(Math.abs(c),.42);
-      x*=1-.055*clamp((y-.72)/.36,0,1);   /* tumblehome above the shoulder */
-      if(Math.abs(x)>.4)for(const zw of [ZF,ZR]){const dz=z-zw,dy=y-WR,d=Math.hypot(dz,dy);if(d<AR){if(dy>=0){const k=AR/(d||1e-3);z=zw+dz*k;y=WR+dy*k}else z=zw+Math.sign(dz||1)*Math.sqrt(AR*AR-dy*dy);break}}   /* arch: onto its rim (straight down below the hub line) */
-      P.push(x,y,z);const k=paint(x,y,z);CL.push(k.r,k.g,k.b);V.push([x,y,z,s])}}
-  const W1=NJ+1,idx=[],door=[];const PIV=new THREE.Vector3(-HW,0,doorFront);
-  for(let i=0;i<NI;i++)for(let j=0;j<NJ;j++){const a=i*W1+j,b=a+W1,c2=a+1,d=b+1,q=[a,b,c2,d].map(n=>V[n]);const cx=(q[0][0]+q[3][0])/2,cy=(q[0][1]+q[3][1])/2,cz=(q[0][2]+q[3][2])/2;
-    if(cabinOpen(cz,Math.min(q[0][3],q[1][3],q[2][3],q[3][3])))continue;
-    if(Math.abs(cx)>.4&&[ZF,ZR].some(zw=>(cz-zw)**2+(cy-WR)**2<(AR-.004)**2))continue;
-    const tr=[a,b,c2,c2,b,d];if(cx<-.35&&cz>doorFront&&cz<zf(cy)&&cy>.33&&cy<belt(cz)+.01){door.push(...tr);continue}idx.push(...tr)}
-  const mkG=(pos,col3,ix,off)=>{const g2=new THREE.BufferGeometry();const pp=off?pos.map((v,n)=>n%3===0?v-off.x:n%3===2?v-off.z:v):pos;g2.setAttribute('position',new THREE.Float32BufferAttribute(pp,3));g2.setAttribute('color',new THREE.Float32BufferAttribute(col3,3));g2.setIndex(ix);g2.computeVertexNormals();return g2};
-  const flat=(g2,fn)=>{const n=g2.toNonIndexed(),pa=n.attributes.position,ca=n.attributes.color;for(let t=0;t<pa.count;t+=3){const x=(pa.getX(t)+pa.getX(t+1)+pa.getX(t+2))/3,y=(pa.getY(t)+pa.getY(t+1)+pa.getY(t+2))/3,z=(pa.getZ(t)+pa.getZ(t+1)+pa.getZ(t+2))/3,k=fn(x,y,z);for(let q=0;q<3;q++)ca.setXYZ(t+q,k.r,k.g,k.b)}return n};
-  const paintMat=(ox,oz)=>{const m=new THREE.MeshStandardMaterial({roughness:.24,metalness:.25,side:THREE.DoubleSide});try{const{positionLocal:pl,step,mix,vec3,float,abs,max,min}=TSL;
-      const x=pl.x.add(ox),y=pl.y,z=pl.z.add(oz),lt=(a,b)=>float(1).sub(step(b,a)),gt=(a,b)=>step(b,a);
-      const pm=max(lt(y,.33),max(lt(z,-1.2).mul(lt(y,.36)),gt(z,1.14).mul(lt(y,.37))));
-      const tm=gt(y,.3).mul(gt(z,y.sub(.3).mul(.467).add(.38))).mul(lt(z,y.sub(.3).mul(.443).add(.71))).mul(gt(abs(x),.35));
-      m.colorNode=mix(mix(vec3(col.r,col.g,col.b),vec3(tri.r,tri.g,tri.b),tm),vec3(plas.r,plas.g,plas.b),pm)}catch(e){console.error("paintMat",e.message);m.vertexColors=true}return m};
-  const shell=new THREE.Mesh(flat(mkG(P,CL,idx),paint),paintMat(0,0));shell.castShadow=shell.receiveShadow=true;bodyG.add(shell);
-  const doorG=new THREE.Group();doorG.position.copy(PIV);bodyG.add(doorG);
-  const doorM=new THREE.Mesh(flat(mkG(P,CL,door,PIV),(x,y,z)=>paint(x+PIV.x,y,z+PIV.z)),paintMat(PIV.x,PIV.z));doorM.castShadow=true;doorG.add(doorM);
-  /* parts are placed on the real skin by casting rays at it */
-  const RC=new THREE.Raycaster();const hitOn=(o,d,meshes)=>{bodyG.updateMatrixWorld(true);RC.set(new THREE.Vector3(...o),new THREE.Vector3(...d).normalize());const h=RC.intersectObjects(meshes,false)[0];if(!h)return null;
-    const n=h.face.normal.clone().transformDirection(h.object.matrixWorld);if(n.dot(RC.ray.direction)<0)n.negate();return{p:h.point,n}};
-  const stick=(m,o,d,off=.003,onDoor)=>{const h=hitOn(o,d,[shell,doorM]);if(!h)return null;m.position.copy(h.p).addScaledVector(h.n,off);m.lookAt(m.position.clone().add(h.n));if(onDoor){m.position.sub(PIV);doorG.add(m)}else bodyG.add(m);return h};
-  /* ---- greenhouse: windscreen, roof, pillars, rear glass ---- */
-  const gTop=spline([[-.84,1.03],[-.6,1.22],[-.4,1.39],[-.24,1.5],[-.1,1.535],[.3,1.542],[.8,1.535],[.96,1.515],[1.02,1.47],[1.1,1.25],[1.15,1.08]]);
-  const gz0=-.84,gz1=1.15,GI=60,GJ=40,GP=[],GV=[];
-  for(let i=0;i<=GI;i++){const z=gz0+(gz1-gz0)*i/GI,e=edge(Math.max(-.82,Math.min(1.0,z))),yb=e[1]-.012,yt=Math.max(yb+.001,gTop(z)),hb=e[0]+.006,ht=Math.min(hb,.615*Math.min(1,hwP(z)/HW+.05));
-    for(let j=0;j<=GJ;j++){const s=j/GJ,a=Math.PI*s,c=-Math.cos(a),sn=Math.sin(a);   /* one smooth arch from belt to belt: sides lean in and round over into a crowned roof */
-      const x=hb*Math.sign(c)*Math.pow(Math.abs(c),.5),y=yb+(yt-yb)*Math.pow(sn,.62);GP.push(x,y,z);GV.push([x,y,z,s])}}
-  const gi={frame:[],glass:[],dglass:[]},GW=GJ+1;
-  for(let i=0;i<GI;i++)for(let j=0;j<GJ;j++){const a=i*GW+j,b=a+GW,c2=a+1,d=b+1,q=[a,b,c2,d].map(n=>GV[n]);const s=(q[0][3]+q[3][3])/2,z=(q[0][2]+q[3][2])/2,y=(q[0][1]+q[3][1])/2,top=gTop(z);
-    const ws=z<-.27&&z>-.8&&s>.115&&s<.885,rear=z>1.0&&z<1.13&&s>.12&&s<.88,side=(s<.3||s>.7)&&(s>.012&&s<.988)&&z>-.27&&z<.66&&!(z>-.13&&z<-.1)&&!(z<-.27);
-    const tr=[a,b,c2,c2,b,d];if(ws||rear)gi.glass.push(...tr);else if(side){if(s<.5&&z>doorFront)gi.dglass.push(...tr);else gi.glass.push(...tr)}else gi.frame.push(...tr)}
-  const GC=[];for(let n=0;n<GV.length;n++)GC.push(tri.r,tri.g,tri.b);
-  const frame=new THREE.Mesh(mkG(GP,GC,gi.frame),C.body);frame.castShadow=true;bodyG.add(frame);
-  const glass=new THREE.Mesh(mkG(GP,GC,gi.glass),C.glass);bodyG.add(glass);
-  const dglass=new THREE.Mesh(mkG(GP,GC,gi.dglass,PIV),C.glass);doorG.add(dglass);
-  /* the door's window frame moves with it: a thin black bar along its top */
-  /* ---- panel gaps and the door's crease ---- */
-  const line=(pts,onDoor,w=.006)=>{for(let k=0;k<pts.length-1;k++){const[a,b]=[pts[k],pts[k+1]];const m=new THREE.Mesh(new THREE.BoxGeometry(w,w,1),C.black);const h1=hitOn([0,a[0],a[1]],[a[2],0,0],[shell,doorM]),h2=hitOn([0,b[0],b[1]],[b[2],0,0],[shell,doorM]);if(!h1||!h2)continue;
-    const p1=h1.p.clone().addScaledVector(h1.n,.002),p2=h2.p.clone().addScaledVector(h2.n,.002);m.scale.z=p1.distanceTo(p2)+.004;m.position.copy(p1).add(p2).multiplyScalar(.5);m.lookAt(p2);if(onDoor){m.position.sub(PIV);doorG.add(m)}else bodyG.add(m)}};
-  for(const sx of [-1,1]){const od=sx<0;
-    const crease=[];for(let k=0;k<=8;k++){const t=k/8;crease.push([lerp(.58,.75,t),lerp(.35,-.45,t),sx])}line(crease,od,.009);   /* the long diagonal crease */
-    const fe=[];for(let k=0;k<=6;k++){const y=lerp(.36,1.0,k/6);fe.push([y,doorFront+.004,sx])}line(fe,od);   /* door front edge */
-    const re=[];for(let k=0;k<=6;k++){const y=lerp(.36,1.0,k/6);re.push([y,zf(y)-.004,sx])}line(re,od)}
-  /* ---- wheel arches: flared lips, black liners ---- */
-  for(const zw of [ZF,ZR])for(const sx of [-1,1]){const lr=new THREE.Mesh(new THREE.CylinderGeometry(AR-.01,AR-.01,.34,24,1,true,0,Math.PI).rotateZ(Math.PI/2),C.black);lr.position.set(sx*.6,WR,zw);bodyG.add(lr);
-}
-  /* ---- front: swept headlamps on the wing tops, smiling grille, emblem, fog lamps, plate, indicators ---- */
-  for(const sx of [-1,1]){const hl=new THREE.Mesh(new THREE.SphereGeometry(.1,24,14),C.lamp);hl.scale.set(1.9,.78,.5);stick(hl,[sx*.4,.79,-.9],[sx*.22,0,-1],.002);hl.rotateZ(-sx*.25);
-    const hb=new THREE.Mesh(new THREE.SphereGeometry(.1,24,14),C.black);hb.scale.set(2.0,.86,.42);hb.position.copy(hl.position);hb.quaternion.copy(hl.quaternion);hb.translateZ(-.008);bodyG.add(hb);
-    const pr=new THREE.Mesh(new THREE.SphereGeometry(.032,14,10),C.rim);pr.position.copy(hl.position);pr.quaternion.copy(hl.quaternion);pr.translateX(-sx*.05);pr.translateZ(.02);bodyG.add(pr);   /* projector */
-    const fg=new THREE.Mesh(new THREE.CircleGeometry(.05,20),C.black);fg.scale.set(1.6,1,1);stick(fg,[sx*.4,.33,-.9],[sx*.2,0,-1],.004);
-    const si=new THREE.Mesh(new THREE.SphereGeometry(.03,12,8),C.amber);si.scale.set(1.6,.7,.4);stick(si,[0,.66,-.66],[sx,0,0],.002,sx<0&&false)}
-  {const gr=new THREE.Mesh(new THREE.CapsuleGeometry(.065,.42,6,16).rotateZ(Math.PI/2),C.black);gr.scale.set(1,1,.35);const h=stick(gr,[0,.49,-.9],[0,0,-1],.0);gr.rotateZ(Math.PI);
-   const mesh2=new THREE.Mesh(new THREE.PlaneGeometry(.5,.09),new THREE.MeshStandardMaterial({color:lin('#2a2b2d'),roughness:.9}));mesh2.position.copy(gr.position);mesh2.quaternion.copy(gr.quaternion);mesh2.translateZ(.016);bodyG.add(mesh2);
-   const em=new THREE.Mesh(new THREE.TorusGeometry(.034,.009,8,24,Math.PI*1.65),C.rim);stick(em,[0,.66,-.9],[0,0,-1],.004);em.rotateZ(-.5);
-   const pl=new THREE.Mesh(new THREE.PlaneGeometry(.46,.105),C.plate);stick(pl,[0,.36,-.9],[0,0,-1],.012);
-   {const cw=new THREE.Mesh(new THREE.CapsuleGeometry(.035,1.05,4,12).rotateZ(Math.PI/2),C.black);cw.scale.set(1,.5,1);cw.position.set(0,1.035,-.835);bodyG.add(cw);   /* black cowl with its vents below the screen */
-    const li=new THREE.Mesh(new THREE.CapsuleGeometry(.05,.6,4,12).rotateZ(Math.PI/2),C.black);li.scale.set(1,1,.35);stick(li,[0,.3,-.9],[0,0,-1],-.004)}   /* lower intake between the fog lamps */
-   for(let k=-1;k<=1;k+=2){const wp=new THREE.Mesh(new THREE.BoxGeometry(.6,.015,.02),C.black);wp.position.set(k*.2-.05,1.05,-.86);wp.rotation.set(-.35,0,k*.05);bodyG.add(wp)}   /* wipers */
-   const an=new THREE.Mesh(new THREE.CylinderGeometry(.003,.005,.5,5),C.black);an.position.set(.56,1.27,-.74);an.rotation.x=.35;bodyG.add(an)}   /* antenna */
-  /* ---- rear: two round lamps stacked on each corner, high stop lamp, plate, chrome strip, bumper reflectors, fuel flap ---- */
-  for(const sx of [-1,1]){for(const[y,r]of [[.95,.088],[.765,.083]]){const tl=new THREE.Mesh(new THREE.SphereGeometry(r,24,14),C.tail);tl.scale.set(1.32,.66,.5);stick(tl,[0,y,.6],[sx*.72,0,1],-.004)}
-    const rf=new THREE.Mesh(new THREE.CircleGeometry(.018,12),C.tail);stick(rf,[sx*.45,.36,.9],[0,0,1],.004)}
-  {const pl=new THREE.Mesh(new THREE.PlaneGeometry(.46,.105),C.plate);stick(pl,[0,.7,.9],[0,0,1],.006);
-   const st=new THREE.Mesh(new THREE.BoxGeometry(.85,.022,.012),C.rim);stick(st,[0,.56,.9],[0,0,1],.004);
-   const hs=new THREE.Mesh(new THREE.BoxGeometry(.32,.025,.02),C.tail);hs.position.set(0,1.505,1.03);hs.rotation.x=-.5;bodyG.add(hs);
-   const ff=new THREE.Mesh(new THREE.CircleGeometry(.075,28),C.black);stick(ff,[0,.8,.82],[1,0,0],.003);
-   const ex=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.12,10).rotateX(Math.PI/2),C.rimD);ex.position.set(.28,.24,1.27);bodyG.add(ex)}
-  /* ---- door handles ---- */
-  for(const sx of [-1,1]){const dh=new THREE.Mesh(new THREE.CapsuleGeometry(.018,.11,4,8).rotateZ(Math.PI/2),C.black);dh.rotateY(Math.PI/2);const h=stick(dh,[0,.98,.36],[sx,0,0],.008,sx<0);if(h&&sx<0){}}
-  /* ---- mirrors: body-coloured housings on stalks, the glass facing back; the rear-view mirror under the roof. The car you drive shows the real view behind ---- */
-  const mir=[];
-  for(const sx of [-1,1]){const od=sx<0,hg=new THREE.Group();const base=hitOn([0,1.06,-.6],[sx,0,0],[shell,doorM]),bx=base?Math.abs(base.p.x):.73;
-    hg.position.set(sx*(bx+.12),1.1,-.6);if(od){hg.position.sub(PIV);doorG.add(hg)}else bodyG.add(hg);hg.rotation.y=-sx*.16;
-    const hs=new THREE.Mesh(new THREE.SphereGeometry(.085,24,16,0,Math.PI*2,0,Math.PI/2),hMat);hs.scale.set(1.12,.74,.8);hs.rotation.x=-Math.PI/2;hs.position.z=-.004;hg.add(hs);
-    const rim=new THREE.Mesh(new THREE.TorusGeometry(.085,.007,6,28),C.black);rim.scale.set(1.12,.74,1);hg.add(rim);
-    const gl=new THREE.Mesh(new THREE.CircleGeometry(.085,28),C.mirror);gl.scale.set(1.08,.7,1);gl.position.z=.002;hg.add(gl);{const uv=gl.geometry.attributes.uv;for(let i=0;i<uv.count;i++)uv.setX(i,1-uv.getX(i))}
-    const stalk=new THREE.Mesh(new THREE.CapsuleGeometry(.022,.08,4,8).rotateZ(Math.PI/2),C.black);stalk.position.set(-sx*.1,-.035,-.03);hg.add(stalk);mir.push({gl,side:sx,asp:1.04/.7})}
-  {const hg=new THREE.Group();hg.position.set(0,1.43,-.36);hg.rotation.x=-.1;bodyG.add(hg);const hs=new THREE.Mesh(new THREE.CapsuleGeometry(.042,.18,4,12).rotateZ(Math.PI/2),C.black);hs.scale.set(1,1,.35);hs.position.z=-.012;hg.add(hs);
+/* ---------------- smart fortwo coupé (451, 2007–2014): shape traced from photographs, painted with them.
+   Side outline from a side photo (front and rear edge at every height), width at every height from a front photo, rounded plan;
+   the skin is coloured by projecting the side photo (left/right/top), and the front and rear photos (silvered) onto it.
+   Wheel wells, a hinged driver's door, glass, mirrors that work, twelve-spoke wheels, the cabin. Front is -z, driver on the left. */
+function smartModel(){const C=carMats(),g=new THREE.Group(),bodyG=new THREE.Group();g.add(bodyG);
+  const PX=761,SX0=1338.5,SY0=1285;   /* side photo: pixels a metre, centre and ground line */
+  const lerpT=(pts,y)=>{if(y<=pts[0][0])return pts[0][1];for(let i=0;i<pts.length-1;i++)if(y<=pts[i+1][0]){const t=(y-pts[i][0])/(pts[i+1][0]-pts[i][0]);return pts[i][1]+(pts[i+1][1]-pts[i][1])*(t*t*(3-2*t)*.35+t*.65)}return pts[pts.length-1][1]};
+  /* front and rear edge of the side outline at height y; half width at height y (front photo) */
+  const FE=[[.19,-1.18],[.238,-1.26],[.368,-1.287],[.5,-1.3],[.565,-1.297],[.63,-1.28],[.68,-1.255],[.74,-1.22],[.8,-1.12],[.86,-.98],[.91,-.88],[.963,-.81],[1.08,-.7],[1.316,-.526],[1.452,-.357],[1.502,-.272],[1.516,-.19],[1.524,.0]];
+  const RE=[[.19,1.16],[.335,1.293],[.368,1.298],[.503,1.293],[.67,1.267],[.81,1.217],[.961,1.2],[1.028,1.175],[1.079,1.141],[1.197,1.107],[1.316,1.065],[1.435,1.014],[1.469,1.005],[1.477,.963],[1.499,.743],[1.519,.405],[1.524,.2]];
+  const HWT=[[.1,.75],[.2,.775],[.36,.785],[.51,.785],[.67,.775],[.82,.735],[.94,.7],[1.04,.66],[1.13,.635],[1.28,.585],[1.43,.52],[1.49,.48],[1.524,.42]];
+  const YB=.19,YT=1.524,WF=-.932,WRr=.935,WY=.28,ARF=.33,ARR=.355,WELL=.53;
+  /* rings of a rounded rectangle (superellipse) stacked from the sill to the roof */
+  const NR=150,NA=176,P=[],ring=[];
+  const lv=[];for(let i=0;i<=NR;i++){const u=i/NR;lv.push(YB+(YT-.004-YB)*u)}lv.push(YT-.001,YT);
+  for(let li=0;li<lv.length;li++){const y=lv[li],last=li===lv.length-1;let z0=lerpT(FE,y),z1=lerpT(RE,y),hw=lerpT(HWT,y);if(last){hw*=.55;const m=(z0+z1)/2;z0=m+(z0-m)*.85;z1=m+(z1-m)*.85}
+    const zc=(z0+z1)/2,zh=(z1-z0)/2,p=y>1.0?3.2:3.6,row=[];
+    for(let k=0;k<NA;k++){const t=k/NA*Math.PI*2,c=Math.cos(t),s=Math.sin(t);let x=hw*Math.sign(c)*Math.pow(Math.abs(c),2/p),z=zc+zh*Math.sign(s)*Math.pow(Math.abs(s),2/p);
+      for(const[zw,ar]of [[WF,ARF],[WRr,ARR]]){const d=Math.hypot(z-zw,y-WY);if(Math.abs(x)>WELL&&d<ar){if(d>ar-.04&&Math.abs(y-WY)<ar-.01){z=zw+Math.sign(z-zw||1)*Math.sqrt(ar*ar-(y-WY)**2)}else x=Math.sign(x)*WELL}}   /* wheel wells: the lip onto the arch circle, inside pushed in */
+      row.push(P.length/3);P.push(x,y,z)}ring.push(row)}
+  const idx=[];for(let r=0;r<ring.length-1;r++)for(let k=0;k<NA;k++){const a=ring[r][k],b=ring[r][(k+1)%NA],c2=ring[r+1][k],d=ring[r+1][(k+1)%NA];idx.push(a,c2,b,b,c2,d)}
+  {const cT=P.length/3;P.push(0,YT,(lerpT(FE,YT)+lerpT(RE,YT))/2);const top=ring[ring.length-1];for(let k=0;k<NA;k++)idx.push(top[k],cT,top[(k+1)%NA]);
+   const cB=P.length/3;P.push(0,YB,0);const bot=ring[0];for(let k=0;k<NA;k++)idx.push(bot[k],bot[(k+1)%NA],cB)}
+  const base=new THREE.BufferGeometry();base.setAttribute('position',new THREE.Float32BufferAttribute(P,3));base.setIndex(idx);base.computeVertexNormals();
+  /* sort triangles: glass (side windows from the photo outline, windscreen, rear glass), the driver's door, the rest */
+  const sz=(dx,dy)=>[-(dx*1.288-SX0)/PX,(SY0-dy*1.288)/PX];   /* side photo (as shown at 2000 px wide) to z,y */
+  const inPoly=(pt,poly)=>{let c=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const[a,b]=poly[i],[c1,d]=poly[j];if((b>pt[1])!==(d>pt[1])&&pt[0]<(c1-a)*(pt[1]-b)/(d-b)+a)c=!c}return c};
+  const WIN=[[662,148],[770,142],[1160,152],[1215,180],[1300,290],[1362,372],[1235,378],[770,357],[655,322]].map(([a,b])=>sz(a,b));
+  const DOOR=[[640,140],[1300,170],[1392,395],[1396,620],[1386,780],[1345,805],[850,792],[800,760],[720,640],[670,500],[645,330]].map(([a,b])=>sz(a,b));
+  const pos=base.attributes.position,nor=base.attributes.normal,I=base.index.array,sets={body:[],glass:[],door:[],dglass:[]};const v=new THREE.Vector3(),n=new THREE.Vector3();
+  for(let t=0;t<I.length;t+=3){let x=0,y=0,z=0,nx=0,ny=0,nz=0;for(let q=0;q<3;q++){const k=I[t+q];x+=pos.getX(k);y+=pos.getY(k);z+=pos.getZ(k);nx+=nor.getX(k);ny+=nor.getY(k);nz+=nor.getZ(k)}x/=3;y/=3;z/=3;
+    const L=Math.hypot(nx,ny,nz)||1;nx/=L;ny/=L;nz/=L;const side=Math.abs(nx)>.55&&y>.95;
+    const k=x<-.3&&nx<-.3&&inPoly([z,y],DOOR)?'door':'body';sets[k].push(I[t],I[t+1],I[t+2])}
+  const PIV=new THREE.Vector3(-.76,0,sz(1392,0)[0]),doorG=new THREE.Group();doorG.position.copy(PIV);bodyG.add(doorG);
+  const part=(ix,off)=>{const g2=new THREE.BufferGeometry();if(off){const a=Float32Array.from(P);for(let i=0;i<a.length;i+=3){a[i]-=off.x;a[i+2]-=off.z}g2.setAttribute('position',new THREE.BufferAttribute(a,3))}else g2.setAttribute('position',base.attributes.position);g2.setAttribute('normal',base.attributes.normal);g2.setIndex(ix);return g2};
+  /* paint: the three photos projected on the skin, blended by which way the surface faces */
+  const TL=new THREE.TextureLoader(),tx=f=>{const t=TL.load('data/tex/smart/'+f);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t};
+  const T={side:C.sT||(C.sT=tx('side.jpg')),front:C.fT||(C.fT=tx('front.jpg')),rear:C.rT||(C.rT=tx('rear.jpg'))};
+  /* windows, per pixel: windscreen and rear glass by facing and height, the side windows inside the photo's window outline */
+  const winMask=(x,y,z,nl)=>{const{step,abs,max,float}=TSL;const pc=WIN.reduce((a,p)=>[a[0]+p[0]/WIN.length,a[1]+p[1]/WIN.length],[0,0]);
+    let poly=float(1);for(let i=0;i<WIN.length;i++){const a=WIN[i],b=WIN[(i+1)%WIN.length],sg=Math.sign((b[0]-a[0])*(pc[1]-a[1])-(b[1]-a[1])*(pc[0]-a[0]));poly=poly.mul(step(0,y.sub(a[1]).mul((b[0]-a[0])*sg).sub(z.sub(a[0]).mul((b[1]-a[1])*sg))))}
+    const ws=step(abs(nl.x),.62).mul(step(.98,y)).mul(step(y,1.5)).mul(step(abs(x),float(.59).sub(y.sub(1.04).mul(.36)))).mul(step(z,-.3));
+    const rg=step(abs(nl.x),.62).mul(step(1.09,y)).mul(step(y,1.47)).mul(step(abs(x),float(.56).sub(y.sub(1.04).mul(.36)))).mul(step(.9,z));
+    return max(max(ws,rg),step(.55,abs(nl.x)).mul(poly))};
+  /* the door's seams: dark lines along its outline */
+  const seam=(x,z,y)=>{const{abs,min,max,float,smoothstep,step,clamp,vec2,length}=TSL;let d=float(1);for(let i=0;i<DOOR.length-1;i++){const a=DOOR[i],b=DOOR[i+1],ab=[b[0]-a[0],b[1]-a[1]],l2=ab[0]*ab[0]+ab[1]*ab[1];
+      const t=clamp(z.sub(a[0]).mul(ab[0]).add(y.sub(a[1]).mul(ab[1])).div(l2),0,1),dz=z.sub(t.mul(ab[0]).add(a[0])),dy=y.sub(t.mul(ab[1]).add(a[1]));d=min(d,length(vec2(dz,dy)))}
+    return float(1).sub(smoothstep(.003,.008,d)).mul(step(.5,abs(x)))};
+  const paintMat=(ox,oz,isGlass)=>{const m=new THREE.MeshStandardMaterial({roughness:.28,metalness:.18,side:THREE.DoubleSide});try{const{positionLocal:pl,normalLocal:nl,texture,vec2,vec3,abs,max,float,mix,step}=TSL;
+      const x=pl.x.add(ox),y=pl.y,z=pl.z.add(oz),win=winMask(x,y,z,nl);
+      if(isGlass){m.color=lin('#1e272c');m.roughness=.03;m.metalness=.5;m.transparent=true;m.depthWrite=false;m.opacityNode=win.mul(TSL.select?TSL.select(TSL.frontFacing,float(.34),float(.14)):float(.3));m.alphaTest=.01;return m}
+      m.opacityNode=float(1).sub(win);m.alphaTest=.5;
+      const ys=y.sub(max(nl.y,float(0)).mul(.035)),uS=vec2(float(SX0).sub(z.mul(PX)).div(2576),float(SY0).sub(ys.mul(PX)).div(1438).oneMinus());
+      const uF=vec2(float(815).sub(x.mul(660)).div(1600),float(1035).sub(y.mul(652)).div(1063).oneMinus());
+      const uR=vec2(float(400).add(x.mul(250)).div(811),float(465).sub(y.mul(250)).div(608).oneMinus());
+      const wS=nl.x.mul(nl.x).add(nl.y.mul(nl.y).mul(.6)).add(.001),wF=max(float(0),nl.z.negate()).pow(2).mul(1.6),wR=max(float(0),nl.z).pow(2).mul(1.6),sum=wS.add(wF).add(wR);
+      let c=texture(T.side,uS).rgb.mul(wS).add(texture(T.front,uF).rgb.mul(wF)).add(texture(T.rear,uR).rgb.mul(wR)).div(sum);
+      const inWell=step(abs(x),float(WELL+.012)).oneMinus().oneMinus();   /* inside the wheel wells: dark */
+      const well=max(step(z.sub(WF).pow(2).add(y.sub(WY).pow(2)),float(ARF*ARF)),step(z.sub(WRr).pow(2).add(y.sub(WY).pow(2)),float(ARR*ARR))).mul(step(abs(x),float(WELL+.01)));
+      const roof=step(float(1.44),y).mul(step(float(.55),nl.y));c=mix(c,vec3(.025,.026,.028),roof);
+      c=mix(c,vec3(.02,.02,.022),seam(x,z,y).mul(.85));
+      m.colorNode=TSL.select?TSL.select(TSL.frontFacing,mix(c,vec3(.03,.03,.035),well),vec3(.16,.165,.17)):mix(c,vec3(.03,.03,.035),well)}catch(e){console.error('smart paint',e.message)}return m};
+  const shell=new THREE.Mesh(part(sets.body),paintMat(0,0));shell.castShadow=shell.receiveShadow=true;bodyG.add(shell);
+  const glass=new THREE.Mesh(part(sets.body),paintMat(0,0,true));bodyG.add(glass);
+  const doorM=new THREE.Mesh(part(sets.door,PIV),paintMat(PIV.x,PIV.z));doorM.castShadow=true;doorG.add(doorM);
+  const dglass=new THREE.Mesh(part(sets.door,PIV),paintMat(PIV.x,PIV.z,true));doorG.add(dglass);
+  /* ---- mirrors: silver housings, the glass facing back; the rear-view mirror under the roof. The car you drive shows the real view behind ---- */
+  const mir=[],hMat=new THREE.MeshStandardMaterial({color:lin('#b9bdc1'),roughness:.25,metalness:.35});
+  for(const sx of [-1,1]){const od=sx<0,hg=new THREE.Group();hg.position.set(sx*.78,1.1,-.47);if(od){hg.position.sub(PIV);doorG.add(hg)}else bodyG.add(hg);hg.rotation.y=-sx*.14;
+    const hs=new THREE.Mesh(new THREE.SphereGeometry(.085,24,16,0,Math.PI*2,0,Math.PI/2),hMat);hs.scale.set(1.15,.8,.85);hs.rotation.x=-Math.PI/2;hs.position.z=-.004;hg.add(hs);
+    const rim=new THREE.Mesh(new THREE.TorusGeometry(.085,.007,6,28),C.black);rim.scale.set(1.15,.8,1);hg.add(rim);
+    const gl=new THREE.Mesh(new THREE.CircleGeometry(.085,28),C.mirror);gl.scale.set(1.1,.76,1);gl.position.z=.002;hg.add(gl);{const uv=gl.geometry.attributes.uv;for(let i=0;i<uv.count;i++)uv.setX(i,1-uv.getX(i))}
+    const stalk=new THREE.Mesh(new THREE.CapsuleGeometry(.02,.06,4,8).rotateZ(Math.PI/2),C.black);stalk.position.set(-sx*.09,-.03,-.03);hg.add(stalk);mir.push({gl,side:sx,asp:1.1/.76})}
+  {const hg=new THREE.Group();hg.position.set(0,1.42,-.34);hg.rotation.x=-.1;bodyG.add(hg);const hs=new THREE.Mesh(new THREE.CapsuleGeometry(.042,.18,4,12).rotateZ(Math.PI/2),C.black);hs.scale.set(1,1,.35);hs.position.z=-.012;hg.add(hs);
    const gl=new THREE.Mesh(new THREE.PlaneGeometry(.23,.07),C.mirror);gl.position.z=.004;hg.add(gl);{const uv=gl.geometry.attributes.uv;for(let i=0;i<uv.count;i++)uv.setX(i,1-uv.getX(i))}
    const st=new THREE.Mesh(new THREE.CylinderGeometry(.008,.008,.07,6),C.black);st.position.set(0,.055,-.01);hg.add(st);mir.push({gl,side:0,asp:.23/.07})}
+  {const RC=new THREE.Raycaster();const stickP=(o,d,w)=>{bodyG.updateMatrixWorld(true);RC.set(new THREE.Vector3(...o),new THREE.Vector3(...d));const h=RC.intersectObject(shell,false)[0];if(!h)return;const pl=new THREE.Mesh(new THREE.PlaneGeometry(w,w*.23),C.plate);pl.position.copy(h.point).addScaledVector(new THREE.Vector3(...d),.012);pl.lookAt(pl.position.clone().add(new THREE.Vector3(...d)));bodyG.add(pl)};
+   stickP([0,.37,0],[0,0,-1],.48);stickP([0,.67,0],[0,0,1],.46)}
+  {const an=new THREE.Mesh(new THREE.CylinderGeometry(.003,.005,.6,5),C.black);an.position.set(.6,1.3,-.72);an.rotation.x=.1;bodyG.add(an)}   /* antenna on the right A-pillar foot */
   /* ---- cabin ---- */
-  const K=boxKit(),KD=boxKit(),pc=(m,c)=>({m,c:lin(c)});const iD=pc(C.int,'#26282b'),iG=pc(C.int,'#45484d'),iL=pc(C.int,'#8d9196'),iS=pc(C.int,'#b9bdc2'),iH=pc(C.int,'#8a8d90');
-  K.rbox(iD,1.42,.1,.36,.04,0,.97,-.63);K.rbox(iG,1.38,.22,.12,.04,0,.84,-.47);K.rbox(iS,1.3,.03,.02,.01,0,.92,-.405);K.rbox(iD,1.3,.32,.1,.03,0,.6,-.56);   /* dash top, face, silver strip, lower */
-  K.rbox(iD,.36,.16,.16,.05,-.3,1.0,-.47);   /* binnacle */
-  K.rbox(iD,.26,.36,.14,.03,0,.72,-.43);K.rbox(pc(C.int,'#1a1b1d'),.2,.07,.01,.005,0,.79,-.36);K.rbox(iS,.22,.02,.01,.005,0,.7,-.36);   /* centre stack, radio, hazard strip */
-  K.rbox(iD,.18,.18,.5,.04,0,.42,-.15);K.rbox(iD,1.34,.04,1.6,.02,0,.27,.15);K.rbox(iG,1.3,.3,.35,.04,0,.45,.98);   /* tunnel, floor, rear deck */
-
-  for(const x of [-.6,-.1,.1,.6]){const v=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,.02,14).rotateX(Math.PI/2),C.rimD);v.position.set(x,.9,-.4);bodyG.add(v);const r=new THREE.Mesh(new THREE.TorusGeometry(.044,.008,6,18),C.rim);r.position.set(x,.9,-.39);bodyG.add(r)}
+  const K=boxKit(),KD=boxKit(),pc=(m,c)=>({m,c:lin(c)});const iD=pc(C.int,'#26282b'),iG=pc(C.int,'#45484d'),iS=pc(C.int,'#b9bdc2');
+  K.rbox(iD,1.3,.1,.32,.04,0,.97,-.62);K.rbox(iG,1.26,.22,.12,.04,0,.84,-.47);K.rbox(iS,1.2,.03,.02,.01,0,.92,-.405);K.rbox(iD,1.2,.32,.1,.03,0,.6,-.56);
+  K.rbox(iD,.36,.16,.16,.05,-.3,1.0,-.47);K.rbox(iD,.26,.36,.14,.03,0,.72,-.43);K.rbox(pc(C.int,'#1a1b1d'),.2,.07,.01,.005,0,.79,-.36);K.rbox(iS,.22,.02,.01,.005,0,.7,-.36);
+  K.rbox(iD,.18,.18,.5,.04,0,.42,-.15);K.rbox(iD,1.2,.04,1.5,.02,0,.27,.15);K.rbox(iG,1.2,.3,.35,.04,0,.45,.95);
+  for(const x of [-.55,-.1,.1,.55]){const v2=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,.02,14).rotateX(Math.PI/2),C.rimD);v2.position.set(x,.9,-.4);bodyG.add(v2);const r=new THREE.Mesh(new THREE.TorusGeometry(.044,.008,6,18),C.rim);r.position.set(x,.9,-.39);bodyG.add(r)}
   const gauge=(mat,r,x,y,z,rx,ry)=>{const grp=new THREE.Group();grp.position.set(x,y,z);grp.rotation.set(rx,ry,0,'YXZ');bodyG.add(grp);const f=new THREE.Mesh(new THREE.CircleGeometry(r,28),mat);grp.add(f);const rim=new THREE.Mesh(new THREE.TorusGeometry(r,.01,6,24),C.rim);grp.add(rim);
-    const n=new THREE.Group();n.position.z=.004;grp.add(n);const nd=new THREE.Mesh(new THREE.PlaneGeometry(.006,r*.85),C.needle);nd.position.y=r*.38;n.add(nd);return{grp,n}};
+    const nn=new THREE.Group();nn.position.z=.004;grp.add(nn);const nd=new THREE.Mesh(new THREE.PlaneGeometry(.006,r*.85),C.needle);nd.position.y=r*.38;nn.add(nd);return{grp,n:nn}};
   const sp=gauge(C.speedo,.075,-.3,1.0,-.385,-.3,0);
   const pods={};for(const[key,mat,x]of [['rev',C.revs,-.035],['clk',C.clock,.085]]){const cup=new THREE.Mesh(new THREE.SphereGeometry(.058,16,10,0,Math.PI*2,0,Math.PI/2).rotateX(Math.PI/2),C.rimD);cup.position.set(x,1.08,-.56);cup.rotation.y=Math.PI;bodyG.add(cup);pods[key]=gauge(mat,.048,x,1.08,-.53,-.12,-.12)}
   const hr=new THREE.Group();pods.clk.grp.add(hr);hr.position.z=.005;{const h=new THREE.Mesh(new THREE.PlaneGeometry(.006,.026),C.hand);h.position.y=.013;hr.add(h)}pods.hr=hr;
-  /* steering wheel: three spokes with the silver insert and the smart roundel */
   const swG=new THREE.Group();swG.position.set(-.3,.97,-.3);swG.rotation.x=-.42;bodyG.add(swG);const swR=new THREE.Group();swG.add(swR);
   {swR.add(new THREE.Mesh(new THREE.TorusGeometry(.18,.022,10,40),C.black));const hub=new THREE.Mesh(new THREE.CylinderGeometry(.075,.085,.05,20).rotateX(Math.PI/2),C.black);hub.position.y=-.02;swR.add(hub);
    const ins=new THREE.Mesh(new THREE.CapsuleGeometry(.03,.22,4,10).rotateZ(Math.PI/2),C.rim);ins.scale.set(1,1,.4);ins.position.set(0,-.03,.02);swR.add(ins);
-   const lg=new THREE.Mesh(new THREE.TorusGeometry(.022,.006,6,16,Math.PI*1.6),C.rim);lg.position.set(0,-.02,.03);swR.add(lg);
    for(const a of [Math.PI/2,-Math.PI/6-.25,Math.PI+Math.PI/6+.25]){const s2=new THREE.Mesh(new THREE.BoxGeometry(.11,.04,.02),C.black);s2.position.set(Math.cos(a+Math.PI)*.12,Math.sin(a+Math.PI)*.12,0);s2.rotation.z=a;swR.add(s2)}
    const col2=new THREE.Mesh(new THREE.CylinderGeometry(.03,.045,.3,10).rotateX(Math.PI/2),C.black);col2.position.z=-.17;swG.add(col2)}
-  {const lv=new THREE.Mesh(new THREE.CylinderGeometry(.01,.012,.12,8),C.rimD);lv.position.set(0,.66,-.12);bodyG.add(lv);const kb=new THREE.Mesh(new THREE.SphereGeometry(.032,12,8),C.black);kb.scale.set(1,1.3,1);kb.position.set(0,.73,-.12);bodyG.add(kb)}
+  {const lv2=new THREE.Mesh(new THREE.CylinderGeometry(.01,.012,.12,8),C.rimD);lv2.position.set(0,.66,-.12);bodyG.add(lv2);const kb=new THREE.Mesh(new THREE.SphereGeometry(.032,12,8),C.black);kb.scale.set(1,1.3,1);kb.position.set(0,.73,-.12);bodyG.add(kb)}
   for(const[x,z]of [[-.3,.22],[.3,.36]]){const sG=new THREE.Group();sG.position.set(x,.3,z);bodyG.add(sG);const mk2=(w,h,d,y,zz,rx)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),C.seat);m.position.set(0,y,zz);m.rotation.x=rx||0;sG.add(m)};
     mk2(.5,.13,.5,.2,0);mk2(.5,.62,.13,.58,.24,.16);mk2(.3,.2,.1,1.0,.31,.16);mk2(.32,.2,.4,.07,0)}
-  KD.rbox(iG,.03,.55,1.0,.01,.06,.72,.55);KD.rbox(iD,.05,.03,.4,.01,.08,.92,.66);KD.rbox(iS,.04,.06,.14,.02,.08,.8,.33);   /* door trim, pull, silver handle */
+  KD.rbox(iG,.03,.4,.9,.01,.12,.66,.5);KD.rbox(iD,.05,.03,.36,.01,.13,.84,.6);
   K.build(bodyG,new Set([C.int]));KD.build(doorG,new Set([C.int]));
-  /* ---- wheels: tyres on lathes, twelve-spoke alloys; fronts steer ---- */
+  /* ---- wheels: tyres on lathes, the alloy from the photo; fronts steer ---- */
+  const rimMat=C.wT||(C.wT=new THREE.MeshStandardMaterial({map:tx('wheel.jpg'),roughness:.35,metalness:.4}));
   const wheels=[];const wheel=(r,w,x,z,front)=>{const st=new THREE.Group();st.position.set(x,r,z);g.add(st);const spin=new THREE.Group();st.add(spin);const sx=Math.sign(x);
-    const pr=[[r*.66,-w/2],[r-.035,-w/2],[r-.008,-w/2+.025],[r,-w/2+.05],[r,w/2-.05],[r-.008,w/2-.025],[r-.035,w/2],[r*.66,w/2]].map(([a,b])=>new THREE.Vector2(a,b));
-    const ty=new THREE.Mesh(new THREE.LatheGeometry(pr,32).rotateZ(Math.PI/2),C.tyre);ty.castShadow=true;spin.add(ty);
-    const disc=new THREE.Mesh(new THREE.CylinderGeometry(r*.66,r*.66,w*.7,28).rotateZ(Math.PI/2),C.rimD);spin.add(disc);
-    const rimR=new THREE.Mesh(new THREE.TorusGeometry(r*.645,.014,6,32).rotateY(Math.PI/2),C.rim);rimR.position.x=sx*w*.36;spin.add(rimR);
-    {const fc=new THREE.Mesh(new THREE.CircleGeometry(r*.645,40),C.alloy);fc.position.x=sx*w*.355;fc.rotation.y=sx*Math.PI/2;spin.add(fc)}   /* twelve-spoke alloy */
-    const cap=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.02,18).rotateZ(Math.PI/2),C.rim);cap.position.x=sx*w*.38;spin.add(cap);
-    const logo=new THREE.Mesh(new THREE.CircleGeometry(.025,16),C.black);logo.position.x=sx*(w*.38+.011);logo.rotation.y=sx*Math.PI/2;spin.add(logo);
-    for(let k=0;k<3;k++){const a=k/3*Math.PI*2,b=new THREE.Mesh(new THREE.CylinderGeometry(.009,.009,.02,8).rotateZ(Math.PI/2),C.rimD);b.position.set(sx*w*.38,Math.cos(a)*.065,Math.sin(a)*.065);spin.add(b)}
+    const pr=[[r*.7,-w/2],[r-.035,-w/2],[r-.008,-w/2+.025],[r,-w/2+.05],[r,w/2-.05],[r-.008,w/2-.025],[r-.035,w/2],[r*.7,w/2]].map(([a,b])=>new THREE.Vector2(a,b));
+    const ty=new THREE.Mesh(new THREE.LatheGeometry(pr,36).rotateZ(Math.PI/2),C.tyre);ty.castShadow=true;spin.add(ty);
+    for(const s2 of [-1,1]){const fc=new THREE.Mesh(new THREE.CircleGeometry(r,40),rimMat);fc.position.x=s2*w*.42;fc.rotation.y=s2*Math.PI/2;spin.add(fc)}   /* the photo's wheel: tyre wall, rim and spokes */
     wheels.push({st,spin,r,front,x,z});return st};
-  wheel(SM.rf,.155,-SM.tf/2,ZF,1);wheel(SM.rf,.155,SM.tf/2,ZF,1);wheel(SM.rr,.175,-SM.tr/2,ZR,0);wheel(SM.rr,.175,SM.tr/2,ZR,0);
-  /* driver: same look as the skater */
+  wheel(SM.rf,.155,-SM.tf/2,WF,1);wheel(SM.rf,.155,SM.tf/2,WF,1);wheel(SM.rr,.175,-SM.tr/2,WRr,0);wheel(SM.rr,.175,SM.tr/2,WRr,0);
   const drv=asMe(person('#2f62c4','#1c2230',null));drv.g.scale.setScalar(.9);drv.g.visible=false;g.add(drv.g);
-  bodyG.traverse(o=>{if(o.isMesh&&o.geometry&&o!==shell&&o!==doorM&&o!==frame){const g2=o.geometry;if(!g2.boundingSphere)g2.computeBoundingSphere();if(g2.boundingSphere.radius*Math.max(o.scale.x,o.scale.y,o.scale.z)<.12)o.castShadow=false}});
+  bodyG.traverse(o=>{if(o.isMesh&&o.geometry&&o!==shell&&o!==doorM){const g2=o.geometry;if(!g2.boundingSphere)g2.computeBoundingSphere();if(g2.boundingSphere.radius*Math.max(o.scale.x,o.scale.y,o.scale.z)<.12)o.castShadow=false}});
   return{g,bodyG,doorG,wheels,swR,sp,pods,drv,doorT:0,mir}}
 const toCarW=(c,lx,lz)=>{const s=Math.sin(c.yaw),co=Math.cos(c.yaw);return[c.x+lx*co+lz*s,c.z-lx*s+lz*co]};
 function parkSmart(x,z,yaw,colHex){colHex='#c4c8cc';const m=smartModel(colHex);const c=Object.assign(m,{x,z,yaw,y:G(x,z),v:0,col:colHex});scene.add(c.g);CARS.push(c);carPose(c,0,0);m.drv.g.userData.moves=true;lodify(c.g,25,()=>CAR.cur===c||(CAR.sw&&CAR.sw.c===c)||(c.doorT||0)>0);return c}

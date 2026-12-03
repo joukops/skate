@@ -207,6 +207,10 @@ try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serv
 const BB={s:60.1610,w:24.9300,n:60.2125,e:25.0450};   /* now reaching Arabianranta, Kumpula, Hermanni, Mäkelänrinne and Itä-Pasila */
 const LAT0=60.1850,LON0=24.9760,KX=111320*Math.cos(LAT0*Math.PI/180),KZ=110540;
 const PJ=(lat,lon)=>[(lon-LON0)*KX,-(lat-LAT0)*KZ];
+/* Hylkysaari: the big four-storey building at the island's south-west end (the 3D city model lacks it). Footprint centre and
+   heading from OpenStreetMap, proportions and facades from photographs */
+const HYLKY=(()=>{const a=PJ(60.172196,24.989175),b=PJ(60.172309,24.989387),c=PJ(60.172233,24.989338);return{x:c[0],z:c[1],ang:Math.atan2(b[1]-a[1],b[0]-a[0]),L:26.5,D:9.9,H:10.5,R:2.2,I:1.5}})();
+const inHylky=(x,z,m=0)=>{const H=HYLKY,dx=x-H.x,dz=z-H.z,c=Math.cos(H.ang),s=Math.sin(H.ang),u=dx*c+dz*s,v=-dx*s+dz*c;return Math.abs(u)<H.L/2+m&&Math.abs(v)<H.D/2+m};
 /* ---- the playable focus area (for frame rate on tablets): Kalasatama, Sompasaari, Hanasaari, Merihaka, Korkeasaari, Kruunuvuorenranta
    and the shore street from Hakaniemenranta to the Kökar ferry at Meritullintori. Outside it only the skyline (textured city tiles)
    and the ground/aerial photo are drawn. Add #full to the URL for the whole map. */
@@ -383,7 +387,8 @@ function veg(x,z){if(!VEG)return 0;const i=Math.floor(RX(x)),j=Math.floor(RZ(z))
 let WMASK=null;function isWater(x,z){if(!WMASK)return false;const i=Math.floor(RX(x)),j=Math.floor(RZ(z));if(i<0||j<0||i>=RW||j>=RH)return z>Z1-5&&z<9000&&x>-6000&&x<9000&&!onIsland(x,z);return WMASK[j*RW+i]===1}   /* beyond the map's south edge: the open sea of the archipelago, islands excepted */
 const SEA=-3;let BRGEO=null;
 /* zones covered by the photogrammetry mesh (from data/mesh/index.json): LOD2 buildings, the plant model and our trees are left out there */
-let MESHZ=[];const inMeshZone=(x,z)=>MESHZ.some(([a,b,c,d])=>x>=a&&x<=c&&z>=b&&z<=d);
+const HYZ=(()=>{const H=HYLKY,c=Math.cos(H.ang),s=Math.sin(H.ang);let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const[u,v]of [[-1,-1],[1,-1],[1,1],[-1,1]]){const x=H.x+u*H.L/2*c-v*H.D/2*s,z=H.z+u*H.L/2*s+v*H.D/2*c;x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z)}return[x0-.5,z0-.5,x1+.5,z1+.5]})();
+let MESHZ=[HYZ];   /* the city model's stand-in for the Hylkysaari building is cut away: the photo-textured one replaces it */const inMeshZone=(x,z)=>MESHZ.some(([a,b,c,d])=>x>=a&&x<=c&&z>=b&&z<=d);
 /* Korkeasaari zoo entrance building "Paanu" (OSM 1571344481): footprint in local metres; the first 15 points are the curved front facing the plaza */
 /* Hanasaari construction site (the former coal field inside the waterfront cycle loop): fenced, levelled earth with a few low piles */
 /* built quays (Merihaka, Hakaniemi, Kalasatama, Sompasaari, Hanasaari): flat to the edge, at least 2.6 m above the sea */
@@ -1792,7 +1797,7 @@ async function streamMesh(){if(!/[#&]mesh\b/.test(location.hash))return;   /* ae
   for(const t of ix.tiles){try{const b=await (await fetch('data/mesh/'+t.file)).arrayBuffer();const geo=decodeTiles([{t,b,dir:'mesh'}]);buildTiles(geo,{unlit:true});
     }catch(e){}
     n++;if(note){note.textContent='Loading the photo mesh of the waterfront '+n+' / '+ix.tiles.length;note.style.display='block'}}
-  MESHZ=all;apply();if(note)note.style.display='none'}
+  MESHZ=all.concat([HYZ]);apply();if(note)note.style.display='none'}
 /* street-level facade photos from Mapillary, projected onto building walls by tools/mapillary.mjs; drawn as thin panels just outside the walls */
 async function loadFacades(dir){let ix;try{const r=await fetch('data/'+dir+'/facades.json',{cache:'no-cache'});if(!r.ok)return;ix=await r.json()}catch(e){return}
   if(!ix.facades||!ix.facades.length)return;const TL=new THREE.TextureLoader(),G=[];for(let i=0;i<ix.atlases;i++)G.push({p:[],u:[]});
@@ -1972,6 +1977,7 @@ async function buildWorld(D){
   {const MS=1536,mc=document.createElement('canvas');mc.width=mc.height=MS;const mg=mc.getContext('2d'),k=MS/GT;mg.fillStyle='#000';mg.fillRect(0,0,MS,MS);
    const forestC='#4b6a35|#4f6c38',openC='#7c9a52|#8e8a83|#7a9a50';
    for(const o of order){const c=forestC.includes(o.c)?'#f00':openC.includes(o.c)?'#0f0':o.z>=3||o.c==='#85896f'||o.c==='#8d8b85'||o.c==='#88857c'?'#000':null;if(!c)continue;mg.fillStyle=c;mg.beginPath();o.P.forEach((p,i)=>i?mg.lineTo(GX(p[0])*k,GZ(p[1])*k):mg.moveTo(GX(p[0])*k,GZ(p[1])*k));mg.closePath();mg.fill()}
+   {const H=HYLKY,c=Math.cos(H.ang),s=Math.sin(H.ang),ex=H.x+c*(H.L*.15),ez=H.z+s*(H.L*.15);mg.fillStyle='#0f0';mg.beginPath();mg.ellipse(GX(ex)*k,GZ(ez)*k,24*GS*k,15*GS*k,H.ang,0,7);mg.fill()}   /* Hylkysaari: bare rock and meadow round the big building */
    window.GMASK={c:mc,g:mg,k:k*GS,SQ:MS/(k*GS)}}
   /* soft contact shadow around every building (ambient occlusion on the ground) */
   {const sc=.5,oc=document.createElement('canvas');oc.width=oc.height=GT*sc;const og=oc.getContext('2d');og.fillStyle='#000';og.beginPath();
@@ -2369,10 +2375,15 @@ async function buildWorld(D){
     let sz=treeSize();const sd=shoreD(x,z,40),dp=Math.hypot(x-352,z-882);
     if(sd<40&&dp<260){if(Math.random()<.45)continue;sz=Math.min(sz,rnd(.25,.62))}else if(sd<16)sz=Math.min(sz,rnd(.4,.85));   /* the shore by the plaza: young birch, alder and scrub, not tall old trees */
     RD.push([x,z,sz,pickSpecies(x,z,'natural')]);for(let b=Math.random()<.8?(Math.random()<.35?2:1):0;b>0;b--)BU.push([x+rnd(-5,5),z+rnd(-5,5),rnd(.6,1.8),(Math.random()*BUSHDEF.length)|0])}
+  /* Hylkysaari: thick birch and pine wood over the island, bare granite only round the big building's sea end */
+  {const H=HYLKY,ex=H.x+Math.cos(H.ang)*H.L*.15,ez=H.z+Math.sin(H.ang)*H.L*.15;for(let k=0;k<1400;k++){const x=rnd(H.x-190,H.x+70),z=rnd(H.z-40,H.z+75);if(surf(x,z)!==0||isWater(x,z)||diyAt(x,z)!==null||inHylky(x,z,3))continue;
+    const du=(x-ex)*Math.cos(H.ang)+(z-ez)*Math.sin(H.ang),dv=-(x-ex)*Math.sin(H.ang)+(z-ez)*Math.cos(H.ang);if((du/22)**2+(dv/13)**2<1&&Math.random()<.85)continue;   /* the rock */
+    let near=false;for(let a=0;a<6&&!near;a++){const q=surf(x+Math.cos(a)*2.5,z+Math.sin(a)*2.5);if(q===4||q===2)near=true}if(near)continue;
+    const sp=Math.random()<.5?SPN.koivu:pickSpecies(x,z,'natural');RD.push([x,z,treeSize(),sp]);if(Math.random()<.6)BU.push([x+rnd(-4,4),z+rnd(-4,4),rnd(.6,1.6),(Math.random()*BUSHDEF.length)|0])}}
   for(const v of vegPolys){let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const p of v.P){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);z0=Math.min(z0,p[1]);z1=Math.max(z1,p[1])}
     const area=Math.abs(polyArea(v.P)),n=Math.min(600,Math.floor(area/(v.code===2?55:420)));for(let k=0;k<n;k++){const x=rnd(x0,x1),z=rnd(z0,z1);if(!inRing(x,z,v.P))continue;const s=surf(x,z);if(s!==0||diyAt(x,z)!==null)continue;RD.push([x,z,treeSize(),pickSpecies(x,z,v.code===2?'natural':'urban')]);if(Math.random()<(v.code===2?.5:.25))BU.push([x+rnd(-3,3),z+rnd(-3,3),rnd(.5,1.5),(Math.random()*BUSHDEF.length)|0])}}
   if(FOCUSON){for(let i=RD.length-1;i>=0;i--)if(!inFocus(RD[i][0],RD[i][1],60))RD.splice(i,1);for(let i=BU.length-1;i>=0;i--)if(!inFocus(BU[i][0],BU[i][1],40))BU.splice(i,1)}
-  {const onWay=(x,z,r)=>{for(let a=0;a<8;a++){const q=surf(x+Math.cos(a*.785)*r,z+Math.sin(a*.785)*r);if(q===4||q===2)return true}return surf(x,z)===4};const K=RD.filter(t=>!nearTram(t[0],t[1],6.5)&&!onWay(t[0],t[1],.55));for(let i=BU.length-1;i>=0;i--)if(nearTram(BU[i][0],BU[i][1],4)||onWay(BU[i][0],BU[i][1],.7))BU.splice(i,1);RD.length=0;RD.push(...K)}   /* crowns stay clear of the trams */if(RD.length>26000)RD.length=26000;for(const t of RD){if(Math.random()<.22)t[2]=rnd(.22,.55);if(t[3]===SPN.koivu&&Math.random()<.28)t[3]=11}   /* some birches grow as two or three stems */   /* young trees: about one in five, a quarter to half grown */for(let i=BU.length-1;i>=0;i--){const b=BU[i],q=surf(b[0],b[1]);if(q!==0&&q!==5||isWater(b[0],b[1]))BU.splice(i,1)}
+  {const onWay=(x,z,r)=>{for(let a=0;a<8;a++){const q=surf(x+Math.cos(a*.785)*r,z+Math.sin(a*.785)*r);if(q===4||q===2)return true}return surf(x,z)===4};const K=RD.filter(t=>!nearTram(t[0],t[1],6.5)&&!onWay(t[0],t[1],.55)&&!inHylky(t[0],t[1],4.5));for(let i=BU.length-1;i>=0;i--)if(nearTram(BU[i][0],BU[i][1],4)||onWay(BU[i][0],BU[i][1],.7)||inHylky(BU[i][0],BU[i][1],1.5))BU.splice(i,1);RD.length=0;RD.push(...K)}   /* crowns stay clear of the trams */if(RD.length>26000)RD.length=26000;for(const t of RD){if(Math.random()<.22)t[2]=rnd(.22,.55);if(t[3]===SPN.koivu&&Math.random()<.28)t[3]=11}   /* some birches grow as two or three stems */   /* young trees: about one in five, a quarter to half grown */for(let i=BU.length-1;i>=0;i--){const b=BU[i],q=surf(b[0],b[1]);if(q!==0&&q!==5||isWater(b[0],b[1]))BU.splice(i,1)}
   for(const t of RD){const i=Math.floor(t[0]/6),j=Math.floor(t[1]/6),k=dkey(i,j);if(!TH.has(k))TH.set(k,[]);TH.get(k).push(t)}
   buildTreeMeshes();
 
@@ -2381,6 +2392,7 @@ async function buildWorld(D){
   await BY('Final touches…',0.96);
   try{mergeStatic()}catch(e){console.warn('merge',e)}try{splitBig()}catch(e){console.warn('split',e)}   /* big merged meshes and the city-wide lamp set are cut into 600 m tiles, so only the tiles in view and in range are drawn */
   /* ---------- spot markers ---------- */
+  try{buildHylky()}catch(e){console.warn('hylky',e)}
   for(const s of SPOTS)if(s.pier&&FERRY.ready){const D=FERRY[s.pier==='A'?'DA':'DB'];[s.x,s.z]=nearestOpen(D.x,D.z)}   /* the pier spot sits on the quay by the ferry's berth */
   for(const s of SPOTS){const ring=new THREE.Mesh(new THREE.RingGeometry(3.2,3.8,40),new THREE.MeshBasicMaterial({color:0xffe977,transparent:true,opacity:.75,side:THREE.DoubleSide,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.set(s.x,G(s.x,s.z,9)+.15,s.z);scene.add(ring);s.ring=ring;
     const c=mk(512,128),g2=c.getContext('2d');g2.fillStyle='rgba(0,0,191,.9)';g2.fillRect(0,20,512,88);g2.fillStyle='#ffe977';g2.font='800 54px Inter Tight, sans-serif';g2.textAlign='center';g2.fillText(s.n,256,83);
@@ -2716,6 +2728,23 @@ function placeTufts(px,pz){tuftC=[px,pz];const sp2=Math.sqrt(Math.PI*TUFTR*TUFTR
   tufts.count=k;tufts.instanceMatrix.needsUpdate=true;if(tufts.instanceColor)tufts.instanceColor.needsUpdate=true}
 
 const mapC=$('map'),mctx=mapC.getContext('2d');let mapBig=false;
+function buildHylky(){const H=HYLKY,TL=new THREE.TextureLoader(),tx=f=>{const t=TL.load('data/tex/hylky/'+f);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=maxAniso;return t};
+  const c=Math.cos(H.ang),s=Math.sin(H.ang),W=(u,v)=>[H.x+u*c-v*s,H.z+u*s+v*c];let gy=1e9;for(const[u,v]of [[-1,-1],[1,-1],[1,1],[-1,1],[0,0]])gy=Math.min(gy,G(...W(u*H.L/2,v*H.D/2)));
+  const y0=gy-2.5,yb=gy,y1=gy+H.H,y2=y1+H.R,grp=new THREE.Group();
+  /* walls: a quad per side; the photo covers ground to eaves, the part below the ground line repeats the plinth */
+  const quad=(a,b,ya,yb2,map,vA,vB)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([a[0],ya,a[1],b[0],ya,b[1],b[0],yb2,b[1],a[0],yb2,a[1]],3));g.setAttribute('uv',new THREE.Float32BufferAttribute([0,vA,1,vA,1,vB,0,vB],2));g.setIndex([0,1,2,0,2,3]);g.computeVertexNormals();return new THREE.Mesh(g,map)};
+  const mL=M({map:tx('long.jpg'),roughness:.92,side:THREE.DoubleSide}),mE=M({map:tx('end.jpg'),roughness:.92,side:THREE.DoubleSide});for(const m of [mL,mE])m.map.wrapT=THREE.ClampToEdgeWrapping;
+  const hl=H.L/2,hd=H.D/2,P=[W(-hl,-hd),W(hl,-hd),W(hl,hd),W(-hl,hd)],vb=-(yb-y0)/(y1-yb);
+  const sides=[[P[0],P[1],mL],[P[1],P[2],mE],[P[2],P[3],mL],[P[3],P[0],mE]];for(const[a,b,m]of sides)grp.add(quad(b,a,y0,y1,m,vb,1));
+  /* mansard: steep slopes with the dormers from the photo, a dark flat top */
+  const ii=H.I,Q=[W(-hl+ii,-hd+ii),W(hl-ii,-hd+ii),W(hl-ii,hd-ii),W(-hl+ii,hd-ii)],rL=M({map:tx('long_roof.jpg'),roughness:.7,side:THREE.DoubleSide}),rE=M({map:tx('end_roof.jpg'),roughness:.7,side:THREE.DoubleSide});
+  for(let i=0;i<4;i++){const a=P[i],b=P[(i+1)%4],a2=Q[i],b2=Q[(i+1)%4],g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([b[0],y1,b[1],a[0],y1,a[1],a2[0],y2,a2[1],b2[0],y2,b2[1]],3));g.setAttribute('uv',new THREE.Float32BufferAttribute([0,0,1,0,1-ii/(i%2?H.D:H.L),1,ii/(i%2?H.D:H.L),1],2));g.setIndex([0,1,2,0,2,3]);g.computeVertexNormals();grp.add(new THREE.Mesh(g,i%2?rE:rL))}
+  {const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([Q[0][0],y2,Q[0][1],Q[1][0],y2,Q[1][1],Q[2][0],y2,Q[2][1],Q[3][0],y2,Q[3][1]],3));g.setIndex([0,2,1,0,3,2]);g.computeVertexNormals();grp.add(new THREE.Mesh(g,M({color:0x3c3f44,roughness:.6,side:THREE.DoubleSide})))}
+  /* eave cornice: a thin grey band round the top of the walls */
+  {const e=.35,E=[W(-hl-e,-hd-e),W(hl+e,-hd-e),W(hl+e,hd+e),W(-hl-e,hd+e)],cm=M({color:0x8a8e8e,roughness:.8,side:THREE.DoubleSide});for(let i=0;i<4;i++)grp.add(quad(E[(i+1)%4],E[i],y1-.25,y1+.05,cm,0,1))}
+  for(const m of grp.children){m.castShadow=m.receiveShadow=true}scene.add(grp);
+  /* solid: posts along the walls the rider cannot pass */
+  for(let i=0;i<4;i++){const a=P[i],b=P[(i+1)%4],l=Math.hypot(b[0]-a[0],b[1]-a[1]);for(let t=0;t<=l;t+=1.2){const f=t/l;addCol(a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,.8)}}}
 function shipLetGo(){if(Pl.knock)knockEnd();const F=FERRY;if(!F.ready)return;F.on=false;if(F.state==='helm'){F.state='free';camera.fov=60;camera.updateProjectionMatrix()}}   /* teleporting off the bridge: she is left drifting where she is */
 function teleport(x,z,yaw){shipLetGo();HIST.length=0;const[ox,oz]=inDIY(x,z)?[x,z]:nearestOpen(x,z);Object.assign(Pl,{x:ox,z:oz,v:0,vy:0,air:false,gvy:0,visY:null,w:0,lean:0});if(yaw!==undefined){Pl.yaw=yaw;Pl.camYaw=yaw}YREF=9;Pl.y=G(ox,oz,30);YREF=Pl.y;placeTrees(ox,oz);placeTufts(ox,oz)}
 function setMapBig(on){mapBig=on;mapC.classList.toggle('big',on);mapC.width=mapC.height=on?760:360;if(on){MV.z=2.5;MV.cx=Pl.x;MV.cz=Pl.z;mapClampV()}$('mapPlus').style.display=$('mapMinus').style.display=on?'grid':'none';$('mapClose').style.display=on?'grid':'none';$('mapHelp').textContent='Drag to move · pinch or +/− to zoom · double-tap to teleport';$('mapHelp').style.display=$('mapClose').style.display=on?'block':'none';$('mapZoom').style.display=on?'none':'grid';joy.style.visibility=on?'hidden':'visible';$('mouseHint').style.visibility=on?'hidden':'visible';if(on&&locked)document.exitPointerLock();drawMap()}

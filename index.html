@@ -119,7 +119,7 @@ button.pri{background:var(--yel);border-color:var(--yel);color:var(--ink);font-s
 <div id="pops"></div>
 <div id="diag"></div>
 
-<div id="ver">v0.196 · 3.12. 23:30</div>
+<div id="ver">v0.197 · 3.12. 23:45</div>
 <div id="warm">Preparing the view…<br><small>the first moments can be slow</small></div>
 <div id="menu" class="ov" style="display:block"><div class="col">
   <div class="crest"><i style="background:#0000bf"></i><i style="background:#009246"></i><i style="background:#ffe977"></i><i style="background:#f5a3c7"></i></div>
@@ -1592,7 +1592,7 @@ function smartModel(){const C=carMats(),g=new THREE.Group(),bodyG=new THREE.Grou
       const ys=y.sub(max(nl.y,float(0)).mul(.035)),uS=vec2(float(SX0).sub(z.mul(PX)).div(2576),float(SY0).sub(ys.mul(PX)).div(1438).oneMinus());
       const uF=vec2(float(815).sub(x.mul(660)).div(1600),float(1035).sub(y.mul(652)).div(1063).oneMinus());
       const uR=vec2(float(400).add(x.mul(250)).div(811),float(465).sub(y.mul(250)).div(608).oneMinus());
-      const wS=nl.x.mul(nl.x).add(nl.y.mul(nl.y).mul(.6)).add(.001),wF=max(float(0),nl.z.negate()).pow(2).mul(1.6),wR=max(float(0),nl.z).pow(2).mul(1.6),sum=wS.add(wF).add(wR);
+      const wS=abs(nl.x).pow(1.5).add(abs(nl.y).pow(1.5).mul(.6)).add(.001),wF=max(float(0),nl.z.negate()).pow(1.5).mul(1.15),wR=max(float(0),nl.z).pow(1.5).mul(1.15),sum=wS.add(wF).add(wR);
       let c=texture(T.side,uS).rgb.mul(wS).add(texture(T.front,uF).rgb.mul(wF)).add(texture(T.rear,uR).rgb.mul(wR)).div(sum);
       const inWell=step(abs(x),float(WELL+.012)).oneMinus().oneMinus();   /* inside the wheel wells: dark */
       const well=max(step(z.sub(WF).pow(2).add(y.sub(WY).pow(2)),float(ARF*ARF)),step(z.sub(WRr).pow(2).add(y.sub(WY).pow(2)),float(ARR*ARR))).mul(step(abs(x),float(WELL+.01)));
@@ -1616,12 +1616,20 @@ function smartModel(){const C=carMats(),g=new THREE.Group(),bodyG=new THREE.Grou
   {const RC=new THREE.Raycaster();const stickP=(o,d,w)=>{bodyG.updateMatrixWorld(true);RC.set(new THREE.Vector3(...o),new THREE.Vector3(...d));const h=RC.intersectObject(shell,false)[0];if(!h)return;const pl=new THREE.Mesh(new THREE.PlaneGeometry(w,w*.23),C.plate);pl.position.copy(h.point).addScaledVector(new THREE.Vector3(...d),.012);pl.lookAt(pl.position.clone().add(new THREE.Vector3(...d)));bodyG.add(pl)};
    stickP([0,.37,0],[0,0,-1],.48);stickP([0,.67,0],[0,0,1],.46)}
   {const an=new THREE.Mesh(new THREE.CylinderGeometry(.003,.005,.6,5),C.black);an.position.set(.6,1.3,-.72);an.rotation.x=.1;bodyG.add(an)}   /* antenna on the right A-pillar foot */
+  const bodyHW=(y,z)=>{const z0=lerpT(FE,y),z1=lerpT(RE,y),hw=lerpT(HWT,y),zc=(z0+z1)/2,zh=(z1-z0)/2,p=y>1.0?3.2:3.6,u=Math.min(1,Math.abs((z-zc)/zh));return hw*Math.pow(Math.max(0,1-Math.pow(u,p)),1/p)};
+  const fitW=(w,y,z,dz)=>Math.min(w,2*(Math.min(bodyHW(y,z-dz),bodyHW(y,z+dz),bodyHW(y+.05,z),bodyHW(y-.05,z))-.05));
+  /* ---- tail lamps: two ovals stacked on each rear corner, lens, chrome-dark ring, light inside ---- */
+  {const RC=new THREE.Raycaster();for(const sx of [-1,1])for(const[y,w,h]of [[.995,.082,.058],[.848,.085,.062]]){bodyG.updateMatrixWorld(true);RC.set(new THREE.Vector3(sx*.35,y,.85),new THREE.Vector3(sx*1.5,0,1).normalize());const hit=RC.intersectObject(shell,false)[0];if(!hit)continue;
+     const n=hit.face.normal.clone();if(n.dot(RC.ray.direction)<0)n.negate();const lg=new THREE.Group();lg.position.copy(hit.point);lg.lookAt(hit.point.clone().add(n));bodyG.add(lg);
+     const lens=new THREE.Mesh(new THREE.SphereGeometry(1,28,16,0,Math.PI*2,0,Math.PI/2),C.tail);lens.rotation.x=Math.PI/2;lens.scale.set(w,h,.03);lg.add(lens);
+     const ring=new THREE.Mesh(new THREE.TorusGeometry(1,.06,8,36),C.black);ring.scale.set(w,h,1);lg.add(ring);
+     const inner=new THREE.Mesh(new THREE.CircleGeometry(1,24),C.tailIn||(C.tailIn=new THREE.MeshStandardMaterial({color:lin('#5a0a0c'),roughness:.4,emissive:lin('#ff2010'),emissiveIntensity:.2})));inner.scale.set(w*.55,h*.5,1);inner.position.z=.026;lg.add(inner)}}
   /* ---- cabin ---- */
   const K=boxKit(),KD=boxKit(),pc=(m,c)=>({m,c:lin(c)});const iD=pc(C.int,'#26282b'),iG=pc(C.int,'#45484d'),iS=pc(C.int,'#b9bdc2');
-  K.rbox(iD,1.3,.1,.32,.04,0,.97,-.62);K.rbox(iG,1.26,.22,.12,.04,0,.84,-.47);K.rbox(iS,1.2,.03,.02,.01,0,.92,-.405);K.rbox(iD,1.2,.32,.1,.03,0,.6,-.56);
+  K.rbox(iD,fitW(1.3,.97,-.6,.16),.1,.3,.04,0,.97,-.6);K.rbox(iG,fitW(1.26,.84,-.47,.06),.22,.12,.04,0,.84,-.47);K.rbox(iS,fitW(1.2,.92,-.405,.01),.03,.02,.01,0,.92,-.405);K.rbox(iD,fitW(1.2,.6,-.56,.05),.32,.1,.03,0,.6,-.56);
   K.rbox(iD,.36,.16,.16,.05,-.3,1.0,-.47);K.rbox(iD,.26,.36,.14,.03,0,.72,-.43);K.rbox(pc(C.int,'#1a1b1d'),.2,.07,.01,.005,0,.79,-.36);K.rbox(iS,.22,.02,.01,.005,0,.7,-.36);
-  K.rbox(iD,.18,.18,.5,.04,0,.42,-.15);K.rbox(iD,1.2,.04,1.5,.02,0,.27,.15);K.rbox(iG,1.2,.3,.35,.04,0,.45,.95);
-  for(const x of [-.55,-.1,.1,.55]){const v2=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,.02,14).rotateX(Math.PI/2),C.rimD);v2.position.set(x,.9,-.4);bodyG.add(v2);const r=new THREE.Mesh(new THREE.TorusGeometry(.044,.008,6,18),C.rim);r.position.set(x,.9,-.39);bodyG.add(r)}
+  K.rbox(iD,.18,.18,.5,.04,0,.42,-.15);K.rbox(iD,fitW(1.2,.27,.15,.75),.04,1.5,.02,0,.27,.15);K.rbox(iG,fitW(1.2,.45,.95,.18),.3,.35,.04,0,.45,.95);
+  for(const x of [-.5,-.1,.1,.5].map(v=>Math.sign(v)*Math.min(Math.abs(v),bodyHW(.9,-.4)-.09))){const v2=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,.02,14).rotateX(Math.PI/2),C.rimD);v2.position.set(x,.9,-.4);bodyG.add(v2);const r=new THREE.Mesh(new THREE.TorusGeometry(.044,.008,6,18),C.rim);r.position.set(x,.9,-.39);bodyG.add(r)}
   const gauge=(mat,r,x,y,z,rx,ry)=>{const grp=new THREE.Group();grp.position.set(x,y,z);grp.rotation.set(rx,ry,0,'YXZ');bodyG.add(grp);const f=new THREE.Mesh(new THREE.CircleGeometry(r,28),mat);grp.add(f);const rim=new THREE.Mesh(new THREE.TorusGeometry(r,.01,6,24),C.rim);grp.add(rim);
     const nn=new THREE.Group();nn.position.z=.004;grp.add(nn);const nd=new THREE.Mesh(new THREE.PlaneGeometry(.006,r*.85),C.needle);nd.position.y=r*.38;nn.add(nd);return{grp,n:nn}};
   const sp=gauge(C.speedo,.075,-.3,1.0,-.385,-.3,0);

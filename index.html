@@ -119,7 +119,7 @@ button.pri{background:var(--yel);border-color:var(--yel);color:var(--ink);font-s
 <div id="pops"></div>
 <div id="diag"></div>
 
-<div id="ver">v0.187 · 3.12. 17:19</div>
+<div id="ver">v0.188 · 3.12. 17:54</div>
 <div id="warm">Preparing the view…<br><small>the first moments can be slow</small></div>
 <div id="menu" class="ov" style="display:block"><div class="col">
   <div class="crest"><i style="background:#0000bf"></i><i style="background:#009246"></i><i style="background:#ffe977"></i><i style="background:#f5a3c7"></i></div>
@@ -508,14 +508,14 @@ function buildTiles(geo,opt={}){const TL=new THREE.TextureLoader();let tris=0;co
   for(const{F,I:I0,UF,p,dir}of geo){let I=I0;
     if(opt.hideMeshZones&&MESHZ.length){const keep=[];for(let t=0;t<I0.length;t+=3){const cx=(F[I0[t]*3]+F[I0[t+1]*3]+F[I0[t+2]*3])/3,cz=(F[I0[t]*3+2]+F[I0[t+1]*3+2]+F[I0[t+2]*3+2])/3;if(!inMeshZone(cx,cz))keep.push(I0[t],I0[t+1],I0[t+2])}if(!keep.length)continue;I=I0 instanceof Uint32Array?new Uint32Array(keep):new Uint16Array(keep)}
     if(opt.unlit){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(F,3));g.setIndex(new THREE.BufferAttribute(I,1));if(!UF)continue;g.setAttribute('uv',new THREE.BufferAttribute(UF,2));
-      const tx=TL.load('data/'+dir+'/'+p.tex);tx.flipY=false;tx.colorSpace=THREE.SRGBColorSpace;tx.anisotropy=maxAniso;const m=new THREE.Mesh(g,MESHMAT(tx));m.receiveShadow=false;m.castShadow=true;scene.add(m);tris+=I.length/3;continue}   /* photo mesh: the lighting is in the photos */
+      const tx=TL.load('data/'+dir+'/'+p.tex);tx.flipY=false;tx.colorSpace=THREE.SRGBColorSpace;tx.anisotropy=maxAniso;const m=new THREE.Mesh(g,MESHMAT(tx));m.receiveShadow=false;m.castShadow=true;scene.add(m);TILEM.push({m,tx});tris+=I.length/3;continue}   /* photo mesh: the lighting is in the photos */
     if(!UF&&!opt.unlit&&!/[#&]mesh\b/.test(location.hash)&&p.color){   /* plain-coloured parts: gathered per 1.2 km square into one mesh with the colour in its vertices */
       let x=0,z=0;for(let i=0;i<F.length;i+=3){x+=F[i];z+=F[i+2]}const n=F.length/3,k=Math.floor(x/n/1200)+'_'+Math.floor(z/n/1200);let b=PB.get(k);if(!b)PB.set(k,b={P:[],I:[],C:[],B:[],cx:0,cz:0,n:0});
       const o=b.P.length/3,col=new THREE.Color(`rgb(${p.color.join(',')})`).convertSRGBToLinear();for(let i=0;i<F.length;i++)b.P.push(F[i]);for(let i=0;i<n;i++){b.C.push(col.r,col.g,col.b);b.B.push(T(F[i*3],F[i*3+2]))}for(let i=0;i<I.length;i++)b.I.push(I[i]+o);b.cx+=x;b.cz+=z;b.n+=n;tris+=I.length/3;continue}
     const g=new THREE.BufferGeometry();{const B=new Float32Array(F.length/3);for(let i=0;i<B.length;i++)B[i]=T(F[i*3],F[i*3+2]);g.setAttribute('aB',new THREE.BufferAttribute(B,1))}g.setAttribute('position',new THREE.BufferAttribute(F,3));g.setIndex(new THREE.BufferAttribute(I,1));
     let mat;if(UF){g.setAttribute('uv',new THREE.BufferAttribute(UF,2));const tx=TL.load('data/'+dir+'/'+p.tex);tx.flipY=false;tx.colorSpace=THREE.SRGBColorSpace;tx.anisotropy=maxAniso;mat=wet(M({map:tx,roughness:.88,side:THREE.DoubleSide}),.35)}
     else mat=wet(M({color:new THREE.Color(`rgb(${p.color.join(',')})`).convertSRGBToLinear(),roughness:.85,side:THREE.DoubleSide}),.35);
-    g.computeVertexNormals();const m=new THREE.Mesh(g,ao(mat));m.castShadow=m.receiveShadow=true;if(FOCUSON){if(!g.boundingSphere)g.computeBoundingSphere();const c=g.boundingSphere.center;if(!inFocus(c.x,c.z,150))m.castShadow=m.receiveShadow=false}scene.add(m);tris+=I.length/3;if(opt.hideMeshZones)LOD2M.push({m,F,I:I0})}
+    g.computeVertexNormals();const m=new THREE.Mesh(g,ao(mat));if(mat.map)TILEM.push({m,tx:mat.map});m.castShadow=m.receiveShadow=true;if(FOCUSON){if(!g.boundingSphere)g.computeBoundingSphere();const c=g.boundingSphere.center;if(!inFocus(c.x,c.z,150))m.castShadow=m.receiveShadow=false}scene.add(m);tris+=I.length/3;if(opt.hideMeshZones)LOD2M.push({m,F,I:I0})}
   if(PB.size){const pm=ao(wet(M({color:0xffffff,vertexColors:true,roughness:.85,side:THREE.DoubleSide}),.35));
     for(const b of PB.values()){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(b.P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(b.C,3));g.setAttribute('aB',new THREE.Float32BufferAttribute(b.B,1));
       g.setIndex(b.P.length/3>65535?new THREE.Uint32BufferAttribute(b.I,1):new THREE.Uint16BufferAttribute(b.I,1));g.computeVertexNormals();const m=new THREE.Mesh(g,pm);const cx=b.cx/b.n,cz=b.cz/b.n;m.castShadow=m.receiveShadow=!FOCUSON||inFocus(cx,cz,150);scene.add(m)}}
@@ -3398,10 +3398,31 @@ function splitBig(){const TS=600,key=(x,z)=>Math.floor(x/TS)*1000+Math.floor(z/T
       const m=new THREE.Mesh(ng,o.material);m.castShadow=o.castShadow;m.receiveShadow=o.receiveShadow;m.renderOrder=o.renderOrder;m.userData={...o.userData};if(o===groundMesh)m.userData.keep=true;scene.add(m);made++}
     if(o===groundMesh)groundMesh=null;scene.remove(o);g.dispose()}
   console.log('split into '+made)}
-function distCull(dt){if((cullT-=dt)>0)return;cullT=.4;try{lodUpdate();groundLod()}catch(e){}const VIS=(quality==='ultra'?3200:quality==='high'?2000:1300)*(window.VIEWK||1),cx=camera.position.x,cz=camera.position.z;
+/* distant textured buildings: each 450 m cell is also merged into one mesh coloured by the average of each building's photo.
+   Beyond a few hundred metres the cell's one mesh is drawn instead of its dozens of textured pieces (and casts no shadow). */
+const TILEM=[],TPX={cells:null,todo:[]},AVGC=new Map();
+function texAvg(tx){if(AVGC.has(tx.uuid))return AVGC.get(tx.uuid);const im=tx.image;if(!im||!(im.width>0))return null;let c=[.6,.58,.55];
+  try{const cv=document.createElement('canvas');cv.width=cv.height=4;const g=cv.getContext('2d');g.drawImage(im,0,0,4,4);const d=g.getImageData(0,0,4,4).data;let r=0,gg=0,b=0;for(let i=0;i<64;i+=4){r+=d[i];gg+=d[i+1];b+=d[i+2]}const L=v=>{v/=16*255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)};c=[L(r),L(gg),L(b)]}catch(e){}
+  AVGC.set(tx.uuid,c);return c}
+function tileProxyStep(){if(!TILEM.length)return;const CS=450;
+  if(!TPX.cells){TPX.cells=new Map();for(const t of TILEM){const g=t.m.geometry;if(!g.boundingSphere)g.computeBoundingSphere();const c=g.boundingSphere.center,k=Math.floor(c.x/CS)+','+Math.floor(c.z/CS);let C=TPX.cells.get(k);if(!C)TPX.cells.set(k,C={ms:[],px:null,far:false,x:(Math.floor(c.x/CS)+.5)*CS,z:(Math.floor(c.z/CS)+.5)*CS});C.ms.push(t)}TPX.todo=[...TPX.cells.values()].filter(C=>C.ms.length>2)}
+  for(let n=0;n<2&&TPX.todo.length;n++){const i=TPX.todo.findIndex(C=>C.ms.every(t=>texAvg(t.tx)));if(i<0)return;const C=TPX.todo.splice(i,1)[0];
+    let nv=0,ni=0;for(const t of C.ms){const g=t.m.geometry;nv+=g.attributes.position.count;ni+=g.index?g.index.count:g.attributes.position.count}
+    const P=new Float32Array(nv*3),N=new Float32Array(nv*3),Cc=new Float32Array(nv*3),I=nv>65535?new Uint32Array(ni):new Uint16Array(ni);let ov=0,oi=0;const v=new THREE.Vector3(),nm=new THREE.Matrix3();
+    for(const t of C.ms){const g=t.m.geometry,pa=g.attributes.position,na=g.attributes.normal,col=texAvg(t.tx),ca=g.attributes.color;t.m.updateMatrixWorld();nm.getNormalMatrix(t.m.matrixWorld);
+      for(let k=0;k<pa.count;k++){v.fromBufferAttribute(pa,k).applyMatrix4(t.m.matrixWorld);P.set([v.x,v.y,v.z],(ov+k)*3);if(na){v.fromBufferAttribute(na,k).applyMatrix3(nm).normalize();N.set([v.x,v.y,v.z],(ov+k)*3)}const a=ca?ca.getX(k):1;Cc[(ov+k)*3]=col[0]*a;Cc[(ov+k)*3+1]=col[1]*(ca?ca.getY(k):1);Cc[(ov+k)*3+2]=col[2]*(ca?ca.getZ(k):1)}
+      if(g.index)for(let k=0;k<g.index.count;k++)I[oi++]=g.index.getX(k)+ov;else for(let k=0;k<pa.count;k++)I[oi++]=k+ov;ov+=pa.count;t.m.userData.px=C}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(N,3));g.setAttribute('color',new THREE.BufferAttribute(Cc,3));g.setIndex(new THREE.BufferAttribute(I,1));g.computeBoundingSphere();
+    const m=new THREE.Mesh(g,M({vertexColors:true,roughness:.92,side:THREE.DoubleSide}));m.castShadow=m.receiveShadow=false;m.visible=false;m.userData.keep=true;scene.add(m);C.px=m}}
+function distCull(dt){if((cullT-=dt)>0)return;cullT=.4;try{lodUpdate();groundLod();tileProxyStep()}catch(e){}const VIS=(quality==='ultra'?3200:quality==='high'?2000:1300)*(window.VIEWK||1),cx=camera.position.x,cz=camera.position.z;
   if((cullScan-=1)<=0){cullScan=10;for(const o of scene.children){if(CULLSEEN.has(o))continue;CULLSEEN.add(o);if(!(o.isMesh||o.userData.cull)||o===clouds||o===sky||o===water||o===groundMesh||o===rain||o.isInstancedMesh&&!o.frustumCulled||o.userData.moves)continue;
       const b=new THREE.Box3().setFromObject(o);if(b.isEmpty())continue;const c=b.getCenter(new THREE.Vector3()),r=b.getSize(new THREE.Vector3()).length()/2;if(r>350)continue;CULL.push({o,x:c.x,z:c.z,r,h:b.max.y})}}
-  for(const q of CULL){if(q.o.userData.keep)continue;const d=Math.hypot(q.x-cx,q.z-cz)-q.r;q.o.visible=d<Math.min(VIS+q.h*6,q.o.userData.maxD||1e9)||q.o.userData.forceVis}}
+  const PXD=(quality==='ultra'?650:quality==='high'?450:320)*(window.VIEWK>.7?1:.8);
+  if(TPX.cells)for(const C of TPX.cells.values()){if(!C.px)continue;const d=Math.hypot(C.x-cx,C.z-cz)-320;C.far=d>PXD;C.px.visible=C.far&&d<VIS}
+  for(const q of CULL){const U=q.o.userData;if(U.keep)continue;const d=Math.hypot(q.x-cx,q.z-cz)-q.r;
+    if(U.cs0===undefined)U.cs0=q.o.castShadow;q.o.castShadow=U.cs0&&d<80;   /* only things within 80 m cast shadows */
+    if(U.px&&U.px.far){q.o.visible=false;continue}
+    q.o.visible=d<Math.min(VIS+q.h*6,U.maxD||1e9)||U.forceVis}}
 
 /* ---------------- far versions of detailed vehicles: up close every part is its own object (doors slide, gauges turn, wheels steer);
    further away the whole thing is drawn from a copy merged by material, a few draw calls instead of a hundred. Same look, same place. */

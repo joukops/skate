@@ -1989,10 +1989,50 @@ async function buildWorld(D){
     else{geo.computeVertexNormals();groundMesh=new THREE.Mesh(geo,groundMat);groundMesh.receiveShadow=true;scene.add(groundMesh)}}
   {const ring=new THREE.Mesh(new THREE.RingGeometry(3200,14000,48,1,-.35,Math.PI+.7),M({color:lin('#56685a'),roughness:1}));ring.rotation.x=-Math.PI/2;ring.position.set((X0+X1)/2,-.5,(Z0+Z1)/2);scene.add(ring)}
   /* sea */
-  {const wg=new THREE.PlaneGeometry(14000,14000);if(THREE.Water){try{water=new THREE.Water(wg,{waterNormals:tex(waterNormals(),1,1,false),sunDirection:new THREE.Vector3(0,1,0),sunColor:0xffffff,waterColor:0x1b3d4a,distortionScale:2,size:1.6,resolution:UL?.5:.25});water.rotation.x=-Math.PI/2;water.position.set((X0+X1)/2,SEA,(Z0+Z1)/2);{const f0=water.material.fragmentNode;water.material.fragmentNode=Fn(()=>{If(diyIn(positionWorld.xz),()=>{Discard()});const dd=TSL.positionView.z.negate().mul(FOGD),k=float(1).sub(TSL.exp(dd.mul(dd).negate()));const p=positionWorld.xz,t=TSL.time;   /* storm: wind-driven whitecaps on the wave crests */
-      const f=TSL.sin(p.x.mul(.23).add(p.y.mul(.07)).add(t.mul(1.7))).mul(TSL.sin(p.y.mul(.19).sub(p.x.mul(.05)).sub(t.mul(1.3)))).mul(TSL.sin(p.x.add(p.y).mul(.061).add(t.mul(.6)))).add(TSL.sin(p.x.mul(.71).add(p.y.mul(.43)).add(t.mul(2.9))).mul(.25));
-      const fo=TSL.smoothstep(.42,.62,f).mul(STORMU).mul(.75);return vec4(mix(mix(f0.rgb,vec3(.82,.86,.88),fo),FOGC,k),f0.a)})();water.material.needsUpdate=true}scene.add(water)}catch(e){water=null;report('water: '+e.message)}}
-   {const swm=M({color:lin('#28505c'),roughness:.06,metalness:.3});diyHoleStd(swm);simpleWater=new THREE.Mesh(wg.clone(),swm)}simpleWater.rotation.x=-Math.PI/2;simpleWater.position.set((X0+X1)/2,SEA,(Z0+Z1)/2);scene.add(simpleWater)}
+  /* the sea: one cheap shader for every quality level. Long swell from analytic waves, chop from a scrolling normal map at two scales,
+     slow patches of calmer and rougher water (wind gusts and slicks), fine glitter near the camera and a sun path of sparkles.
+     Ultra also mirrors the scene (a half-resolution reflection); the others reflect the sky only, which saves a whole second render of the city. */
+  {const wg=new THREE.PlaneGeometry(14000,14000),WN=tex(waterNormals(),1,1,false);WN.generateMipmaps=true;
+   const SEAU=window.SEAU={wind:uniform(.6),spec:uniform(1),sun:uniform(new THREE.Vector3(0,1,0)),sunC:uniform(new THREE.Color(1,.95,.88)),wcol:uniform(new THREE.Color(.12,.22,.22)),skyZ:uniform(new THREE.Color(.22,.42,.8)),skyH:uniform(new THREE.Color(1,1.1,1.3))};
+   const{sin,cos,normalize,dot,max,pow,reflect,smoothstep,length,clamp}=TSL;
+   const seaFrag=mirrorFn=>Fn(()=>{If(diyIn(positionWorld.xz),()=>{Discard()});
+     const p=positionWorld.xz,t=TSL.time,W=SEAU.wind,E0=TSL.cameraPosition.sub(positionWorld),dist=length(E0),E=E0.div(dist);
+     /* swell: four wave trains around the wind direction (from the south-west), deep-water speeds */
+     let sx=float(0),sz=float(0),h=float(0);
+     for(const[L,a,st]of [[26,0,.05],[13,.45,.045],[7.5,-.6,.04],[4.1,1.0,.03]]){const k=6.2832/L,w=Math.sqrt(9.81*k),dx=Math.cos(.65+a),dz=Math.sin(.65+a);
+       const ph=p.x.mul(dx*k).add(p.y.mul(dz*k)).sub(t.mul(w)),c=cos(ph).mul(W).mul(st);sx=sx.add(c.mul(dx));sz=sz.add(c.mul(dz));h=h.add(sin(ph).mul(st))}
+     const far=float(1).sub(smoothstep(250,900,dist)),near=float(1).sub(smoothstep(25,110,dist));
+     /* gusts and slicks: big slow patches where the chop is stronger or weaker */
+     const g1=texture(WN,p.div(640).add(vec2(t.mul(.0042),t.mul(.0019)))).r,g2=texture(WN,p.div(377).sub(vec2(t.mul(.0023),t.mul(-.0031)))).g;
+     const gust=smoothstep(.36,.66,g1.add(g2).mul(.5)),chopK=W.mul(.55).add(.25).mul(gust.mul(.95).add(.3));
+     const n1=texture(WN,p.div(8.5).add(vec2(t.mul(.031),t.mul(.022)))).xy.sub(.5),n2=texture(WN,p.div(3.3).sub(vec2(t.mul(.047),t.mul(-.018)))).xy.sub(.5);
+     const chop=n1.add(n2.mul(.8)).mul(chopK).mul(float(1).sub(smoothstep(25,320,dist)).mul(.8).add(.2));   /* ripples calm down with distance: far water reads as a smooth sheen, not shimmering stripes */
+     sx=sx.mul(far).add(chop.x.mul(.55));sz=sz.mul(far).add(chop.y.mul(.55));
+     const N=normalize(vec3(sx.negate(),1,sz.negate()));
+     const n3=texture(WN,p.div(1.15).add(vec2(t.mul(-.07),t.mul(.05)))).xy.sub(.5).mul(near).mul(chopK);   /* glitter: tiny ripples, only up close */
+     const Ns=normalize(vec3(sx.negate().sub(n3.x.mul(.9)),1,sz.negate().sub(n3.y.mul(.9))));
+     const cosT=max(dot(N,E),0),F=float(.02).add(pow(float(1).sub(cosT),5).mul(.98)),R=reflect(E.negate(),N);
+     const sky=mix(SEAU.skyH,SEAU.skyZ,smoothstep(0,.55,max(R.y,0)));
+     const refl=mirrorFn?mirrorFn(N,dist,sky):sky;
+     const S=SEAU.sun,sunUp=smoothstep(-.03,.05,S.y),lit=max(S.y,0).mul(.6).add(.4);
+     /* the water body: deep colour, a little green light through the wave crests that face the sun */
+     const crest=smoothstep(-.02,.09,h).mul(max(dot(normalize(vec3(S.x,0,S.z)),E.negate()),0).mul(.6).add(.4)).mul(far);
+     const body=SEAU.wcol.mul(lit).add(vec3(.02,.11,.09).mul(crest).mul(sunUp).mul(lit));
+     const rs=reflect(S.negate(),Ns),d=max(dot(E,rs),0);
+     const spec=SEAU.sunC.mul(pow(d,900).mul(near.mul(22).add(3)).add(pow(d,120).mul(1.5)).add(pow(d,16).mul(.07))).mul(SEAU.spec).mul(sunUp);
+     let col=mix(body,refl,F.mul(.9)).add(spec);
+     /* whitecaps on rough water: crests in the windy patches; storms add the old streaky foam */
+     const f=sin(p.x.mul(.23).add(p.y.mul(.07)).add(t.mul(1.7))).mul(sin(p.y.mul(.19).sub(p.x.mul(.05)).sub(t.mul(1.3)))).mul(sin(p.x.add(p.y).mul(.061).add(t.mul(.6)))).add(sin(p.x.mul(.71).add(p.y.mul(.43)).add(t.mul(2.9))).mul(.25));
+     const cap=smoothstep(.07,.11,h.add(n1.x.mul(.06))).mul(gust).mul(smoothstep(.9,2.2,W)).mul(.6),fo=max(smoothstep(.42,.62,f).mul(STORMU).mul(.75),cap.mul(far));
+     col=mix(col,vec3(.82,.86,.88).mul(lit),fo);
+     const dd=TSL.positionView.z.negate().mul(FOGD),k=float(1).sub(TSL.exp(dd.mul(dd).negate()));
+     return vec4(mix(col,FOGC,k),1)})();
+   if(THREE.Water&&UL){try{water=new THREE.Mesh(wg,new THREE.MeshBasicMaterial());   /* the mirror re-renders the whole scene: ultra only */
+      water.isWater=true;
+      const mirror=TSL.reflector();mirror.resolution=.5;water.add(mirror.target);const uv0=mirror.uvNode;
+      water.material.fragmentNode=seaFrag((N,dist,sky)=>{mirror.uvNode=uv0.add(N.xz.mul(float(.012).add(float(.8).div(dist.add(8)))));return mix(sky,mirror.rgb,.85)});
+      water.material.fog=false;water.rotation.x=-Math.PI/2;water.position.set((X0+X1)/2,SEA,(Z0+Z1)/2);scene.add(water)}catch(e){water=null;report('water: '+e.message)}}
+   {const swm=new THREE.MeshBasicMaterial();swm.fragmentNode=seaFrag(null);swm.fog=false;simpleWater=new THREE.Mesh(wg.clone(),swm)}simpleWater.rotation.x=-Math.PI/2;simpleWater.position.set((X0+X1)/2,SEA,(Z0+Z1)/2);scene.add(simpleWater)}
 
   /* inland ponds sit at their own level, not at sea level */
   if(TER){const pm=M({color:lin('#2c4b52'),roughness:.08,metalness:.25});for(const P of waterPolys){if(P.length<4)continue;let mn=1e9,sm=0;for(const q of P){const h=T(q[0],q[1]);mn=Math.min(mn,h);sm+=h}if(sm/P.length<SEA+1.2)continue;
@@ -2481,7 +2521,11 @@ function farTree(S,coreG,lc){if(S.dead){const H=S.trunk.h,parts=[],add=(g,c)=>{c
   const n=parts.reduce((s,g)=>s+g.attributes.position.count,0),out=new THREE.BufferGeometry();for(const nm of ['position','normal','color']){const d=new Float32Array(n*3);let o=0;for(const g of parts){d.set(g.attributes[nm].array,o);o+=g.attributes[nm].array.length}out.setAttribute(nm,new THREE.BufferAttribute(d,3))}
   out.computeVertexNormals();return out}
 function buildTreeMeshes(){const leafT=tex(leafCanvas()),needT=tex(needleCanvas());
-  const mkI=(g,m,n)=>{const im=new THREE.InstancedMesh(g,m,n);im.count=0;im.castShadow=im.receiveShadow=true;im.frustumCulled=false;scene.add(im);return im};
+  /* WebGPU sizes an instanced mesh's matrix buffer by its count when the shader is first built, so a mesh built while empty would
+     overflow later. Each starts full (all instances scaled to nothing) and is emptied only after its first frame. */
+  const Z0M=new THREE.Matrix4().makeScale(0,0,0);
+  const FRESH=window.FRESHI||(window.FRESHI=[]);
+  const mkI=(g,m,n)=>{const im=new THREE.InstancedMesh(g,m,n);for(let i=0;i<n;i++)im.setMatrixAt(i,Z0M);im.__fresh=true;im.__c=0;Object.defineProperty(im,'count',{get(){return this.__fresh?n:this.__c},set(v){this.__c=v},configurable:true});FRESH.push(im);im.castShadow=im.receiveShadow=true;im.frustumCulled=false;scene.add(im);return im};
   const PHC={},ph=(n,ry)=>{if(PHC[n])return PHC[n];const t=PHC[n]=new THREE.TextureLoader().load('data/tex/'+n+'.jpg');t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,ry);t.anisotropy=4;return t};
   for(const S of TREEDEF)for(let v=0;v<TNV;v++){TVO=v*1.27;TRH=S.trunk.h;let tg=trunkFor(S),bm,tr2=null,wood=null;if(S.photo){const p=tg.attributes.position,c=tg.attributes.color;
       if(S.k==='koivu')for(let i=0;i<p.count;i++){const y=p.getY(i),k=y<2.4?.22+.78*smooth(y/2.4):1;c.setXYZ(i,k,k,k)}   /* birch: black and fissured toward the foot */
@@ -3151,7 +3195,7 @@ function frame(now){
     if(window.__CAM){const c=window.__CAM;camera.position.set(c[0],c[1],c[2]);camera.lookAt(c[3],c[4],c[5]);camera.fov=c[6]||50;camera.updateProjectionMatrix()}
     /* shadows are redrawn every second frame (every frame when moving fast): the shadow pass draws every caster again, so this saves a good share of the frame */
     /* (redrawing shadows only every other frame made WebGPU free the shadow map while still in use: the 'destroyed texture' error) */
-    resize();renderer.render(scene,camera);{const I=renderer.info.render;window.__DC=[I.drawCalls??I.calls,I.triangles,I.frameCalls]}
+    resize();renderer.render(scene,camera);if(window.FRESHI&&window.FRESHI.length){for(const im of window.FRESHI)im.__fresh=false;window.FRESHI.length=0};{const I=renderer.info.render;window.__DC=[I.drawCalls??I.calls,I.triangles,I.frameCalls]}
   }catch(e){report(e.message)}
 }
 if(/test/.test(location.hash))window.__MAPBG=()=>mapBg;

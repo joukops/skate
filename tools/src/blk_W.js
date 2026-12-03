@@ -92,7 +92,8 @@ function applyWeather(){
   {const dk=dayK();sun.intensity=cur.sunI*2.4*smooth(clamp((cur.el+1)/9,0,1))*(1-SUNOCC*.62);hemi.intensity=cur.hemiI*(.15+.85*dk)*(1+SUNOCC*.25)}if(window.MESHMATS&&window.MESHMATS.length){const MESHMATS=window.MESHMATS;const k=1+.15*Math.min(1,cur.sunI/3);for(const m of MESHMATS)m.color.setRGB(k*lerp(1,cur.sunC[0],.15),k*lerp(1,cur.sunC[1],.15),k*lerp(1,cur.sunC[2],.15))}   /* photo mesh follows the weather a little */sun.color.convertSRGBToLinear();hemi.intensity=Math.max(.35,scene.environment?cur.hemiI:cur.hemiI+.9)*Math.PI*3.5;   /* a floor, so shade is never pitch black */
   renderer.toneMappingExposure=cur.expo*(1+(1-dayK())*1.4);
   for(const[m,d,w]of WETMATS){m.roughness=lerp(d,w,cur.wet);m.envMapIntensity=1+cur.wet*.8}
-  if(water){water.sunDirection.value.copy(SUNV);water.sunColor.value.setRGB(...cur.sunC);water.waterColor.value.setRGB(...cur.water);water.distortionScale.value=cur.wave;water.size.value=cur.size}STORMU.value=cur.foam;
+  if(window.SEAU){const U=window.SEAU;U.sun.value.copy(SUNV);U.sunC.value.setRGB(...cur.sunC).multiplyScalar(1.6);U.wcol.value.setRGB(...cur.water).multiplyScalar(.8);U.wind.value=clamp(cur.wave/2.4,.35,3.2);U.spec.value=clamp(cur.sunI/3.2,0,1.15)*(1-SUNOCC*.8);
+    const ez=cur.envZ||[.22,.42,.8],eh=cur.envH||cur.fog;U.skyZ.value.setRGB(ez[0]*1.5,ez[1]*1.5,ez[2]*1.5);U.skyH.value.setRGB(...cur.fog).lerp(new THREE.Color(...eh),.3)}   /* the sea's sky, sun and wind follow the weather */STORMU.value=cur.foam;
   rain.visible=cur.rain>.05;rainMat.opacity=.32*cur.rain;
 }
 function setWeather(w){if(!WX[w])return;weather=w;envDirty=true;envT=0;try{localStorage.setItem('olp2-w',w)}catch(e){}

@@ -119,7 +119,7 @@ button.pri{background:var(--yel);border-color:var(--yel);color:var(--ink);font-s
 <div id="pops"></div>
 <div id="diag"></div>
 
-<div id="ver">v0.181 · 3.12. 02:07</div>
+<div id="ver">v0.182 · 3.12. 03:04</div>
 <div id="warm">Preparing the view…<br><small>the first moments can be slow</small></div>
 <div id="menu" class="ov" style="display:block"><div class="col">
   <div class="crest"><i style="background:#0000bf"></i><i style="background:#009246"></i><i style="background:#ffe977"></i><i style="background:#f5a3c7"></i></div>
@@ -320,7 +320,8 @@ function applyWeather(){
   {const dk=dayK();sun.intensity=cur.sunI*2.4*smooth(clamp((cur.el+1)/9,0,1))*(1-SUNOCC*.62);hemi.intensity=cur.hemiI*(.15+.85*dk)*(1+SUNOCC*.25)}if(window.MESHMATS&&window.MESHMATS.length){const MESHMATS=window.MESHMATS;const k=1+.15*Math.min(1,cur.sunI/3);for(const m of MESHMATS)m.color.setRGB(k*lerp(1,cur.sunC[0],.15),k*lerp(1,cur.sunC[1],.15),k*lerp(1,cur.sunC[2],.15))}   /* photo mesh follows the weather a little */sun.color.convertSRGBToLinear();hemi.intensity=Math.max(.35,scene.environment?cur.hemiI:cur.hemiI+.9)*Math.PI*3.5;   /* a floor, so shade is never pitch black */
   renderer.toneMappingExposure=cur.expo*(1+(1-dayK())*1.4);
   for(const[m,d,w]of WETMATS){m.roughness=lerp(d,w,cur.wet);m.envMapIntensity=1+cur.wet*.8}
-  if(water){water.sunDirection.value.copy(SUNV);water.sunColor.value.setRGB(...cur.sunC);water.waterColor.value.setRGB(...cur.water);water.distortionScale.value=cur.wave;water.size.value=cur.size}STORMU.value=cur.foam;
+  if(window.SEAU){const U=window.SEAU;U.sun.value.copy(SUNV);U.sunC.value.setRGB(...cur.sunC).multiplyScalar(1.6);U.wcol.value.setRGB(...cur.water).multiplyScalar(.8);U.wind.value=clamp(cur.wave/2.4,.35,3.2);U.spec.value=clamp(cur.sunI/3.2,0,1.15)*(1-SUNOCC*.8);
+    const ez=cur.envZ||[.22,.42,.8],eh=cur.envH||cur.fog;U.skyZ.value.setRGB(ez[0]*1.5,ez[1]*1.5,ez[2]*1.5);U.skyH.value.setRGB(...cur.fog).lerp(new THREE.Color(...eh),.3)}   /* the sea's sky, sun and wind follow the weather */STORMU.value=cur.foam;
   rain.visible=cur.rain>.05;rainMat.opacity=.32*cur.rain;
 }
 function setWeather(w){if(!WX[w])return;weather=w;envDirty=true;envT=0;try{localStorage.setItem('skh-w',w)}catch(e){}
@@ -387,7 +388,8 @@ function glassCanvas(){const c=mk(256,128),g=c.getContext('2d');const gr=g.creat
 function barkCanvas(){const c=mk(64,128),g=c.getContext('2d');g.fillStyle='#6a6258';g.fillRect(0,0,64,128);g.strokeStyle='rgba(30,22,16,.55)';for(let i=0;i<40;i++){const x=rnd(0,64);g.beginPath();g.moveTo(x,0);g.lineTo(x+rnd(-4,4),128);g.stroke()}speckle(g,64,128,500);return c}
 function tuftCanvas(){const c=mk(64,64),g=c.getContext('2d');for(let i=0;i<26;i++){const x=rnd(6,58),h=rnd(26,60),b=rnd(-10,10);g.strokeStyle=`rgb(${rnd(70,130)|0},${rnd(110,160)|0},${rnd(30,60)|0})`;g.lineWidth=rnd(1.5,3);g.beginPath();g.moveTo(x,64);g.quadraticCurveTo(x+b*.3,64-h*.6,x+b,64-h);g.stroke()}return c}
 function waterNormals(){const N=256,c=mk(N,N),g=c.getContext('2d'),img=g.createImageData(N,N),W=[];
-  for(let i=0;i<14;i++){let kx=0,ky=0;while(!kx&&!ky){kx=(Math.random()*14|0)-7;ky=(Math.random()*14|0)-7}W.push({kx,ky,a:rnd(.4,1)/(1+i*.25),p:rnd(0,6.28)})}
+  /* a ripple spectrum: many tileable wave trains in random directions, smaller ones weaker, so it reads as noise rather than a grid */
+  for(let i=0;i<56;i++){const r=2+Math.pow(Math.random(),1.6)*22,an=Math.random()*6.2832;let kx=Math.round(Math.cos(an)*r),ky=Math.round(Math.sin(an)*r);if(!kx&&!ky)kx=2;W.push({kx,ky,a:rnd(.5,1)/Math.pow(Math.hypot(kx,ky),1.25)*3.2,p:rnd(0,6.28)})}
   for(let y=0;y<N;y++)for(let x=0;x<N;x++){let dx=0,dy=0;for(const w of W){const c2=Math.cos(6.2832*(w.kx*x/N+w.ky*y/N)+w.p)*w.a;dx+=c2*w.kx;dy+=c2*w.ky}
     const nx=-dx*.06,ny=-dy*.06,l=Math.hypot(nx,ny,1);const o=(y*N+x)*4;img.data[o]=(nx/l*.5+.5)*255;img.data[o+1]=(ny/l*.5+.5)*255;img.data[o+2]=(1/l*.5+.5)*255;img.data[o+3]=255}
   g.putImageData(img,0,0);return c}
@@ -2159,10 +2161,50 @@ async function buildWorld(D){
     else{geo.computeVertexNormals();groundMesh=new THREE.Mesh(geo,groundMat);groundMesh.receiveShadow=true;scene.add(groundMesh)}}
   {const ring=new THREE.Mesh(new THREE.RingGeometry(3200,14000,48,1,-.35,Math.PI+.7),M({color:lin('#56685a'),roughness:1}));ring.rotation.x=-Math.PI/2;ring.position.set((X0+X1)/2,-.5,(Z0+Z1)/2);scene.add(ring)}
   /* sea */
-  {const wg=new THREE.PlaneGeometry(14000,14000);if(THREE.Water){try{water=new THREE.Water(wg,{waterNormals:tex(waterNormals(),1,1,false),sunDirection:new THREE.Vector3(0,1,0),sunColor:0xffffff,waterColor:0x1b3d4a,distortionScale:2,size:1.6,resolution:UL?.5:.25});water.rotation.x=-Math.PI/2;water.position.set((X0+X1)/2,SEA,(Z0+Z1)/2);{const f0=water.material.fragmentNode;water.material.fragmentNode=Fn(()=>{If(diyIn(positionWorld.xz),()=>{Discard()});const dd=TSL.positionView.z.negate().mul(FOGD),k=float(1).sub(TSL.exp(dd.mul(dd).negate()));const p=positionWorld.xz,t=TSL.time;   /* storm: wind-driven whitecaps on the wave crests */
-      const f=TSL.sin(p.x.mul(.23).add(p.y.mul(.07)).add(t.mul(1.7))).mul(TSL.sin(p.y.mul(.19).sub(p.x.mul(.05)).sub(t.mul(1.3)))).mul(TSL.sin(p.x.add(p.y).mul(.061).add(t.mul(.6)))).add(TSL.sin(p.x.mul(.71).add(p.y.mul(.43)).add(t.mul(2.9))).mul(.25));
-      const fo=TSL.smoothstep(.42,.62,f).mul(STORMU).mul(.75);return vec4(mix(mix(f0.rgb,vec3(.82,.86,.88),fo),FOGC,k),f0.a)})();water.material.needsUpdate=true}scene.add(water)}catch(e){water=null;report('water: '+e.message)}}
-   {const swm=M({color:lin('#28505c'),roughness:.06,metalness:.3});diyHoleStd(swm);simpleWater=new THREE.Mesh(wg.clone(),swm)}simpleWater.rotation.x=-Math.PI/2;simpleWater.position.set((X0+X1)/2,SEA,(Z0+Z1)/2);scene.add(simpleWater)}
+  /* the sea: one cheap shader for every quality level. Long swell from analytic waves, chop from a scrolling normal map at two scales,
+     slow patches of calmer and rougher water (wind gusts and slicks), fine glitter near the camera and a sun path of sparkles.
+     Ultra also mirrors the scene (a half-resolution reflection); the others reflect the sky only, which saves a whole second render of the city. */
+  {const wg=new THREE.PlaneGeometry(14000,14000),WN=tex(waterNormals(),1,1,false);WN.generateMipmaps=true;
+   const SEAU=window.SEAU={wind:uniform(.6),spec:uniform(1),sun:uniform(new THREE.Vector3(0,1,0)),sunC:uniform(new THREE.Color(1,.95,.88)),wcol:uniform(new THREE.Color(.12,.22,.22)),skyZ:uniform(new THREE.Color(.22,.42,.8)),skyH:uniform(new THREE.Color(1,1.1,1.3))};
+   const{sin,cos,normalize,dot,max,pow,reflect,smoothstep,length,clamp}=TSL;
+   const seaFrag=mirrorFn=>Fn(()=>{If(diyIn(positionWorld.xz),()=>{Discard()});
+     const p=positionWorld.xz,t=TSL.time,W=SEAU.wind,E0=TSL.cameraPosition.sub(positionWorld),dist=length(E0),E=E0.div(dist);
+     /* swell: four wave trains around the wind direction (from the south-west), deep-water speeds */
+     let sx=float(0),sz=float(0),h=float(0);
+     for(const[L,a,st]of [[26,0,.05],[13,.45,.045],[7.5,-.6,.04],[4.1,1.0,.03]]){const k=6.2832/L,w=Math.sqrt(9.81*k),dx=Math.cos(.65+a),dz=Math.sin(.65+a);
+       const ph=p.x.mul(dx*k).add(p.y.mul(dz*k)).sub(t.mul(w)),c=cos(ph).mul(W).mul(st);sx=sx.add(c.mul(dx));sz=sz.add(c.mul(dz));h=h.add(sin(ph).mul(st))}
+     const far=float(1).sub(smoothstep(250,900,dist)),near=float(1).sub(smoothstep(25,110,dist));
+     /* gusts and slicks: big slow patches where the chop is stronger or weaker */
+     const g1=texture(WN,p.div(640).add(vec2(t.mul(.0042),t.mul(.0019)))).r,g2=texture(WN,p.div(377).sub(vec2(t.mul(.0023),t.mul(-.0031)))).g;
+     const gust=smoothstep(.36,.66,g1.add(g2).mul(.5)),chopK=W.mul(.55).add(.25).mul(gust.mul(.95).add(.3));
+     const n1=texture(WN,p.div(8.5).add(vec2(t.mul(.031),t.mul(.022)))).xy.sub(.5),n2=texture(WN,p.div(3.3).sub(vec2(t.mul(.047),t.mul(-.018)))).xy.sub(.5);
+     const chop=n1.add(n2.mul(.8)).mul(chopK).mul(float(1).sub(smoothstep(25,320,dist)).mul(.8).add(.2));   /* ripples calm down with distance: far water reads as a smooth sheen, not shimmering stripes */
+     sx=sx.mul(far).add(chop.x.mul(.55));sz=sz.mul(far).add(chop.y.mul(.55));
+     const N=normalize(vec3(sx.negate(),1,sz.negate()));
+     const n3=texture(WN,p.div(1.15).add(vec2(t.mul(-.07),t.mul(.05)))).xy.sub(.5).mul(near).mul(chopK);   /* glitter: tiny ripples, only up close */
+     const Ns=normalize(vec3(sx.negate().sub(n3.x.mul(.9)),1,sz.negate().sub(n3.y.mul(.9))));
+     const cosT=max(dot(N,E),0),F=float(.02).add(pow(float(1).sub(cosT),5).mul(.98)),R=reflect(E.negate(),N);
+     const sky=mix(SEAU.skyH,SEAU.skyZ,smoothstep(0,.55,max(R.y,0)));
+     const refl=mirrorFn?mirrorFn(N,dist,sky):sky;
+     const S=SEAU.sun,sunUp=smoothstep(-.03,.05,S.y),lit=max(S.y,0).mul(.6).add(.4);
+     /* the water body: deep colour, a little green light through the wave crests that face the sun */
+     const crest=smoothstep(-.02,.09,h).mul(max(dot(normalize(vec3(S.x,0,S.z)),E.negate()),0).mul(.6).add(.4)).mul(far);
+     const body=SEAU.wcol.mul(lit).add(vec3(.02,.11,.09).mul(crest).mul(sunUp).mul(lit));
+     const rs=reflect(S.negate(),Ns),d=max(dot(E,rs),0);
+     const spec=SEAU.sunC.mul(pow(d,900).mul(near.mul(22).add(3)).add(pow(d,120).mul(1.5)).add(pow(d,16).mul(.07))).mul(SEAU.spec).mul(sunUp);
+     let col=mix(body,refl,F.mul(.9)).add(spec);
+     /* whitecaps on rough water: crests in the windy patches; storms add the old streaky foam */
+     const f=sin(p.x.mul(.23).add(p.y.mul(.07)).add(t.mul(1.7))).mul(sin(p.y.mul(.19).sub(p.x.mul(.05)).sub(t.mul(1.3)))).mul(sin(p.x.add(p.y).mul(.061).add(t.mul(.6)))).add(sin(p.x.mul(.71).add(p.y.mul(.43)).add(t.mul(2.9))).mul(.25));
+     const cap=smoothstep(.07,.11,h.add(n1.x.mul(.06))).mul(gust).mul(smoothstep(.9,2.2,W)).mul(.6),fo=max(smoothstep(.42,.62,f).mul(STORMU).mul(.75),cap.mul(far));
+     col=mix(col,vec3(.82,.86,.88).mul(lit),fo);
+     const dd=TSL.positionView.z.negate().mul(FOGD),k=float(1).sub(TSL.exp(dd.mul(dd).negate()));
+     return vec4(mix(col,FOGC,k),1)})();
+   if(THREE.Water&&UL){try{water=new THREE.Mesh(wg,new THREE.MeshBasicMaterial());   /* the mirror re-renders the whole scene: ultra only */
+      water.isWater=true;
+      const mirror=TSL.reflector();mirror.resolution=.5;water.add(mirror.target);const uv0=mirror.uvNode;
+      water.material.fragmentNode=seaFrag((N,dist,sky)=>{mirror.uvNode=uv0.add(N.xz.mul(float(.012).add(float(.8).div(dist.add(8)))));return mix(sky,mirror.rgb,.85)});
+      water.material.fog=false;water.rotation.x=-Math.PI/2;water.position.set((X0+X1)/2,SEA,(Z0+Z1)/2);scene.add(water)}catch(e){water=null;report('water: '+e.message)}}
+   {const swm=new THREE.MeshBasicMaterial();swm.fragmentNode=seaFrag(null);swm.fog=false;simpleWater=new THREE.Mesh(wg.clone(),swm)}simpleWater.rotation.x=-Math.PI/2;simpleWater.position.set((X0+X1)/2,SEA,(Z0+Z1)/2);scene.add(simpleWater)}
 
   /* inland ponds sit at their own level, not at sea level */
   if(TER){const pm=M({color:lin('#2c4b52'),roughness:.08,metalness:.25});for(const P of waterPolys){if(P.length<4)continue;let mn=1e9,sm=0;for(const q of P){const h=T(q[0],q[1]);mn=Math.min(mn,h);sm+=h}if(sm/P.length<SEA+1.2)continue;
@@ -2666,7 +2708,11 @@ function farTree(S,coreG,lc){if(S.dead){const H=S.trunk.h,parts=[],add=(g,c)=>{c
   const n=parts.reduce((s,g)=>s+g.attributes.position.count,0),out=new THREE.BufferGeometry();for(const nm of ['position','normal','color']){const d=new Float32Array(n*3);let o=0;for(const g of parts){d.set(g.attributes[nm].array,o);o+=g.attributes[nm].array.length}out.setAttribute(nm,new THREE.BufferAttribute(d,3))}
   out.computeVertexNormals();return out}
 function buildTreeMeshes(){const leafT=tex(leafCanvas()),needT=tex(needleCanvas());
-  const mkI=(g,m,n)=>{const im=new THREE.InstancedMesh(g,m,n);im.count=0;im.castShadow=im.receiveShadow=true;im.frustumCulled=false;scene.add(im);return im};
+  /* WebGPU sizes an instanced mesh's matrix buffer by its count when the shader is first built, so a mesh built while empty would
+     overflow later. Each starts full (all instances scaled to nothing) and is emptied only after its first frame. */
+  const Z0M=new THREE.Matrix4().makeScale(0,0,0);
+  const FRESH=window.FRESHI||(window.FRESHI=[]);
+  const mkI=(g,m,n)=>{const im=new THREE.InstancedMesh(g,m,n);for(let i=0;i<n;i++)im.setMatrixAt(i,Z0M);im.__fresh=true;im.__c=0;Object.defineProperty(im,'count',{get(){return this.__fresh?n:this.__c},set(v){this.__c=v},configurable:true});FRESH.push(im);im.castShadow=im.receiveShadow=true;im.frustumCulled=false;scene.add(im);return im};
   const PHC={},ph=(n,ry)=>{if(PHC[n])return PHC[n];const t=PHC[n]=new THREE.TextureLoader().load('data/tex/'+n+'.jpg');t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,ry);t.anisotropy=4;return t};
   for(const S of TREEDEF)for(let v=0;v<TNV;v++){TVO=v*1.27;TRH=S.trunk.h;let tg=trunkFor(S),bm,tr2=null,wood=null;if(S.photo){const p=tg.attributes.position,c=tg.attributes.color;
       if(S.k==='koivu')for(let i=0;i<p.count;i++){const y=p.getY(i),k=y<2.4?.22+.78*smooth(y/2.4):1;c.setXYZ(i,k,k,k)}   /* birch: black and fissured toward the foot */
@@ -3610,7 +3656,7 @@ function frame(now){
     if(window.__CAM){const c=window.__CAM;camera.position.set(c[0],c[1],c[2]);camera.lookAt(c[3],c[4],c[5]);camera.fov=c[6]||50;camera.updateProjectionMatrix()}
     /* shadows are redrawn every second frame (every frame when moving fast): the shadow pass draws every caster again, so this saves a good share of the frame */
     /* (redrawing shadows only every other frame made WebGPU free the shadow map while still in use: the 'destroyed texture' error) */
-    resize();renderer.render(scene,camera);{const I=renderer.info.render;window.__DC=[I.drawCalls??I.calls,I.triangles,I.frameCalls]}
+    resize();renderer.render(scene,camera);if(window.FRESHI&&window.FRESHI.length){for(const im of window.FRESHI)im.__fresh=false;window.FRESHI.length=0};{const I=renderer.info.render;window.__DC=[I.drawCalls??I.calls,I.triangles,I.frameCalls]}
   }catch(e){report(e.message)}
 }
 if(/test/.test(location.hash))window.__MAPBG=()=>mapBg;

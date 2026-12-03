@@ -39,7 +39,8 @@ function glassCanvas(){const c=mk(256,128),g=c.getContext('2d');const gr=g.creat
 function barkCanvas(){const c=mk(64,128),g=c.getContext('2d');g.fillStyle='#6a6258';g.fillRect(0,0,64,128);g.strokeStyle='rgba(30,22,16,.55)';for(let i=0;i<40;i++){const x=rnd(0,64);g.beginPath();g.moveTo(x,0);g.lineTo(x+rnd(-4,4),128);g.stroke()}speckle(g,64,128,500);return c}
 function tuftCanvas(){const c=mk(64,64),g=c.getContext('2d');for(let i=0;i<26;i++){const x=rnd(6,58),h=rnd(26,60),b=rnd(-10,10);g.strokeStyle=`rgb(${rnd(70,130)|0},${rnd(110,160)|0},${rnd(30,60)|0})`;g.lineWidth=rnd(1.5,3);g.beginPath();g.moveTo(x,64);g.quadraticCurveTo(x+b*.3,64-h*.6,x+b,64-h);g.stroke()}return c}
 function waterNormals(){const N=256,c=mk(N,N),g=c.getContext('2d'),img=g.createImageData(N,N),W=[];
-  for(let i=0;i<14;i++){let kx=0,ky=0;while(!kx&&!ky){kx=(Math.random()*14|0)-7;ky=(Math.random()*14|0)-7}W.push({kx,ky,a:rnd(.4,1)/(1+i*.25),p:rnd(0,6.28)})}
+  /* a ripple spectrum: many tileable wave trains in random directions, smaller ones weaker, so it reads as noise rather than a grid */
+  for(let i=0;i<56;i++){const r=2+Math.pow(Math.random(),1.6)*22,an=Math.random()*6.2832;let kx=Math.round(Math.cos(an)*r),ky=Math.round(Math.sin(an)*r);if(!kx&&!ky)kx=2;W.push({kx,ky,a:rnd(.5,1)/Math.pow(Math.hypot(kx,ky),1.25)*3.2,p:rnd(0,6.28)})}
   for(let y=0;y<N;y++)for(let x=0;x<N;x++){let dx=0,dy=0;for(const w of W){const c2=Math.cos(6.2832*(w.kx*x/N+w.ky*y/N)+w.p)*w.a;dx+=c2*w.kx;dy+=c2*w.ky}
     const nx=-dx*.06,ny=-dy*.06,l=Math.hypot(nx,ny,1);const o=(y*N+x)*4;img.data[o]=(nx/l*.5+.5)*255;img.data[o+1]=(ny/l*.5+.5)*255;img.data[o+2]=(1/l*.5+.5)*255;img.data[o+3]=255}
   g.putImageData(img,0,0);return c}

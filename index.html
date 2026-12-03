@@ -119,7 +119,7 @@ button.pri{background:var(--yel);border-color:var(--yel);color:var(--ink);font-s
 <div id="pops"></div>
 <div id="diag"></div>
 
-<div id="ver">v0.177 · 3.12. 01:40</div>
+<div id="ver">v0.179 · 3.12. 02:05</div>
 <div id="warm">Preparing the view…<br><small>the first moments can be slow</small></div>
 <div id="menu" class="ov" style="display:block"><div class="col">
   <div class="crest"><i style="background:#0000bf"></i><i style="background:#009246"></i><i style="background:#ffe977"></i><i style="background:#f5a3c7"></i></div>
@@ -2474,17 +2474,17 @@ async function buildWorld(D){
     if(surf(x,z)!==4){let bd=1e9,dir=null;for(let a=0;a<24;a++){const cx=Math.cos(a/24*6.283),cz=Math.sin(a/24*6.283);for(let r2=.5;r2<=9;r2+=.5){const q=surf(x+cx*r2,z+cz*r2);if(q===2||q===1)break;if(q===4){if(r2<bd){bd=r2;dir=[cx,cz]}break}}}
       if(dir&&bd>1.2){const ex=x+dir[0]*bd,ez=z+dir[1]*bd;let k=0;while(k<10&&surf(ex-dir[0]*k*.1,ez-dir[1]*k*.1)===4)k++;const nx2=ex-dir[0]*(k*.1+.9),nz2=ez-dir[1]*(k*.1+.9);if(surf(nx2,nz2)!==2&&surf(nx2,nz2)!==4&&surf(nx2,nz2)!==1){x=nx2;z=nz2}}}
     if(surf(x,z)===4){let best=null;for(let r2=.5;r2<=5&&!best;r2+=.5)for(let a=0;a<16;a++){const qx=x+Math.cos(a/16*6.283)*r2,qz=z+Math.sin(a/16*6.283)*r2,q=surf(qx,qz);if(q===5||q===0){best=[qx+(qx-x)/r2*.6,qz+(qz-z)/r2*.6];break}}if(!best)continue;[x,z]=best}   /* street trees stand at the kerb, not in the carriageway */
-    if(surf(x,z)!==2&&surf(x,z)!==1&&surf(x,z)!==4&&diyAt(x,z)===null)RD.push([x,z,rnd(.8,1.3),pickSpecies(x,z,'urban')])}}
+    if(surf(x,z)!==2&&surf(x,z)!==1&&surf(x,z)!==4&&diyAt(x,z)===null)RD.push([x,z,rnd(.55,1.3),pickSpecies(x,z,'urban')])}}
   /* Mustikkamaa: mostly forest with natural glades, except the sports park */
   {const SP=[];for(const e of D.land.elements){const t=tags(e);if(e.type==='way'&&/pitch|sports_centre|track|playground|dog_park/.test(t.leisure||'')){const P=wayPts(e);if(P.length>2&&inMusti(P[0][0],P[0][1]))SP.push(P)}}
    for(let k=0;k<5200;k++){const x=rnd(360,1150),z=rnd(290,790);if(surf(x,z)!==0||isWater(x,z)||SP.some(P=>inRing(x,z,P)))continue;const g=Math.sin(x*.021)*Math.cos(z*.017)+Math.sin(x*.007+z*.009);if(g<-.55)continue;   /* open glades */
-     RD.push([x,z,rnd(.75,1.35),pickSpecies(x,z,'natural')]);if(Math.random()<.55)BU.push([x+rnd(-4,4),z+rnd(-4,4),rnd(.6,1.8),(Math.random()*3)|0])}}
+     RD.push([x,z,treeSize(),pickSpecies(x,z,'natural')]);if(Math.random()<.55)BU.push([x+rnd(-4,4),z+rnd(-4,4),rnd(.6,1.8),(Math.random()*3)|0])}}
   /* Korkeasaari: a wooded island round the zoo; the plaza, paths and buildings stay clear */
   for(let k=0;k<6500;k++){const x=rnd(250,1010),z=rnd(780,1120);if(surf(x,z)!==0||isWater(x,z)||diyAt(x,z)!==null)continue;if(x>285&&x<420&&z>830&&z<910)continue;
     const g=Math.sin(x*.025+1)*Math.cos(z*.019)+Math.sin(x*.009-z*.011);if(g<-.75)continue;let near=false;for(let a=0;a<6&&!near;a++){const q=surf(x+Math.cos(a)*3.5,z+Math.sin(a)*3.5);if(q===4||q===2)near=true}if(near)continue;
-    RD.push([x,z,rnd(.75,1.35),pickSpecies(x,z,'natural')]);if(Math.random()<.5)BU.push([x+rnd(-4,4),z+rnd(-4,4),rnd(.6,1.8),(Math.random()*3)|0])}
+    RD.push([x,z,treeSize(),pickSpecies(x,z,'natural')]);if(Math.random()<.5)BU.push([x+rnd(-4,4),z+rnd(-4,4),rnd(.6,1.8),(Math.random()*3)|0])}
   for(const v of vegPolys){let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const p of v.P){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);z0=Math.min(z0,p[1]);z1=Math.max(z1,p[1])}
-    const area=Math.abs(polyArea(v.P)),n=Math.min(600,Math.floor(area/(v.code===2?55:420)));for(let k=0;k<n;k++){const x=rnd(x0,x1),z=rnd(z0,z1);if(!inRing(x,z,v.P))continue;const s=surf(x,z);if(s!==0||diyAt(x,z)!==null)continue;RD.push([x,z,rnd(.8,1.35),pickSpecies(x,z,v.code===2?'natural':'urban')]);if(Math.random()<(v.code===2?.5:.25))BU.push([x+rnd(-3,3),z+rnd(-3,3),rnd(.5,1.5),(Math.random()*3)|0])}}
+    const area=Math.abs(polyArea(v.P)),n=Math.min(600,Math.floor(area/(v.code===2?55:420)));for(let k=0;k<n;k++){const x=rnd(x0,x1),z=rnd(z0,z1);if(!inRing(x,z,v.P))continue;const s=surf(x,z);if(s!==0||diyAt(x,z)!==null)continue;RD.push([x,z,treeSize(),pickSpecies(x,z,v.code===2?'natural':'urban')]);if(Math.random()<(v.code===2?.5:.25))BU.push([x+rnd(-3,3),z+rnd(-3,3),rnd(.5,1.5),(Math.random()*3)|0])}}
   if(FOCUSON){for(let i=RD.length-1;i>=0;i--)if(!inFocus(RD[i][0],RD[i][1],60))RD.splice(i,1);for(let i=BU.length-1;i>=0;i--)if(!inFocus(BU[i][0],BU[i][1],40))BU.splice(i,1)}
   {const onWay=(x,z,r)=>{for(let a=0;a<8;a++){const q=surf(x+Math.cos(a*.785)*r,z+Math.sin(a*.785)*r);if(q===4||q===2)return true}return surf(x,z)===4};const K=RD.filter(t=>!nearTram(t[0],t[1],6.5)&&!onWay(t[0],t[1],.55));for(let i=BU.length-1;i>=0;i--)if(nearTram(BU[i][0],BU[i][1],4)||onWay(BU[i][0],BU[i][1],.7))BU.splice(i,1);RD.length=0;RD.push(...K)}   /* crowns stay clear of the trams */if(RD.length>26000)RD.length=26000;for(const t of RD){if(Math.random()<.22)t[2]=rnd(.22,.55);if(t[3]===SPN.koivu&&Math.random()<.28)t[3]=11}   /* some birches grow as two or three stems */   /* young trees: about one in five, a quarter to half grown */for(let i=BU.length-1;i>=0;i--){const b=BU[i],q=surf(b[0],b[1]);if(q!==0&&q!==5||isWater(b[0],b[1]))BU.splice(i,1)}
   for(const t of RD){const i=Math.floor(t[0]/6),j=Math.floor(t[1]/6),k=dkey(i,j);if(!TH.has(k))TH.set(k,[]);TH.get(k).push(t)}
@@ -2563,7 +2563,15 @@ const NEARN=UL?260:FA?90:170,TREEMAX=UL?1100:FA?350:700,TFAR=UL?5000:FA?2000:350
    understorey, oak in the richer groves, grey alder and willows along the shore. City streets and parks: elm, rowan, oak,
    poplar, some pine and birch. Each species has its own trunk shape and bark, crown shape and leaf colour. */
 const TSP=[];   /* filled by buildTreeMeshes */
-const SPN={manty:0,kuusi:1,koivu:2,leppa:3,paju:4,haapa:5,tuomi:6,tammi:7,jalava:8,pihlaja:9,poppeli:10};
+const SPN={kelo:12,manty:0,kuusi:1,koivu:2,leppa:3,paju:4,haapa:5,tuomi:6,tammi:7,jalava:8,pihlaja:9,poppeli:10};
+function keloCrown(){const V=(x,y,z)=>new THREE.Vector3(x,y,z),gs=[],H=13*(1+TVO*.03),seed=TVO*7.13;let r=seed;const R2=()=>{r=(r*9301+49297)%233280;return r/233280};
+  const seg=(a,b,r0,r1)=>{const d=new THREE.Vector3().subVectors(b,a),L=d.length();if(L<.05)return;const g=new THREE.CylinderGeometry(r1,r0,L,5,1,true);g.translate(0,L/2,0);g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0,1,0),d.normalize()));g.translate(a.x,a.y,a.z);gs.push(g)};
+  const n=7+Math.floor(R2()*5);for(let k=0;k<n;k++){const y=H*(.32+.62*k/n)+R2()*.6,az=R2()*6.28,len=1.4+R2()*(3.2-1.6*k/n),dip=(R2()-.55)*.9;let p=V(Math.cos(az)*.12,y,Math.sin(az)*.12),rr=.11-.05*k/n;
+    for(let q=0;q<3;q++){const l=len/3,a2=az+(R2()-.5)*.9,up=dip+(R2()-.5)*.8+(q===2?-.35:0),e=V(p.x+Math.cos(a2)*l,p.y+up*l,p.z+Math.sin(a2)*l);seg(p,e,rr,rr*.65);
+      if(q===1&&R2()<.7){const a3=a2+(R2()<.5?1:-1)*(.6+R2()*.6),e2=V(e.x+Math.cos(a3)*l*.8,e.y+(R2()-.3)*l*.7,e.z+Math.sin(a3)*l*.8);seg(e,e2,rr*.6,rr*.25)}p=e;rr*=.65}}   /* twisted limbs with a fork, tips drooping */
+  {const t=V(0,H-.2,0),e=V((R2()-.5)*1.2,H+1.4+R2(),(R2()-.5)*1.2);seg(t,e,.11,.05)}   /* the gnarled or broken top */
+  const tiny=new THREE.BufferGeometry();tiny.setAttribute('position',new THREE.Float32BufferAttribute([0,H,0,0,H,0,0,H,0],3));tiny.setAttribute('normal',new THREE.Float32BufferAttribute([0,1,0,0,1,0,0,1,0],3));tiny.setAttribute('uv',new THREE.Float32BufferAttribute([0,0,0,0,0,0],2));tiny.setAttribute('color',new THREE.Float32BufferAttribute([1,1,1,1,1,1,1,1,1],3));
+  const w=mergeGs(gs);return{cards:tiny,core:tiny,wood:w,coreBox:[2.6,H*.35,H+1]}}
 function bark(kind){const c=mk(128,256),g=c.getContext('2d'),W=128,H=256;const base={manty:'#5e5248',kuusi:'#5a5048',koivu:'#ecebe4',leppa:'#5d5c57',paju:'#6d675d',haapa:'#9aa08e',tuomi:'#4a403a',tammi:'#4f4a43',jalava:'#5f574d',pihlaja:'#8a877f',poppeli:'#8c8a80'}[kind];
   g.fillStyle=base;g.fillRect(0,0,W,H);speckle(g,W,H,1600,.08,.08);
   if(kind==='manty'){const gr=g.createLinearGradient(0,H,0,0);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.45,'rgba(0,0,0,0)');gr.addColorStop(.62,'rgba(196,106,52,.85)');gr.addColorStop(1,'rgba(214,124,64,.95)');g.fillStyle=gr;g.fillRect(0,0,W,H);
@@ -2583,7 +2591,7 @@ function mergeGs(gs){const pos=[],nor=[],uv=[],col=[];for(const g0 of gs){const 
 function stemGeo(h,r0,r1,bend,seed){const g=new THREE.CylinderGeometry(r1,r0,h,8,8,true),p=g.attributes.position;const ph=seed*6.28;
   for(let i=0;i<p.count;i++){const y=p.getY(i)+h/2,t=y/h;p.setX(i,p.getX(i)+bend*Math.sin(t*Math.PI*1.2+ph)*t);p.setZ(i,p.getZ(i)+bend*.6*Math.cos(t*Math.PI*.9+ph)*t);p.setY(i,y)}g.computeVertexNormals();return g}
 function tlimb(from,to,r0,r1){const d=new THREE.Vector3().subVectors(to,from),g=new THREE.CylinderGeometry(r1,r0,d.length(),6,1,true);g.translate(0,d.length()/2,0);const q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),d.clone().normalize());g.applyQuaternion(q);g.translate(from.x,from.y,from.z);return g}
-let TVO=0;const TNV=mobile?2:3;   /* variants per species: trunk bend, limb layout and crown clumps differ */
+let TVO=0;const TNV=mobile?4:5;   /* variants per species: trunk bend, limb layout and crown clumps differ */
 function trunkFor(S){const V=(x,y,z)=>new THREE.Vector3(x,y,z),gs=[];const t=S.trunk;
   if(t.multi){for(let k=0;k<t.multi;k++){const a=k/t.multi*6.28+.4+TVO,l=t.lean;const s=stemGeo(t.h,t.r0,t.r1,.15,k*.37);s.rotateZ(Math.cos(a)*l);s.rotateX(Math.sin(a)*l);gs.push(s)}}
   else{gs.push(stemGeo(t.h*(1+TVO*.03),t.r0,t.r1,(t.bend||0)*(.6+TVO*.35),.3+TVO*.21));for(let k=0;k<(S.crown?0:(t.limbs||0));k++){const a=k/t.limbs*6.28+.7+TVO,y=t.h*(.72+.2*(k%2)),o=V(0,y,0),e=V(Math.cos(a)*t.reach,y+t.reach*.8,Math.sin(a)*t.reach);gs.push(tlimb(o,e,t.r1*1.1,t.r1*.45))}}
@@ -2614,9 +2622,9 @@ function spruceGeo(H,R){const gs=[];const n=7;for(let i=0;i<n;i++){const t=i/n,r
     g.translate(0,y+h/2,0);g.computeVertexNormals();const c=[];for(let k=0;k<p.count;k++){const s=.38+.62*smooth((p.getY(k)-y)/h*.7+t*.4);c.push(s,s,s)}g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));gs.push(g)}return mergeGs(gs)}
 const TREEDEF_EXTRA=[{k:'koivu',trunk:{h:11,r0:.17,r1:.08,multi:3,lean:.16},crown:()=>clumps([[0,11.4,0,3.3,3.8],[1.9,9.4,1,2,2.4],[-2,9.6,-1,2,2.4]],60,true),leaf:'#8db552',photo:'koivu',r:.3}];
 const TREEDEF=[
- {k:'manty',trunk:{h:16,r0:.32,r1:.15,bend:.6,limbs:5,reach:3},crown:()=>clumps([[0,17.2,0,2.6,1.3],...[0,1,2,3,4].map(k=>{const a=k/5*6.28+.7+TVO,y=16*(.72+.2*(k%2));return[Math.cos(a)*3,y+2.4+.4,Math.sin(a)*3,1.9,.95]})],70),leaf:'#3e5f34',needles:true,photo:'manty',photoHi:'manty_hi',split:.5,r:.32},
+ {k:'manty',trunk:{h:16,r0:.32,r1:.15,bend:.6,limbs:5,reach:3},crown:()=>clumps([[0,17.2,0,2.6,1.3],...[0,1,2,3,4].map(k=>{const a=k/5*6.28+.7+TVO,y=16*(.72+.2*(k%2));return[Math.cos(a)*3,y+2.4+.4,Math.sin(a)*3,1.9,.95]}),...((Math.round(TVO/1.27)%2)?[0,1,2].map(k=>{const a=k*2.1+TVO*1.7;return[Math.cos(a)*2.4,16*(.42+.1*k),Math.sin(a)*2.4,1.5,.8]}):[])],70),leaf:'#3e5f34',needles:true,photo:'manty',photoHi:'manty_hi',split:.5,r:.32},
  {k:'kuusi',trunk:{h:7,r0:.34,r1:.2},spruce:[21,3.8],leaf:'#2a4a2e',photo:'kuusi',r:.34},
- {k:'koivu',trunk:{h:13.5,r0:.22,r1:.09,bend:.3,limbs:5,reach:2},crown:()=>clumps([[0,12.2,0,2.7,4],[1.6,10.4,.8,1.7,2.4],[-1.5,10.8,-.9,1.7,2.4],[.3,15.2,.2,1.5,1.8]],62,true),leaf:'#8db552',photo:'koivu',r:.24},
+ {k:'koivu',trunk:{h:13.5,r0:.22,r1:.09,bend:.3,limbs:5,reach:2},crown:()=>clumps([[0,12.2,0,2.7,4],[1.6,10.4,.8,1.7,2.4],[-1.5,10.8,-.9,1.7,2.4],[.3,15.2,.2,1.5,1.8],...((Math.round(TVO/1.27)%2)?[[1.2,7.2,-.8,1.4,1.6],[-1.1,6.4,.9,1.3,1.5]]:[])],62,true),leaf:'#8db552',photo:'koivu',r:.24},
  {k:'leppa',trunk:{h:13,r0:.27,r1:.12,bend:.12,limbs:4,reach:1.8},crown:()=>clumps([[0,14.4,0,2.5,4.3],[1.4,11.8,.7,1.6,2.3],[-1.3,12.2,-.7,1.6,2.3],[.2,17.4,.1,1.4,1.7]],64),leaf:'#3a5e33',photo:'leppa',r:.27},
  {k:'paju',trunk:{h:4,r0:.13,r1:.07,multi:4,lean:.22},crown:()=>clumps([[0,4.6,0,2.6,1.8],[1.7,3.8,.8,1.6,1.3],[-1.5,4,-.7,1.6,1.3]],55),leaf:'#7d9466',r:.2},
  {k:'haapa',trunk:{h:15.5,r0:.26,r1:.12,bend:.12,limbs:4,reach:1.8},crown:()=>clumps([[0,16.6,0,2.4,3.6],[1.4,14.6,.6,1.5,2],[-1.3,15,-.7,1.5,2]],64),leaf:'#6f9a45',photo:'haapa',r:.26},
@@ -2624,21 +2632,27 @@ const TREEDEF=[
  {k:'tammi',trunk:{h:4.8,r0:.62,r1:.42,bend:.4,limbs:4,reach:3.2},crown:()=>clumps([[0,10.2,0,4.2,3],[3.4,8.8,1,2.6,2],[-3.2,9,-1.2,2.6,2.1],[.8,8.6,-3.2,2.4,1.9],[-.6,8.5,3,2.3,1.9]],55),leaf:'#3d5a2c',r:.6},
  {k:'jalava',trunk:{h:7,r0:.42,r1:.28,bend:.2,limbs:4,reach:2.6},crown:()=>clumps([[0,13.2,0,4.8,3.2],[3,11,1.5,2.6,2],[-3,11.2,-1.3,2.6,2]],60),leaf:'#3a5d30',r:.42},
  {k:'pihlaja',trunk:{h:5,r0:.17,r1:.09,bend:.25,limbs:4,reach:1.5},crown:()=>clumps([[0,7.6,0,2.4,2.6],[1.5,6.2,.7,1.5,1.5],[-1.4,6.4,-.7,1.5,1.5]],62),leaf:'#5a8840',berries:true,photo:'pihlaja',r:.18},
- {k:'poppeli',trunk:{h:11,r0:.5,r1:.3,bend:.2,limbs:0,reach:2},crown:()=>clumps([[0,17,0,3.4,5.2],[2.4,13.5,1,2.2,2.6],[-2.3,14,-1.1,2.2,2.6],[.3,21.5,.2,2,2.2]],62),leaf:'#4f7c3a',r:.5},...TREEDEF_EXTRA];
+ {k:'poppeli',trunk:{h:11,r0:.5,r1:.3,bend:.2,limbs:0,reach:2},crown:()=>clumps([[0,17,0,3.4,5.2],[2.4,13.5,1,2.2,2.6],[-2.3,14,-1.1,2.2,2.6],[.3,21.5,.2,2,2.2]],62),leaf:'#4f7c3a',r:.5},...TREEDEF_EXTRA,
+ /* kelo: a long-dead Scots pine, bark gone, wood weathered silver-grey, twisted bare limbs, often a broken top */
+ {k:'kelo',dead:true,trunk:{h:13,r0:.3,r1:.13,bend:.35},crown:()=>keloCrown(),leaf:'#9a978e',r:.3}];
 /* bushes: low rounded clumps of three sizes */
 const BUSHDEF=[{rx:1,ry:.75,cy:.7},{rx:1.7,ry:.9,cy:.85},{rx:.8,ry:1.4,cy:1.3}];
 /* species by setting: 'urban' for streets and parks, 'natural' for wild greenery; the ground decides within natural */
+function treeSize(){const r=Math.random();return r<.3?rnd(.28,.55):r<.62?rnd(.55,.85):r<.92?rnd(.85,1.2):rnd(1.2,1.45)}
 function pickSpecies(x,z,ctx){const r=Math.random();const P=L=>{let a=0;for(const[k,w]of L){a+=w;if(r<a)return SPN[k]}return SPN[L[0][0]]};
   if(ctx==='urban')return P([['jalava',.26],['pihlaja',.22],['tammi',.16],['poppeli',.13],['manty',.1],['koivu',.1],['haapa',.05]]);
   let shore=false;for(let a=0;a<6&&!shore;a++)if(isWater(x+Math.cos(a)*11,z+Math.sin(a)*11))shore=true;
   const h=T(x,z),m=(T(x+14,z)+T(x-14,z)+T(x,z+14)+T(x,z-14))/4,rel=h-m;
   if(shore)return P([['leppa',.33],['paju',.22],['koivu',.15],['tuomi',.1],['manty',.12],['haapa',.08]]);
-  if(rel>.6||h>14)return P([['manty',.56],['koivu',.14],['kuusi',.09],['pihlaja',.08],['haapa',.07],['tammi',.06]]);   /* rocky rises */
+  if(rel>.6||h>14)return P([['manty',.5],['kelo',.06],['koivu',.14],['kuusi',.09],['pihlaja',.08],['haapa',.07],['tammi',.06]]);   /* rocky rises */
   if(rel<-.4)return P([['kuusi',.34],['koivu',.18],['haapa',.12],['tuomi',.1],['leppa',.1],['pihlaja',.08],['tammi',.08]]);   /* moist hollows */
-  return P([['manty',.26],['kuusi',.2],['koivu',.2],['haapa',.1],['pihlaja',.08],['tammi',.08],['tuomi',.05],['leppa',.03]])}
+  return P([['manty',.24],['kelo',.02],['kuusi',.2],['koivu',.2],['haapa',.1],['pihlaja',.08],['tammi',.08],['tuomi',.05],['leppa',.03]])}
 const BU=[];const BH=UL?1200:FA?400:800;
 
-function farTree(S,coreG,lc){coreG.computeBoundingBox();const b=coreG.boundingBox,cx=(b.min.x+b.max.x)/2,cz=(b.min.z+b.max.z)/2,rx=Math.max(.6,(b.max.x-b.min.x)/2),rz=Math.max(.6,(b.max.z-b.min.z)/2),y0=b.min.y,y1=b.max.y,hy=(y1-y0)/2;
+function farTree(S,coreG,lc){if(S.dead){const H=S.trunk.h,parts=[],add=(g,c)=>{const n=g.attributes.position.count,a=new Float32Array(n*3);for(let i=0;i<n;i++){a[i*3]=c.r;a[i*3+1]=c.g;a[i*3+2]=c.b}g.setAttribute('color',new THREE.BufferAttribute(a,3));parts.push(g.index?g.toNonIndexed():g)},gc=lin('#b9b4a9');
+    const t=new THREE.CylinderGeometry(.1,.32,H+1,6,1,true);t.translate(0,(H+1)/2,0);add(t,gc);for(let k=0;k<4;k++){const l=new THREE.CylinderGeometry(.05,.09,2.6,4,1,true);l.translate(0,1.3,0);l.rotateZ(1.25);l.rotateY(k*1.7+.4);l.translate(0,H*(.45+.13*k),0);add(l,gc)}
+    const n=parts.reduce((s2,g)=>s2+g.attributes.position.count,0),out=new THREE.BufferGeometry();for(const nm of ['position','normal','color']){const d=new Float32Array(n*3);let o=0;for(const g of parts){d.set(g.attributes[nm].array,o);o+=g.attributes[nm].array.length}out.setAttribute(nm,new THREE.BufferAttribute(d,3))}out.computeVertexNormals();return out}
+  coreG.computeBoundingBox();const b=coreG.boundingBox,cx=(b.min.x+b.max.x)/2,cz=(b.min.z+b.max.z)/2,rx=Math.max(.6,(b.max.x-b.min.x)/2),rz=Math.max(.6,(b.max.z-b.min.z)/2),y0=b.min.y,y1=b.max.y,hy=(y1-y0)/2;
   const parts=[];const crown=S.spruce?new THREE.ConeGeometry(1,2,8,2):new THREE.IcosahedronGeometry(1,1);
   if(S.spruce){crown.scale(Math.max(rx,rz)*1.12,hy*1.04,Math.max(rx,rz)*1.12)}else crown.scale(rx*1.32,hy*1.22,rz*1.32);crown.translate(cx,y0+hy,cz);
   const top=y0+hy*(S.spruce?.6:.9),r0=(S.trunk&&S.trunk.r0||.2)*1.15,trunk=new THREE.CylinderGeometry(r0*.55,r0,top,6,1,true);trunk.translate(0,top/2,0);
@@ -2654,14 +2668,14 @@ function buildTreeMeshes(){const leafT=tex(leafCanvas()),needT=tex(needleCanvas(
       bm=M({map:ph(S.photo,S.k==='koivu'?6:S.k==='haapa'?4:8),vertexColors:true,roughness:.85});
       if(S.photoHi){const yc=S.trunk.h*S.split,lo=[],hi=[];for(let i=0;i<p.count;i+=3){const y=(p.getY(i)+p.getY(i+1)+p.getY(i+2))/3;(y<yc?lo:hi).push(i)}
         const sub=L=>{const g=new THREE.BufferGeometry();for(const nm of ['position','normal','uv','color']){const A=tg.attributes[nm],sz=A.itemSize,o=new Float32Array(L.length*3*sz);L.forEach((i,j)=>{for(let q=0;q<3;q++)for(let e=0;e<sz;e++)o[(j*3+q)*sz+e]=A.array[(i+q)*sz+e]});g.setAttribute(nm,new THREE.BufferAttribute(o,sz))}return g};
-        tr2=mkI(sub(hi),M({map:ph(S.photoHi,8),vertexColors:true,roughness:.8}),TREEMAX);tg=sub(lo)}}   /* pine: grey plated bark below, thin orange bark above */
-    else bm=M({map:tex(bark(S.k)),roughness:.95});const tr=mkI(tg,bm,TREEMAX);const lc=lin(S.leaf);let cards=null,core=null;
-    if(S.spruce){core=mkI(spruceGeo(S.spruce[0],S.spruce[1]*.82),M({vertexColors:true,roughness:.95,color:lc.clone().multiplyScalar(1.15)}),TREEMAX);cards=mkI(spruceCards(...S.spruce,mobile?170:260),M({map:needT,alphaTest:.45,vertexColors:true,roughness:.85,side:THREE.DoubleSide,color:lc.clone().multiplyScalar(2.6),emissive:lc.clone().multiplyScalar(.25)}),TREEMAX)}
-    else{const c=S.crown();if(c.wood){wood=mkI(c.wood,bm,TREEMAX);wood.castShadow=true}cards=mkI(c.cards,M({map:S.needles?needT:leafT,alphaTest:.5,vertexColors:true,roughness:.9,color:lc.clone().multiplyScalar(1.5)}),TREEMAX);core=mkI(c.core,M({vertexColors:true,roughness:1,color:lc}),TREEMAX)}
+        tr2=mkI(sub(hi),M({map:ph(S.photoHi,8),vertexColors:true,roughness:.8}),NEARN);tg=sub(lo)}}   /* pine: grey plated bark below, thin orange bark above */
+    else bm=S.dead?M({map:tex(bark('kuusi')),color:lin('#d8d3c8'),roughness:.85}):M({map:tex(bark(S.k)),roughness:.95});const tr=mkI(tg,bm,NEARN);const lc=lin(S.leaf);let cards=null,core=null;
+    if(S.spruce){core=mkI(spruceGeo(S.spruce[0],S.spruce[1]*.82),M({vertexColors:true,roughness:.95,color:lc.clone().multiplyScalar(1.15)}),NEARN);cards=mkI(spruceCards(...S.spruce,mobile?170:260),M({map:needT,alphaTest:.45,vertexColors:true,roughness:.85,side:THREE.DoubleSide,color:lc.clone().multiplyScalar(2.6),emissive:lc.clone().multiplyScalar(.25)}),NEARN)}
+    else{const c=S.crown();if(c.wood){wood=mkI(c.wood,bm,NEARN);wood.castShadow=true}cards=mkI(c.cards,M({map:S.needles?needT:leafT,alphaTest:.5,vertexColors:true,roughness:.9,color:lc.clone().multiplyScalar(1.5)}),NEARN);core=mkI(c.core,M({vertexColors:true,roughness:1,color:lc}),NEARN)}
     /* far version: the solid crown core swelled out to the crown's full size, no leaf cards; it stands in beyond the near band */
     /* far version (beyond the near band): a whole tree in ~100 triangles, a 6-sided trunk that runs up into a low-poly crown of the real crown's
        size and colour, so no crown ever floats; one instanced mesh per species, no shadow (the sun's shadow box only covers the near band) */
-    const far=mkI(farTree(S,core.geometry,lc),M({vertexColors:true,roughness:1}),TFAR);far.castShadow=false;
+    const far=mkI(farTree(S,core.geometry,lc),M({vertexColors:true,roughness:1}),Math.ceil(TFAR/(TREEDEF.length*TNV)*2)+10);far.castShadow=false;
     TSP.push({S,tr,tr2,cards,core,far,wood})}
   const bc=lin('#4d7236');TSP.bush=BUSHDEF.map(b=>{const c={cards:crownCards(b.rx,b.ry,b.cy,mobile?22:34),core:coreBlob(b.rx*.75,b.ry*.7,b.cy*.92)};return{cards:mkI(c.cards,M({map:leafT,alphaTest:.5,vertexColors:true,roughness:.9,color:bc.clone().multiplyScalar(1.5)}),BH),core:mkI(c.core,M({vertexColors:true,roughness:1,color:bc}),BH)}});
   treeMeshes=true}
@@ -3180,9 +3194,11 @@ async function loadIslands(){try{const r=await fetch('data/islands.json.gz');if(
   const closed=P=>P.length>3&&Math.hypot(P[0][0]-P[P.length-1][0],P[0][1]-P[P.length-1][1])<2,rings=[...J.islands.map(i=>i.P),...J.coast].filter(closed),seen=new Set(),LAND=[];
   for(const P of rings){let a=0;for(let i=0;i<P.length-1;i++)a+=P[i][0]*P[i+1][1]-P[i+1][0]*P[i][1];if(Math.abs(a)<40)continue;const k=Math.round(P[0][0])+'_'+Math.round(P[0][1])+'_'+P.length;if(seen.has(k))continue;seen.add(k);LAND.push(P)}
   {let ax=1e9,bx=-1e9,az=1e9,bz=-1e9;for(const P of LAND)for(const p of P){if(!p||!isFinite(p[0])||!isFinite(p[1]))continue;ax=Math.min(ax,p[0]);bx=Math.max(bx,p[0]);az=Math.min(az,p[1]);bz=Math.max(bz,p[1])}
-   const x0=ax-20,z0=az-20,cs=4,w=Math.min(4096,Math.ceil((bx+20-x0)/cs)),h=Math.min(4096,Math.ceil((bz+20-z0)/cs));
-   const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.fillStyle='#fff';for(const P of LAND){g.beginPath();P.forEach((p,i)=>i?g.lineTo((p[0]-x0)/cs,(p[1]-z0)/cs):g.moveTo((p[0]-x0)/cs,(p[1]-z0)/cs));g.closePath();g.fill()}
-   const im=g.getImageData(0,0,w,h).data,d=new Uint8Array(w*h);for(let i=0;i<w*h;i++)d[i]=im[i*4]>100?1:0;ISL={x0,z0,cs,w,h,d}}
+   const x0=ax-20,z0=az-20,cs=8,w=Math.min(4096,Math.ceil((bx+20-x0)/cs)),h=Math.min(4096,Math.ceil((bz+20-z0)/cs));
+   const d=new Uint8Array(w*h);for(const P of LAND){let pz0=1e9,pz1=-1e9;for(const p of P){pz0=Math.min(pz0,p[1]);pz1=Math.max(pz1,p[1])}   /* scanline fill, no canvas (a big image buffer can run a tablet out of memory) */
+     for(let r=Math.max(0,Math.floor((pz0-z0)/cs));r<=Math.min(h-1,Math.ceil((pz1-z0)/cs));r++){const zc=z0+(r+.5)*cs,X=[];for(let k=0;k<P.length;k++){const a=P[k],b=P[(k+1)%P.length];if((a[1]>zc)!==(b[1]>zc))X.push(a[0]+(zc-a[1])/(b[1]-a[1])*(b[0]-a[0]))}X.sort((a,b)=>a-b);
+       for(let q=0;q+1<X.length;q+=2){const c0=Math.max(0,Math.floor((X[q]-x0)/cs)),c1=Math.min(w-1,Math.floor((X[q+1]-x0)/cs));for(let cc=c0;cc<=c1;cc++)d[r*w+cc]=1}}}
+   ISL={x0,z0,cs,w,h,d}}
   const top=SEA+1.6,pos=[],idx=[];
   for(const P of LAND){const pts=P.slice(0,-1).map(p=>new THREE.Vector2(p[0],p[1]));let tri;try{tri=THREE.ShapeUtils.triangulateShape(pts,[])}catch(e){continue}const b=pos.length/3;
     for(const p of pts)pos.push(p.x,top,p.y);for(const t3 of tri)idx.push(b+t3[0],b+t3[2],b+t3[1]);

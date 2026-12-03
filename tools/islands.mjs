@@ -31,8 +31,9 @@ const q = `[out:json][timeout:180];(
 const els = await op(q);
 log('elements', els.length);
 const ring = g => { const P = g.filter(Boolean).map(p => PJ(p.lat, p.lon)); return P.length > 2 ? simplify(P, 1.2) : null };
-function simplify(P, tol) { // Douglas-Peucker
-  if (P.length < 4) return P; const keep = new Uint8Array(P.length); keep[0] = keep[P.length - 1] = 1; const st = [[0, P.length - 1]];
+function simplify(P, tol) { // Douglas-Peucker (a closed ring is split in two halves: with both ends at one point every distance would be zero)
+  if (P.length < 4) return P;
+  if (Math.hypot(P[0][0] - P[P.length - 1][0], P[0][1] - P[P.length - 1][1]) < .01) { const m = P.length >> 1; return simplify(P.slice(0, m + 1), tol).concat(simplify(P.slice(m), tol).slice(1)) } const keep = new Uint8Array(P.length); keep[0] = keep[P.length - 1] = 1; const st = [[0, P.length - 1]];
   while (st.length) { const [a, b] = st.pop(); let md = 0, mi = -1; const [ax, az] = P[a], [bx, bz] = P[b], dx = bx - ax, dz = bz - az, L = Math.hypot(dx, dz) || 1;
     for (let i = a + 1; i < b; i++) { const d = Math.abs((P[i][0] - ax) * dz - (P[i][1] - az) * dx) / L; if (d > md) { md = d; mi = i } }
     if (md > tol) { keep[mi] = 1; st.push([a, mi], [mi, b]) } }

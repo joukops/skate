@@ -199,3 +199,10 @@ Default start is Korkeasaari (choice saved in localStorage `skh-start`). Nothing
 - Ground: kuntta forest floor (blueberry, lingonberry, moss, needle litter) and rock meadow (granite, lichen, grass, flowers) blended near the camera from an OSM land-use mask (forest = red, open rock/meadow = green; also where the photo is grey).
 - Sea: own shader for all levels (4 swell trains, two-scale chop from a 56-component ripple map, gust/slick patches, close-up glitter, sun path, whitecaps with wind). Planar mirror only on ultra (it re-rendered the whole scene).
 - Fix: instanced meshes built while empty got a GPU buffer too small for later counts (bushes > 90 -> "requires a larger buffer"); they now start full and empty after the first frame.
+
+## Dec 3, early morning
+- Archipelago 3D: tools/isl3d.mjs (+ isl3d.yml) builds data/isl-terrain.bin (8 m grid, main sea datum) and data/isltiles (textured LOD2, MAXGE 11, 86 tiles, 228k tris, 15 MB). Game: island ground is a height grid (16 m on mobile) sloping under water at the shore; Hground uses TI(); LOD2 buildings replace OSM boxes inside tile bboxes; crowns/towers sit on the terrain.
+- Big map: open sea drawn south of the map, islands/woods/buildings from a 6 m/px canvas.
+- Ferry: wheel and telegraph excluded from mergeGroup (they never turned); upper decks merged separately so hiding them inside works again. KÖKAR bow name moved aft of the flare and angled to the hull.
+- Ground covers: 4 variants each (kuntta: blueberry, lingonberry, moss, litter+heather; rock: mixed, granite+lichen, meadow in bloom, moss+crowberry) in a 2x2 atlas each (texture binding limit!), blended by value noise, sampled with grad() to avoid seams.
+- Bushes: 8 types (juniper, willow, alder/hazel, raspberry/rose thicket, sapling...). Trees: per-tree width/height stretch and slight lean (free). Mustikkamaa and Korkeasaari denser with more undergrowth; Korkeasaari shore within 260 m of the plaza keeps young, low trees.

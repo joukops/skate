@@ -211,3 +211,4 @@ Default start is Korkeasaari (choice saved in localStorage `skh-start`). Nothing
 - Inside of the body is its own lining layer (the side windows were opaque from the seat). Light grey headliner and A-pillars, dark trim.
 - Door cut per pixel along the photo outline (no sawtooth edges); black A-pillars and glass surrounds above the waist; plain silver where no photo faces the corner; rear photo re-aligned (was 20 cm low).
 - Two seats only: one-piece leather backrest with cloth centre, bolsters, cushion, runners, red buckle. Door cards from the open-door photo; grey speedo hood and passenger tray.
+- Lamps: 3D tail lamps (bullet-shaped, round end facing back-out on the rear corners, noses into the flank; clear band on the upper, grey centre on the lower) and 3D headlamps laid on the nose from the front photo outline (high beam, projector with glass, side bulb, inner lobe), wrapping round the corner.

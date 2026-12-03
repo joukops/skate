@@ -206,3 +206,8 @@ Default start is Korkeasaari (choice saved in localStorage `skh-start`). Nothing
 - Ferry: wheel and telegraph excluded from mergeGroup (they never turned); upper decks merged separately so hiding them inside works again. KÖKAR bow name moved aft of the flare and angled to the hull.
 - Ground covers: 4 variants each (kuntta: blueberry, lingonberry, moss, litter+heather; rock: mixed, granite+lichen, meadow in bloom, moss+crowberry) in a 2x2 atlas each (texture binding limit!), blended by value noise, sampled with grad() to avoid seams.
 - Bushes: 8 types (juniper, willow, alder/hazel, raspberry/rose thicket, sapling...). Trees: per-tree width/height stretch and slight lean (free). Mustikkamaa and Korkeasaari denser with more undergrowth; Korkeasaari shore within 260 m of the plaza keeps young, low trees.
+
+## Dec 4 — smart interior and pillars
+- Inside of the body is its own lining layer (the side windows were opaque from the seat). Light grey headliner and A-pillars, dark trim.
+- Door cut per pixel along the photo outline (no sawtooth edges); black A-pillars and glass surrounds above the waist; plain silver where no photo faces the corner; rear photo re-aligned (was 20 cm low).
+- Two seats only: one-piece leather backrest with cloth centre, bolsters, cushion, runners, red buckle. Door cards from the open-door photo; grey speedo hood and passenger tray.

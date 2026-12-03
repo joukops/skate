@@ -119,7 +119,7 @@ button.pri{background:var(--yel);border-color:var(--yel);color:var(--ink);font-s
 <div id="pops"></div>
 <div id="diag"></div>
 
-<div id="ver">v0.188 · 3.12. 17:54</div>
+<div id="ver">v0.189 · 3.12. 18:11</div>
 <div id="warm">Preparing the view…<br><small>the first moments can be slow</small></div>
 <div id="menu" class="ov" style="display:block"><div class="col">
   <div class="crest"><i style="background:#0000bf"></i><i style="background:#009246"></i><i style="background:#ffe977"></i><i style="background:#f5a3c7"></i></div>
@@ -3179,8 +3179,9 @@ $('mapZoom').onclick=e=>{e.stopPropagation();setMapBig(!mapBig)};
 const MV={cx:0,cz:0,z:1},MP=new Map();let mapPinch=null,mapMoved=0;
 const mapBase=()=>mapC.width/Math.max(X1-X0,Z1-Z0);
 const mapPt=e=>{const r=mapC.getBoundingClientRect();return[(e.clientX-r.left)/r.width*mapC.width,(e.clientY-r.top)/r.height*mapC.width]};
-function mapZoomAt(f,px,py){const W=mapC.width,ppm=mapBase()*MV.z,wx=MV.cx+(px-W/2)/ppm,wz=MV.cz+(py-W/2)/ppm;MV.z=clamp(MV.z*f,1,24);const p2=mapBase()*MV.z;MV.cx=wx-(px-W/2)/p2;MV.cz=wz-(py-W/2)/p2;mapClampV();drawMap()}
-function mapClampV(){const h=Math.max(X1-X0,Z1-Z0)/2/MV.z;MV.cx=clamp(MV.cx,X0+h*.2,X1-h*.2);MV.cz=clamp(MV.cz,Z0+h*.2,Z1-h*.2)}
+function mapZoomAt(f,px,py){const W=mapC.width,ppm=mapBase()*MV.z,wx=MV.cx+(px-W/2)/ppm,wz=MV.cz+(py-W/2)/ppm;MV.z=clamp(MV.z*f,window.ISLMAP?.55:1,24);const p2=mapBase()*MV.z;MV.cx=wx-(px-W/2)/p2;MV.cz=wz-(py-W/2)/p2;mapClampV();drawMap()}
+function mapClampV(){const h=Math.max(X1-X0,Z1-Z0)/2/MV.z,IM=window.ISLMAP,ax0=IM?Math.min(X0,IM.x0):X0,ax1=IM?Math.max(X1,IM.x0+IM.c.width*IM.cs):X1,az1=IM?Math.max(Z1,IM.z0+IM.c.height*IM.cs):Z1;   /* the archipelago extends the map south */
+  MV.cx=clamp(MV.cx,ax0+h*.2,ax1-h*.2);MV.cz=clamp(MV.cz,Z0+h*.2,az1-h*.2)}
 mapC.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(!mapBig)return;try{mapC.setPointerCapture(e.pointerId)}catch(_){}MP.set(e.pointerId,mapPt(e));mapMoved=0;
   if(MP.size===2){const[a,b]=[...MP.values()];mapPinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),z:MV.z};return}
   const t=performance.now();if(MP.size===1&&t-mapTap<350){const W=mapC.width,V=mapView();const[px,py]=mapPt(e);

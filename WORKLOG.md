@@ -192,3 +192,10 @@ Default start is Korkeasaari (choice saved in localStorage `skh-start`). Nothing
 - railCells skips faces taller than 4 m with footprint > 3 m (stay cables walled off the deck near the pylon -> stuck).
 - Bridge paving ribbon kept where the model covers < 85% of the chain (small Sompasaari bridges had no visible deck).
 - Probe: along-centreline blocked 0 (Finkensilta) / 5 single spots (Kruunuvuorensilta).
+
+## v0.175–v0.180 (Dec 3, night)
+- Archipelago: islands drawn through the haze, open sea south of the map is sailable, 263 sea marks (lateral/cardinal buoys) from OSM. Data bug fixed in tools/islands.mjs (closed rings collapsed to 2 points, so no island ever rendered); open coastline pieces joined into whole outlines (145 islands).
+- Trees: kelo (dead pines), variants per species 4 (mobile) / 5, size skewed to young trees in natural woods, lower branches on some pines and birches.
+- Ground: kuntta forest floor (blueberry, lingonberry, moss, needle litter) and rock meadow (granite, lichen, grass, flowers) blended near the camera from an OSM land-use mask (forest = red, open rock/meadow = green; also where the photo is grey).
+- Sea: own shader for all levels (4 swell trains, two-scale chop from a 56-component ripple map, gust/slick patches, close-up glitter, sun path, whitecaps with wind). Planar mirror only on ultra (it re-rendered the whole scene).
+- Fix: instanced meshes built while empty got a GPU buffer too small for later counts (bushes > 90 -> "requires a larger buffer"); they now start full and empty after the first frame.

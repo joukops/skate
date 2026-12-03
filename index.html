@@ -119,7 +119,7 @@ button.pri{background:var(--yel);border-color:var(--yel);color:var(--ink);font-s
 <div id="pops"></div>
 <div id="diag"></div>
 
-<div id="ver">v0.200 · 4.12. 01:46</div>
+<div id="ver">v0.201 · 4.12. 01:53</div>
 <div id="warm">Preparing the view…<br><small>the first moments can be slow</small></div>
 <div id="menu" class="ov" style="display:block"><div class="col">
   <div class="crest"><i style="background:#0000bf"></i><i style="background:#009246"></i><i style="background:#ffe977"></i><i style="background:#f5a3c7"></i></div>
@@ -1672,22 +1672,54 @@ function smartModel(){const C=carMats(),g=new THREE.Group(),bodyG=new THREE.Grou
   shell.material.side=THREE.FrontSide;
   /* ---- cabin ---- */
   const K=boxKit(),KD=boxKit(),pc=(m,c)=>({m,c:lin(c)});const iD=pc(C.int,'#26282b'),iG=pc(C.int,'#45484d'),iS=pc(C.int,'#b9bdc2');
-  K.rbox(iD,fitW(1.3,.97,-.6,.16),.1,.3,.04,0,.97,-.6);K.rbox(iG,fitW(1.26,.84,-.47,.06),.22,.12,.04,0,.84,-.47);K.rbox(iS,fitW(1.2,.92,-.405,.01),.03,.02,.01,0,.92,-.405);K.rbox(iD,fitW(1.2,.6,-.56,.05),.32,.1,.03,0,.6,-.56);
-  K.rbox(iD,.36,.16,.16,.05,-.3,1.0,-.47);K.rbox(iD,.26,.36,.14,.03,0,.72,-.43);K.rbox(pc(C.int,'#1a1b1d'),.2,.07,.01,.005,0,.79,-.36);K.rbox(iS,.22,.02,.01,.005,0,.7,-.36);
+  K.rbox(iD,fitW(1.3,.97,-.6,.16),.1,.3,.04,0,.97,-.6);K.rbox(iG,fitW(1.26,.84,-.47,.06),.22,.12,.04,0,.84,-.47);K.rbox(iS,.4,.03,.02,.01,.42,.92,-.405);K.rbox(iD,fitW(1.2,.6,-.56,.05),.32,.1,.03,0,.6,-.56);
   K.rbox(iD,.18,.18,.5,.04,0,.42,-.15);K.rbox(iD,fitW(1.2,.27,.15,.75),.04,1.5,.02,0,.27,.15);K.rbox(iG,fitW(1.2,.45,.95,.18),.3,.35,.04,0,.45,.95);
-  for(const x of [-.5,-.1,.1,.5].map(v=>Math.sign(v)*Math.min(Math.abs(v),bodyHW(.9,-.4)-.09))){const v2=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,.02,14).rotateX(Math.PI/2),C.rimD);v2.position.set(x,.9,-.4);bodyG.add(v2);const r=new THREE.Mesh(new THREE.TorusGeometry(.044,.008,6,18),C.rim);r.position.set(x,.9,-.39);bodyG.add(r)}
   const gauge=(mat,r,x,y,z,rx,ry)=>{const grp=new THREE.Group();grp.position.set(x,y,z);grp.rotation.set(rx,ry,0,'YXZ');bodyG.add(grp);const f=new THREE.Mesh(new THREE.CircleGeometry(r,28),mat);grp.add(f);const rim=new THREE.Mesh(new THREE.TorusGeometry(r,.01,6,24),C.rim);grp.add(rim);
     const nn=new THREE.Group();nn.position.z=.004;grp.add(nn);const nd=new THREE.Mesh(new THREE.PlaneGeometry(.006,r*.85),C.needle);nd.position.y=r*.38;nn.add(nd);return{grp,n:nn}};
-  const sp=gauge(C.speedo,.075,-.3,1.0,-.385,-.3,0);
-  const pods={};for(const[key,mat,x]of [['rev',C.revs,-.035],['clk',C.clock,.085]]){const cup=new THREE.Mesh(new THREE.SphereGeometry(.058,16,10,0,Math.PI*2,0,Math.PI/2).rotateX(Math.PI/2),C.rimD);cup.position.set(x,1.08,-.56);cup.rotation.y=Math.PI;bodyG.add(cup);pods[key]=gauge(mat,.048,x,1.08,-.53,-.12,-.12)}
+  const pods={};for(const[key,mat,x]of [['rev',C.revs,-.035],['clk',C.clock,.085]]){const cup=new THREE.Mesh(new THREE.SphereGeometry(.058,16,10,0,Math.PI*2,0,Math.PI/2).rotateX(Math.PI/2),C.podM||(C.podM=new THREE.MeshStandardMaterial({color:lin('#a7abb0'),roughness:.4,metalness:.4})));cup.position.set(x,1.08,-.56);cup.rotation.y=Math.PI;bodyG.add(cup);pods[key]=gauge(mat,.048,x,1.08,-.53,-.12,-.12)}
   const hr=new THREE.Group();pods.clk.grp.add(hr);hr.position.z=.005;{const h=new THREE.Mesh(new THREE.PlaneGeometry(.006,.026),C.hand);h.position.y=.013;hr.add(h)}pods.hr=hr;
-  const swG=new THREE.Group();swG.position.set(-.3,.97,-.3);swG.rotation.x=-.42;bodyG.add(swG);const swR=new THREE.Group();swG.add(swR);
-  {swR.add(new THREE.Mesh(new THREE.TorusGeometry(.18,.022,10,40),C.black));const hub=new THREE.Mesh(new THREE.CylinderGeometry(.075,.085,.05,20).rotateX(Math.PI/2),C.black);hub.position.y=-.02;swR.add(hub);
-   const ins=new THREE.Mesh(new THREE.CapsuleGeometry(.03,.22,4,10).rotateZ(Math.PI/2),C.rim);ins.scale.set(1,1,.4);ins.position.set(0,-.03,.02);swR.add(ins);
-   for(const a of [Math.PI/2,-Math.PI/6-.25,Math.PI+Math.PI/6+.25]){const s2=new THREE.Mesh(new THREE.BoxGeometry(.11,.04,.02),C.black);s2.position.set(Math.cos(a+Math.PI)*.12,Math.sin(a+Math.PI)*.12,0);s2.rotation.z=a;swR.add(s2)}
-   const col2=new THREE.Mesh(new THREE.CylinderGeometry(.03,.045,.3,10).rotateX(Math.PI/2),C.black);col2.position.z=-.17;swG.add(col2)}
-  {const lv2=new THREE.Mesh(new THREE.CylinderGeometry(.01,.012,.12,8),C.rimD);lv2.position.set(0,.66,-.12);bodyG.add(lv2);const kb=new THREE.Mesh(new THREE.SphereGeometry(.032,12,8),C.black);kb.scale.set(1,1.3,1);kb.position.set(0,.73,-.12);bodyG.add(kb)}
-  const iH=pc(C.int,'#8a8e93');K.rbox(iH,.27,.025,.13,.012,-.3,1.095,-.43,-.25);for(const s of [-1,1])K.rbox(iH,.02,.1,.11,.008,-.3+s*.125,1.05,-.43,-.25);   /* light grey hood over the speedometer */
+  /* ---- centre stack (photo): silver-framed pair of vents with the round control between them, the radio, the hazard strip ---- */
+  const cvT=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t};
+  const ventM=C.ventM||(C.ventM=new THREE.MeshStandardMaterial({roughness:.6,map:cvT(96,64,(g2,w,h)=>{g2.fillStyle='#0d0e0f';g2.fillRect(0,0,w,h);for(let y=5;y<h;y+=8){g2.fillStyle='#8d9196';g2.fillRect(2,y,w-4,3)}g2.fillStyle='#5a5e62';g2.fillRect(w/2-3,0,6,h)})}));
+  const radM=C.radM||(C.radM=new THREE.MeshStandardMaterial({roughness:.5,emissive:lin('#ffffff'),emissiveIntensity:.08,map:cvT(260,150,(g2,w,h)=>{g2.fillStyle='#1c1d1f';g2.fillRect(0,0,w,h);g2.fillStyle='#2c2e31';for(let i=0;i<6;i++)g2.fillRect(18+i*38,10,30,9);
+     g2.fillStyle='#c9cdd1';g2.beginPath();g2.roundRect(70,48,120,34,6);g2.fill();g2.fillStyle='#b9c27a';g2.beginPath();g2.roundRect(76,52,108,26,4);g2.fill();g2.fillStyle='#2a3010';g2.font="bold 15px monospace";g2.textAlign='center';g2.fillText('FM 98.5',130,71);
+     for(const x of [38,222]){g2.fillStyle='#3a3c40';g2.beginPath();g2.arc(x,65,12,0,7);g2.fill();g2.strokeStyle='#9da2a7';g2.lineWidth=2;g2.stroke()}
+     g2.fillStyle='#c9cdd1';g2.beginPath();g2.roundRect(30,100,200,32,8);g2.fill();g2.fillStyle='#232427';for(const x of [40,80,170,200])g2.fillRect(x,108,26,16);g2.beginPath();g2.arc(130,116,14,0,7);g2.fill();g2.strokeStyle='#888';g2.stroke()})}));
+  K.rbox(iD,.3,.42,.1,.03,0,.75,-.44);
+  K.rbox(iS,.29,.095,.02,.02,0,.905,-.385);
+  for(const s of [-1,1]){const v2=new THREE.Mesh(new THREE.PlaneGeometry(.095,.065),ventM);v2.position.set(s*.078,.905,-.374);bodyG.add(v2)}
+  {const kn=new THREE.Mesh(new THREE.CylinderGeometry(.033,.035,.022,24).rotateX(Math.PI/2),C.rim);kn.position.set(0,.905,-.37);bodyG.add(kn);const r2=new THREE.Mesh(new THREE.TorusGeometry(.04,.006,6,28),C.black);r2.position.set(0,.905,-.373);bodyG.add(r2)}
+  {const rp=new THREE.Mesh(new THREE.PlaneGeometry(.26,.15),radM);rp.position.set(0,.77,-.389);bodyG.add(rp)}
+  K.rbox(iS,.22,.035,.016,.012,0,.655,-.39);K.rbox(pc(C.int,'#1a1b1d'),.2,.022,.01,.006,0,.655,-.381);K.rbox(pc(C.int,'#c8201a'),.02,.014,.004,.002,0,.655,-.375);
+  /* side vents at the dash ends, silver frames */
+  for(const s of [-1,1]){const x=s*Math.min(.56,bodyHW(.9,-.42)-.08);K.rbox(iS,.1,.075,.02,.015,x,.9,-.41);const v2=new THREE.Mesh(new THREE.PlaneGeometry(.082,.058),ventM);v2.position.set(x,.9,-.399);bodyG.add(v2)}
+  /* ---- the speedometer: white half-dial 0-160 over the top, a small display below, under a grey hood; seen through the top of the wheel ---- */
+  C.speedo2=C.speedo2||new THREE.MeshBasicMaterial({map:cvT(256,256,(g2)=>{g2.fillStyle='#24262a';g2.beginPath();g2.arc(128,128,127,0,7);g2.fill();g2.fillStyle='#f3f4f5';g2.beginPath();g2.arc(128,128,120,Math.PI,0);g2.lineTo(248,150);g2.lineTo(8,150);g2.fill();
+    g2.fillStyle='#16181a';g2.textAlign='center';g2.textBaseline='middle';g2.font="600 19px 'Inter Tight',sans-serif";
+    for(let v=0;v<=160;v+=10){const a=Math.PI+v/160*Math.PI,maj=v%20===0;g2.strokeStyle='#16181a';g2.lineWidth=maj?4:2;g2.beginPath();g2.moveTo(128+Math.cos(a)*(maj?98:106),128+Math.sin(a)*(maj?98:106));g2.lineTo(128+Math.cos(a)*116,128+Math.sin(a)*116);g2.stroke();if(maj&&v)g2.fillText(v,128+Math.cos(a)*80,128+Math.sin(a)*80)}
+    g2.font="500 12px sans-serif";g2.fillStyle='#555';g2.fillText('km/h',128,100);g2.fillStyle='#a9b195';g2.beginPath();g2.roundRect(62,160,132,40,5);g2.fill();g2.fillStyle='#2b301c';g2.font="bold 16px monospace";g2.fillText('012345 km',128,181)})});
+  const sp=gauge(C.speedo2,.062,-.3,.935,-.395,-.45,0);sp.n.children[0].scale.y=1.05;sp.n.children[0].position.y=.027;
+  const iH=pc(C.int,'#8a8e93');K.rbox(iH,.17,.018,.08,.008,-.3,1.008,-.415,-.25);for(const s of [-1,1])K.rbox(iH,.016,.08,.07,.006,-.3+s*.078,.965,-.41,-.25);   /* light grey hood over the speedometer */
+  /* ---- steering wheel (photo): thick black rim, silver trim cradling the round dark pad with the badge, silver spokes at quarter to three, a black lower spoke ---- */
+  const swG=new THREE.Group();swG.position.set(-.3,.92,-.28);swG.rotation.x=-.46;bodyG.add(swG);const swR=new THREE.Group();swG.add(swR);
+  {const rimM=C.swRim||(C.swRim=new THREE.MeshStandardMaterial({color:lin('#151617'),roughness:.75}));const silM=C.swSil||(C.swSil=new THREE.MeshStandardMaterial({color:lin('#a3a8ad'),roughness:.42,metalness:.45}));
+   swR.add(new THREE.Mesh(new THREE.TorusGeometry(.185,.025,12,56),rimM));
+   const sh=new THREE.Shape();sh.moveTo(-.178,.008);sh.lineTo(.178,.008);sh.lineTo(.178,-.04);sh.bezierCurveTo(.13,-.05,.11,-.15,.04,-.152);sh.lineTo(-.04,-.152);sh.bezierCurveTo(-.11,-.15,-.13,-.05,-.178,-.04);sh.closePath();
+   const ho=new THREE.Path();ho.absarc(0,-.04,.082,0,Math.PI*2,true);sh.holes.push(ho);
+   const sg=new THREE.ExtrudeGeometry(sh,{depth:.018,bevelEnabled:true,bevelThickness:.007,bevelSize:.007,bevelSegments:3,curveSegments:24});sg.translate(0,0,-.01);swR.add(new THREE.Mesh(sg,silM));
+   const pad=new THREE.Mesh(new THREE.CylinderGeometry(.08,.084,.05,36).rotateX(Math.PI/2),C.swPad||(C.swPad=new THREE.MeshStandardMaterial({color:lin('#3a3c40'),roughness:.7})));pad.position.set(0,-.04,.012);swR.add(pad);
+   const logo=new THREE.Mesh(new THREE.CircleGeometry(.079,36),C.swLogo||(C.swLogo=new THREE.MeshStandardMaterial({roughness:.6,map:(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g2=c.getContext('2d');g2.fillStyle='#3a3c40';g2.fillRect(0,0,128,128);
+     g2.strokeStyle='#d5d8db';g2.lineWidth=11;g2.beginPath();g2.arc(64,64,24,.55,Math.PI*2-.55);g2.stroke();g2.fillStyle='#d5d8db';g2.beginPath();g2.moveTo(78,50);g2.lineTo(96,64);g2.lineTo(78,78);g2.closePath();g2.fill();const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t})()})));
+   logo.position.set(0,-.04,.038);swR.add(logo);
+   const ls=new THREE.Mesh(new THREE.BoxGeometry(.05,.04,.02),rimM);ls.position.set(0,-.168,0);swR.add(ls);
+   const col2=new THREE.Mesh(new THREE.CylinderGeometry(.035,.05,.3,12).rotateX(Math.PI/2),C.black);col2.position.z=-.17;swG.add(col2);
+   for(const s of [-1,1]){const st=new THREE.Mesh(new THREE.BoxGeometry(.12,.016,.016),C.black);st.position.set(s*.09,.01,-.07);st.rotation.z=s*.12;swG.add(st)}}   /* the stalks */
+  /* ---- the gear selector on the tunnel: grey plate, black boot, the rounded black knob with a grey top; the handbrake behind it ---- */
+  K.rbox(iH,.1,.014,.16,.006,0,.52,-.08);
+  {const boot=new THREE.Mesh(new THREE.CylinderGeometry(.022,.04,.05,14),C.black);boot.position.set(0,.55,-.08);bodyG.add(boot);
+   const kb=new THREE.Mesh(new THREE.CapsuleGeometry(.03,.05,6,14),C.black);kb.scale.set(1,1,1.25);kb.position.set(0,.61,-.085);kb.rotation.x=.15;bodyG.add(kb);
+   const top=new THREE.Mesh(new THREE.SphereGeometry(.031,14,8,0,Math.PI*2,0,Math.PI/2),C.rim);top.scale.set(1,.45,1.25);top.position.set(0,.645,-.09);bodyG.add(top);
+   const hb=new THREE.Mesh(new THREE.CapsuleGeometry(.018,.2,4,10),C.black);hb.position.set(0,.56,.1);hb.rotation.x=-1.25;bodyG.add(hb)}
   K.rbox(iS,.42,.15,.014,.02,.3,.8,-.402);K.rbox(pc(C.int,'#1b1c1e'),.36,.1,.01,.015,.3,.8,-.396);   /* the grey-framed tray on the passenger side */
   /* ---- seats (two, side by side, the passenger's a little further back): one-piece leather backrest with the head part, cloth centre, bolsters, cushion, black runners ---- */
   const LM=C.leather||(C.leather=(()=>{const m=new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:.48});try{m.emissiveNode=TSL.attribute('color','vec3').mul(.14)}catch(e){}return m})());
@@ -1763,9 +1795,15 @@ function blockedCar(x,z,yaw){const s=Math.sin(yaw),c=Math.cos(yaw);for(const[lx,
 function carHit(x,z){for(const c of CARS){if(CAR.on&&c===CAR.cur)continue;const dx=x-c.x,dz=z-c.z;if(dx*dx+dz*dz>4)continue;const s=Math.sin(c.yaw),co=Math.cos(c.yaw),lx=dx*co-dz*s,lz=dx*s+dz*co;if(Math.abs(lx)<.8&&lz>-1.37&&lz<1.37)return true}return false}
 /* body on its wheels: pitch and roll from the ground under the four tyres, plus a little roll and dive from the forces */
 const CARFOOT=[[0,0],[0,.13],[0,-.13],[.07,0],[-.07,0],[0,.24],[0,-.24]];
-function carPose(c,ax,ay){const h=c.wheels.map(w=>{let m=-1e9;for(const[ox,oz]of CARFOOT){const[x,z]=toCarW(c,w.x+ox,w.z+oz);m=Math.max(m,G(x,z,c.y+.5))}return m+.012});   /* the highest ground under each tyre's footprint: tyres sit on the drawn ground, not in it */const fr=(h[0]+h[1])/2,rr=(h[2]+h[3])/2,lf=(h[0]+h[2])/2,rt=(h[1]+h[3])/2;
+function carPose(c,ax,ay,dt){const h=c.wheels.map(w=>{let m=-1e9;for(const[ox,oz]of CARFOOT){const[x,z]=toCarW(c,w.x+ox,w.z+oz);m=Math.max(m,G(x,z,c.y+.5))}return m+.012});   /* the highest ground under each tyre's footprint: tyres sit on the drawn ground, not in it */const fr=(h[0]+h[1])/2,rr=(h[2]+h[3])/2,lf=(h[0]+h[2])/2,rt=(h[1]+h[3])/2;
   c.y=(fr+rr)/2;const pitch=Math.atan2(fr-rr,SM.L),roll=Math.atan2(rt-lf,1.31);c.g.position.set(c.x,c.y,c.z);c.g.rotation.set(0,0,0);c.g.rotateY(c.yaw);c.g.rotateX(-pitch);c.g.rotateZ(roll);
-  c.bodyG.rotation.z=clamp(-ay*.012,-.06,.06);c.bodyG.rotation.x=clamp(ax*.006,-.03,.03);c.bodyG.position.y=.0}
+  /* suspension: the body is sprung on the wheels. It lags when the wheels jump (bumps, kerbs), squats and dives with the throttle and brakes, leans out in turns */
+  const S=c.sus||(c.sus={h:0,hv:0,p:0,pv:0,r:0,rv:0,gy:c.y,gp:pitch,gr:roll});
+  if(dt>0){const dy=c.y-S.gy,dp=pitch-S.gp,dr=roll-S.gr;if(Math.abs(dy)<.4){S.h-=dy*.6;S.p+=dp*.55;S.r-=dr*.55}
+    const tp=clamp(ax*.0065,-.055,.055),tr=clamp(-ay*.012,-.075,.075),th=-Math.min(.02,Math.abs(ay)*.0006),n=Math.ceil(dt/.01),h=dt/n,W=9.5,Z=.36;
+    for(let i=0;i<n;i++){S.hv+=(-W*W*(S.h-th)-2*Z*W*S.hv)*h;S.h+=S.hv*h;S.pv+=(-W*W*(S.p-tp)-2*Z*W*S.pv)*h;S.p+=S.pv*h;S.rv+=(-W*W*.8*(S.r-tr)-2*Z*W*S.rv)*h;S.r+=S.rv*h}
+    S.h=clamp(S.h,-.07,.06);S.p=clamp(S.p,-.08,.08);S.r=clamp(S.r,-.1,.1)}
+  S.gy=c.y;S.gp=pitch;S.gr=roll;c.bodyG.position.y=S.h;c.bodyG.rotation.x=S.p;c.bodyG.rotation.z=S.r}
 function carNear(){if(CAR.on||CAR.sw)return null;let b=null,bd=5;for(const c of CARS){const[dx,dz]=toCarW(c,-1.15,-.05),d=Math.hypot(Pl.x-dx,Pl.z-dz);if(d<bd){bd=d;b=c}}return b}
 /* driving: bicycle model with grip-limited steering, power/force-limited drive, the gearbox's shift pauses */
 function carUpdate(dt){const c=CAR.cur,k=inp.keys,up=k.arrowup||k.w,dn=k.arrowdown||k.s,lf=k.arrowleft||k.a,rt=k.arrowright||k.d;let fwd=inp.jy,turn=inp.jx;if(up)fwd=1;if(dn)fwd=-1;if(lf)turn=-1;if(rt)turn=1;
@@ -1785,10 +1823,10 @@ function carUpdate(dt){const c=CAR.cur,k=inp.keys,up=k.arrowup||k.w,dn=k.arrowdo
   /* move with the footprint checked against walls, water, buildings and parked cars */
   const tot=Math.abs(Pl.v)*dt,ns=Math.max(1,Math.ceil(tot/.15)),sg=Math.sign(Pl.v);let moved=0;
   for(let i=0;i<ns;i++){const nx=Pl.x+fx*sg*tot/ns,nz=Pl.z+fz*sg*tot/ns;YREF=Pl.y;
-    if(blockedCar(nx,nz,Pl.yaw)&&!blockedCar(Pl.x,Pl.z,Pl.yaw)||carHit(nx+fx*sg*1.2,nz+fz*sg*1.2)){if(Math.abs(Pl.v)>6&&Pl.hitT<=0){pop('Kolahti!');Pl.hitT=1.2}Pl.v=-Pl.v*.15;break}
+    if(blockedCar(nx,nz,Pl.yaw)&&!blockedCar(Pl.x,Pl.z,Pl.yaw)||carHit(nx+fx*sg*1.2,nz+fz*sg*1.2)){if(Math.abs(Pl.v)>6&&Pl.hitT<=0){pop('Kolahti!');Pl.hitT=1.2}if(c.sus){const k=Math.min(1.6,Math.abs(Pl.v)/6);c.sus.pv-=sg*k*.9;c.sus.hv+=k*.12;c.sus.rv+=(Math.random()-.5)*k*.4}Pl.v=-Pl.v*.15;break}   /* a knock rocks the body */
     Pl.x=nx;Pl.z=nz;moved+=tot/ns}
   Pl.hitT-=dt;YREF=Pl.y+.5;const gy=G(Pl.x,Pl.z,Pl.y+.6);Pl.y=Math.abs(gy-Pl.y)>3?gy:lerp(Pl.y,gy,Math.min(1,dt*20));Pl.visY=Pl.y;Pl.air=false;Pl.lean=0;
-  Object.assign(c,{x:Pl.x,z:Pl.z,yaw:Pl.yaw,y:Pl.y});const ax=(Pl.v-(CAR.pv??Pl.v))/Math.max(dt,1e-3);CAR.pv=Pl.v;CAR.ax=lerp(CAR.ax||0,ax,Math.min(1,dt*4));carPose(c,CAR.ax,Pl.v*w);
+  Object.assign(c,{x:Pl.x,z:Pl.z,yaw:Pl.yaw,y:Pl.y});const ax=(Pl.v-(CAR.pv??Pl.v))/Math.max(dt,1e-3);CAR.pv=Pl.v;CAR.ax=lerp(CAR.ax||0,ax,Math.min(1,dt*4));carPose(c,CAR.ax,Pl.v*w,dt);
   St.dist+=moved;St.top=Math.max(St.top,Math.abs(Pl.v));St.t+=dt;
   for(const s of SPOTS){if(seen.has(s.id))continue;if(Math.hypot(Pl.x-s.x,Pl.z-s.z)<s.r){seen.add(s.id);landPop(s.n,s.s);buildTele();if(s.ring)s.ring.material.color.set(0x7fd18f)}}
   if(Math.hypot(Pl.x-tuftC[0],Pl.z-tuftC[1])>8)placeTufts(Pl.x,Pl.z);if(Math.hypot(Pl.x-treeC[0],Pl.z-treeC[1])>28||(treeC.yaw!==undefined&&(placeTrees.t=(placeTrees.t||0)+dt)>.5&&(()=>{placeTrees.t=0;const v=new THREE.Vector3();camera.getWorldDirection(v);let d=Math.atan2(v.x,v.z)-treeC.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));return Math.abs(d)>.6})()))placeTrees(Pl.x,Pl.z)}
@@ -1796,7 +1834,7 @@ function carUpdate(dt){const c=CAR.cur,k=inp.keys,up=k.arrowup||k.w,dn=k.arrowdo
 function carsAnimate(dt){const now=new Date();for(const c of CARS){const drive=CAR.on&&c===CAR.cur,v=drive?Pl.v:0;
     for(const w of c.wheels){w.spin.rotation.x-=v*dt/w.r;if(w.front)w.st.rotation.y=drive?CAR.steer:w.st.rotation.y}
     c.doorG.rotation.y=-1.15*(c.doorT<.5?2*c.doorT*c.doorT:1-2*(1-c.doorT)**2);
-    if(c===CAR.cur||Math.hypot(c.x-camera.position.x,c.z-camera.position.z)<12){c.swR.rotation.z=(drive?CAR.steer:0)*-14;c.sp.n.rotation.z=-(Math.PI*.75+Math.abs(v)*3.6/160*Math.PI*1.5)+Math.PI*1.25;
+    if(c===CAR.cur||Math.hypot(c.x-camera.position.x,c.z-camera.position.z)<12){c.swR.rotation.z=(drive?CAR.steer:0)*-14;c.sp.n.rotation.z=Math.PI/2-Math.min(1,Math.abs(v)*3.6/160)*Math.PI;
       c.pods.rev.n.rotation.z=-(Math.PI*.75+(drive?CAR.rpm:0)/7000*Math.PI*1.5)+Math.PI*1.25;c.pods.clk.n.rotation.z=-(now.getMinutes()/60)*Math.PI*2;c.pods.hr.rotation.z=-((now.getHours()%12)/12+now.getMinutes()/720)*Math.PI*2}}}
 /* seated and walking poses for the driver figure */
 function poseSit(J,k){for(const s2 of ['L','R']){const j=J[s2],sx=s2==='L'?-1:1;j.H.rotation.x=1.4*k;j.H.rotation.z=-sx*.06*k;j.K.rotation.x=-1.15*k;j.S.rotation.x=1.15*k;j.S.rotation.z=-sx*.12*k;j.E.rotation.x=.5*k}J.chest.rotation.x=.12*k;J.head.rotation.x=-.05*k}
@@ -1827,8 +1865,8 @@ function carSwitchUpdate(dt){const S=CAR.sw;if(!S)return;const c=S.c,d=c.drv,J=d
       sk.visible=true;Pl.yaw=c.yaw+Math.PI/2;Pl.camYaw=Pl.yaw;Pl.y=G(Pl.x,Pl.z);Pl.visY=Pl.y;setRide(CAR.prev&&(CAR.prev.from==='wolt'||CAR.prev.from==='walk')?CAR.prev.from:'board')}sk.scale.set(1,1-.2*k,1);return}
   sk.scale.set(1,1,1);CAR.sw=null;CAR.cur=null}
 /* the camera: behind and above the car, or from the driver's eyes */
-function carCam(dt){if(!(CAR.on&&CAR.fp))return;const c=CAR.cur,e=c.g.localToWorld(new THREE.Vector3(-.3,1.3,.14));c.drv.g.visible=false;
-  const d=new THREE.Vector3(-Math.sin(CAR.ly)*Math.cos(CAR.lp),Math.sin(CAR.lp)-.08,-Math.cos(CAR.ly)*Math.cos(CAR.lp)).applyQuaternion(c.g.quaternion);
+function carCam(dt){if(!(CAR.on&&CAR.fp))return;const c=CAR.cur;c.g.updateMatrixWorld(true);const e=c.bodyG.localToWorld(new THREE.Vector3(-.3,1.3,.14));c.drv.g.visible=false;
+  const d=new THREE.Vector3(-Math.sin(CAR.ly)*Math.cos(CAR.lp),Math.sin(CAR.lp)-.08,-Math.cos(CAR.ly)*Math.cos(CAR.lp)).applyQuaternion(c.bodyG.getWorldQuaternion(new THREE.Quaternion()));   /* the view rides with the sprung body */
   camera.position.copy(e);camera.lookAt(e.x+d.x,e.y+d.y,e.z+d.z);if(Math.abs(camera.fov-72)>.05){camera.fov=72;camera.updateProjectionMatrix()}}
 /* real mirrors in the car you drive from the seat: each glass shows a small render of what is behind it (one mirror a frame, in turn) */
 const MIRR={rts:null,cam:null,i:0,mats:null};

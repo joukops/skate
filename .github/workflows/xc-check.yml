@@ -1,0 +1,16 @@
+name: Check Xeno-canto connection
+# Run from the Actions tab. Needs the repo secret XENOCANTO_API_KEY. Only searches; downloads and commits nothing.
+on:
+  workflow_dispatch:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node tools/xc_check.mjs
+        env:
+          XENOCANTO_API_KEY: ${{ secrets.XENOCANTO_API_KEY }}

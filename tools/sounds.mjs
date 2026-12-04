@@ -6,8 +6,8 @@ const KEY=process.env.FREESOUND_API_KEY;if(!KEY){console.error('FREESOUND_API_KE
 const OUT='data/sfx';fs.rmSync(OUT,{recursive:true,force:true});fs.mkdirSync(OUT,{recursive:true});fs.mkdirSync('/tmp/sfx',{recursive:true});
 // name, search queries (Helsinki / Finnish / Nordic first, generic last), min/max length in s, seconds to keep, loop?, how many variants
 const LIST=[
- ['city_traffic',['Helsinki traffic','distant city traffic ambience'],20,900,40,true,3,null,null,[454995,776090,672063]],
- ['city_calm',['Stockholm street ambience','quiet residential street ambience'],20,900,40,true,2,null,null,[614002,824369]],
+ ['city_traffic',['Helsinki traffic','distant city traffic ambience'],20,900,60,true,3,null,null,[454995,776090,672063]],
+ ['city_calm',['Stockholm street ambience','quiet residential street ambience'],20,900,60,true,2,null,null,[614002,824369]],
  ['harbour_gulls',['Helsinki seagulls','herring gull','seagulls harbour','gulls sea'],10,900,30,true,3,/gull|lokki|mås|seagull/i],
  ['harbour_water',['Baltic sea harbour water','water lapping pier','water lapping boat hull','harbour water lapping'],10,900,30,true,2,/lap|splash|water|wave|harbo/i,/rusty|engine|motor|rain/i],
  ['shore_lapping',['Baltic sea shore small waves','lake shore small waves lapping','gentle waves rocks shore','small waves lapping shore'],10,900,30,true,3,/wave|lap|shore|lake|beach|ripple/i,/waterfall|ocean surf|storm/i],
@@ -17,6 +17,17 @@ const LIST=[
  ['tram_run',['Helsinki tram passing','modern tram passing','low floor tram passing','tram passing street','streetcar passing'],4,90,12,false,3,/pass|tram|streetcar|raitiovaunu|spårvagn/i,/tunnel|fan|interior|inside|announcement/i],
  ['tram_inside',['tram interior ride','inside tram moving','light rail interior'],8,300,20,true,1],
  ['tram_bell',['tram bell','streetcar bell','tram bell ding'],.3,8,3,false,2,/bell|ding|kello/i],
+ ['ship_horn',['ship horn distant','ferry horn harbour','ship horn'],2,60,12,false,3,/horn|foghorn|ship|ferry|boat/i,/car|train|bike/i],
+ ['boat_far',['motorboat passing distance','boat engine distant water','small boat passing'],8,300,20,false,3,/boat|motor|engine|ship/i,/car|road/i],
+ ['marina_rigging',['sailboat rigging clanging marina','marina halyard wind','harbour boats creaking'],15,900,40,true,2,/rig|halyard|mast|marina|boat|harbo/i],
+ ['church_bells',['Helsinki church bells','church bells Finland','church bells distant'],10,300,30,false,2,/bell|church|kirkko|kyrka/i],
+ ['playground',['children playground distant','kids playing park','school yard children'],15,900,30,true,2,/child|kid|play|school/i,/indoor|classroom/i],
+ ['dog_bark',['dog barking distance','dog bark outdoor','dog barking far'],1,30,6,false,3,/dog|bark/i,/indoor|growl/i],
+ ['bike_bell',['bicycle bell','bike bell ring'],.3,5,2,false,2,/bell|ring/i,/church|door|tram/i],
+ ['airplane',['airplane flyover high','jet passing high altitude','plane overhead distant'],10,120,25,false,2,/plane|jet|aircraft|flyover|airliner/i,/propeller|helicopter|inside|cabin/i],
+ ['construction_far',['construction site distant','building site ambience','construction hammering distant'],15,900,40,true,2,/construct|building site|hammer|crane/i],
+ ['leaves',['leaves rustling wind trees','wind in leaves','aspen leaves wind'],15,900,40,true,2,/leaf|leaves|rustl|tree/i,/footstep|walking/i],
+ ['rain',['rain on pavement city','light rain ambience','rain on street'],15,900,40,true,2,/rain/i,/thunder|roof|car|window|indoor/i],
  ['car_door_open',['car door open'],.3,6,2,false,1],
  ['car_door_close',['car door close','car door slam'],.3,6,2,false,1],
  ['car_engine',['small car engine idle','three cylinder engine idle','car engine idle'],4,120,8,true,1],
@@ -27,6 +38,7 @@ const LIST=[
 const api=async(u)=>{for(let k=0;k<4;k++){const r=await fetch(u+(u.includes('?')?'&':'?')+'token='+KEY);if(r.ok)return r.json();console.log('retry',r.status,u.slice(0,90));await new Promise(s=>setTimeout(s,3000*(k+1)))}return{results:[]}};   /* a failed search is skipped, not fatal */
 const credits=[];
 const used=new Set();
+const SKIP={soundandmelodies:16,Villehardt:4,ilmari_freesound:3};   /* recordists who start with a spoken description: skip the opening */
 for(const[name,qs,dmin,dmax,keep,loop,count,need,avoid,pins]of LIST){const hits=[];
   for(const id of pins||[]){const r=await api(`https://freesound.org/apiv2/sounds/${id}/?fields=id,name,username,license,duration,previews,url,tags`);if(r&&r.previews&&!used.has(r.id)){used.add(r.id);hits.push({...r,q:'pinned'})}}   /* chosen by hand */
   for(const q of qs){if(hits.length>=count)break;const f=`license:"Creative Commons 0" duration:[${dmin} TO ${dmax}]`;
@@ -35,8 +47,8 @@ for(const[name,qs,dmin,dmax,keep,loop,count,need,avoid,pins]of LIST){const hits=
   if(!hits.length){console.log('none for',name);continue}
   for(let k=0;k<hits.length;k++){const hit=hits[k],fn=`${name}_${k+1}`;
     const src=`/tmp/sfx/${fn}.src.ogg`;const b=Buffer.from(await (await fetch(hit.previews['preview-hq-ogg'])).arrayBuffer());fs.writeFileSync(src,b);
-    const len=Math.min(keep,hit.duration),fd=loop?Math.min(1.5,len/6):Math.min(.05,len/10);
+    const sk=Math.min(SKIP[hit.username]||(loop?2:0),Math.max(0,hit.duration-keep)),room=Math.max(0,hit.duration-sk-keep),st=loop?sk+Math.random()*room:sk,len=Math.min(keep,hit.duration-st),fd=loop?Math.min(1.5,len/6):Math.min(.05,len/10);   /* loops: a random stretch of the recording, after any spoken intro */
     // mono, loudness-normalised, faded ends (loops get a longer fade; the game crossfades two copies)
-    execFileSync('ffmpeg',['-y','-loglevel','error','-i',src,'-t',String(len),'-ac','1','-ar','48000','-af',`loudnorm=I=-20:TP=-2,afade=t=in:d=${fd},afade=t=out:st=${Math.max(0,len-fd)}:d=${fd}`,'-c:a','libopus','-b:a',loop?'48k':'64k',`${OUT}/${fn}.ogg`]);
+    execFileSync('ffmpeg',['-y','-loglevel','error','-ss',String(st),'-i',src,'-t',String(len),'-ac','1','-ar','48000','-af',`loudnorm=I=-20:TP=-2,afade=t=in:d=${fd},afade=t=out:st=${Math.max(0,len-fd)}:d=${fd}`,'-c:a','libopus','-b:a',loop?'48k':'64k',`${OUT}/${fn}.ogg`]);
     credits.push({file:fn,id:hit.id,title:hit.name,author:hit.username,license:hit.license,url:hit.url,query:hit.q,seconds:+len.toFixed(1),loop});console.log(fn,'<-',hit.name,'by',hit.username,'('+hit.q+')')}}
 fs.writeFileSync(`${OUT}/credits.json`,JSON.stringify(credits,null,1));

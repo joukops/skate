@@ -1666,7 +1666,7 @@ function blockedCar(x,z,yaw){const s=Math.sin(yaw),c=Math.cos(yaw);for(const[lx,
 function carHit(x,z){for(const c of CARS){if(CAR.on&&c===CAR.cur)continue;const dx=x-c.x,dz=z-c.z;if(dx*dx+dz*dz>4)continue;const s=Math.sin(c.yaw),co=Math.cos(c.yaw),lx=dx*co-dz*s,lz=dx*s+dz*co;if(Math.abs(lx)<.8&&lz>-1.37&&lz<1.37)return true}return false}
 /* body on its wheels: pitch and roll from the ground under the four tyres, plus a little roll and dive from the forces */
 const CARFOOT=[[0,0],[0,.13],[0,-.13],[.07,0],[-.07,0],[0,.24],[0,-.24]];
-function carPose(c,ax,ay,dt){const h=c.wheels.map(w=>{let m=-1e9;for(const[ox,oz]of CARFOOT){const[x,z]=toCarW(c,w.x+ox,w.z+oz);m=Math.max(m,G(x,z,c.y+.5))}return m+.012});   /* the highest ground under each tyre's footprint: tyres sit on the drawn ground, not in it */const fr=(h[0]+h[1])/2,rr=(h[2]+h[3])/2,lf=(h[0]+h[2])/2,rt=(h[1]+h[3])/2;
+function carPose(c,ax,ay,dt){const h=c.wheels.map(w=>{let m=-1e9;for(const[ox,oz]of CARFOOT){const[x,z]=toCarW(c,w.x+ox,w.z+oz);m=Math.max(m,G(x,z,c.y+.5))}return m+.018});   /* the highest ground under each tyre's footprint: tyres sit on the drawn ground, not in it */const fr=(h[0]+h[1])/2,rr=(h[2]+h[3])/2,lf=(h[0]+h[2])/2,rt=(h[1]+h[3])/2;
   c.y=(fr+rr)/2;const pitch=Math.atan2(fr-rr,SM.L),roll=Math.atan2(rt-lf,1.31);c.g.position.set(c.x,c.y,c.z);c.g.rotation.set(0,0,0);c.g.rotateY(c.yaw);c.g.rotateX(-pitch);c.g.rotateZ(roll);
   /* suspension: the body is sprung on the wheels. It lags when the wheels jump (bumps, kerbs), squats and dives with the throttle and brakes, leans out in turns */
   const S=c.sus||(c.sus={h:0,hv:0,p:0,pv:0,r:0,rv:0,gy:c.y,gp:pitch,gr:roll});
@@ -1703,6 +1703,7 @@ function carUpdate(dt){const c=CAR.cur,k=inp.keys,up=k.arrowup||k.w,dn=k.arrowdo
   if(Math.hypot(Pl.x-tuftC[0],Pl.z-tuftC[1])>8)placeTufts(Pl.x,Pl.z);if(Math.hypot(Pl.x-treeC[0],Pl.z-treeC[1])>28||(treeC.yaw!==undefined&&(placeTrees.t=(placeTrees.t||0)+dt)>.5&&(()=>{placeTrees.t=0;const v=new THREE.Vector3();camera.getWorldDirection(v);let d=Math.atan2(v.x,v.z)-treeC.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));return Math.abs(d)>.6})()))placeTrees(Pl.x,Pl.z)}
 /* every frame: wheels roll and steer, the steering wheel and gauges move, the doors swing */
 function carsAnimate(dt){const now=new Date();for(const c of CARS){const drive=CAR.on&&c===CAR.cur,v=drive?Pl.v:0;
+    if(!drive&&!(CAR.sw&&CAR.sw.c===c)&&(c.reT=(c.reT||0)-dt)<=0&&Math.hypot(c.x-camera.position.x,c.z-camera.position.z)<60){c.reT=.5+Math.random()*.2;c.y=Math.max(c.y,G(c.x,c.z,c.y+2)-.3);carPose(c,0,0)}   /* parked cars settle on the ground as it loads in */
     for(const w of c.wheels){w.spin.rotation.x-=v*dt/w.r;if(w.front)w.st.rotation.y=drive?CAR.steer:w.st.rotation.y}
     c.doorG.rotation.y=-1.15*(c.doorT<.5?2*c.doorT*c.doorT:1-2*(1-c.doorT)**2);
     if(c===CAR.cur||Math.hypot(c.x-camera.position.x,c.z-camera.position.z)<12){c.swR.rotation.z=(drive?CAR.steer:0)*-14;c.sp.n.rotation.z=Math.PI/2-Math.min(1,Math.abs(v)*3.6/160)*Math.PI;

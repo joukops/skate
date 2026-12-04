@@ -220,3 +220,4 @@ Default start is Korkeasaari (choice saved in localStorage `skh-start`). Nothing
 - A-pillars: an even 8 cm band round the corner (table of edges per height), the same edges for the black outside and the light grey trim inside; trims have dark rubber seal edges.
 - Side mirrors from the front photo: rounded-oblong housing on a black stem into the window corner. Mirror cameras now reflect the driver's line of sight off each glass (real reflection angle); centre mirror tilted down at the driver; side glasses were hidden inside the housing — fixed; mirror textures 96 px high (192 on ultra). Verified with a test scene: all three show what is behind.
 - Side mirror housings traced from the front photo outline (straight inner edge, rising top, round outboard nose).
+- Parked cars re-settle on the ground every ~0.5 s when within 60 m (ground detail loads after they are placed); tyres lifted to +1.8 cm over the highest footprint sample.

@@ -1468,14 +1468,14 @@ function smartModel(){const C=carMats(),g=new THREE.Group(),bodyG=new THREE.Grou
    const gl=new THREE.Mesh(new THREE.CircleGeometry(1,48),C.mirror);gl.scale.set(.106,.035,1);gl.position.z=.004;hg.add(gl);{const uv=gl.geometry.attributes.uv;for(let i=0;i<uv.count;i++)uv.setX(i,1-uv.getX(i))}
    const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.011,.06,4,8),C.black);arm.position.set(0,.06,-.03);arm.rotation.x=-.5;hg.add(arm);
    const ball=new THREE.Mesh(new THREE.SphereGeometry(.016,10,8),C.black);ball.position.set(0,.03,-.022);hg.add(ball);
-   const base=new THREE.Mesh(new THREE.CapsuleGeometry(.022,.05,4,10).rotateZ(Math.PI/2),C.black);base.scale.set(1,.7,1);base.position.set(0,1.468,-.13);bodyG.add(base);
+   const base=new THREE.Mesh(new THREE.CapsuleGeometry(.022,.05,4,10).rotateZ(Math.PI/2),C.black);base.scale.set(1,.7,1);base.position.set(0,1.44,-.08);bodyG.add(base);
    mir.push({gl,side:0,asp:.106/.035})}
   /* ---- ceiling (photo): the grey housing over the mirror base with the warm dome light, two sun visors flat on the headliner ---- */
   {const cg=new THREE.MeshStandardMaterial({color:lin('#a3a4a0'),roughness:.85,emissive:lin('#a3a4a0'),emissiveIntensity:.3}),RB=boxKit(),c0={m:cg,c:null};
-   RB.rbox(c0,.2,.03,.15,.014,0,1.49,-.02,-.12);RB.rbox(c0,.13,.022,.07,.01,0,1.482,-.1,-.3);
-   for(const s of [-1,1]){RB.rbox(c0,.3,.022,.17,.03,s*.215,1.49,.03,-.1,0,s*.03);RB.rbox(c0,.26,.014,.014,.006,s*.215,1.5,-.05)}   /* visors and their hinge rods */
+   RB.rbox(c0,.2,.026,.14,.012,0,1.462,.05,-.08);RB.rbox(c0,.12,.02,.06,.01,0,1.455,-.03,-.25);
+   for(const s of [-1,1]){RB.rbox(c0,.3,.02,.17,.03,s*.215,1.465,.08,-.06,0,s*.03);RB.rbox(c0,.26,.014,.014,.006,s*.215,1.468,0)}   /* visors and their hinge rods */
    RB.build(bodyG,new Set([cg]));
-   const lamp=new THREE.Mesh(new THREE.CircleGeometry(1,24),new THREE.MeshBasicMaterial({color:lin('#ffd27a')}));lamp.scale.set(.035,.018,1);lamp.rotation.x=Math.PI/2+.18;lamp.position.set(0,1.474,-.01);bodyG.add(lamp)}
+   const lamp=new THREE.Mesh(new THREE.CircleGeometry(1,24),new THREE.MeshBasicMaterial({color:lin('#ffd27a')}));lamp.scale.set(.035,.018,1);lamp.rotation.x=Math.PI/2+.18;lamp.position.set(0,1.448,.06);bodyG.add(lamp)}
   shell.material.side=THREE.DoubleSide;   /* placing plates and lamps casts from inside */
   {const RC=new THREE.Raycaster();const stickP=(o,d,w)=>{bodyG.updateMatrixWorld(true);RC.set(new THREE.Vector3(...o),new THREE.Vector3(...d));const h=RC.intersectObject(shell,false)[0];if(!h)return;const pl=new THREE.Mesh(new THREE.PlaneGeometry(w,w*.23),C.plate);pl.position.copy(h.point).addScaledVector(new THREE.Vector3(...d),.012);pl.lookAt(pl.position.clone().add(new THREE.Vector3(...d)));bodyG.add(pl)};
    stickP([0,.37,0],[0,0,-1],.48);stickP([0,.82,0],[0,0,1],.46)}
@@ -1502,7 +1502,7 @@ function smartModel(){const C=carMats(),g=new THREE.Group(),bodyG=new THREE.Grou
      const gg=new THREE.BufferGeometry();gg.setAttribute('position',new THREE.Float32BufferAttribute(Pp,3));gg.setAttribute('uv',new THREE.Float32BufferAttribute(Uv,2));gg.setIndex(Ix);gg.computeVertexNormals();
      bodyG.add(new THREE.Mesh(gg,TM[li]))}}
   /* ---- headlamps (front photo): the teardrop outline, round high beam, projector in a chrome ring, small side bulb, the inner lobe; laid on the nose and round the corner ---- */
-  {const HL=[[.694,.938],[.705,.78],[.649,.739],[.487,.708],[.386,.713],[.376,.734],[.396,.80],[.447,.821],[.508,.872],[.598,.928],[.659,.943]];
+  {const HL=[[.672,.944],[.7,.922],[.713,.875],[.712,.805],[.692,.758],[.649,.739],[.487,.708],[.386,.713],[.376,.734],[.396,.80],[.447,.821],[.508,.872],[.598,.928],[.64,.946]];
    const X0=.36,X1=.715,Y0=.70,Y1=.95,W=320,H=228,cx=x=>(x-X0)/(X1-X0)*W,cy=y=>(1-(y-Y0)/(Y1-Y0))*H,cr=r=>r/(X1-X0)*W;
    const tex=C.hlT||(C.hlT=(()=>{const c=document.createElement('canvas');c.width=W;c.height=H;const g2=c.getContext('2d');
      const path=()=>{g2.beginPath();const n=HL.length;for(let i=0;i<=n;i++){const p=HL[i%n],q=HL[(i+1)%n],m=[(p[0]+q[0])/2,(p[1]+q[1])/2];if(!i)g2.moveTo(cx(m[0]),cy(m[1]));else g2.quadraticCurveTo(cx(p[0]),cy(p[1]),cx(m[0]),cy(m[1]))}g2.closePath()};
@@ -1510,13 +1510,13 @@ function smartModel(){const C=carMats(),g=new THREE.Group(),bodyG=new THREE.Grou
      g2.save();path();g2.clip();
      const disc=(x,y,r,c0,c1)=>{const rg=g2.createRadialGradient(cx(x)-cr(r)*.3,cy(y)-cr(r)*.3,1,cx(x),cy(y),cr(r));rg.addColorStop(0,c0);rg.addColorStop(1,c1);g2.fillStyle=rg;g2.beginPath();g2.arc(cx(x),cy(y),cr(r),0,7);g2.fill()};
      disc(.641,.874,.042,'#ffffff','#9aa0a6');g2.strokeStyle='rgba(120,126,132,.25)';g2.lineWidth=1;for(let k=0;k<10;k++){const an=k/10*Math.PI*2;g2.beginPath();g2.moveTo(cx(.641),cy(.874));g2.lineTo(cx(.641)+Math.cos(an)*cr(.04),cy(.874)+Math.sin(an)*cr(.04));g2.stroke()}   /* high beam reflector */
-     disc(.578,.80,.058,'#f6f7f8','#8c9298');disc(.578,.80,.046,'#4a525a','#0c0e10');g2.fillStyle='rgba(255,255,255,.55)';g2.beginPath();g2.ellipse(cx(.566),cy(.814),cr(.014),cr(.008),-.5,0,7);g2.fill();   /* projector */
+     disc(.578,.80,.058,'#f6f7f8','#8c9298');disc(.578,.80,.046,'#9aa0a6','#575d63');g2.fillStyle='rgba(255,255,255,.55)';g2.beginPath();g2.ellipse(cx(.566),cy(.814),cr(.014),cr(.008),-.5,0,7);g2.fill();   /* projector */
      disc(.661,.797,.014,'#ffd9a0','#6d7278');   /* side bulb */
      disc(.437,.765,.036,'#ffffff','#a4aab0');g2.strokeStyle='rgba(110,116,122,.5)';for(let k=-3;k<=3;k++){g2.beginPath();g2.moveTo(cx(.437+k*.009),cy(.735));g2.lineTo(cx(.437+k*.009),cy(.795));g2.stroke()}   /* inner lobe */
      g2.restore();path();g2.strokeStyle='#1c1e20';g2.lineWidth=7;g2.stroke();
      const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t})());
    const hm=C.hlM||(C.hlM=new THREE.MeshStandardMaterial({map:tex,alphaTest:.5,roughness:.1,metalness:.45,emissive:lin('#ffffff'),emissiveMap:tex,emissiveIntensity:.12,side:THREE.DoubleSide}));
-   const lensM=C.hlLens||(C.hlLens=new THREE.MeshStandardMaterial({color:lin('#14181c'),roughness:.04,metalness:.3}));
+   const lensM=C.hlLens||(C.hlLens=new THREE.MeshStandardMaterial({color:lin('#6d7378'),roughness:.08,metalness:.4}));
    const ring=(y)=>{const z0=lerpT(FE,y),z1=lerpT(RE,y);return{zc:(z0+z1)/2,zh:(z1-z0)/2,hw:lerpT(HWT,y),p:y>1.0?3.2:3.6}};
    const surf=(x,y,off)=>{const R=ring(y),xe=Math.min(x,.955*R.hw),u=Math.min(.999,xe/(R.hw+off));return new THREE.Vector3(xe,y,R.zc-(R.zh+off)*Math.pow(1-Math.pow(u,R.p),1/R.p))};
    for(const sx of [-1,1]){const NX=40,NY=26,Pp=[],Uv=[],Ix=[];

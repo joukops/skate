@@ -1432,6 +1432,7 @@ function smartModel(){const C=carMats(),g=new THREE.Group(),bodyG=new THREE.Grou
       let c=texture(T.side,uS).rgb.mul(wS).add(texture(T.front,uF).rgb.mul(wF)).add(texture(T.rear,uR).rgb.mul(wR)).div(sum);
       c=mix(vec3(.25,.265,.288),c,smoothstep(.56,.84,max(wS,max(wF,wR)).div(sum)));   /* corners, where no photo faces the surface: plain silver, no photo seams */
       const belt=float(1.045).add(max(z,float(0)).mul(.09));c=mix(c,vec3(.022,.023,.026),smoothstep(belt.sub(.005),belt.add(.02),y));   /* above the waist, off the sides: the black A- and C-pillars and glass surrounds */
+      c=mix(c,vec3(.33,.345,.37),float(1).sub(smoothstep(.095,.11,TSL.length(vec2(z.sub(.926),y.sub(.818))))).mul(step(.3,abs(x))));   /* the photo's fuel cap painted out: the real one is a dark disc on the right */
       const inWell=step(abs(x),float(WELL+.012)).oneMinus().oneMinus();   /* inside the wheel wells: dark */
       const well=max(step(z.sub(WF).pow(2).add(y.sub(WY).pow(2)),float(ARF*ARF)),step(z.sub(WRr).pow(2).add(y.sub(WY).pow(2)),float(ARR*ARR))).mul(step(abs(x),float(WELL+.01)));
       const roof=step(float(1.44),y).mul(step(float(.55),nl.y));c=mix(c,vec3(.025,.026,.028),roof);
@@ -1483,11 +1484,11 @@ function smartModel(){const C=carMats(),g=new THREE.Group(),bodyG=new THREE.Grou
   {const lampTex=(upper)=>{const c=document.createElement('canvas');c.width=256;c.height=128;const g2=c.getContext('2d');   /* u round the lamp (0 = top), v from the round end to the nose */
      const gr=g2.createLinearGradient(0,0,0,128);gr.addColorStop(0,'#b0141c');gr.addColorStop(.3,'#8a0c12');gr.addColorStop(1,'#4a060a');g2.fillStyle=gr;g2.fillRect(0,0,256,128);
      if(upper){g2.fillStyle='#e9e2d6';g2.fillRect(0,0,46,40);g2.fillRect(210,0,46,40);g2.strokeStyle='rgba(150,140,130,.7)';g2.lineWidth=2;for(let x=4;x<46;x+=7){g2.beginPath();g2.moveTo(x,0);g2.lineTo(x,40);g2.stroke();g2.beginPath();g2.moveTo(256-x,0);g2.lineTo(256-x,40);g2.stroke()}}
-     else{g2.fillStyle='#4a4d52';g2.fillRect(0,0,256,14)}
+     else{const cg=g2.createLinearGradient(0,0,0,18);cg.addColorStop(0,'#b9bbbe');cg.addColorStop(1,'#6e7176');g2.fillStyle=cg;g2.fillRect(0,0,256,10)}
      g2.fillStyle='rgba(255,90,90,.18)';for(let v=6;v<44;v+=9)g2.fillRect(0,v,256,2);   /* the lens's inner rings */
      g2.fillStyle='rgba(20,0,0,.5)';g2.fillRect(0,44,256,3);
      const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=THREE.RepeatWrapping;return t};
-   const TM=C.tlM||(C.tlM=[true,false].map(up=>{const t=lampTex(up);return new THREE.MeshStandardMaterial({map:t,emissiveMap:t,emissive:lin('#ff3020'),emissiveIntensity:.35,roughness:.12,metalness:.1})}));
+   const TM=C.tlM||(C.tlM=[true,false].map(up=>{const t=lampTex(up);return new THREE.MeshStandardMaterial({map:t,emissiveMap:t,emissive:lin('#ff3020'),emissiveIntensity:.35,roughness:.12,metalness:.1,side:THREE.DoubleSide})}));   /* both sides: the lathe winds differently on the left and right */
    const RC=new THREE.Raycaster(),Yv=new THREE.Vector3(0,1,0);
    for(const sx of [-1,1])for(const[li,y,R,H,L]of [[0,.975,.058,.06,.16],[1,.825,.064,.066,.17]]){bodyG.updateMatrixWorld(true);
      const a=new THREE.Vector3(sx*.72,0,1).normalize();RC.set(new THREE.Vector3(sx*.2,y,.6),a);   /* on the rounded corner, the round end turned 36 degrees out from straight back */const hit=RC.intersectObject(shell,false)[0];if(!hit)continue;
@@ -1495,7 +1496,7 @@ function smartModel(){const C=carMats(),g=new THREE.Group(),bodyG=new THREE.Grou
      for(let i=0;i<=NS;i++){const s=i/NS*L,d=R*.55,r=s<d?Math.sqrt(1-(1-s/d)**2):Math.pow(1-(s-d)/(L-d),.8)*.98+.02*(1-(s-d)/(L-d));   /* round end, then the tapering nose */
        for(let k=0;k<=NT;k++){const th=k/NT*Math.PI*2,p=apex.clone().addScaledVector(a,-s).addScaledVector(up,Math.cos(th)*H*r).addScaledVector(sd,Math.sin(th)*R*r);Pp.push(p.x,p.y,p.z);Uv.push(k/NT,1-i/NS)}}
      for(let i=0;i<NS;i++)for(let k=0;k<NT;k++){const q=i*(NT+1)+k;Ix.push(q,q+1,q+NT+1,q+1,q+NT+2,q+NT+1)}
-     const gg=new THREE.BufferGeometry();gg.setAttribute('position',new THREE.Float32BufferAttribute(Pp,3));gg.setAttribute('uv',new THREE.Float32BufferAttribute(Uv,2));gg.setIndex(sx<0?Ix:Ix.map((v,i)=>Ix[i-i%3+(2-i%3)]));gg.computeVertexNormals();
+     const gg=new THREE.BufferGeometry();gg.setAttribute('position',new THREE.Float32BufferAttribute(Pp,3));gg.setAttribute('uv',new THREE.Float32BufferAttribute(Uv,2));gg.setIndex(Ix);gg.computeVertexNormals();
      bodyG.add(new THREE.Mesh(gg,TM[li]))}}
   /* ---- headlamps (front photo): the teardrop outline, round high beam, projector in a chrome ring, small side bulb, the inner lobe; laid on the nose and round the corner ---- */
   {const HL=[[.694,.938],[.705,.78],[.649,.739],[.487,.708],[.386,.713],[.376,.734],[.396,.80],[.447,.821],[.508,.872],[.598,.928],[.659,.943]];
@@ -1522,6 +1523,8 @@ function smartModel(){const C=carMats(),g=new THREE.Group(),bodyG=new THREE.Grou
      /* the projector's glass, bulging out of its ring */
      const c0=surf(.578,.80,.012),cxp=surf(.588,.80,.012),cyp=surf(.578,.81,.012),n=new THREE.Vector3().crossVectors(cyp.clone().sub(c0),cxp.clone().sub(c0)).normalize();if(n.z>0)n.negate();
      const ln=new THREE.Mesh(new THREE.SphereGeometry(.045,20,10,0,Math.PI*2,0,Math.PI/2),lensM);ln.scale.set(1,.4,1);c0.x*=sx;n.x*=sx;ln.position.copy(c0);ln.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),n);bodyG.add(ln)}}
+  {const cz=.926,cy=.822,cx=bodyHW(cy,cz),e=.01,n=new THREE.Vector3(bodyHW(cy,cz-e)-bodyHW(cy,cz+e),0,2*e).normalize();n.set(1,0,(bodyHW(cy,cz-e)-bodyHW(cy,cz+e))/(2*e)).normalize();
+   const cap=new THREE.Mesh(new THREE.CylinderGeometry(.08,.082,.008,32),C.fuelCap||(C.fuelCap=new THREE.MeshStandardMaterial({color:lin('#262729'),roughness:.35,metalness:.2})));cap.position.set(cx+.002,cy,cz);cap.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),n);bodyG.add(cap)}   /* fuel cap, right rear quarter, nearly black */
   shell.material.side=THREE.FrontSide;
   /* ---- cabin ---- */
   const K=boxKit(),KD=boxKit(),pc=(m,c)=>({m,c:lin(c)});const iD=pc(C.int,'#26282b'),iG=pc(C.int,'#45484d'),iS=pc(C.int,'#b9bdc2');

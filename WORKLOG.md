@@ -219,3 +219,4 @@ Default start is Korkeasaari (choice saved in localStorage `skh-start`). Nothing
 - 3D air vents (centre pair, dash ends turned inward), steering-wheel badge redrawn, speedometer in a round grey housing, plates read SMA-451.
 - A-pillars: an even 8 cm band round the corner (table of edges per height), the same edges for the black outside and the light grey trim inside; trims have dark rubber seal edges.
 - Side mirrors from the front photo: rounded-oblong housing on a black stem into the window corner. Mirror cameras now reflect the driver's line of sight off each glass (real reflection angle); centre mirror tilted down at the driver; side glasses were hidden inside the housing — fixed; mirror textures 96 px high (192 on ultra). Verified with a test scene: all three show what is behind.
+- Side mirror housings traced from the front photo outline (straight inner edge, rising top, round outboard nose).

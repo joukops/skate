@@ -119,7 +119,7 @@ button.pri{background:var(--yel);border-color:var(--yel);color:var(--ink);font-s
 <div id="pops"></div>
 <div id="diag"></div>
 
-<div id="ver">v0.205 · 4.12. 02:16</div>
+<div id="ver">v0.206 · 4.12. 02:18</div>
 <div id="warm">Preparing the view…<br><small>the first moments can be slow</small></div>
 <div id="menu" class="ov" style="display:block"><div class="col">
   <div class="crest"><i style="background:#0000bf"></i><i style="background:#009246"></i><i style="background:#ffe977"></i><i style="background:#f5a3c7"></i></div>
@@ -1618,14 +1618,17 @@ function smartModel(){const C=carMats(),g=new THREE.Group(),bodyG=new THREE.Grou
   /* ---- side mirrors (front photo): a rounded-oblong housing, ~17 x 10 cm, on a short thick stem from the window's front corner; the glass faces back ---- */
   const rrS=(w,h,r)=>{const s=new THREE.Shape();s.moveTo(-w/2+r,-h/2);s.lineTo(w/2-r,-h/2);s.quadraticCurveTo(w/2,-h/2,w/2,-h/2+r);s.lineTo(w/2,h/2-r);s.quadraticCurveTo(w/2,h/2,w/2-r,h/2);s.lineTo(-w/2+r,h/2);s.quadraticCurveTo(-w/2,h/2,-w/2,h/2-r);s.lineTo(-w/2,-h/2+r);s.quadraticCurveTo(-w/2,-h/2,-w/2+r,-h/2);return s};
   for(const sx of [-1,1]){const od=sx<0,hg=new THREE.Group(),ax=.52;hg.position.set(sx*(ax+.2),1.11,-.5);if(od){hg.position.sub(PIV);doorG.add(hg)}else bodyG.add(hg);hg.rotation.y=-sx*.1;
-    const hgeo=new THREE.ExtrudeGeometry(rrS(.15,.08,.034),{depth:.05,bevelEnabled:true,bevelThickness:.022,bevelSize:.012,bevelSegments:5,curveSegments:10});hgeo.translate(0,0,-.06);
+    /* the outline from the front photo: straight inner edge by the stem, the top rising toward it, a big round nose outboard, a flat-ish belly */
+    const OUT=[[515,15],[545,60],[540,180],[530,300],[500,345],[420,372],[250,352],[130,325],[95,270],[90,220],[120,140],[190,75],[300,38],[440,18]].map(([X,Y])=>new THREE.Vector2(sx*(315-X)/2692,(195-Y)/2692));
+    const shp=(k)=>{const s=new THREE.Shape();s.splineThru(OUT.map(v=>v.clone().multiplyScalar(k)).concat([OUT[0].clone().multiplyScalar(k)]));return s};
+    const hgeo=new THREE.ExtrudeGeometry(shp(1),{depth:.045,bevelEnabled:true,bevelThickness:.026,bevelSize:.01,bevelSegments:5,curveSegments:6});hgeo.translate(0,0,-.058);
     const hs=new THREE.Mesh(hgeo,hMat);hg.add(hs);   /* the housing: domed forward, open face to the back */
-    const rimG=new THREE.Mesh(new THREE.ExtrudeGeometry((()=>{const s=rrS(.172,.102,.042);s.holes.push(new THREE.Path(rrS(.15,.08,.032).getPoints(8).reverse()));return s})(),{depth:.012,bevelEnabled:false,curveSegments:10}),C.black);rimG.position.z=.008;hg.add(rimG);
-    const gg=new THREE.ShapeGeometry(rrS(.148,.078,.031),10);{const pa=gg.attributes.position,uv=gg.attributes.uv;for(let k=0;k<pa.count;k++)uv.setXY(k,1-(pa.getX(k)/.148+.5),pa.getY(k)/.078+.5)}
+    const rimG=new THREE.Mesh(new THREE.ExtrudeGeometry((()=>{const s=shp(1.04);s.holes.push(new THREE.Path(shp(.9).getPoints(60).reverse()));return s})(),{depth:.012,bevelEnabled:false,curveSegments:6}),C.black);rimG.position.z=.008;hg.add(rimG);
+    const gg=new THREE.ShapeGeometry(shp(.9),60);gg.computeBoundingBox();{const bb=gg.boundingBox,pa=gg.attributes.position,uv=gg.attributes.uv;for(let k=0;k<pa.count;k++)uv.setXY(k,1-(pa.getX(k)-bb.min.x)/(bb.max.x-bb.min.x),(pa.getY(k)-bb.min.y)/(bb.max.y-bb.min.y))}
     const gl=new THREE.Mesh(gg,C.mirror);gl.position.z=.016;hg.add(gl);   /* in front of the housing's rounded back */
-    const stem=new THREE.Mesh(new THREE.BoxGeometry(.17,.045,.06,4,2,2),C.black);stem.position.set(-sx*.13,-.025,-.02);stem.rotation.z=sx*.12;hg.add(stem);   /* the stem, from the housing's inner lower side into the corner */
+    const stem=new THREE.Mesh(new THREE.BoxGeometry(.17,.045,.06,4,2,2),C.black);stem.position.set(-sx*.15,-.028,-.02);stem.rotation.z=sx*.12;hg.add(stem);   /* the stem, from the housing's inner lower side into the corner */
     const foot=new THREE.Mesh(new THREE.SphereGeometry(.045,14,10),C.black);foot.scale.set(.6,.9,1.3);foot.position.set(-sx*.205,-.035,-.01);hg.add(foot);
-    mir.push({gl,side:sx,asp:.148/.078})}
+    mir.push({gl,side:sx,asp:1.3})}
   /* ---- rear-view mirror (photos): a wide oval in a thick black shell, on a short arm from a base at the top of the windscreen, turned a little toward the driver ---- */
   {const hg=new THREE.Group();hg.position.set(0,1.39,-.29);hg.rotation.set(.14,-.3,0,'YXZ');bodyG.add(hg);
    const hs=new THREE.Mesh(new THREE.SphereGeometry(1,32,14,0,Math.PI*2,0,Math.PI/2),C.black);hs.rotation.x=-Math.PI/2;hs.scale.set(.112,.04,.032);hs.position.z=-.002;hg.add(hs);   /* the shell, domed at the back */

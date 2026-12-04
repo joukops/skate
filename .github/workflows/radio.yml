@@ -1,0 +1,24 @@
+name: Test radio stations
+# Run from the Actions tab. Opens every Finnish stream in the station directory the way the game does and keeps the ones that play (data/radio.json).
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  radio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node tools/radio.mjs
+      - name: Commit result
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/radio.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Update tested radio stations"
+          for i in 1 2 3; do git pull --rebase -X theirs && git push && exit 0; sleep 10; done; exit 1

@@ -119,7 +119,7 @@ button.pri{background:var(--yel);border-color:var(--yel);color:var(--ink);font-s
 <div id="pops"></div>
 <div id="diag"></div>
 
-<div id="ver">v0.249 · 5.12. 01:16</div>
+<div id="ver">v0.250 · 5.12. 01:54</div>
 <div id="warm">Preparing the view…<br><small>the first moments can be slow</small></div>
 <div id="menu" class="ov" style="display:block"><div class="col">
   <div class="crest"><i style="background:#0000bf"></i><i style="background:#009246"></i><i style="background:#ffe977"></i><i style="background:#f5a3c7"></i></div>
@@ -1744,10 +1744,7 @@ function smartModel(){const C=carMats(),g=new THREE.Group(),bodyG=new THREE.Grou
   /* ---- centre stack (photo): silver-framed pair of vents with the round control between them, the radio, the hazard strip ---- */
   const cvT=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t};
   const ventM=C.ventM||(C.ventM=new THREE.MeshStandardMaterial({roughness:.6,map:cvT(96,64,(g2,w,h)=>{g2.fillStyle='#0d0e0f';g2.fillRect(0,0,w,h);for(let y=5;y<h;y+=8){g2.fillStyle='#8d9196';g2.fillRect(2,y,w-4,3)}g2.fillStyle='#5a5e62';g2.fillRect(w/2-3,0,6,h)})}));
-  const radM=C.radM||(C.radM=new THREE.MeshStandardMaterial({roughness:.5,emissive:lin('#ffffff'),emissiveIntensity:.08,map:cvT(260,150,(g2,w,h)=>{g2.fillStyle='#1c1d1f';g2.fillRect(0,0,w,h);g2.fillStyle='#2c2e31';for(let i=0;i<6;i++)g2.fillRect(18+i*38,10,30,9);
-     g2.fillStyle='#c9cdd1';g2.beginPath();g2.roundRect(70,48,120,34,6);g2.fill();g2.fillStyle='#b9c27a';g2.beginPath();g2.roundRect(76,52,108,26,4);g2.fill();g2.fillStyle='#2a3010';g2.font="bold 15px monospace";g2.textAlign='center';g2.fillText('FM 98.5',130,71);
-     for(const x of [38,222]){g2.fillStyle='#3a3c40';g2.beginPath();g2.arc(x,65,12,0,7);g2.fill();g2.strokeStyle='#9da2a7';g2.lineWidth=2;g2.stroke()}
-     g2.fillStyle='#c9cdd1';g2.beginPath();g2.roundRect(30,100,200,32,8);g2.fill();g2.fillStyle='#232427';for(const x of [40,80,170,200])g2.fillRect(x,108,26,16);g2.beginPath();g2.arc(130,116,14,0,7);g2.fill();g2.strokeStyle='#888';g2.stroke()})}));
+  const radM=C.radM||(C.radM=new THREE.MeshStandardMaterial({roughness:.5,emissive:lin('#ffffff'),emissiveIntensity:.08,map:cvT(260,150,(g2,w,h)=>radFace(g2,w,h,null))}));
   K.rbox(iD,.3,.42,.1,.03,0,.75,-.44);
   /* ---- air vents (photos): silver rounded frames, dark throats, silver slats; the pair in the centre cluster, one at each end of the dash turned toward the cabin ---- */
   const vent=(x,y,z,w,h,ry)=>{const cs=Math.cos(ry),sn=Math.sin(ry),at=(ox,oy,oz)=>[x+ox*cs+oz*sn,y+oy,z-ox*sn+oz*cs];
@@ -1760,7 +1757,7 @@ function smartModel(){const C=carMats(),g=new THREE.Group(),bodyG=new THREE.Grou
   K.rbox(iS,.31,.1,.02,.025,0,.905,-.392);vent(-.082,.905,-.38,.11,.075,0);vent(.082,.905,-.38,.11,.075,0);
   for(const s of [-1,1]){const zz=-.41,x=s*(bodyHW(.93,zz)-.1);K.rbox(iD,.15,.11,.05,.02,x,.93,zz-.02,0,-s*.4,0);vent(x+s*.004,.93,zz+.008,.11,.08,-s*.4)}
   {const kn=new THREE.Mesh(new THREE.CylinderGeometry(.033,.035,.022,24).rotateX(Math.PI/2),C.rim);kn.position.set(0,.905,-.37);bodyG.add(kn);const r2=new THREE.Mesh(new THREE.TorusGeometry(.04,.006,6,28),C.black);r2.position.set(0,.905,-.373);bodyG.add(r2)}
-  {const rp=new THREE.Mesh(new THREE.PlaneGeometry(.26,.15),radM);rp.position.set(0,.77,-.389);bodyG.add(rp)}
+  {const rp=new THREE.Mesh(new THREE.PlaneGeometry(.26,.15),radM);rp.position.set(0,.77,-.389);bodyG.add(rp);g.userData.radP=rp}
   K.rbox(iS,.22,.035,.016,.012,0,.655,-.39);K.rbox(pc(C.int,'#1a1b1d'),.2,.022,.01,.006,0,.655,-.381);K.rbox(pc(C.int,'#c8201a'),.02,.014,.004,.002,0,.655,-.375);
   /* side vents at the dash ends, silver frames */
   /* ---- the speedometer: white half-dial 0-160 over the top, a small display below, under a grey hood; seen through the top of the wheel ---- */
@@ -1986,7 +1983,7 @@ function carsAnimate(dt){const now=new Date();for(const c of CARS){const drive=C
 /* seated and walking poses for the driver figure */
 function poseSit(J,k){for(const s2 of ['L','R']){const j=J[s2],sx=s2==='L'?-1:1;j.H.rotation.x=1.4*k;j.H.rotation.z=-sx*.06*k;j.K.rotation.x=-1.15*k;j.S.rotation.x=1.15*k;j.S.rotation.z=-sx*.12*k;j.E.rotation.x=.5*k}J.chest.rotation.x=.12*k;J.head.rotation.x=-.05*k}
 function poseWalk(J,ph,amp){const s=Math.sin(ph);J.L.H.rotation.x=s*.45*amp;J.R.H.rotation.x=-s*.45*amp;J.L.K.rotation.x=-Math.max(0,-s)*.7*amp;J.R.K.rotation.x=-Math.max(0,s)*.7*amp;J.L.S.rotation.x=-s*.35*amp;J.R.S.rotation.x=s*.35*amp;for(const j of [J.L,J.R]){j.S.rotation.z=0;j.E.rotation.x=.25;j.H.rotation.z=0}J.chest.rotation.x=0;J.head.rotation.x=0}
-const SEAT=new THREE.Vector3(-.3,.62,.2),DOORP=[-1.2,-.1];
+const SEAT=new THREE.Vector3(-.3,.62,.2),DOORP=[-1.2,-.1];window.__CARX={CARS,CAR,carEnter:(...a)=>carEnter(...a)};
 /* get in: step off the ride, walk to the door as it opens, turn and sit, close the door. Get out: the same backwards. */
 function carEnter(c){if(CAR.sw)return;const from=RIDE,brand=KICK.brand;if(KICK.on)parkScooter(KICK.brand,Pl.x+Math.cos(Pl.yaw)*.8,Pl.z-Math.sin(Pl.yaw)*.8,Pl.yaw+.3);
   CAR.sw={dir:'in',t:0,c,from,brand,x0:Pl.x,z0:Pl.z,ph:0};CAR.prev={from:from==='kick'?'board':from};Pl.v=0;c.drv.g.removeFromParent();scene.add(c.drv.g);c.drv.g.visible=false}
@@ -1994,14 +1991,46 @@ function carExit(){if(CAR.sw||!CAR.on||Math.abs(Pl.v)>1)return;const c=CAR.cur;C
 function carSwitchUpdate(dt){const S=CAR.sw;if(!S)return;const c=S.c,d=c.drv,J=d.J;S.t+=dt;const sm=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
   const[dx,dz]=toCarW(c,DOORP[0],DOORP[1]);const seatW=c.g.localToWorld(SEAT.clone());const standY=(x,z)=>G(x,z,c.y+.6)+.83;
   const put=(x,y,z,yaw)=>{d.g.position.set(x,y,z);d.g.rotation.set(0,yaw,0);Pl.x=x;Pl.z=z;Pl.y=y-.83;Pl.visY=Pl.y;Pl.v=0};
-  if(S.dir==='in'){const dist=Math.hypot(dx-S.x0,dz-S.z0),tw=clamp(dist/1.4,.3,3.5),T0=.35,T1=T0+tw,T2=T1+.35,T3=T2+.9,T4=T3+.55;
-    if(S.t<T0){const k=Math.sin(Math.PI*S.t/T0);sk.scale.set(1,1-.2*k,1);if(S.t>T0*.5){sk.visible=false;d.g.visible=true;put(S.x0,standY(S.x0,S.z0),S.z0,Math.atan2(-(dx-S.x0),-(dz-S.z0)));poseWalk(J,0,0)}return}
+  if(S.dir==='in'){
+    /* the way to the driver's door: straight there if the car is not in the way, otherwise round its corners, whichever way is shorter */
+    if(!S.plan){const s=Math.sin(c.yaw),co=Math.cos(c.yaw),L=(x,z)=>{const ax=x-c.x,az=z-c.z;return[ax*co-az*s,ax*s+az*co]};
+      const hx=1.02,hz=1.55,CN=[[-hx,-hz],[hx,-hz],[hx,hz],[-hx,hz]],HND=[-1.22,.78];
+      const hit=(a,b)=>{let t0=0,t1=1;const dx=b[0]-a[0],dz=b[1]-a[1],X=.9,Z=1.42;for(const[p,q]of [[-dx,a[0]+X],[dx,X-a[0]],[-dz,a[1]+Z],[dz,Z-a[1]]]){if(Math.abs(p)<1e-9){if(q<0)return false;continue}const r=q/p;if(p<0){if(r>t1)return false;if(r>t0)t0=r}else{if(r<t0)return false;if(r<t1)t1=r}}return t1-t0>1e-3};
+      const P0=L(S.x0,S.z0),len=W=>W.reduce((a,p,i)=>i?a+Math.hypot(p[0]-W[i-1][0],p[1]-W[i-1][1]):0,0);let best=[P0,HND];
+      if(hit(P0,HND)){let bl=1e9;for(let i=0;i<4;i++)for(const d of [1,-1]){if(hit(P0,CN[i]))continue;const W=[P0,CN[i]];let k=i,ok=false;for(let n=0;n<4;n++){if(!hit(W[W.length-1],HND)){ok=true;break}k=(k+d+4)%4;W.push(CN[k])}if(!ok)continue;W.push(HND);const l=len(W);if(l<bl){bl=l;best=W}}}
+      const Wp=best.map(p=>toCarW(c,p[0],p[1]));const cum=[0];for(let i=1;i<Wp.length;i++)cum.push(cum[i-1]+Math.hypot(Wp[i][0]-Wp[i-1][0],Wp[i][1]-Wp[i-1][1]));S.plan={W:Wp,cum,Lw:cum[cum.length-1]}}
+    const PL=S.plan,Tw=Math.max(.2,PL.Lw/1.35),T0=.35,T1=T0+Tw;
+    const face=(fx,fz)=>Math.atan2(-fx,-fz),fw=(lx,lz)=>{const a=toCarW(c,0,0),b=toCarW(c,lx,lz);return face(b[0]-a[0],b[1]-a[1])},at=(lx,lz)=>toCarW(c,lx,lz);
+    const turn=(a0,a1,u)=>{const da=Math.atan2(Math.sin(a1-a0),Math.cos(a1-a0));return a0+da*u};
+    if(S.t<T0){const k=Math.sin(Math.PI*S.t/T0);sk.scale.set(1,1-.2*k,1);if(S.t>T0*.5){sk.visible=false;d.g.visible=true;const q=PL.W[1];put(S.x0,standY(S.x0,S.z0),S.z0,face(q[0]-S.x0,q[1]-S.z0));poseWalk(J,0,0)}return}
     sk.scale.set(1,1,1);sk.visible=false;d.g.visible=true;
-    if(S.t<T1){const u=(S.t-T0)/tw,x=lerp(S.x0,dx,u),z=lerp(S.z0,dz,u);S.ph+=dt*Math.PI*2*1.7;put(x,standY(x,z),z,Math.atan2(-(dx-S.x0),-(dz-S.z0)));poseWalk(J,S.ph,1);c.doorT=sm((S.t-(T1-.6))/.6);return}
-    c.doorT=1;if(S.t<T2){const u=sm((S.t-T1)/.35);let a0=Math.atan2(-(dx-S.x0),-(dz-S.z0)),a1=c.yaw-Math.PI/2*0;let da=Math.atan2(Math.sin(a1-a0),Math.cos(a1-a0));put(dx,standY(dx,dz),dz,a0+da*u);poseWalk(J,0,0);return}
-    if(S.t<T3){const u=sm((S.t-T2)/.9);put(lerp(dx,seatW.x,u),lerp(standY(dx,dz),seatW.y,u)-.0,lerp(dz,seatW.z,u),c.yaw);poseSit(J,u);return}
-    if(S.t<T4){c.doorT=1-sm((S.t-T3)/.55);put(seatW.x,seatW.y,seatW.z,c.yaw);poseSit(J,1);return}
-    c.doorT=0;d.g.removeFromParent();c.g.add(d.g);d.g.position.copy(SEAT);d.g.rotation.set(0,0,0);poseSit(J,1);
+    /* 1. walk round to the door */
+    if(S.t<T1){const s0=(S.t-T0)/Tw*PL.Lw;let i=1;while(i<PL.cum.length-1&&PL.cum[i]<s0)i++;const a=PL.W[i-1],b=PL.W[i],u=clamp((s0-PL.cum[i-1])/Math.max(1e-6,PL.cum[i]-PL.cum[i-1]),0,1),x=lerp(a[0],b[0],u),z=lerp(a[1],b[1],u);
+      S.ph+=dt*Math.PI*2*1.6;let y=face(b[0]-a[0],b[1]-a[1]);if(S.yw!==undefined)y=turn(S.yw,y,Math.min(1,dt*9));S.yw=y;put(x,standY(x,z),z,y);poseWalk(J,S.ph,1);c.doorT=0;return}
+    const hp=at(-1.22,.78),yH=fw(.55,-.35);
+    /* 2. turn to the door and reach for the handle */
+    const T2=T1+.45;if(S.t<T2){const u=sm((S.t-T1)/.45);put(hp[0],standY(hp[0],hp[1]),hp[1],turn(S.yw,yH,u));poseWalk(J,0,0);J.R.S.rotation.x=1.25*u;J.R.S.rotation.z=.15*u;J.R.E.rotation.x=.25+.2*u;c.doorT=0;return}
+    /* 3. pull it open, stepping back with it; let go and it swings the rest of the way */
+    const T3=T2+1.0,opn=u=>{u=clamp(u,0,1);const e=1-Math.pow(1-u,3);return e+Math.sin(Math.PI*u)*.06*u};
+    if(S.t<T3){const u=(S.t-T2)/1.0,o=opn(u);c.doorT=o;const bk=sm(Math.min(1,u*1.6)),p=at(lerp(-1.22,-1.62,bk),lerp(.78,.62,bk)),pull=Math.max(0,1-u*1.8);
+      S.ph+=dt*Math.PI*2*1.2*(u<.6?1:0);put(p[0],standY(p[0],p[1]),p[1],yH);poseWalk(J,S.ph,.35*(u<.6?1:0));J.R.S.rotation.x=1.25*pull;J.R.S.rotation.z=.15*pull;J.R.E.rotation.x=.25+.2*pull;return}
+    c.doorT=1;
+    /* 4. step into the opening and turn your back to the seat */
+    const T4=T3+.75,yOut=fw(-1,0),pe=at(-1.12,.22);
+    if(S.t<T4){const u=sm((S.t-T3)/.75),p0=at(-1.62,.62),x=lerp(p0[0],pe[0],u),z=lerp(p0[1],pe[1],u);S.ph+=dt*Math.PI*2*1.5;put(x,standY(x,z),z,turn(yH,yOut,u));poseWalk(J,S.ph,.5*(1-u));return}
+    /* 5. duck under the roof and lower yourself onto the seat edge */
+    const T5=T4+.85,se=c.g.localToWorld(new THREE.Vector3(-.62,SEAT.y+.02,SEAT.z+.02)),y0=standY(pe[0],pe[1]);
+    if(S.t<T5){const u=sm((S.t-T4)/.85);put(lerp(pe[0],se.x,u),lerp(y0,se.y,u),lerp(pe[1],se.z,u),yOut);poseWalk(J,0,0);poseSit(J,u*.8);J.chest.rotation.x=.12+.45*Math.sin(Math.PI*Math.min(1,u*1.2));J.head.rotation.x=.25*Math.sin(Math.PI*u);
+      for(const j of [J.L,J.R]){j.S.rotation.x=.3*u;j.E.rotation.x=.3}return}
+    /* 6. swing round on the seat, legs in one after the other, and slide over behind the wheel */
+    const T6=T5+.9;
+    if(S.t<T6){const u=sm((S.t-T5)/.9);put(lerp(se.x,seatW.x,u),lerp(se.y,seatW.y,u),lerp(se.z,seatW.z,u),turn(yOut,c.yaw,u));poseSit(J,.8+.2*u);
+      const lift=k=>Math.sin(Math.PI*clamp(k,0,1));J.R.H.rotation.x+=.35*lift(u*1.6);J.L.H.rotation.x+=.35*lift(u*1.6-.6);J.chest.rotation.x=.12+.25*(1-u);return}
+    /* 7. reach out, pull the door shut */
+    const T7=T6+.35,T8=T7+.6,shut=u=>{u=clamp(u,0,1);const e=u*u*u;return 1-e+(u>.9?Math.sin((u-.9)*Math.PI*10)*.03:0)};
+    if(S.t<T7){const u=sm((S.t-T6)/.35);put(seatW.x,seatW.y,seatW.z,c.yaw);poseSit(J,1);J.L.S.rotation.x=1.15+.25*u;J.L.S.rotation.z=-.55*u;J.chest.rotation.y=.25*u;return}
+    if(S.t<T8){const u=(S.t-T7)/.6;c.doorT=shut(u);put(seatW.x,seatW.y,seatW.z,c.yaw);poseSit(J,1);const r=1-sm(Math.max(0,u-.4)/.6);J.L.S.rotation.x=1.15+.25*r;J.L.S.rotation.z=-.55*r;J.chest.rotation.y=.25*r;return}
+    J.chest.rotation.y=0;c.doorT=0;d.g.removeFromParent();c.g.add(d.g);d.g.position.copy(SEAT);d.g.rotation.set(0,0,0);poseSit(J,1);
     CAR.on=true;CAR.cur=c;CAR.sw=null;Object.assign(Pl,{x:c.x,z:c.z,yaw:c.yaw,y:c.y,visY:c.y,v:0,camYaw:c.yaw});CAR.gear=1;CAR.steer=0;CAR.ly=0;CAR.lp=0;pop('smart fortwo · W/S drive & brake · A/D steer · V inside view');return}
   /* out */
   const T0=1.0,T1=T0+1.0,T2=T1+1.1,T3=T2+.35;const ox=toCarW(c,-2.1,-.1);
@@ -2030,29 +2059,76 @@ function mirrorOne(c){const i=MIRR.i=(MIRR.i+1)%c.mir.length,m=c.mir[i],cam=MIRR
   cam.position.copy(p);cam.up.set(0,1,0).applyQuaternion(c.bodyG.getWorldQuaternion(new THREE.Quaternion()));cam.lookAt(p.clone().add(r));
   cam.fov=m.side?19:10;cam.aspect=m.asp;cam.updateProjectionMatrix();
   const sh=sun.shadow.autoUpdate;sun.shadow.autoUpdate=false;const dv=c.drv.g.visible;c.drv.g.visible=false;m.gl.visible=false;   /* reuse this frame's shadow map */
-  try{renderer.setRenderTarget(rt);renderer.render(scene,cam)}catch(e){}finally{renderer.setRenderTarget(null);sun.shadow.autoUpdate=sh;c.drv.g.visible=dv;m.gl.visible=true}}
+  /* the sky first, on its own with a far enough view (the mirror's view ends at 140 m, the sky lies far beyond), then the scene over it */
+  const ac=renderer.autoClear;let sp=null;
+  try{renderer.setRenderTarget(rt);if(sky){sp=sky.parent;const ss=MIRR.ss||(MIRR.ss=new THREE.Scene()),c2=MIRR.c2||(MIRR.c2=new THREE.PerspectiveCamera(30,1,1,30000));c2.position.copy(cam.position);c2.quaternion.copy(cam.quaternion);c2.fov=cam.fov;c2.aspect=cam.aspect;c2.updateProjectionMatrix();
+      ss.add(sky);renderer.render(ss,c2);if(sp)sp.add(sky);sp=null;renderer.autoClear=false;const sv=sky.visible;sky.visible=false;try{renderer.render(scene,cam)}finally{sky.visible=sv}}else renderer.render(scene,cam)}
+  catch(e){}finally{if(sp&&sky)sp.add(sky);renderer.autoClear=ac;renderer.setRenderTarget(null);sun.shadow.autoUpdate=sh;c.drv.g.visible=dv;m.gl.visible=true}}
 /* ---------------- car radio: live Finnish stations (list from radio-browser.info, the community station directory) ----------------
    📻 in the car opens the tuner; the chosen station plays while you sit in the smart and stops when you get out; it is remembered. */
-const RADIO={list:null,cur:null,a:null,open:false};try{RADIO.cur=JSON.parse(localStorage.getItem('skh-radio')||'null')}catch(e){}
-async function radioList(){if(RADIO.list)return RADIO.list;for(const h of ['de1','de2','fi1','nl1','at1']){try{const r=await fetch(`https://${h}.api.radio-browser.info/json/stations/bycountrycodeexact/FI?order=clickcount&reverse=true&hidebroken=true&limit=80`);
-    if(!r.ok)continue;const j=await r.json(),seen=new Set();RADIO.host=h;RADIO.list=j.filter(s=>/^https:/.test(s.url_resolved||'')&&!seen.has(s.name.trim().toLowerCase())&&seen.add(s.name.trim().toLowerCase())).slice(0,40).map(s=>({id:s.stationuuid,name:s.name.trim(),url:s.url_resolved,tags:s.tags||''}));return RADIO.list}catch(e){}}
+/* the face of the smart's radio (photo): preset keys, the LCD between two knobs, the CD slot and buttons below. lcd: null = off, or the station */
+function radFace(g2,w,h,lcd){g2.fillStyle='#1c1d1f';g2.fillRect(0,0,w,h);g2.fillStyle='#2c2e31';for(let i=0;i<6;i++)g2.fillRect(18+i*38,10,30,9);
+  g2.fillStyle='#c9cdd1';g2.beginPath();g2.roundRect(70,48,120,34,6);g2.fill();g2.fillStyle=lcd?'#c9d27e':'#5b6142';g2.beginPath();g2.roundRect(76,52,108,26,4);g2.fill();
+  if(lcd){g2.fillStyle='#232a0c';g2.textAlign='center';g2.font="bold 14px monospace";g2.fillText(lcd.freq!=null?'FM '+lcd.freq.toFixed(1):'WEB RADIO',130,65);g2.font="bold 9px monospace";g2.fillText(lcd.name.toUpperCase().slice(0,17),130,75)}
+  for(const x of [38,222]){g2.fillStyle='#3a3c40';g2.beginPath();g2.arc(x,65,12,0,7);g2.fill();g2.strokeStyle='#9da2a7';g2.lineWidth=2;g2.stroke()}
+  g2.fillStyle='#c9cdd1';g2.beginPath();g2.roundRect(30,100,200,32,8);g2.fill();g2.fillStyle='#232427';for(const x of [40,80,170,200])g2.fillRect(x,108,26,16);g2.beginPath();g2.arc(130,116,14,0,7);g2.fill();g2.strokeStyle='#888';g2.stroke()}
+/* ---------------- car radio: live Finnish stations, tested (data/radio.json, made by the radio workflow from radio-browser.info) ----------------
+   a switch turns it on and off, the knob sets its own volume, the station and its Helsinki frequency show on the radio's display in the console,
+   and the sound comes from the console in 3D (streams that allow it; others play without position). Remembered between visits. */
+const RADIO={list:null,cur:null,a:null,on:true,vol:.6,disp:null};try{RADIO.cur=JSON.parse(localStorage.getItem('skh-radio')||'null');const s=JSON.parse(localStorage.getItem('skh-radio2')||'null');if(s){RADIO.on=s.on!==false;RADIO.vol=clamp(+s.vol||0,0,1)}}catch(e){}
+function radioSave(){try{localStorage.setItem('skh-radio',JSON.stringify(RADIO.cur));localStorage.setItem('skh-radio2',JSON.stringify({on:RADIO.on,vol:RADIO.vol}))}catch(e){}}
+async function radioList(){if(RADIO.list)return RADIO.list;try{const r=await fetch('data/radio.json',{cache:'no-cache'});if(r.ok){const j=await r.json();if(j.list&&j.list.length){RADIO.list=j.list;return RADIO.list}}}catch(e){}
+  for(const h of ['de1','de2','fi1','nl1','at1']){try{const r=await fetch(`https://${h}.api.radio-browser.info/json/stations/bycountrycodeexact/FI?order=clickcount&reverse=true&hidebroken=true&limit=80`);
+    if(!r.ok)continue;const j=await r.json(),seen=new Set();RADIO.host=h;RADIO.list=j.filter(s=>/^https:/.test(s.url_resolved||'')&&!seen.has(s.name.trim().toLowerCase())&&seen.add(s.name.trim().toLowerCase())).slice(0,40).map(s=>({id:s.stationuuid,name:s.name.trim(),url:s.url_resolved,freq:null,cors:false}));return RADIO.list}catch(e){}}
   RADIO.list=[];return RADIO.list}
-function radioPlay(st){RADIO.cur=st;try{localStorage.setItem('skh-radio',JSON.stringify(st))}catch(e){}if(RADIO.a){RADIO.a.pause();RADIO.a.src=''}if(!st){radioUi();return}
-  const a=RADIO.a=new Audio();a.src=st.url;a.volume=CAR.fp?.75:.45;a.play().then(()=>radioMsg('')).catch(()=>radioMsg('This station will not play here — try another.'));a.onerror=()=>radioMsg('This station will not play here — try another.');
-  if(RADIO.host)fetch(`https://${RADIO.host}.api.radio-browser.info/json/url/${st.id}`).catch(()=>{});radioUi()}   /* counts the listen, as the directory asks */
+function radioStop(){const R=RADIO;if(R.a){R.a.pause();R.a.removeAttribute('src');try{R.a.load()}catch(e){}}R.a=null;if(R.node){try{R.node.src.disconnect();R.node.g.disconnect();R.node.P.disconnect()}catch(e){}R.node=null}}
+function radioPlay(st,flat){const R=RADIO;R.cur=st;radioSave();radioStop();if(!st||!R.on){radioUi();return}
+  const a=R.a=new Audio(),sp=!flat&&st.cors&&AC&&SND;if(sp)a.crossOrigin='anonymous';a.preload='none';a.src=st.url;
+  if(sp){try{const src=AC.createMediaElementSource(a),g=AC.createGain(),P=AC.createPanner();P.panningModel='HRTF';P.distanceModel='inverse';P.refDistance=.8;P.rolloffFactor=1;P.maxDistance=60;
+      g.gain.value=R.vol*1.4;src.connect(g);g.connect(P);P.connect(SND.master);R.node={src,g,P}}catch(e){R.node=null}}
+  if(!R.node)a.volume=R.vol*.8;
+  a.play().then(()=>radioMsg('')).catch(()=>{});
+  a.onerror=()=>{if(R.a!==a)return;if(R.node&&!flat){radioPlay(st,true);return}radioMsg('This station is not answering right now — try another.')};
+  if(R.host)fetch(`https://${R.host}.api.radio-browser.info/json/url/${st.id}`).catch(()=>{});radioUi()}
 function radioMsg(m){const e=$('radMsg');if(e)e.textContent=m}
-function radioUi(){const b=$('radBtn'),w=$('radBox');if(!b)return;const inCar=CAR.on&&!CAR.sw&&state==='play';b.style.display=inCar?'block':'none';if(!inCar&&w.style.display!=='none')w.style.display='none';
-  const bt=RADIO.cur&&RADIO.a&&!RADIO.a.paused?'📻 '+RADIO.cur.name.slice(0,18):'📻 Radio';if(b.textContent!==bt)b.textContent=bt;
-  const L=$('radList'),key=(RADIO.list?RADIO.list.length:-1)+'|'+(RADIO.cur?RADIO.cur.id:'');if(L&&RADIO.list&&L.dataset.k!==key){L.dataset.k=key;L.innerHTML=RADIO.list.map((s,i)=>`<button data-i="${i}" style="display:block;width:100%;text-align:left;border:0;border-radius:10px;padding:8px 10px;margin:2px 0;min-height:0;background:${RADIO.cur&&RADIO.cur.id===s.id?'#1d4ed8;color:#fff':'#f1f3f6;color:#14181f'};font:600 14px 'Inter Tight',sans-serif">${s.name.replace(/</g,'&lt;')}</button>`).join('')||'<div style="color:#5a6270">No stations found right now.</div>'}}
-function radioTick(){const inCar=CAR.on&&!CAR.sw&&state==='play';if(RADIO.a){if(!inCar&&!RADIO.a.paused)RADIO.a.pause();else if(inCar&&RADIO.cur&&RADIO.a.paused&&!RADIO.off)RADIO.a.play().catch(()=>{});RADIO.a.volume=CAR.fp?.75:.45}
-  else if(inCar&&RADIO.cur&&!RADIO.off&&!RADIO.tried){RADIO.tried=true;radioPlay(RADIO.cur)}if(!inCar)RADIO.tried=false;radioUi()}
-{const b=document.createElement('button');b.id='radBtn';b.style.cssText="display:none;position:absolute;right:max(16px,env(safe-area-inset-right));top:calc(max(16px,env(safe-area-inset-top)) + 210px);pointer-events:auto;padding:10px 16px;border-radius:22px;border:0;background:#fff;color:#111;font:700 15px 'Inter Tight',sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.25);z-index:100;max-width:220px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis";
-  const w=document.createElement('div');w.id='radBox';w.style.cssText="display:none;position:fixed;right:max(16px,env(safe-area-inset-right));top:calc(max(16px,env(safe-area-inset-top)) + 262px);z-index:120;width:min(300px,80vw);max-height:50vh;overflow:auto;background:#fff;color:#14181f;border-radius:16px;padding:12px;box-shadow:0 8px 28px rgba(0,0,0,.35);font:14px/1.4 'Inter Tight',system-ui,sans-serif";
-  w.innerHTML='<div style="display:flex;gap:8px;align-items:center;margin-bottom:6px"><b style="flex:1;font-size:16px">📻 Live radio</b><button id="radOff" style="border:0;background:#eef0f3;border-radius:12px;padding:6px 10px;min-height:0">Off</button><button id="radX" style="border:0;background:#eef0f3;border-radius:14px;width:30px;height:30px;min-height:0;padding:0">✕</button></div><div id="radMsg" style="color:#b42318;font-size:13px"></div><div id="radList">Loading stations…</div><div style="margin-top:6px;font-size:11px;color:#8a919c">Stations: radio-browser.info</div>';
+function radioVol(v){const R=RADIO;R.vol=clamp(v,0,1);if(R.node)R.node.g.gain.setTargetAtTime(R.vol*1.4,AC.currentTime,.05);else if(R.a)R.a.volume=R.vol*.8;radioSave();radioUi()}
+function radioSwitch(on){RADIO.on=on;radioSave();if(!on)radioStop();else if(CAR.on&&RADIO.cur)radioPlay(RADIO.cur);radioUi()}
+/* the display in the console of the car you drive */
+function radioDisp(){const R=RADIO,c=CAR.on?CAR.cur:null;if(!R.disp){const cv=document.createElement('canvas');cv.width=260;cv.height=150;const tx=new THREE.CanvasTexture(cv);tx.colorSpace=THREE.SRGBColorSpace;tx.anisotropy=4;
+    R.disp={cv,tx,m:new THREE.MeshStandardMaterial({map:tx,emissiveMap:tx,emissive:new THREE.Color(1,1,1),emissiveIntensity:.3,roughness:.5}),key:null,car:null}}
+  const D=R.disp;if(D.car&&D.car!==c){const rp=D.car.g.userData.radP;if(rp&&D.m0)rp.material=D.m0;D.car=null}
+  if(c&&D.car!==c){const rp=c.g.userData.radP;if(rp){D.m0=rp.material;rp.material=D.m;D.car=c}}
+  const lcd=c&&R.on&&R.cur?R.cur:null,key=lcd?lcd.id:'off';if(D.key!==key){D.key=key;radFace(D.cv.getContext('2d'),260,150,lcd);D.tx.needsUpdate=true;D.m.emissiveIntensity=lcd?.35:.08}}
+const RADV=new THREE.Vector3();
+function radioUi(){const b=$('radBtn'),w=$('radBox');if(!b)return;const inCar=CAR.on&&!CAR.sw&&state==='play';b.style.display=inCar?'flex':'none';if(!inCar&&w.style.display!=='none')w.style.display='none';
+  const R=RADIO,lt=R.cur?(R.cur.freq!=null?R.cur.freq.toFixed(1)+' · ':'')+R.cur.name:'Radio',lb=$('radLbl');if(lb.textContent!=='📻 '+lt)lb.textContent='📻 '+lt;
+  const sw=$('radSw');sw.setAttribute('aria-checked',R.on?'true':'false');sw.firstChild.style.transform=R.on?'translateX(18px)':'none';sw.style.background=R.on?'#16a34a':'#b8bec7';
+  const k=$('radKnob');if(k){k.firstChild.style.transform=`rotate(${-135+270*R.vol}deg)`;$('radVolT').textContent=Math.round(R.vol*100)+' %'}
+  const L=$('radList'),key=(R.list?R.list.length:-1)+'|'+(R.cur?R.cur.id:'')+'|'+R.on;if(L&&R.list&&L.dataset.k!==key){L.dataset.k=key;L.innerHTML=R.list.map((s,i)=>{const sel=R.cur&&R.cur.id===s.id;return`<button data-i="${i}" style="display:flex;gap:10px;width:100%;text-align:left;border:0;border-radius:10px;padding:8px 10px;margin:2px 0;min-height:0;background:${sel?'#1d4ed8;color:#fff':'#f1f3f6;color:#14181f'};font:600 14px 'Inter Tight',sans-serif"><span style="flex:none;width:46px;font-variant-numeric:tabular-nums;opacity:.8">${s.freq!=null?s.freq.toFixed(1):'web'}</span><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${s.name.replace(/</g,'&lt;')}</span></button>`}).join('')||'<div style="color:#5a6270">No stations found right now.</div>'}}
+function radioTick(){const inCar=CAR.on&&!CAR.sw&&state==='play',R=RADIO;
+  if(R.a){if(!inCar){radioStop();R.tried=false}else if(R.on&&R.a.paused&&!R.a.error)R.a.play().catch(()=>{})}
+  else if(inCar&&R.on&&!R.tried){R.tried=true;(async()=>{if(!R.cur){const L=await radioList();R.cur=L.find(s=>s.freq!=null)||L[0]||null}if(R.cur&&CAR.on&&R.on&&!R.a)radioPlay(R.cur)})()}
+  if(R.node&&inCar){CAR.cur.bodyG.localToWorld(RADV.set(0,.77,-.36));pan3At(R.node.P,RADV.x,RADV.y,RADV.z)}
+  if(!inCar)R.tried=false;try{radioDisp()}catch(e){}radioUi()}
+{const b=document.createElement('div');b.id='radBtn';b.style.cssText="display:none;align-items:center;gap:8px;position:absolute;right:max(16px,env(safe-area-inset-right));top:calc(max(16px,env(safe-area-inset-top)) + 210px);pointer-events:auto;padding:6px 8px 6px 14px;border-radius:22px;background:#fff;color:#111;font:700 15px 'Inter Tight',sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.25);z-index:100;max-width:260px";
+  b.innerHTML='<span id="radLbl" role="button" tabindex="0" style="cursor:pointer;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0;max-width:180px">📻 Radio</span><button id="radSw" role="switch" aria-label="Radio on or off" style="flex:none;position:relative;width:44px;height:26px;min-height:0;padding:0;border:0;border-radius:13px;background:#16a34a;cursor:pointer;transition:background .2s"><span style="position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:10px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s"></span></button>';
+  const w=document.createElement('div');w.id='radBox';w.style.cssText="display:none;position:fixed;right:max(16px,env(safe-area-inset-right));top:calc(max(16px,env(safe-area-inset-top)) + 262px);z-index:120;width:min(300px,80vw);max-height:55vh;overflow:auto;background:#fff;color:#14181f;border-radius:16px;padding:12px;box-shadow:0 8px 28px rgba(0,0,0,.35);font:14px/1.4 'Inter Tight',system-ui,sans-serif";
+  w.innerHTML='<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><b style="flex:1;font-size:16px">📻 Live radio</b><button id="radX" aria-label="Close" style="border:0;background:#eef0f3;color:#14181f;border-radius:14px;width:30px;height:30px;min-height:0;padding:0">✕</button></div>'+
+   '<div style="display:flex;align-items:center;gap:12px;margin-bottom:8px"><div id="radKnob" role="slider" aria-label="Radio volume" tabindex="0" style="flex:none;width:52px;height:52px;border-radius:26px;background:radial-gradient(circle at 40% 35%,#5b5f66,#25272b 70%);box-shadow:0 2px 5px rgba(0,0,0,.4),inset 0 0 0 3px #9da2a7;position:relative;touch-action:none;cursor:grab"><span style="position:absolute;left:24px;top:5px;width:4px;height:42px;transform-origin:2px 21px;display:block"><span style="display:block;width:4px;height:12px;border-radius:2px;background:#f3f4f6"></span></span></div>'+
+   '<div><div style="font-weight:700">Volume</div><div id="radVolT" style="color:#5a6270;font-variant-numeric:tabular-nums">60 %</div></div></div>'+
+   '<div id="radMsg" style="color:#b42318;font-size:13px"></div><div id="radList">Loading stations…</div><div style="margin-top:6px;font-size:11px;color:#8a919c">Stations: radio-browser.info, tested · FM frequencies in Helsinki</div>';
   document.body.appendChild(b);document.body.appendChild(w);for(const el of [b,w])el.addEventListener('pointerdown',e=>e.stopPropagation());
-  b.onclick=async e=>{e.stopPropagation();const on=w.style.display==='none';w.style.display=on?'block':'none';if(on){await radioList();radioUi()}};
-  $('radX').onclick=e=>{e.stopPropagation();w.style.display='none'};$('radOff').onclick=e=>{e.stopPropagation();RADIO.off=true;if(RADIO.a)RADIO.a.pause();radioUi()};
-  $('radList').onclick=e=>{const t=e.target.closest('button[data-i]');if(!t)return;e.stopPropagation();RADIO.off=false;radioPlay(RADIO.list[+t.dataset.i])}}
+  const open=async()=>{const on=w.style.display==='none';w.style.display=on?'block':'none';if(on){await radioList();radioUi()}};
+  $('radLbl').onclick=e=>{e.stopPropagation();open()};$('radSw').onclick=e=>{e.stopPropagation();radioSwitch(!RADIO.on)};
+  $('radX').onclick=e=>{e.stopPropagation();w.style.display='none'};
+  $('radList').onclick=e=>{const t=e.target.closest('button[data-i]');if(!t)return;e.stopPropagation();RADIO.on=true;radioPlay(RADIO.list[+t.dataset.i])};
+  /* the knob: turn it by dragging round it (or up and down), 270° from silent to full */
+  const k=$('radKnob');let kd=null;const ang=e=>{const r=k.getBoundingClientRect();return Math.atan2(e.clientX-(r.left+r.width/2),-(e.clientY-(r.top+r.height/2)))};
+  k.addEventListener('pointerdown',e=>{e.stopPropagation();k.setPointerCapture(e.pointerId);kd={a:ang(e),y:e.clientY,v:RADIO.vol}});
+  k.addEventListener('pointermove',e=>{if(!kd)return;const a=ang(e);let da=Math.atan2(Math.sin(a-kd.a),Math.cos(a-kd.a));kd.a=a;const dy=(kd.y-e.clientY)/160;kd.y=e.clientY;radioVol(RADIO.vol+da/(Math.PI*1.5)+dy)});
+  k.addEventListener('pointerup',()=>kd=null);k.addEventListener('pointercancel',()=>kd=null);
+  k.addEventListener('wheel',e=>{e.preventDefault();radioVol(RADIO.vol-Math.sign(e.deltaY)*.05)},{passive:false});
+  k.addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='ArrowRight'){radioVol(RADIO.vol+.05);e.preventDefault()}else if(e.key==='ArrowDown'||e.key==='ArrowLeft'){radioVol(RADIO.vol-.05);e.preventDefault()}e.stopPropagation()})}
 let PFP=false;try{PFP=localStorage.getItem('skh-pfp')==='1'}catch(e){}   /* first person on foot and on the board */
 function carUi(){radioTick();const b=$('carBtn'),f=$('fpBtn');if(!b)return;let show=false;
   if(state==='play'&&!CAR.sw&&!TRAM.on&&FERRY.state!=='helm'&&!SWITCH){if(CAR.on){show=Math.abs(Pl.v)<1;b.textContent='🚪 Get out'}else{const n=carNear();if(n){show=true;b.textContent='🚗 Get in the smart'}}}
@@ -2239,7 +2315,7 @@ function sndUpdate(dt){if(!AC||!SND)return;if(AC.state==='suspended')return;cons
    quieter streets among the buildings, people near tram stops. Each layer has several recordings; when one runs out the next one
    is chosen at random and crossfaded in, so it never repeats the same loop. Trams play a real pass-by as they go past you. */
 const AMB={list:null,bufs:new Map(),layers:{},t:0,probe:{}};
-async function ambInit(){if(AMB.list||!AC)return;AMB.list=[];try{const r=await fetch('data/sfx/credits.json');if(r.ok)AMB.list=await r.json()}catch(e){}}
+async function ambInit(){if(AMB.list||!AC)return;AMB.list=[];try{const r=await fetch('data/sfx/credits.json');if(r.ok){const j=await r.json();AMB.list=Array.isArray(j)?j:[]}}catch(e){}}
 function ambFiles(base){return(AMB.list||[]).filter(c=>(c.file||c.name||'').replace(/_\d+$/,'')===base).map(c=>c.file||c.name)}
 function ambBuf(f){let e=AMB.bufs.get(f);if(e)return e.b;e={b:null};AMB.bufs.set(f,e);fetch((f.includes('/')?'data/':'data/sfx/')+f+'.ogg').then(r=>r.arrayBuffer()).then(a=>AC.decodeAudioData(a)).then(b=>{e.b=b}).catch(()=>{});return null}
 /* ---------------- 3D sound: every source sits at a point in the world (or follows a moving thing), heard through the browser's
@@ -2442,7 +2518,7 @@ function crowAnim(c,dt,env){const A=c.anim||(c.anim={t:0,next:.5,hy:0,hp:0,ty:0,
 const CROWS={list:[],t:0};
 function crowEnv(b){if(b._env)return b._env;const d=b.getChannelData(0),w=Math.round(b.sampleRate*.03),n=Math.ceil(d.length/w),e=new Float32Array(n);let mx=1e-6;for(let i=0;i<n;i++){let s=0;const a=i*w,z=Math.min(d.length,a+w);for(let j=a;j<z;j++)s+=d[j]*d[j];e[i]=Math.sqrt(s/Math.max(1,z-a));mx=Math.max(mx,e[i])}
   for(let i=0;i<n;i++)e[i]=Math.max(0,(e[i]/mx-.18)/.82);return b._env=e}   /* loudness every 30 ms, for the bill */
-function crowSpot(){for(let k=0;k<30;k++){const a=Math.random()*Math.PI*2,d=14+Math.random()*50,x=Pl.x+Math.cos(a)*d,z=Pl.z+Math.sin(a)*d;if(isWater(x,z))continue;const s=surf(x,z);if(s!==0&&s!==4)continue;if(blocked(x,z)||nearTram&&nearTram(x,z,2.5))continue;return[x,z]}return null}
+function crowSpot(){for(let k=0;k<30;k++){const a=Math.random()*Math.PI*2,d=14+Math.random()*50,x=Pl.x+Math.cos(a)*d,z=Pl.z+Math.sin(a)*d;if(isWater(x,z))continue;const s=surf(x,z);if(s!==0&&s!==4)continue;if(blocked(x,z)||nearTram&&nearTram(x,z,2.5))continue;const y0=Pl.y+3;if(Math.abs(G(x+.15,z,y0)-G(x-.15,z,y0))>.12||Math.abs(G(x,z+.15,y0)-G(x,z-.15,y0))>.12)continue;return[x,z]}return null}   /* not on steps or steep banks */
 function crowPlace(c){c.perch=null;if(Math.random()<.45){const P=CROWPERCH.filter(q=>{const d=Math.hypot(q[0]-Pl.x,q[2]-Pl.z);return d>12&&d<80&&!CROWS.list.some(o=>o!==c&&o.perch===q)});if(P.length){const q=P[(Math.random()*P.length)|0];c.perch=q;c.x=q[0];c.z=q[2];c.yaw=q[3]+Math.PI/2+(Math.random()-.5)*.6;c.m.g.visible=true;c.hop=null;c.callT=3+Math.random()*20;return}}   /* on a tram stop roof */
   const p=crowSpot();if(!p){c.m.g.visible=false;return}c.x=p[0];c.z=p[1];c.yaw=Math.random()*Math.PI*2;c.m.g.visible=true;c.hop=null;c.callT=3+Math.random()*20}
 function crowsUpdate(dt){if(state!=='play'&&state!=='pause')return;const want=quality==='ultra'?4:quality==='fast'?2:3;
@@ -2453,19 +2529,21 @@ function crowsUpdate(dt){if(state!=='play'&&state!=='pause')return;const want=qu
     /* too close: a couple of quick hops away */
     if(!c.perch&&!c.hop&&d<3.5&&Math.abs(Pl.v)>.3){const a=Math.atan2(dz,dx)+(Math.random()-.5)*.8,L=1.6+Math.random()*1.4,nx=c.x+Math.cos(a)*L,nz=c.z+Math.sin(a)*L;if(!isWater(nx,nz)&&!blocked(nx,nz)){c.hop={x0:c.x,z0:c.z,x1:nx,z1:nz,t:0};c.yaw=-a}}
     let hy=0;if(c.hop){const H=c.hop;H.t+=dt/.55;const u=Math.min(1,H.t),n=3,ph=(u*n)%1;c.x=lerp(H.x0,H.x1,u);c.z=lerp(H.z0,H.z1,u);hy=Math.sin(ph*Math.PI)*.09;if(u>=1)c.hop=null}
-    if(c.perch){c.m.g.position.set(c.x,c.perch[1],c.z);c.m.g.rotation.set(0,c.yaw,0)}else{const gy=G(c.x,c.z,Pl.y+3);c.m.g.position.set(c.x,gy+hy,c.z);c.m.g.rotation.set(0,c.yaw,-.42)}   /* on the ground the body leans forward, tail clear of it */
+    if(c.perch){c.m.g.rotation.order='YXZ';c.m.g.position.set(c.x,c.perch[1],c.z);c.m.g.rotation.set(0,c.yaw,0)}else{/* feet on the ground: the ground under both feet and ahead and behind; across the slope the bird stands with both feet down, along it it leans a little into the slope */
+      const fx=Math.cos(c.yaw),fz=-Math.sin(c.yaw),lx=Math.sin(c.yaw),lz=Math.cos(c.yaw),y0=Pl.y+3,gF=G(c.x+fx*.07,c.z+fz*.07,y0),gB=G(c.x-fx*.07,c.z-fz*.07,y0),gL=G(c.x+lx*.05,c.z+lz*.05,y0),gR=G(c.x-lx*.05,c.z-lz*.05,y0);
+      const pS=clamp(Math.atan2(gF-gB,.14),-.6,.6),rS=clamp(Math.atan2(gL-gR,.1),-.6,.6);c.m.g.rotation.order='YXZ';c.m.g.position.set(c.x,Math.max((gF+gB+gL+gR)/4,Math.min(gL,gR))+hy,c.z);c.m.g.rotation.set(-rS,c.yaw,-.42+pS*.45)}   /* on the ground the body leans forward, tail clear of it */
     /* calls */
     let env=0;if(c.voice){const v=c.voice,i=((AC.currentTime-v.t0)/.03)|0;if(i>=v.env.length)c.voice=null;else env=v.env[i]}
     else if(sp&&AC&&SND&&SNDON&&(c.callT-=dt)<=0){c.callT=6+Math.random()*24;const cl=birdNext(sp),b=ambBuf('birds/'+cl.file);c.clip=cl.file;
       if(b){const hp=()=>{if(!c.m.g.visible)return null;const v=new THREE.Vector3(.13,.27,0);c.m.headG.localToWorld(v);return[v.x,v.y,v.z]};if(s3Play(b,{pos:hp,vol:1,ref:9}))c.voice={t0:AC.currentTime,env:crowEnv(b)}}}
     /* spotted through the binoculars: held near the middle of the view for a moment, it calls, and the quiz asks which bird it is */
-    if(BINO.on&&sp&&!c.asked){const v=new THREE.Vector3(c.x,c.m.g.position.y+.2,c.z).sub(camera.position),L=v.length(),f=camera.getWorldDirection(new THREE.Vector3());
-      if(L<220&&v.dot(f)/L>Math.cos(.05)){c.spot=(c.spot||0)+dt;if(c.spot>.3&&c.callT>1.2&&!c.voice)c.callT=.2;if(c.spot>1.2){c.asked=true;try{bqSpot(sp,c.clip)}catch(e){}}}else c.spot=0}
-    crowAnim(c,dt,env)}}
+    if(BINO.on&&sp){const v=new THREE.Vector3(c.x,c.m.g.position.y+.2,c.z).sub(camera.position),L=v.length(),f=camera.getWorldDirection(new THREE.Vector3());
+      if(L<220&&v.dot(f)/L>Math.cos(.06)){c.spot=(c.spot||0)+dt;if(c.spot>.3&&!c.called&&c.callT>1.2&&!c.voice){c.callT=.2;c.called=true}if(c.spot>.4)binoSaw(sp,c.clip)}else c.spot=0}else{c.spot=0;c.called=false}
+    crowAnim(c,dt,env)}binoSeenUi()}
 /* ---------------- binoculars: 8×42, eight times magnified, a round field of view of about 7.5°, held a little unsteadily ---------------- */
 const BINO={on:false,yaw:0,pitch:0,f0:60,t:0};
 function binoToggle(on){BINO.on=on;const o=$('binoOv');if(o)o.style.display=on?'block':'none';$('binoBtn').style.background=on?'#1d4ed8':'rgba(255,255,255,.92)';
-  if(on){const d=camera.getWorldDirection(new THREE.Vector3());BINO.yaw=Math.atan2(-d.x,-d.z);BINO.pitch=Math.asin(clamp(d.y,-1,1))}else sk.visible=!(CAR.on||RIDE_T)&&!PFP;try{bqPlace()}catch(e){}cullT=0}
+  if(on){const d=camera.getWorldDirection(new THREE.Vector3());BINO.yaw=Math.atan2(-d.x,-d.z);BINO.pitch=Math.asin(clamp(d.y,-1,1))}else sk.visible=!(CAR.on||RIDE_T)&&!PFP;try{bqPlace()}catch(e){}const te=$('tele');if(te)te.style.visibility=on?'hidden':'';cullT=0}
 function binoCam(dt){if(!BINO.on)return;BINO.t+=dt;let e;
   if(CAR.on&&CAR.cur){CAR.cur.g.updateMatrixWorld(true);e=CAR.cur.bodyG.localToWorld(new THREE.Vector3(-.3,1.3,.24))}else if(RIDE_T||FERRY.state==='helm')e=camera.position.clone();
   else{const vy=Pl.visY===null?Pl.y:Pl.visY;e=new THREE.Vector3(Pl.x,vy+(RIDE==='walk'?1.62:1.7),Pl.z);sk.visible=false}
@@ -2475,7 +2553,7 @@ function binoCam(dt){if(!BINO.on)return;BINO.t+=dt;let e;
 function binoAfter(){if(BINO.on){camera.fov=BINO.f0;camera.updateProjectionMatrix()}}
 /* what the binoculars look at is drawn as if eight times closer */
 function viewD(x,z,d){if(!BINO.on)return d;const fx=-Math.sin(BINO.yaw),fz=-Math.cos(BINO.yaw),dx=x-camera.position.x,dz=z-camera.position.z,l=Math.hypot(dx,dz)||1;return (dx*fx+dz*fz)/l>Math.cos(.16)||l<60?d/8:d}
-{const b=document.createElement('button');b.id='binoBtn';b.innerHTML='<svg width="24" height="24" viewBox="0 0 24 24" fill="#1f2937" aria-hidden="true"><path d="M5 4h4l1 6v1h4v-1l1-6h4l.8 7.2A4.5 4.5 0 1 1 13.5 15h-3a4.5 4.5 0 1 1-6.3-3.8z"/><circle cx="6.5" cy="15.5" r="2.4" fill="#9fb4d4"/><circle cx="17.5" cy="15.5" r="2.4" fill="#9fb4d4"/></svg>';b.title='Binoculars (8×42)';b.setAttribute('aria-label','Binoculars');
+{const b=document.createElement('button');b.id='binoBtn';b.innerHTML='<svg width="27" height="27" aria-hidden="true" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><g fill="#1f2937"><rect x="4.6" y="2.6" width="4.2" height="4.4" rx="1"/><rect x="15.2" y="2.6" width="4.2" height="4.4" rx="1"/><path d="M4 6.4h5.4l.9 10.8a4.2 4.2 0 0 1-8.4.4z"/><path d="M14.6 6.4H20l1.1 11.2a4.2 4.2 0 0 1-8.4-.4z"/><rect x="9" y="8.2" width="6" height="3.6" rx="1.2"/><circle cx="12" cy="10" r="2.1"/></g><g fill="#9fb4d4"><circle cx="6.1" cy="17.4" r="2.5"/><circle cx="17.9" cy="17.4" r="2.5"/></g><circle cx="12" cy="10" r=".8" fill="#9aa3ad"/></svg>';b.title='Binoculars (8×42)';b.setAttribute('aria-label','Binoculars');
   b.style.cssText='position:fixed;left:max(12px,env(safe-area-inset-left));bottom:calc(max(12px,env(safe-area-inset-bottom)) + '+(innerWidth<=600?212:272)+'px);z-index:100;display:flex;align-items:center;justify-content:center;width:40px;height:40px;min-height:0;padding:0;border-radius:20px;border:0;font-size:20px;background:rgba(255,255,255,.92);box-shadow:0 2px 6px rgba(0,0,0,.3);cursor:pointer';
   const o=document.createElement('div');o.id='binoOv';o.style.cssText='display:none;position:fixed;inset:0;z-index:5;pointer-events:none;background:radial-gradient(circle at 50% 50%,rgba(0,0,0,0) 0,rgba(0,0,0,0) calc(min(46vw,46vh) - 14px),rgba(0,0,0,.55) calc(min(46vw,46vh) - 4px),#000 min(46vw,46vh))';
   document.body.appendChild(o);document.body.appendChild(b);b.addEventListener('pointerdown',e=>e.stopPropagation());b.onclick=e=>{e.stopPropagation();binoToggle(!BINO.on)}}
@@ -2509,8 +2587,16 @@ function bqPlace(){const box=$('bqBox');if(!box)return;if(BQ.css0===undefined)BQ
   else if(gy>=150){s.top='8px';s.left='50%';s.transform='translateX(-50%)';s.width=Math.min(420,W-16)+'px';s.maxHeight=(gy-12)+'px'}
   else{s.left='8px';s.top='8px';s.width=Math.min(260,W*.4)+'px';s.maxHeight=(H*.45)+'px';s.background='rgba(255,255,255,.82)'}}
 addEventListener('resize',()=>{try{bqPlace()}catch(e){}});
-function bqSpot(s,file){bqLoad();const st=BQ.st;if(st.cur&&!st.cur.done&&st.cur.spot)return;st.cur={code:s.code,file:file||birdNext(s).file,done:false,spot:true};bqSave();$('bqIn').value='';
-  $('bqBox').style.display='block';bqPlace();bqRender('👀 You spotted a bird through the binoculars. Which one is it?')}
+/* birds seen through the binoculars: a ? button appears above the binoculars; it opens the quiz for the bird (or birds) in view */
+const BSEEN=new Map();function binoSaw(s,clip){const o=BSEEN.get(s.code)||{};o.s=s;if(clip)o.clip=clip;o.t=performance.now();BSEEN.set(s.code,o)}
+function binoSeenUi(){const b=$('bseenBtn');if(!b)return;const now=performance.now();for(const[k,o]of BSEEN)if(now-o.t>2500)BSEEN.delete(k);const show=BINO.on&&BSEEN.size>0;b.style.display=show?'flex':'none';
+  const n=BSEEN.size>1?String(BSEEN.size):'';if(b.dataset.n!==n){b.dataset.n=n;b.innerHTML='?'+(n?`<sup style="font-size:11px;margin-left:1px">${n}</sup>`:'')}}
+{const b=document.createElement('button');b.id='bseenBtn';b.title='Which bird is it?';b.setAttribute('aria-label','Which bird is in view?');
+  b.style.cssText='display:none;align-items:center;justify-content:center;position:fixed;left:max(12px,env(safe-area-inset-left));bottom:calc(max(12px,env(safe-area-inset-bottom)) + '+(innerWidth<=600?258:318)+'px);z-index:100;width:40px;height:40px;min-height:0;padding:0;border-radius:20px;border:0;font:800 22px "Inter Tight",system-ui,sans-serif;color:#fff;background:#f59e0b;box-shadow:0 2px 6px rgba(0,0,0,.35);cursor:pointer';
+  b.textContent='?';document.body.appendChild(b);b.addEventListener('pointerdown',e=>e.stopPropagation());
+  b.onclick=e=>{e.stopPropagation();const L=[...BSEEN.values()];if(!L.length)return;const st=bqLoad(),i=L.findIndex(o=>st.cur&&st.cur.code===o.s.code&&!st.cur.done),o=L[(i+1)%L.length];if(st.cur)st.cur.spot=false;bqSpot(o.s,o.clip)}}
+function bqSpot(s,file){bqLoad();const st=BQ.st;st.cur={code:s.code,file:file||birdNext(s).file,done:false,spot:true};bqSave();$('bqIn').value='';
+  $('bqBox').style.display='block';bqPlace();bqRender('👀 The bird in your binoculars: which one is it?')}
 window.__BQ={BIRD,BQ,bqSpot};   /* for tests */
 async function bqOpen(on){const box=$('bqBox');box.style.display=on?'block':'none';if(!on){if(BQ.audio)BQ.audio.pause();return}bqLoad();await birdInit();if(BIRD.list.length&&!bqCur())bqPick();bqRender()}
 {const b=document.createElement('button');b.id='bqBtn';b.textContent='🐦';b.title='Bird sound quiz';b.setAttribute('aria-label','Bird sound quiz');
@@ -2836,10 +2922,11 @@ async function buildWorld(D){
     for(let j=RH-1;j>=0;j--)for(let i=RW-1;i>=0;i--){const p=j*RW+i;if(!D[p])continue;let v=D[p];if(i<RW-1)v=Math.min(v,D[p+1]+2);if(j<RH-1){v=Math.min(v,D[p+RW]+2);if(i<RW-1)v=Math.min(v,D[p+RW+1]+2.83);if(i>0)v=Math.min(v,D[p+RW-1]+2.83)}D[p]=v}   /* chamfer distance to land, metres */
     for(let j=0;j<RH;j++)for(let i=0;i<RW;i++){const p=j*RW+i,x=X0+(i+.5)*RS,z=Z0+(j+.5)*RS,w=WMASK&&WMASK[p];const h=w?SEA:T(x,z);d[p*4]=Math.round(clamp((h-SEA+2)/8,0,1)*255);d[p*4+1]=Math.round(clamp((w?D[p]:0)/40,0,1)*255);d[p*4+3]=255}
     /* B: a natural shore here (soft low ground at the water, no quay), spread 12 m either side and softened, so the waterline can wander there */
-    {const F=new Float32Array(N);for(let j=0;j<RH;j++)for(let i=0;i<RW;i++){const p=j*RW+i;if(WMASK&&WMASK[p])continue;if(SURF&&SURF[p]!==0)continue;if(QF&&QF[p]>=0)continue;const h=T(X0+(i+.5)*RS,Z0+(j+.5)*RS);if(h-SEA>2.5)continue;
-       let nw=false;for(let a=-2;a<=2&&!nw;a++)for(let b=-2;b<=2;b++){const ii=i+a,jj=j+b;if(ii>=0&&jj>=0&&ii<RW&&jj<RH&&WMASK[jj*RW+ii]){nw=true;break}}if(nw)F[p]=1}
+    {const F=new Float32Array(N);for(let j=0;j<RH;j++)for(let i=0;i<RW;i++){const p=j*RW+i;if(WMASK&&WMASK[p])continue;if(SURF&&SURF[p]!==0)continue;if(QF&&QF[p]>=0)continue;const x=X0+(i+.5)*RS,z=Z0+(j+.5)*RS,h=T(x,z);if(h-SEA>1.6||onIsland(x,z))continue;
+       let nw=false,built=false;for(let a=-3;a<=3;a++)for(let b=-3;b<=3;b++){const ii=i+a,jj=j+b;if(ii<0||jj<0||ii>=RW||jj>=RH)continue;const q=jj*RW+ii;if(WMASK[q]){if(Math.abs(a)<=1&&Math.abs(b)<=1)nw=true}else if(SURF&&SURF[q]!==0&&SURF[q]!==1||QF&&QF[q]>=0)built=true}
+       if(nw&&!built)F[p]=1}   /* only soft low ground right at the water, with no path, paving or quay beside it */
      const blur=(A,r,hz)=>{const B=new Float32Array(N);for(let j=0;j<RH;j++)for(let i=0;i<RW;i++){let s=0,c=0;for(let q=-r;q<=r;q++){const ii=hz?i+q:i,jj=hz?j:j+q;if(ii<0||jj<0||ii>=RW||jj>=RH)continue;s+=A[jj*RW+ii];c++}B[j*RW+i]=s/c}return B};
-     for(let p=0;p<N;p++)F[p]=F[p]?1:0;let A=blur(blur(F,6,1),6,0);for(let p=0;p<N;p++)d[p*4+2]=Math.round(clamp(A[p]*5,0,1)*255)}
+     for(let p=0;p<N;p++)F[p]=F[p]?1:0;let A=blur(blur(F,3,1),3,0);for(let p=0;p<N;p++)d[p*4+2]=Math.round(clamp(A[p]*3-.3,0,1)*255)}
     const tx=new THREE.DataTexture(d,RW,RH,THREE.RGBAFormat,THREE.UnsignedByteType);tx.magFilter=tx.minFilter=THREE.LinearFilter;tx.needsUpdate=true;tx.D=D;return tx})();window.SHT=SHT;
   const shoreS=pw=>texture(SHT,vec2(pw.x.sub(X0).div(RW*RS),pw.y.sub(Z0).div(RH*RS)));
   const landH=pw=>shoreS(pw).r.mul(8).sub(2),shoreDist=pw=>shoreS(pw).g.mul(40);   /* metres */
@@ -2947,10 +3034,11 @@ async function buildWorld(D){
       /* on natural shores the waterline wanders: small points, spits and skerries of wet stone and sand reach out a few metres, coves cut in between,
          the swash washing over their tips and back; foam laces along the new edge */
       {const nat=shoreS(p).b,nl=texture(WN,p.div(31)).r,nm=texture(WN,p.div(9.5)).g,nf=texture(WN,p.div(2.7)).b,nx=texture(WN,p.div(.8)).r;
-       const th=nat.mul(nl.mul(5).add(nm.mul(2.4)).add(nf.mul(.9)).add(nx.mul(.25)).sub(3.1)).max(0),sw=sin(t.mul(.9).add(nm.mul(9))).mul(.22).add(.22).mul(smoothstep(.2,1,th));
-       const ed=sd.sub(th).add(sw),ex=float(1).sub(smoothstep(-.06,.06,ed)).mul(smoothstep(.05,.3,th)).mul(cl);
-       const sb=texture(SBED,p.div(4.2)).rgb,sb2=texture(SBED,p.div(13).add(.57)).rgb,dry=smoothstep(.1,.9,sw.negate().add(sd.negate().add(th)));
-       const shore=mix(sb,sb2,.4).mul(mix(float(.62),float(.9),dry)).mul(lit).add(spec.mul(float(1).sub(dry).mul(.5)));
+       const th=nat.mul(nl.mul(3.2).add(nm.mul(1.6)).add(nf.mul(.7)).add(nx.mul(.2)).sub(2.3)).max(0),sw=sin(t.mul(.9).add(nm.mul(9))).mul(.22).add(.22).mul(smoothstep(.2,1,th));
+       const ed=sd.sub(th).add(sw),ex=float(1).sub(smoothstep(-.12,.12,ed)).mul(smoothstep(.05,.3,th)).mul(cl);
+       /* wet sand and pebbles with pink-grey granite showing through, darker where the swash keeps it wet */
+       const dry=smoothstep(.1,.9,sw.negate().add(sd.negate().add(th))),gr=smoothstep(.45,.7,nm.add(nf.mul(.4)).sub(.2)),sp2=nx.mul(.18).add(.91);
+       const base=mix(vec3(.6,.55,.46),vec3(.56,.5,.48),gr).mul(sp2),shore=base.mul(mix(float(.58),float(.92),dry)).mul(lit).add(spec.mul(float(1).sub(dry).mul(.4)));
        col=mix(col,shore,ex);const lf=float(1).sub(smoothstep(0,.55,ed)).mul(smoothstep(0,.02,ed)).mul(smoothstep(.05,.3,th)).mul(lace.mul(.7).add(.3)).mul(cl);
        col=mix(col,vec3(.86,.89,.9).mul(lit),lf.mul(.75))}}
      const dd=TSL.positionView.z.negate().mul(FOGD),k=float(1).sub(TSL.exp(dd.mul(dd).negate()));
@@ -4557,7 +4645,7 @@ function frame(now){
     if(window.__CAM){const c=window.__CAM;camera.position.set(c[0],c[1],c[2]);camera.lookAt(c[3],c[4],c[5]);camera.fov=c[6]||50;camera.updateProjectionMatrix()}
     /* shadows are redrawn every second frame (every frame when moving fast): the shadow pass draws every caster again, so this saves a good share of the frame */
     /* (redrawing shadows only every other frame made WebGPU free the shadow map while still in use: the 'destroyed texture' error) */
-    try{crowsUpdate(dt)}catch(e){}try{buoysUpdate(dt)}catch(e){}binoCam(dt);
+    try{crowsUpdate(dt)}catch(e){}try{const cp=camera.position;if(Math.hypot(cp.x-treeC[0],cp.z-treeC[1])>40)placeTrees(cp.x,cp.z)}catch(e){}   /* on the ferry or a tram (and through binoculars) the trees follow the view, not the skater's last spot */try{buoysUpdate(dt)}catch(e){}binoCam(dt);
     resize();renderer.render(scene,camera);binoAfter();{const I=renderer.info.render;window.__DC=[I.drawCalls??I.calls,I.triangles,I.frameCalls]}try{mirrorsUpdate()}catch(e){}   /* after the main frame, so its shadow map is fresh */
   }catch(e){report(e.message)}
 }

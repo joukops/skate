@@ -1443,13 +1443,19 @@ function smartModel(){const C=carMats(),g=new THREE.Group(),bodyG=new THREE.Grou
   const dglass=new THREE.Mesh(part(sets.door,PIV),paintMat(PIV.x,PIV.z,true,false,true));doorG.add(dglass);doorG.add(new THREE.Mesh(part(sets.door,PIV),paintMat(PIV.x,PIV.z,false,true,true)));
   /* ---- mirrors: silver housings, the glass facing back; the rear-view mirror under the roof. The car you drive shows the real view behind ---- */
   const mir=[],hMat=new THREE.MeshStandardMaterial({color:lin('#b9bdc1'),roughness:.25,metalness:.35});
-  for(const sx of [-1,1]){const od=sx<0,hg=new THREE.Group();hg.position.set(sx*.78,1.1,-.47);if(od){hg.position.sub(PIV);doorG.add(hg)}else bodyG.add(hg);hg.rotation.y=-sx*.14;
-    const hs=new THREE.Mesh(new THREE.SphereGeometry(.085,24,16,0,Math.PI*2,0,Math.PI/2),hMat);hs.scale.set(1.15,.8,.85);hs.rotation.x=-Math.PI/2;hs.position.z=-.004;hg.add(hs);
-    const rim=new THREE.Mesh(new THREE.TorusGeometry(.085,.007,6,28),C.black);rim.scale.set(1.15,.8,1);hg.add(rim);
-    const gl=new THREE.Mesh(new THREE.CircleGeometry(.085,28),C.mirror);gl.scale.set(1.1,.76,1);gl.position.z=.002;hg.add(gl);{const uv=gl.geometry.attributes.uv;for(let i=0;i<uv.count;i++)uv.setX(i,1-uv.getX(i))}
-    const stalk=new THREE.Mesh(new THREE.CapsuleGeometry(.02,.06,4,8).rotateZ(Math.PI/2),C.black);stalk.position.set(-sx*.09,-.03,-.03);hg.add(stalk);mir.push({gl,side:sx,asp:1.1/.76})}
+  /* ---- side mirrors (front photo): a rounded-oblong housing, ~17 x 10 cm, on a short thick stem from the window's front corner; the glass faces back ---- */
+  const rrS=(w,h,r)=>{const s=new THREE.Shape();s.moveTo(-w/2+r,-h/2);s.lineTo(w/2-r,-h/2);s.quadraticCurveTo(w/2,-h/2,w/2,-h/2+r);s.lineTo(w/2,h/2-r);s.quadraticCurveTo(w/2,h/2,w/2-r,h/2);s.lineTo(-w/2+r,h/2);s.quadraticCurveTo(-w/2,h/2,-w/2,h/2-r);s.lineTo(-w/2,-h/2+r);s.quadraticCurveTo(-w/2,-h/2,-w/2+r,-h/2);return s};
+  for(const sx of [-1,1]){const od=sx<0,hg=new THREE.Group(),ax=.52;hg.position.set(sx*(ax+.2),1.11,-.5);if(od){hg.position.sub(PIV);doorG.add(hg)}else bodyG.add(hg);hg.rotation.y=-sx*.1;
+    const hgeo=new THREE.ExtrudeGeometry(rrS(.15,.08,.034),{depth:.05,bevelEnabled:true,bevelThickness:.022,bevelSize:.012,bevelSegments:5,curveSegments:10});hgeo.translate(0,0,-.06);
+    const hs=new THREE.Mesh(hgeo,hMat);hg.add(hs);   /* the housing: domed forward, open face to the back */
+    const rimG=new THREE.Mesh(new THREE.ExtrudeGeometry((()=>{const s=rrS(.172,.102,.042);s.holes.push(new THREE.Path(rrS(.15,.08,.032).getPoints(8).reverse()));return s})(),{depth:.012,bevelEnabled:false,curveSegments:10}),C.black);rimG.position.z=.008;hg.add(rimG);
+    const gg=new THREE.ShapeGeometry(rrS(.148,.078,.031),10);{const pa=gg.attributes.position,uv=gg.attributes.uv;for(let k=0;k<pa.count;k++)uv.setXY(k,1-(pa.getX(k)/.148+.5),pa.getY(k)/.078+.5)}
+    const gl=new THREE.Mesh(gg,C.mirror);gl.position.z=.016;hg.add(gl);   /* in front of the housing's rounded back */
+    const stem=new THREE.Mesh(new THREE.BoxGeometry(.17,.045,.06,4,2,2),C.black);stem.position.set(-sx*.13,-.025,-.02);stem.rotation.z=sx*.12;hg.add(stem);   /* the stem, from the housing's inner lower side into the corner */
+    const foot=new THREE.Mesh(new THREE.SphereGeometry(.045,14,10),C.black);foot.scale.set(.6,.9,1.3);foot.position.set(-sx*.205,-.035,-.01);hg.add(foot);
+    mir.push({gl,side:sx,asp:.148/.078})}
   /* ---- rear-view mirror (photos): a wide oval in a thick black shell, on a short arm from a base at the top of the windscreen, turned a little toward the driver ---- */
-  {const hg=new THREE.Group();hg.position.set(0,1.39,-.29);hg.rotation.set(-.08,-.22,0,'YXZ');bodyG.add(hg);
+  {const hg=new THREE.Group();hg.position.set(0,1.39,-.29);hg.rotation.set(.14,-.3,0,'YXZ');bodyG.add(hg);
    const hs=new THREE.Mesh(new THREE.SphereGeometry(1,32,14,0,Math.PI*2,0,Math.PI/2),C.black);hs.rotation.x=-Math.PI/2;hs.scale.set(.112,.04,.032);hs.position.z=-.002;hg.add(hs);   /* the shell, domed at the back */
    const rim=new THREE.Mesh(new THREE.TorusGeometry(1,.06,8,48),C.black);rim.scale.set(.112,.04,.12);hg.add(rim);
    const gl=new THREE.Mesh(new THREE.CircleGeometry(1,48),C.mirror);gl.scale.set(.106,.035,1);gl.position.z=.004;hg.add(gl);{const uv=gl.geometry.attributes.uv;for(let i=0;i<uv.count;i++)uv.setX(i,1-uv.getX(i))}
@@ -1733,13 +1739,15 @@ function carCam(dt){if(!(CAR.on&&CAR.fp))return;const c=CAR.cur;c.g.updateMatrix
 /* real mirrors in the car you drive from the seat: each glass shows a small render of what is behind it (one mirror a frame, in turn) */
 const MIRR={rts:null,cam:null,i:0,mats:null};
 function mirrorsUpdate(){const c=CAR.on&&CAR.fp?CAR.cur:null;
-  for(const k of CARS){const on=k===c&&quality!=='fast';if(!!k.mirOn===on||!k.mir)continue;k.mirOn=on;if(on&&!MIRR.rts){const sc=quality==='ultra'?2:1;MIRR.rts=k.mir.map(m=>new THREE.RenderTarget(Math.round(64*sc*m.asp),Math.round(64*sc)));
+  for(const k of CARS){const on=k===c&&quality!=='fast';if(!!k.mirOn===on||!k.mir)continue;k.mirOn=on;if(on&&!MIRR.rts){const sc=quality==='ultra'?2:1;MIRR.rts=k.mir.map(m=>new THREE.RenderTarget(Math.round(96*sc*m.asp),Math.round(96*sc)));
       MIRR.mats=MIRR.rts.map(rt=>new THREE.MeshBasicMaterial({map:rt.texture}));MIRR.cam=new THREE.PerspectiveCamera(30,1,.15,260)}
     k.mir.forEach((m,i)=>{m.gl.material=on?MIRR.mats[i]:CARMAT.mirror})}
   if(!c||!c.mirOn)return;const i=MIRR.i=(MIRR.i+1)%c.mir.length,m=c.mir[i],cam=MIRR.cam,rt=MIRR.rts[i];
   m.gl.updateWorldMatrix(true,false);const p=new THREE.Vector3().setFromMatrixPosition(m.gl.matrixWorld),q=new THREE.Quaternion().setFromRotationMatrix(m.gl.matrixWorld);
-  cam.position.copy(p);cam.quaternion.copy(q).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),Math.PI));   /* the camera looks out of the glass, backwards */
-  if(m.side)cam.rotateY(m.side*.22);cam.fov=m.side?34:22;cam.aspect=m.asp;cam.updateProjectionMatrix();
+  /* a real reflection: the driver's line of sight to the glass, bounced off it */
+  c.g.updateMatrixWorld(true);const eye=c.bodyG.localToWorld(new THREE.Vector3(-.3,1.3,.14)),n=new THREE.Vector3(0,0,1).applyQuaternion(q).normalize(),d=p.clone().sub(eye).normalize(),r=d.clone().addScaledVector(n,-2*d.dot(n));
+  cam.position.copy(p);cam.up.set(0,1,0).applyQuaternion(c.bodyG.getWorldQuaternion(new THREE.Quaternion()));cam.lookAt(p.clone().add(r));
+  cam.fov=m.side?30:20;cam.aspect=m.asp;cam.updateProjectionMatrix();
   const sh=sun.shadow.autoUpdate;sun.shadow.autoUpdate=false;const dv=c.drv.g.visible;c.drv.g.visible=false;m.gl.visible=false;   /* reuse this frame's shadow map */
   try{renderer.setRenderTarget(rt);renderer.render(scene,cam)}catch(e){}finally{renderer.setRenderTarget(null);sun.shadow.autoUpdate=sh;c.drv.g.visible=dv;m.gl.visible=true}}
 function carUi(){const b=$('carBtn'),f=$('fpBtn');if(!b)return;let show=false;

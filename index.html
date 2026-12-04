@@ -119,7 +119,7 @@ button.pri{background:var(--yel);border-color:var(--yel);color:var(--ink);font-s
 <div id="pops"></div>
 <div id="diag"></div>
 
-<div id="ver">v0.246 · 5.12. 00:35</div>
+<div id="ver">v0.247 · 5.12. 00:38</div>
 <div id="warm">Preparing the view…<br><small>the first moments can be slow</small></div>
 <div id="menu" class="ov" style="display:block"><div class="col">
   <div class="crest"><i style="background:#0000bf"></i><i style="background:#009246"></i><i style="background:#ffe977"></i><i style="background:#f5a3c7"></i></div>
@@ -4038,22 +4038,48 @@ async function loadIslands(){try{const r=await fetch('data/islands.json.gz');if(
     for(const P of LAND)px(P,'rgb(196,200,186)');for(const P of J.woods||[])if(closed(P))px(P,'rgb(136,172,106)');for(const B of J.buildings)px(B.P,'rgb(150,150,160)');
     window.ISLMAP={c,x0:I.x0,z0:I.z0,cs}}catch(e){}
   console.log('islands',LAND.length,J.buildings.length)}catch(e){console.warn('islands',e)}}
-/* sea marks from OpenStreetMap at their charted places: lateral buoys (red can to port, green cone to starboard), cardinal marks (yellow and
-   black with their two cone topmarks), isolated danger, safe water and special marks, and fixed beacons. All in one mesh, colours in the vertices. */
-function buildBuoys(B){const pos=[],col=[],C=new THREE.Color(),M4=new THREE.Matrix4(),put=(g,x,y,z,c,ry=0,flip=false)=>{const q=new THREE.Quaternion().setFromEuler(new THREE.Euler(flip?Math.PI:0,ry,0));M4.compose(new THREE.Vector3(x,y,z),q,new THREE.Vector3(1,1,1));const n=(g.index?g.toNonIndexed():g).applyMatrix4(M4),P=n.attributes.position.array;C.set(c).convertSRGBToLinear();for(let i=0;i<P.length;i+=3){pos.push(P[i],P[i+1],P[i+2]);col.push(C.r,C.g,C.b)}};
-  const CL={red:'#c8202a',green:'#1f8a3a',yellow:'#f2c400',black:'#1a1a1a',white:'#f2f2ee',orange:'#ef7d1a'};
-  for(const b of B){const x=b.x,z=b.z;if(!isFinite(x)||!isFinite(z)||onIsland(x,z))continue;const cols=(b.col||'').split(';').map(c=>CL[c]||null).filter(Boolean);const c0=cols[0]||(b.cat==='port'?CL.red:b.cat==='starboard'?CL.green:CL.yellow),beacon=/^beacon/.test(b.t),y0=SEA;
-    const cardinal=/cardinal/.test(b.t),tall=beacon||cardinal||/pillar|spar/.test(b.shape)||/isolated_danger|safe_water/.test(b.t);
-    if(!beacon)put(new THREE.CylinderGeometry(.75,.85,.7,12),x,y0+.1,z,c0);   /* the float */
-    if(tall){const H=beacon?4:3,n=Math.max(1,cols.length);for(let k=0;k<n;k++)put(new THREE.CylinderGeometry(.22,.26,H/n,10),x,y0+.45+H*(k+.5)/n+(beacon?-.4:0),z,cols[k]||c0);
-      const ty=y0+.45+H+(beacon?-.4:0),cat=b.cat||'',cone=()=>new THREE.ConeGeometry(.32,.42,10);
-      if(cardinal){const up=(o,f)=>put(cone(),x,ty+.25+o,z,CL.black,0,f);if(cat==='north'){up(0,false);up(.5,false)}else if(cat==='south'){up(0,true);up(.5,true)}else if(cat==='east'){up(0,true);up(.5,false)}else{up(0,false);up(.5,true)}}
-      else if(/isolated_danger/.test(b.t)){put(new THREE.SphereGeometry(.18,8,6),x,ty+.2,z,CL.black);put(new THREE.SphereGeometry(.18,8,6),x,ty+.6,z,CL.black)}
-      else if(/safe_water/.test(b.t))put(new THREE.SphereGeometry(.22,8,6),x,ty+.25,z,CL.red)}
-    else if(b.cat==='starboard'||/conical/.test(b.shape))put(new THREE.ConeGeometry(.6,1.3,12),x,y0+1.1,z,c0);   /* starboard cone */
-    else put(new THREE.CylinderGeometry(.55,.55,1.2,12),x,y0+1.05,z,c0)}   /* port can */
-  if(!pos.length)return;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.computeVertexNormals();
-  const m=new THREE.Mesh(g,islandHaze(M({vertexColors:true,roughness:.55}))),bob=m;m.userData.keep=true;m.castShadow=true;scene.add(m);console.log('sea marks',B.length)}
+/* sea marks from OpenStreetMap at their charted places, built like the real ones in Finnish waters:
+   spar buoys (viitat) — a slim pole standing ~3 m out of the water on a ballasted foot, painted in their bands, the topmark on top
+   (red can to port, green cone to starboard, two black cones on cardinals, a yellow X on special marks);
+   lighted pillar buoys — a round float with a tapering steel pillar, a railing ring, the lantern and the topmark;
+   fixed beacons and cairns on the rocks. Every buoy leans a little its own way and rolls with the swell: more in a hard wind. */
+const BUOYS=[];
+function buildBuoys(B){const CL={red:'#c8202a',green:'#1f8a3a',yellow:'#f2c400',black:'#1a1a1a',white:'#f2f2ee',orange:'#ef7d1a'},C=new THREE.Color(),M4=new THREE.Matrix4();
+  const mat=islandHaze(M({vertexColors:true,roughness:.5}));
+  const merge=parts=>{const pos=[],col=[];for(const[g,c,x,y,z,rx=0,ry=0,rz=0]of parts){const q=new THREE.Quaternion().setFromEuler(new THREE.Euler(rx,ry,rz));M4.compose(new THREE.Vector3(x,y,z),q,new THREE.Vector3(1,1,1));const n=(g.index?g.toNonIndexed():g).applyMatrix4(M4),P=n.attributes.position.array;C.set(c).convertSRGBToLinear();for(let i=0;i<P.length;i+=3){pos.push(P[i],P[i+1],P[i+2]);col.push(C.r,C.g,C.b)}}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.computeVertexNormals();return g};
+  /* colour bands from the charted pattern: cardinal marks by their quadrant (north: black over yellow, south: yellow over black, east: black-yellow-black, west: yellow-black-yellow) */
+  const bands=b=>{const cols=(b.col||'').split(';').map(c=>CL[c]).filter(Boolean),cat=b.cat||'';if(/cardinal/.test(b.t)){const Y=CL.yellow,K=CL.black;return cat==='north'?[Y,K]:cat==='south'?[K,Y]:cat==='east'?[K,Y,K]:[Y,K,Y]}   /* listed bottom to top */
+    if(cols.length)return cols.slice().reverse();return[b.cat==='port'?CL.red:b.cat==='starboard'?CL.green:CL.yellow]};
+  const topmark=(b,y,P)=>{const cat=b.cat||'',K=CL.black;if(/cardinal/.test(b.t)){const cone=(o,down)=>P.push([new THREE.ConeGeometry(.2,.28,12),K,0,y+.16+o,0,down?Math.PI:0]);
+      if(cat==='north'){cone(0,0);cone(.34,0)}else if(cat==='south'){cone(0,1);cone(.34,1)}else if(cat==='east'){cone(0,1);cone(.34,0)}else{cone(0,0);cone(.34,1)}P.push([new THREE.CylinderGeometry(.025,.025,.7,6),K,0,y+.3,0])}
+    else if(cat==='port')P.push([new THREE.CylinderGeometry(.17,.17,.34,14),CL.red,0,y+.2,0]);
+    else if(cat==='starboard')P.push([new THREE.ConeGeometry(.2,.4,14),CL.green,0,y+.22,0]);
+    else if(/special/.test(b.t)){P.push([new THREE.BoxGeometry(.06,.42,.06),CL.yellow,0,y+.24,0,0,0,.785]);P.push([new THREE.BoxGeometry(.06,.42,.06),CL.yellow,0,y+.24,0,0,0,-.785])}
+    else if(/isolated_danger/.test(b.t)){P.push([new THREE.SphereGeometry(.13,10,8),K,0,y+.16,0]);P.push([new THREE.SphereGeometry(.13,10,8),K,0,y+.46,0])}
+    else if(/safe_water/.test(b.t))P.push([new THREE.SphereGeometry(.16,10,8),CL.red,0,y+.18,0])};
+  const spar=b=>{const P=[],bs=bands(b),H=3.0,n=bs.length;P.push([new THREE.CylinderGeometry(.2,.17,.6,14),bs[0],0,-.05,0]);   /* the ballasted foot at the waterline */
+    for(let k=0;k<n;k++){const h=H/n,r0=.14-.035*k/n,r1=.14-.035*(k+1)/n;P.push([new THREE.CylinderGeometry(r1,r0,h,12),bs[k],0,.2+h*(k+.5),0])}
+    P.push([new THREE.CylinderGeometry(.11,.11,.12,12),CL.white,0,.2+H*.88,0]);   /* the reflective band */
+    topmark(b,.2+H,P);return P};
+  const pillar=b=>{const P=[],bs=bands(b),n=bs.length;P.push([new THREE.CylinderGeometry(.95,1.0,.9,20),bs[0],0,.05,0]);P.push([new THREE.CylinderGeometry(1.02,1.02,.12,20),'#2a2a2a',0,-.32,0]);   /* float, rubbing strake */
+    const H=2.3;for(let k=0;k<n;k++){const h=H/n,r0=.5-.28*k/n,r1=.5-.28*(k+1)/n;P.push([new THREE.CylinderGeometry(r1,r0,h,4,1,false),bs[k],0,.5+h*(k+.5),0,0,.785])}   /* the tapering four-sided pillar */
+    P.push([new THREE.TorusGeometry(.34,.025,6,20),'#cfcfcf',0,.5+H*.92,0,Math.PI/2]);P.push([new THREE.CylinderGeometry(.32,.32,.05,16),'#3a3a3a',0,.5+H,0]);
+    P.push([new THREE.CylinderGeometry(.09,.09,.3,10),'#2a2a2a',0,.5+H+.18,0]);topmark(b,.5+H+.36,P);
+    P.push([new THREE.BoxGeometry(.4,.02,.3),'#1d2a44',.22,.5+H*.7,0,0,0,-.6]);return P};   /* the solar panel */
+  const lightCol={red:'#ff3b30',green:'#3bff6a',white:'#fff6d0',yellow:'#ffd34a'};let n=0;
+  for(const b of B){const x=b.x,z=b.z;if(!isFinite(x)||!isFinite(z)||onIsland(x,z))continue;n++;
+    if(/^beacon/.test(b.t)){const bs=bands(b),P=[];if(b.shape==='cairn'){P.push([new THREE.ConeGeometry(1.3,2.4,9),'#9a958c',0,1.2,0]);P.push([new THREE.CylinderGeometry(.06,.06,1.6,6),'#2a2a2a',0,3,0])}
+        else{const H=4;for(let k=0;k<bs.length;k++)P.push([new THREE.CylinderGeometry(.18,.24,H/bs.length,10),bs[k],0,H*(k+.5)/bs.length-.4,0])}topmark(b,b.shape==='cairn'?3.6:3.6,P);
+      const m=new THREE.Mesh(merge(P),mat);m.position.set(x,SEA,z);m.castShadow=true;m.userData.keep=true;scene.add(m);continue}
+    const isP=b.shape==='pillar'||b.shape==='super-buoy',m=new THREE.Mesh(merge(isP?pillar(b):spar(b)),mat);m.castShadow=true;m.userData.moves=true;m.userData.keep=true;scene.add(m);
+    if(b.light&&isP){const l=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,.16,10),new THREE.MeshBasicMaterial({color:lightCol[b.light.split(';')[0]]||lightCol.white}));l.position.y=.5+2.3+.42;m.add(l)}
+    const lean=Math.random()<.25?0:.03+Math.random()*.18,la=Math.random()*Math.PI*2;   /* some stand straight, most lean their own way and amount */
+    BUOYS.push({m,x,z,lx:Math.cos(la)*lean,lz:Math.sin(la)*lean,ph:Math.random()*6.3,ph2:Math.random()*6.3,T:(isP?3.4:2.6)+Math.random()*1.4,k:isP?.6:1.25})}
+  console.log('sea marks',n)}
+function buoysUpdate(dt){if(!BUOYS.length)return;const t=tAll,w=cur.wind||1,A=.02+.024*w,cx=camera.position.x,cz=camera.position.z;   /* roll grows with the wind: a few degrees in a breeze, 10-15 in a hard swell */
+  for(const b of BUOYS){const d=Math.hypot(b.x-cx,b.z-cz);b.m.visible=viewD?viewD(b.x,b.z,d)<1400:d<1400;if(!b.m.visible)continue;const s=2*Math.PI/b.T,a=A*b.k;
+    b.m.position.set(b.x,SEA+Math.sin(t*s+b.ph)*.04*Math.min(3,w)-(b.k>1?.1:0),b.z);b.m.rotation.set(b.lx+a*Math.sin(t*s+b.ph),0,b.lz+a*.7*Math.sin(t*s*.83+b.ph2),'XYZ')}}
 
 /* the ground in 640 m tiles, each in two versions: every 4 m grid point near you, every 16 m further out (1/16 of the triangles; a skirt
    hides the seams). Sea floor more than 2 m under water is left out: it is never seen. Normals come from the grid itself, so tiles join seamlessly. */
@@ -4429,7 +4455,7 @@ function frame(now){
     if(window.__CAM){const c=window.__CAM;camera.position.set(c[0],c[1],c[2]);camera.lookAt(c[3],c[4],c[5]);camera.fov=c[6]||50;camera.updateProjectionMatrix()}
     /* shadows are redrawn every second frame (every frame when moving fast): the shadow pass draws every caster again, so this saves a good share of the frame */
     /* (redrawing shadows only every other frame made WebGPU free the shadow map while still in use: the 'destroyed texture' error) */
-    try{crowsUpdate(dt)}catch(e){}binoCam(dt);
+    try{crowsUpdate(dt)}catch(e){}try{buoysUpdate(dt)}catch(e){}binoCam(dt);
     resize();renderer.render(scene,camera);binoAfter();{const I=renderer.info.render;window.__DC=[I.drawCalls??I.calls,I.triangles,I.frameCalls]}try{mirrorsUpdate()}catch(e){}   /* after the main frame, so its shadow map is fresh */
   }catch(e){report(e.message)}
 }

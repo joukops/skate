@@ -1711,7 +1711,7 @@ function carWallHit(c,nx,nz,ddx,ddz,dt){const yaw=Pl.yaw,s=Math.sin(yaw),co=Math
   let nVx=Vx+J/CAR_M*n[0],nVz=Vz+J/CAR_M*n[1];const tx=-n[1],tz=n[0],vt=nVx*tx+nVz*tz,fr=Math.min(Math.abs(vt),.45*J/CAR_M);nVx-=Math.sign(vt)*fr*tx;nVz-=Math.sign(vt)*fr*tz;
   const latBefore=CAR.lat||0;Pl.v=nVx*fx+nVz*fz;CAR.lat=nVx*lx+nVz*lz;CAR.r=(CAR.r||0)+rn*J/Iz;Pl.x+=n[0]*.02;Pl.z+=n[1]*.02;
   if(other){const k=other.kin||(other.kin={vx:0,vz:0,w:0});k.vx-=J/CAR_M*n[0];k.vz-=J/CAR_M*n[1];k.w+=(Math.random()-.5)*Math.abs(vn)*.2}
-  const hard=-vn;if(hard>3)sfxRec('car_crash',clamp(hard/12,.2,1));if(hard>4&&Pl.hitT<=0){pop('Kolahti!');Pl.hitT=1.2}if(c.sus){c.sus.pv-=(Vx*fx+Vz*fz>0?1:-1)*Math.min(1.6,hard/6)*.6;c.sus.rv+=(Math.random()-.5)*Math.min(1.6,hard/6)*.4}
+  const hard=-vn;if(hard>3)sfxRec('car_crash',clamp(hard/12,.2,1),px,pz,c.y+.6,6);if(hard>4&&Pl.hitT<=0){pop('Kolahti!');Pl.hitT=1.2}if(c.sus){c.sus.pv-=(Vx*fx+Vz*fz>0?1:-1)*Math.min(1.6,hard/6)*.6;c.sus.rv+=(Math.random()-.5)*Math.min(1.6,hard/6)*.4}
   if(Math.abs(latBefore)>2.2&&Math.abs(n[0]*lx+n[1]*lz)>.6&&!CAR.air)CAR.psw=(CAR.psw||0)+latBefore*.5;   /* tripped */
   return true}
 function carTram(x,z,yaw){const s=Math.sin(yaw),c=Math.cos(yaw);for(const[lx,lz]of [[-.7,-1.3],[.7,-1.3],[-.7,1.3],[.7,1.3],[-.78,0],[.78,0]]){const R=tramHit(x+lx*c+lz*s,z-lx*s+lz*c,Pl.y);if(R)return R}return null}   /* trams are solid to the car */
@@ -1807,7 +1807,7 @@ function carsAnimate(dt){const now=new Date();for(const c of CARS){const drive=C
     if(!drive&&c.kin&&carSlide(c,dt)){c.y=G(c.x,c.z,c.y+1);carPose(c,0,0,dt);continue}   /* knocked: it slides */
     if(!drive&&!(CAR.sw&&CAR.sw.c===c)&&(c.reT=(c.reT||0)-dt)<=0&&Math.hypot(c.x-camera.position.x,c.z-camera.position.z)<60){c.reT=.5+Math.random()*.2;c.y=Math.max(c.y,G(c.x,c.z,c.y+2)-.3);carPose(c,0,0)}   /* parked cars settle on the ground as it loads in */
     for(const w of c.wheels){w.spin.rotation.x-=v*dt/w.r;if(w.front)w.st.rotation.y=drive?CAR.steer:w.st.rotation.y}
-    c.doorG.rotation.y=-1.15*c.doorT;if((c._dT||0)<=.001&&c.doorT>.001)sfxRec('car_door_open',.7,c.x,c.z);else if((c._dT||0)>.05&&c.doorT<=.02)sfxRec('car_door_close',.8,c.x,c.z);c._dT=c.doorT;
+    c.doorG.rotation.y=-1.15*c.doorT;if((c._dT||0)<=.001&&c.doorT>.001)sfxRec('car_door_open',.7,()=>[c.x,c.y+1,c.z],0,0,5);else if((c._dT||0)>.05&&c.doorT<=.02)sfxRec('car_door_close',.8,()=>[c.x,c.y+1,c.z],0,0,5);c._dT=c.doorT;
     if(c===CAR.cur||Math.hypot(c.x-camera.position.x,c.z-camera.position.z)<12){c.swR.rotation.z=(drive?CAR.steer:0)*14;c.sp.n.rotation.z=Math.PI/2-Math.min(1,Math.abs(v)*3.6/160)*Math.PI;
       c.pods.rev.n.rotation.z=-(Math.PI*.75+(drive?CAR.rpm:0)/7000*Math.PI*1.5)+Math.PI*1.25;c.pods.clk.n.rotation.z=-(now.getMinutes()/60)*Math.PI*2;c.pods.hr.rotation.z=-((now.getHours()%12)/12+now.getMinutes()/720)*Math.PI*2}}}
 /* seated and walking poses for the driver figure */
@@ -2032,10 +2032,14 @@ function sndInit(){if(AC||!SNDON)return;try{AC=new (window.AudioContext||window.
   /* car: firing pulses of a 3-cylinder (1.5 per revolution) plus harmonics */
   const ce=AC.createOscillator();ce.type='sawtooth';const ce2=AC.createOscillator();ce2.type='triangle';const cef=AC.createBiquadFilter();cef.type='lowpass';cef.Q.value=2;const ceg=AC.createGain();ceg.gain.value=0;ce.connect(cef);ce2.connect(cef);cef.connect(ceg);ceg.connect(master);ce.start();ce2.start();
   const tyre=chain(noise(),'bandpass',600,.6,master);
-  SND={master,outside,outG,city,hiss,wind,roll,tw,tw2,twf,twg,trum,ce,ce2,cef,ceg,tyre,noise};ambInit();birdInit()}
+  /* the synthesised tram motor and the smart's engine and tyres are placed in 3D too: the tram's sound at the nearest tram, the engine at the car's rear */
+  const pan3=()=>{const P=AC.createPanner();P.panningModel='HRTF';P.distanceModel='inverse';P.refDistance=8;P.rolloffFactor=1;P.maxDistance=600;P.connect(master);return P};
+  const tramP=pan3(),carP=pan3();carP.refDistance=4;twg.disconnect();twg.connect(tramP);trum.g.disconnect();trum.g.connect(tramP);ceg.disconnect();ceg.connect(carP);tyre.g.disconnect();tyre.g.connect(carP);
+  SND={master,outside,outG,city,hiss,wind,roll,tw,tw2,twf,twg,trum,ce,ce2,cef,ceg,tyre,noise,tramP,carP};ambInit();birdInit()}
+function pan3At(P,x,y,z){const now=AC.currentTime;if(P.positionX){P.positionX.setTargetAtTime(x,now,.03);P.positionY.setTargetAtTime(y,now,.03);P.positionZ.setTargetAtTime(z,now,.03)}else P.setPosition(x,y,z)}
 const sset=(p,v,t=.15)=>{if(AC)p.setTargetAtTime(v,AC.currentTime,t)};
 function sfx(kind,R){if(!AC||!SND||!SNDON)return;const near=R?Math.hypot(R.secs[2].g.position.x-camera.position.x,R.secs[2].g.position.z-camera.position.z):0;const vol=(RIDE_T===R?1:1/(1+near/12));if(vol<.03)return;const t=AC.currentTime;
-  if(kind==='bell'&&sfxRec('tram_bell',.8,R?R.secs[0].g.position.x:undefined,R?R.secs[0].g.position.z:undefined))return;
+  if(kind==='bell'&&sfxRec('tram_bell',.9,R?()=>R.hidden?null:[R.secs[0].g.position.x,R.secs[0].g.position.y+2.5,R.secs[0].g.position.z]:undefined,0,0,14))return;
   if(kind==='bell'){/* the tram's warning bell: two quick strikes of a bright bell (partials of a struck bell, fast decay) */for(const k of [0,.22])for(const[f,a,d]of [[1180,.22,.9],[2950,.1,.5],[4230,.05,.3],[590,.06,.7]]){const o=AC.createOscillator();o.type='sine';o.frequency.value=f;const g=AC.createGain();g.gain.setValueAtTime(0,t+k);g.gain.linearRampToValueAtTime(a*Math.max(vol,.35),t+k+.004);g.gain.exponentialRampToValueAtTime(.001,t+k+d);o.connect(g);g.connect(SND.master);o.start(t+k);o.stop(t+k+d+.05)}return}
   if(kind==='doorOpen'||kind==='doorClose'){/* two-tone chime, then the air */const tones=kind==='doorOpen'?[880,660]:[660,880,660];tones.forEach((f,i)=>{const o=AC.createOscillator();o.type='sine';o.frequency.value=f;const g=AC.createGain();g.gain.setValueAtTime(0,t+i*.28);g.gain.linearRampToValueAtTime(.18*vol,t+i*.28+.02);g.gain.exponentialRampToValueAtTime(.001,t+i*.28+.45);o.connect(g);g.connect(SND.master);o.start(t+i*.28);o.stop(t+i*.28+.5)});
     const n=SND.noise(),f=AC.createBiquadFilter();f.type='highpass';f.frequency.value=2500;const g=AC.createGain();const t0=t+(kind==='doorOpen'?.5:.9);g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.22*vol,t0+.05);g.gain.exponentialRampToValueAtTime(.001,t0+.9);n.connect(f);f.connect(g);g.connect(SND.master);n.stop(t0+1)}}
@@ -2048,13 +2052,14 @@ function sndUpdate(dt){if(!AC||!SND)return;if(AC.state==='suspended')return;cons
   const ride=!inside&&!CAR.sw&&FERRY.state!=='helm'&&state==='play',sp=Math.abs(Pl.v);sset(S.roll.g.gain,ride&&RIDE!=='walk'&&!Pl.air?Math.min(.22,sp*.016):0,.08);sset(S.roll.fl.frequency,500+sp*60,.1);
   /* nearest tram */
   let best=null,bd=1e9;for(const R of TRAMS){const p=R.secs[2].g.position,d=RIDE_T===R?0:Math.hypot(p.x-camera.position.x,p.z-camera.position.z);if(d<bd){bd=d;best=R}}
-  if(best){const v=Math.abs(best.v),k=RIDE_T===best?.7:1/(1+bd/15),acc=(v-(best._pv||0))/Math.max(dt,1e-3);best._pv=v;const load=clamp(Math.abs(acc)/1.1,0,1);
+  if(best){const q=best.secs[2].g.position;if(RIDE_T===best)pan3At(S.tramP,camera.position.x,camera.position.y-.8,camera.position.z);else pan3At(S.tramP,q.x,q.y+.8,q.z);const v=Math.abs(best.v),k=RIDE_T===best?.7:1/(1+bd/15),acc=(v-(best._pv||0))/Math.max(dt,1e-3);best._pv=v;const load=clamp(Math.abs(acc)/1.1,0,1);
     sset(S.tw.frequency,120+v*55,.1);sset(S.tw2.frequency,121.5+v*55*1.5,.1);sset(S.twf.frequency,300+v*70,.1);sset(S.twg.gain,v>.3?(.02+.07*load)*k:0,.2);sset(S.trum.g.gain,Math.min(.25,v*.025)*k,.2)}
   else{sset(S.twg.gain,0);sset(S.trum.g.gain,0)}
   /* the smart */
+  if(CAR.cur){const c=CAR.cur,r=new THREE.Vector3(0,.5,1.0);c.bodyG.localToWorld(r);pan3At(S.carP,r.x,r.y,r.z)}   /* the engine sits behind the seats */
   if(CAR.on||CAR.sw){const rpm=CAR.on?CAR.rpm:850,f=rpm/60*1.5;sset(S.ce.frequency,f*.5,.12);sset(S.ce2.frequency,f*.25,.12);sset(S.cef.frequency,90+rpm*.04,.15);sset(S.ceg.gain,(CAR.on?.05+.05*clamp(inp.fwd,0,1):.03)*(CAR.fp?.8:.6),.2);sset(S.tyre.g.gain,Math.min(.18,Math.abs(Pl.v)*.006),.2);sset(S.tyre.fl.frequency,400+Math.abs(Pl.v)*25,.2)}
   else{sset(S.ceg.gain,0,.2);sset(S.tyre.g.gain,0,.2)}
-  ambUpdate(dt);birdUpdate(dt)}
+  s3Update();ambUpdate(dt);birdUpdate(dt)}
 /* ---------------- recorded sounds (data/sfx, CC0 from Freesound; see credits.json) ----------------
    Background layers fade in and out with what is around you, probed twice a second: small waves where you stand by a natural shore,
    water against the quay by the harbour edges, gulls over open water, birds in parks and woods, wind in exposed places, traffic and
@@ -2064,20 +2069,39 @@ const AMB={list:null,bufs:new Map(),layers:{},t:0,probe:{}};
 async function ambInit(){if(AMB.list||!AC)return;AMB.list=[];try{const r=await fetch('data/sfx/credits.json');if(r.ok)AMB.list=await r.json()}catch(e){}}
 function ambFiles(base){return(AMB.list||[]).filter(c=>(c.file||c.name||'').replace(/_\d+$/,'')===base).map(c=>c.file||c.name)}
 function ambBuf(f){let e=AMB.bufs.get(f);if(e)return e.b;e={b:null};AMB.bufs.set(f,e);fetch((f.includes('/')?'data/':'data/sfx/')+f+'.ogg').then(r=>r.arrayBuffer()).then(a=>AC.decodeAudioData(a)).then(b=>{e.b=b}).catch(()=>{});return null}
-function ambPlay(base,vol,pan,rate){const fs=base.includes('/')?[base]:ambFiles(base);if(!fs.length||!AC)return false;const f=fs[(Math.random()*fs.length)|0],b=ambBuf(f);if(!b){fs.forEach(ambBuf);return false}
-  const s=AC.createBufferSource();s.buffer=b;s.playbackRate.value=rate||1;const g=AC.createGain();g.gain.value=vol;let n=g;if(pan!==undefined&&AC.createStereoPanner){const p=AC.createStereoPanner();p.pan.value=clamp(pan,-1,1);g.connect(p);n=p}
-  s.connect(g);n.connect(SND.outside);s.start();return true}
+/* ---------------- 3D sound: every source sits at a point in the world (or follows a moving thing), heard through the browser's
+   head-related (HRTF) panner, so it moves round you as you turn and walk past; further away it is quieter and duller (air absorbs
+   the highs). The listener is the camera. At most S3.max play at once; the furthest gives way. Runs on the audio thread. */
+const S3={list:[],max:14,tmp:new THREE.Vector3()};
+function s3Pos(e){const p=typeof e.pos==='function'?e.pos():e.pos;return p&&isFinite(p[0])?p:null}
+function s3Set(e,p,now){const P=e.p;if(P.positionX){P.positionX.setTargetAtTime(p[0],now,.03);P.positionY.setTargetAtTime(p[1],now,.03);P.positionZ.setTargetAtTime(p[2],now,.03)}else P.setPosition(p[0],p[1],p[2])}
+function s3Play(b,o){if(!AC||!SND)return null;const p0=s3Pos(o);if(!p0)return null;const cp=camera.position,d0=Math.hypot(p0[0]-cp.x,p0[1]-cp.y,p0[2]-cp.z);
+  if(S3.list.length>=S3.max){let far=null,fd=-1;for(const e of S3.list){if(e.keep)continue;const q=s3Pos(e);const d=q?Math.hypot(q[0]-cp.x,q[1]-cp.y,q[2]-cp.z):1e9;if(d>fd){fd=d;far=e}}if(!far||fd<d0)return null;s3Stop(far)}
+  const s=AC.createBufferSource();s.buffer=b;s.loop=!!o.loop;s.playbackRate.value=o.rate||1;const g=AC.createGain();g.gain.value=o.vol??1;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=18000;
+  const P=AC.createPanner();P.panningModel='HRTF';P.distanceModel='inverse';P.refDistance=o.ref||6;P.rolloffFactor=o.roll??1;P.maxDistance=600;
+  s.connect(g);g.connect(f);f.connect(P);P.connect(o.dest||SND.outside);const e={s,g,f,p:P,pos:o.pos,keep:o.keep};s3Set(e,p0,AC.currentTime);
+  s.onended=()=>{const i=S3.list.indexOf(e);if(i>=0)S3.list.splice(i,1);try{P.disconnect()}catch(_){}};S3.list.push(e);s.start(0,o.off||0);return e}
+function s3Stop(e){try{e.s.stop()}catch(_){}const i=S3.list.indexOf(e);if(i>=0)S3.list.splice(i,1)}
+function s3Update(){if(!AC||!SND)return;const L=AC.listener,c=camera,now=AC.currentTime,fw=c.getWorldDirection(S3.tmp),up=new THREE.Vector3(0,1,0).applyQuaternion(c.quaternion);
+  if(L.positionX){L.positionX.setTargetAtTime(c.position.x,now,.02);L.positionY.setTargetAtTime(c.position.y,now,.02);L.positionZ.setTargetAtTime(c.position.z,now,.02);L.forwardX.setTargetAtTime(fw.x,now,.02);L.forwardY.setTargetAtTime(fw.y,now,.02);L.forwardZ.setTargetAtTime(fw.z,now,.02);L.upX.setTargetAtTime(up.x,now,.02);L.upY.setTargetAtTime(up.y,now,.02);L.upZ.setTargetAtTime(up.z,now,.02)}
+  else{L.setPosition(c.position.x,c.position.y,c.position.z);L.setOrientation(fw.x,fw.y,fw.z,up.x,up.y,up.z)}
+  for(const e of S3.list.slice()){const p=s3Pos(e);if(!p){s3Stop(e);continue}if(typeof e.pos==='function')s3Set(e,p,now);const d=Math.hypot(p[0]-c.position.x,p[1]-c.position.y,p[2]-c.position.z);e.f.frequency.setTargetAtTime(clamp(20000*Math.exp(-d/90),900,20000),now,.1)}}
+/* a recorded sound: at a point or following something (pos = [x,y,z] or a function returning it, null when it is gone), or flat if no pos */
+function ambPlay(base,vol,pos,rate,ref){const fs=base.includes('/')?[base]:ambFiles(base);if(!fs.length||!AC)return false;const f=fs[(Math.random()*fs.length)|0],b=ambBuf(f);if(!b){fs.forEach(ambBuf);return false}
+  if(pos)return !!s3Play(b,{pos,vol,rate,ref})||true;
+  const s=AC.createBufferSource();s.buffer=b;s.playbackRate.value=rate||1;const g=AC.createGain();g.gain.value=vol;s.connect(g);g.connect(SND.outside);s.start();return true}
 /* a looping layer: plays one recording at a time, crossfades into a random other one before the end */
-function ambLayer(base,dest){const L=AMB.layers[base]||(AMB.layers[base]={g:AC.createGain(),cur:null,end:0,w:0});if(!L.wired){L.g.gain.value=0;L.g.connect(dest||SND.outside);L.wired=true}return L}
+function ambLayer(base,dest,spatial){const L=AMB.layers[base]||(AMB.layers[base]={g:AC.createGain(),cur:null,end:0,w:0});
+  if(!L.wired){L.g.gain.value=0;if(spatial){const P=L.P=AC.createPanner();P.panningModel='HRTF';P.distanceModel='inverse';P.refDistance=10;P.rolloffFactor=.6;P.maxDistance=600;L.g.connect(P);P.connect(dest||SND.outside)}else L.g.connect(dest||SND.outside);L.wired=true}return L}
 function ambTick(L,base){const fs=ambFiles(base);if(!fs.length)return;const now=AC.currentTime;if(L.cur&&now<L.end-2)return;
   const opts=fs.filter(f=>f!==L.f);const f=(opts.length?opts:fs)[(Math.random()*(opts.length||fs.length))|0],b=ambBuf(f);if(!b){fs.forEach(ambBuf);return}
   const s=AC.createBufferSource();s.buffer=b;const xg=AC.createGain();xg.gain.setValueAtTime(0,now);xg.gain.linearRampToValueAtTime(1,now+2);s.connect(xg);xg.connect(L.g);const off=L.cur?0:Math.random()*Math.max(0,b.duration-6);s.start(now,off);
   if(L.cur){const o=L.cur;o.xg.gain.setValueAtTime(o.xg.gain.value,now);o.xg.gain.linearRampToValueAtTime(0,now+2);o.s.stop(now+2.2)}L.cur={s,xg};L.f=f;L.end=now+(b.duration-off)}
 function ambProbe(){const P={x:camera.position.x,z:camera.position.z},R=[6,14,30,60],K=12;let w=0,v=0,f=0,pv=0,bl=0,n=0,dW=99;
-  for(const r of R)for(let k=0;k<K;k++){const a=k/K*Math.PI*2+r,x=P.x+Math.cos(a)*r,z=P.z+Math.sin(a)*r;n++;if(isWater(x,z)){w++;if(r<dW)dW=r}else{const s=surf(x,z),vg=VEG?VEG[Math.floor(RZ(z))*RW+Math.floor(RX(x))]:0;if(vg)v++;if(vg===2)f++;if(s===4||s===5)pv++;if(s===2)bl++}}
-  if(dW>6){for(const r of [1.5,3,4.5])for(let k=0;k<8;k++){const a=k/8*Math.PI*2;if(isWater(P.x+Math.cos(a)*r,P.z+Math.sin(a)*r)){dW=Math.min(dW,r);break}}}
+  let wx=0,wz=0,wn=0,nx=null,nz=null;for(const r of R)for(let k=0;k<K;k++){const a=k/K*Math.PI*2+r,x=P.x+Math.cos(a)*r,z=P.z+Math.sin(a)*r;n++;if(isWater(x,z)){w++;wx+=x;wz+=z;wn++;if(r<dW){dW=r;nx=x;nz=z}}else{const s=surf(x,z),vg=VEG?VEG[Math.floor(RZ(z))*RW+Math.floor(RX(x))]:0;if(vg)v++;if(vg===2)f++;if(s===4||s===5)pv++;if(s===2)bl++}}
+  if(dW>6){for(const r of [1.5,3,4.5])for(let k=0;k<8;k++){const a=k/8*Math.PI*2;if(isWater(P.x+Math.cos(a)*r,P.z+Math.sin(a)*r)){if(r<dW){dW=r;nx=P.x+Math.cos(a)*r;nz=P.z+Math.sin(a)*r}break}}}
   let dS=1e9;for(const s of STOPSCR){const d=Math.hypot(s.x-P.x,s.z-P.z);if(d<dS)dS=d}
-  const gnd=Pl.y-(typeof SEA==='number'?SEA:0);return{fw:w/n,fv:v/n,ff:f/n,fp:pv/n,fb:bl/n,dW,dS,low:gnd<1.6&&!Pl.deck}}
+  const gnd=Pl.y-(typeof SEA==='number'?SEA:0);return{fw:w/n,fv:v/n,ff:f/n,fp:pv/n,fb:bl/n,dW,dS,low:gnd<1.6&&!Pl.deck,near:nx===null?null:[nx,nz],wc:wn?[wx/wn,wz/wn]:null}}
 function ambUpdate(dt){if(!AC||!SND||!AMB.list||!AMB.list.length)return;AMB.t-=dt;if(AMB.t<=0){AMB.t=.5;AMB.probe=ambProbe()}const p=AMB.probe;if(p.fw===undefined)return;
   const inside=!!RIDE_T||CAR.on,day=clamp(dayK(),0,1),rain=cur.rain||0,windy=clamp((cur.wind||1)/6,0,1);
   const W={shore_lapping:p.low&&p.dW<10?clamp(1-(p.dW-1)/9,0,1)*.9:0,
@@ -2088,19 +2112,20 @@ function ambUpdate(dt){if(!AC||!SND||!AMB.list||!AMB.list.length)return;AMB.t-=d
     city_traffic:clamp((p.fp*1.4+p.fb*.8)-p.fv*.5-p.fw*.6,0,1)*.45,
     city_calm:clamp(p.fb*1.6-p.fp,0,1)*.35,
     crowd:p.dS<45?clamp(1-p.dS/45,0,1)*.4*(.3+.7*day):0};
-  for(const k in W){if(!ambFiles(k).length)continue;const L=ambLayer(k);const tgt=W[k]*(inside?.6:1);L.w=tgt;sset(L.g.gain,tgt,1.2);if(tgt>.01||L.cur)ambTick(L,k)}
+  const SP={shore_lapping:p.near&&[p.near[0],SEA+.2,p.near[1]],harbour_water:p.near&&[p.near[0],SEA+.2,p.near[1]],harbour_gulls:p.wc&&[p.wc[0],SEA+14,p.wc[1]]};   /* the water sounds come from the water's edge, the gulls from over the water */
+  for(const k in W){if(!ambFiles(k).length)continue;const L=ambLayer(k,null,k in SP);if(L.P&&SP[k]){const q=L.lp?L.lp.map((v,i)=>v+(SP[k][i]-v)*.25):SP[k];L.lp=q;pan3At(L.P,q[0],q[1],q[2])}const tgt=W[k]*(inside?.6:1)*(L.P?1.6:1);L.w=tgt;sset(L.g.gain,tgt,1.2);if(tgt>.01||L.cur)ambTick(L,k)}
   /* inside a tram: its own ride */
   if(ambFiles('tram_inside').length){const L=ambLayer('tram_inside',SND.master);const tgt=RIDE_T?.5*clamp(Math.abs(RIDE_T.v)/4+.3,0,1):0;sset(L.g.gain,tgt,.6);if(tgt>.01||L.cur)ambTick(L,'tram_inside')}
   /* trams passing by: a real pass-by when one comes close */
   for(const R of TRAMS){if(R.hidden||RIDE_T===R)continue;const q=R.secs[2].g.position,dx=q.x-camera.position.x,dz=q.z-camera.position.z,d=Math.hypot(dx,dz);
     if(Math.abs(R.v)>2.5&&d<26&&(R._pd===undefined||R._pd>=26)&&performance.now()-(R._pbT||0)>12000){const yaw=Math.atan2(dx,dz)-Math.atan2(camera.getWorldDirection(new THREE.Vector3()).x,camera.getWorldDirection(new THREE.Vector3()).z);
-      if(ambPlay('tram_run',clamp(.9-d/40,.2,.9),-Math.sin(yaw),clamp(Math.abs(R.v)/11,.8,1.15)))R._pbT=performance.now()}R._pd=d}
+      if(ambPlay('tram_run',.9,()=>R.hidden?null:[R.secs[2].g.position.x,R.secs[2].g.position.y+1.2,R.secs[2].g.position.z],clamp(Math.abs(R.v)/11,.8,1.15),12))R._pbT=performance.now()}R._pd=d}   /* the pass-by rides along with the tram */
   /* the board, the scooter and walking feet */
   const ride=!inside&&!CAR.sw&&state==='play',sp=Math.abs(Pl.v);
   for(const[k,on,vol,rate]of [['skate_roll',ride&&RIDE!=='walk'&&!Pl.air&&sp>.5,Math.min(.5,sp*.05),clamp(.75+sp*.04,.75,1.6)],['footsteps',ride&&RIDE==='walk'&&sp>.4,.35,clamp(sp/1.4,.6,1.8)]]){if(!ambFiles(k).length)continue;const L=ambLayer(k,SND.master);sset(L.g.gain,on?vol:0,.15);if(on||L.cur){ambTick(L,k);if(L.cur)L.cur.s.playbackRate.setTargetAtTime(rate,AC.currentTime,.2)}}
   if(ambFiles('skate_roll').length)sset(SND.roll.g.gain,0,.1)}   /* the recorded roll replaces the synthesised one */
 /* one-off recorded effects; falls back to the synthesised ones until the files are in */
-function sfxRec(base,vol,x,z){if(!AC||!SND||!SNDON)return false;let pan,v=vol;if(x!==undefined){const dx=x-camera.position.x,dz=z-camera.position.z,d=Math.hypot(dx,dz);v=vol/(1+d/12);if(v<.02)return true;const fw=camera.getWorldDirection(new THREE.Vector3());pan=Math.sin(Math.atan2(dx,dz)-Math.atan2(fw.x,fw.z))*-1}return ambPlay(base,v,pan)}
+function sfxRec(base,vol,x,z,y,ref){if(!AC||!SND||!SNDON)return false;if(x===undefined)return ambPlay(base,vol);const pos=typeof x==='function'?x:[x,y??G(x,z)+1.2,z];return ambPlay(base,vol,pos,1,ref||8)}   /* x may be a function giving a moving position */
 /* ---------------- birds: real calls (Xeno-canto, grade A, data/birds) heard where each species lives ----------------
    Every few seconds a bird somewhere around you calls: which one depends on what is around (shore and open water: gulls, mallards,
    barnacle geese; streets and buildings: crows, jackdaws, pigeons, sparrows, magpies; parks: blackbirds, tits, chaffinches, fieldfares;
@@ -2114,7 +2139,7 @@ function birdUpdate(dt){if(!AC||!SND||!SNDON||!BIRD.list||!BIRD.list.length)retu
   BIRD.t=(2+Math.random()*7)/act;if(tot<.05||CAR.on&&CAR.fp&&Math.random()<.5)return;
   let r=Math.random()*tot,k=0;while(k<ws.length-1&&(r-=ws[k])>0)k++;const s=BIRD.list[k],c=s.clips[(Math.random()*s.clips.length)|0];
   const a=Math.random()*Math.PI*2,d=8+Math.random()*37,x=camera.position.x+Math.cos(a)*d,z=camera.position.z+Math.sin(a)*d;
-  if(sfxRec('birds/'+c.file,.9,x,z))BIRD.last={code:s.code,file:c.file,t:performance.now()}}
+  if(sfxRec('birds/'+c.file,1,x,z,G(x,z)+(s.hab.includes('water')&&!s.hab.includes('park')?.6:2+Math.random()*7),9))BIRD.last={code:s.code,file:c.file,t:performance.now()}}
 /* ---------------- the bird quiz: listen, name it in Finnish or English, progress kept on this device ---------------- */
 const BQ={st:null,q:null,audio:null};
 function bqLoad(){try{BQ.st=JSON.parse(localStorage.getItem('skh-birdquiz')||'null')}catch(e){}if(!BQ.st)BQ.st={sp:{},tries:0,ok:0,cur:null};return BQ.st}

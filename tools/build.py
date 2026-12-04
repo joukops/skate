@@ -22,5 +22,5 @@ print('built index.html', len(s) // 1024, 'KB')
 _rm = os.path.join(R, '..', 'README.md')
 if os.path.exists(_rm):
     _t = open(_rm).read()
-    _t2 = re.sub(r'^Play: https://joukops\.github\.io/skate/.*$', 'Play: https://joukops.github.io/skate/ (' + VER.replace(' · ', ', ') + ')', _t, count=1, flags=re.M)
+    _t2 = re.sub(r'^Play: https://joukops\.github\.io/skate/.*$', 'Play: https://joukops.github.io/skate/ (' + VER.split(' · ')[0] + ')', _t, count=1, flags=re.M)
     if _t2 != _t: open(_rm, 'w').write(_t2)

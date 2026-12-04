@@ -6,7 +6,7 @@
 import fs from 'fs';import {execFileSync} from 'child_process';
 const KEY=process.env.XENOCANTO_API_KEY;if(!KEY){console.error('XENOCANTO_API_KEY secret missing');process.exit(1)}
 const OUT='data/birds',TMP='/tmp/birds';fs.rmSync(OUT,{recursive:true,force:true});fs.mkdirSync(OUT,{recursive:true});fs.mkdirSync(TMP,{recursive:true});
-const MINCLIPS=+(process.env.MINCLIPS||10),MAXRECS=8,CLIPS=+(process.env.CLIPS||4);   /* at least MINCLIPS clips per species, at most CLIPS from one recording */
+const MINCLIPS=+(process.env.MINCLIPS||10),MAXRECS=16,CLIPS=+(process.env.CLIPS||4);   /* at least MINCLIPS clips per species, at most CLIPS from one recording */
 // code, scientific, Finnish, English, habitats (where it calls in the game; the game adds city greenery for the common city birds), lowest useful frequency (Hz)
 const SP=[
  ['hergul','Larus argentatus','harmaalokki','European Herring Gull',['shore','water','city'],200],

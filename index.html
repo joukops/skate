@@ -119,7 +119,7 @@ button.pri{background:var(--yel);border-color:var(--yel);color:var(--ink);font-s
 <div id="pops"></div>
 <div id="diag"></div>
 
-<div id="ver">v0.231 · 4.12. 13:53</div>
+<div id="ver">v0.236 · 4.12. 23:11</div>
 <div id="warm">Preparing the view…<br><small>the first moments can be slow</small></div>
 <div id="menu" class="ov" style="display:block"><div class="col">
   <div class="crest"><i style="background:#0000bf"></i><i style="background:#009246"></i><i style="background:#ffe977"></i><i style="background:#f5a3c7"></i></div>
@@ -2181,7 +2181,7 @@ function sndInit(){if(AC||!SNDON)return;try{AC=new (window.AudioContext||window.
   /* car: firing pulses of a 3-cylinder (1.5 per revolution) plus harmonics */
   const ce=AC.createOscillator();ce.type='sawtooth';const ce2=AC.createOscillator();ce2.type='triangle';const cef=AC.createBiquadFilter();cef.type='lowpass';cef.Q.value=2;const ceg=AC.createGain();ceg.gain.value=0;ce.connect(cef);ce2.connect(cef);cef.connect(ceg);ceg.connect(master);ce.start();ce2.start();
   const tyre=chain(noise(),'bandpass',600,.6,master);
-  SND={master,outside,outG,city,hiss,wind,roll,tw,tw2,twf,twg,trum,ce,ce2,cef,ceg,tyre,noise};ambInit()}
+  SND={master,outside,outG,city,hiss,wind,roll,tw,tw2,twf,twg,trum,ce,ce2,cef,ceg,tyre,noise};ambInit();birdInit()}
 const sset=(p,v,t=.15)=>{if(AC)p.setTargetAtTime(v,AC.currentTime,t)};
 function sfx(kind,R){if(!AC||!SND||!SNDON)return;const near=R?Math.hypot(R.secs[2].g.position.x-camera.position.x,R.secs[2].g.position.z-camera.position.z):0;const vol=(RIDE_T===R?1:1/(1+near/12));if(vol<.03)return;const t=AC.currentTime;
   if(kind==='bell'&&sfxRec('tram_bell',.8,R?R.secs[0].g.position.x:undefined,R?R.secs[0].g.position.z:undefined))return;
@@ -2203,7 +2203,7 @@ function sndUpdate(dt){if(!AC||!SND)return;if(AC.state==='suspended')return;cons
   /* the smart */
   if(CAR.on||CAR.sw){const rpm=CAR.on?CAR.rpm:850,f=rpm/60*1.5;sset(S.ce.frequency,f*.5,.12);sset(S.ce2.frequency,f*.25,.12);sset(S.cef.frequency,90+rpm*.04,.15);sset(S.ceg.gain,(CAR.on?.05+.05*clamp(inp.fwd,0,1):.03)*(CAR.fp?.8:.6),.2);sset(S.tyre.g.gain,Math.min(.18,Math.abs(Pl.v)*.006),.2);sset(S.tyre.fl.frequency,400+Math.abs(Pl.v)*25,.2)}
   else{sset(S.ceg.gain,0,.2);sset(S.tyre.g.gain,0,.2)}
-  ambUpdate(dt)}
+  ambUpdate(dt);birdUpdate(dt)}
 /* ---------------- recorded sounds (data/sfx, CC0 from Freesound; see credits.json) ----------------
    Background layers fade in and out with what is around you, probed twice a second: small waves where you stand by a natural shore,
    water against the quay by the harbour edges, gulls over open water, birds in parks and woods, wind in exposed places, traffic and
@@ -2212,8 +2212,8 @@ function sndUpdate(dt){if(!AC||!SND)return;if(AC.state==='suspended')return;cons
 const AMB={list:null,bufs:new Map(),layers:{},t:0,probe:{}};
 async function ambInit(){if(AMB.list||!AC)return;AMB.list=[];try{const r=await fetch('data/sfx/credits.json');if(r.ok)AMB.list=await r.json()}catch(e){}}
 function ambFiles(base){return(AMB.list||[]).filter(c=>(c.file||c.name||'').replace(/_\d+$/,'')===base).map(c=>c.file||c.name)}
-function ambBuf(f){let e=AMB.bufs.get(f);if(e)return e.b;e={b:null};AMB.bufs.set(f,e);fetch('data/sfx/'+f+'.ogg').then(r=>r.arrayBuffer()).then(a=>AC.decodeAudioData(a)).then(b=>{e.b=b}).catch(()=>{});return null}
-function ambPlay(base,vol,pan,rate){const fs=ambFiles(base);if(!fs.length||!AC)return false;const f=fs[(Math.random()*fs.length)|0],b=ambBuf(f);if(!b){fs.forEach(ambBuf);return false}
+function ambBuf(f){let e=AMB.bufs.get(f);if(e)return e.b;e={b:null};AMB.bufs.set(f,e);fetch((f.includes('/')?'data/':'data/sfx/')+f+'.ogg').then(r=>r.arrayBuffer()).then(a=>AC.decodeAudioData(a)).then(b=>{e.b=b}).catch(()=>{});return null}
+function ambPlay(base,vol,pan,rate){const fs=base.includes('/')?[base]:ambFiles(base);if(!fs.length||!AC)return false;const f=fs[(Math.random()*fs.length)|0],b=ambBuf(f);if(!b){fs.forEach(ambBuf);return false}
   const s=AC.createBufferSource();s.buffer=b;s.playbackRate.value=rate||1;const g=AC.createGain();g.gain.value=vol;let n=g;if(pan!==undefined&&AC.createStereoPanner){const p=AC.createStereoPanner();p.pan.value=clamp(pan,-1,1);g.connect(p);n=p}
   s.connect(g);n.connect(SND.outside);s.start();return true}
 /* a looping layer: plays one recording at a time, crossfades into a random other one before the end */
@@ -2232,7 +2232,7 @@ function ambUpdate(dt){if(!AC||!SND||!AMB.list||!AMB.list.length)return;AMB.t-=d
   const W={shore_lapping:p.low&&p.dW<10?clamp(1-(p.dW-1)/9,0,1)*.9:0,
     harbour_water:!p.low&&p.dW<16?clamp(1-p.dW/16,0,1)*.55:0,
     harbour_gulls:clamp(p.fw*1.6,0,1)*.45*(1-rain*.7),
-    park_birds:clamp(p.fv*1.7,0,1)*.55*(.25+.75*day)*(1-rain*.8),
+    park_birds:clamp(p.fv*1.7,0,1)*(BIRD.list&&BIRD.list.length?.22:.55)*(.25+.75*day)*(1-rain*.8),
     wind:(.12+.35*p.fw+.25*p.ff)*(.4+windy),
     city_traffic:clamp((p.fp*1.4+p.fb*.8)-p.fv*.5-p.fw*.6,0,1)*.45,
     city_calm:clamp(p.fb*1.6-p.fp,0,1)*.35,
@@ -2250,6 +2250,60 @@ function ambUpdate(dt){if(!AC||!SND||!AMB.list||!AMB.list.length)return;AMB.t-=d
   if(ambFiles('skate_roll').length)sset(SND.roll.g.gain,0,.1)}   /* the recorded roll replaces the synthesised one */
 /* one-off recorded effects; falls back to the synthesised ones until the files are in */
 function sfxRec(base,vol,x,z){if(!AC||!SND||!SNDON)return false;let pan,v=vol;if(x!==undefined){const dx=x-camera.position.x,dz=z-camera.position.z,d=Math.hypot(dx,dz);v=vol/(1+d/12);if(v<.02)return true;const fw=camera.getWorldDirection(new THREE.Vector3());pan=Math.sin(Math.atan2(dx,dz)-Math.atan2(fw.x,fw.z))*-1}return ambPlay(base,v,pan)}
+/* ---------------- birds: real calls (Xeno-canto, grade A, data/birds) heard where each species lives ----------------
+   Every few seconds a bird somewhere around you calls: which one depends on what is around (shore and open water: gulls, mallards,
+   barnacle geese; streets and buildings: crows, jackdaws, pigeons, sparrows, magpies; parks: blackbirds, tits, chaffinches, fieldfares;
+   woods: robins, willow warblers). The call comes from a spot 8-45 m away, panned and quieter with distance; fewer at night and in rain. */
+const BIRD={list:null,t:3,last:null};
+const BIRD_CG=new Set(['blackb','gretit','blutit','chaffi','fieldf','magpie','hoocro','jackda','houspa','woopig','starli','robin']);   /* the city birds of courtyards and street trees in Helsinki */
+function birdInit(){return BIRD.p||(BIRD.p=(async()=>{try{const r=await fetch('data/birds/birds.json');BIRD.list=r.ok?(await r.json()).filter(s=>s.clips&&s.clips.length):[]}catch(e){BIRD.list=[]}return BIRD.list})())}   /* one shared load */
+function birdUpdate(dt){if(!AC||!SND||!SNDON||!BIRD.list||!BIRD.list.length)return;if((BIRD.t-=dt)>0)return;const p=AMB.probe;if(!p||p.fw===undefined){BIRD.t=1;return}
+  const day=clamp(dayK(),0,1),rain=cur.rain||0,H={shore:p.dW<25?1-p.dW/25:0,water:clamp(p.fw*1.4,0,1),city:clamp(p.fb*1.5+p.fp*.8,0,1)*(1-p.fv*.5),park:clamp((p.fv-p.ff)*2,0,1),woods:clamp(p.ff*2.5,0,1),sky:.15,citygreen:clamp(p.fv*2.2,0,1)*clamp((p.fb+p.fp)*1.6,0,1)};   /* courtyards, street trees and small parks among the buildings */
+  const ws=BIRD.list.map(s=>Math.max(...s.hab.concat(BIRD_CG.has(s.code)?['citygreen']:[]).map(h=>H[h]||0)));const tot=ws.reduce((a,b)=>a+b,0);const act=clamp(tot/3,.15,1)*(.15+.85*day)*(1-rain*.7);
+  BIRD.t=(2+Math.random()*7)/act;if(tot<.05||CAR.on&&CAR.fp&&Math.random()<.5)return;
+  let r=Math.random()*tot,k=0;while(k<ws.length-1&&(r-=ws[k])>0)k++;const s=BIRD.list[k],c=s.clips[(Math.random()*s.clips.length)|0];
+  const a=Math.random()*Math.PI*2,d=8+Math.random()*37,x=camera.position.x+Math.cos(a)*d,z=camera.position.z+Math.sin(a)*d;
+  if(sfxRec('birds/'+c.file,.9,x,z))BIRD.last={code:s.code,file:c.file,t:performance.now()}}
+/* ---------------- the bird quiz: listen, name it in Finnish or English, progress kept on this device ---------------- */
+const BQ={st:null,q:null,audio:null};
+function bqLoad(){try{BQ.st=JSON.parse(localStorage.getItem('skh-birdquiz')||'null')}catch(e){}if(!BQ.st)BQ.st={sp:{},tries:0,ok:0,cur:null};return BQ.st}
+function bqSave(){try{localStorage.setItem('skh-birdquiz',JSON.stringify(BQ.st))}catch(e){}}
+const bqNorm=s=>s.toLowerCase().normalize('NFC').replace(/[-_.,!?'’"]/g,' ').replace(/\s+/g,' ').trim(),bqFold=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'');
+function bqLev(a,b){const m=a.length,n=b.length,d=Array.from({length:m+1},(_,i)=>[i]);for(let j=1;j<=n;j++)d[0][j]=j;for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n]}
+const BQALIAS={rocpig:['pulu','kyyhky','pigeon','feral pigeon','rock pigeon','city pigeon','kesykyyhky'],comgul:['mew gull'],hoocro:['crow'],jackda:['jackdaw'],houspa:['sparrow'],blackb:['blackbird','mustarastas'],chaffi:['chaffinch'],gretit:['talitintti','tali'],blutit:['blue tit','sinitintti'],woopig:['wood pigeon','woodpigeon'],starli:['starling'],comswi:['swift'],robin:['robin'],magpie:['magpie'],bargoo:['barnacle goose','valkoposkihanhi'],bhgul:['black headed gull'],hergul:['herring gull'],mallar:['mallard','sinisorsa']};
+function bqNames(s){const en=bqNorm(s.en),base=en.replace(/^(common|european|eurasian|western) /,'');return[bqNorm(s.fi),en,base,bqNorm(s.sci),...(BQALIAS[s.code]||[]).map(bqNorm)]}
+function bqMatch(ans,s){const a=bqNorm(ans);if(!a)return false;for(const n of bqNames(s)){if(a===n||bqFold(a)===bqFold(n))return true;const L=n.length;if(L>=5&&bqLev(bqFold(a),bqFold(n))<=(L>=9?2:1))return true}return false}
+function bqPick(){const L=BIRD.list,st=BQ.st;const w=L.map(s=>{const r=st.sp[s.code]||{ok:0,miss:0};return 1/(1+r.ok*1.5-r.miss*.5)});let t=w.reduce((a,b)=>a+Math.max(.05,b),0)*Math.random(),k=0;while(k<L.length-1&&(t-=Math.max(.05,w[k]))>0)k++;
+  const s=L[k];let c=s.clips[(Math.random()*s.clips.length)|0];if(st.cur&&st.cur.code===s.code&&s.clips.length>1)c=s.clips.find(x=>x.file!==st.cur.file)||c;st.cur={code:s.code,file:c.file,done:false};bqSave()}
+function bqCur(){const st=BQ.st;if(!st.cur)return null;const s=BIRD.list.find(x=>x.code===st.cur.code);if(!s)return null;const c=s.clips.find(x=>x.file===st.cur.file)||s.clips[0];return{s,c}}
+function bqPlay(){const q=bqCur();if(!q)return;try{if(BQ.audio)BQ.audio.pause();BQ.audio=new Audio('data/birds/'+q.c.file+'.ogg');BQ.audio.play().catch(()=>{})}catch(e){}}
+function bqRender(msg,cls){const st=BQ.st,box=$('bqBox');if(!box)return;const L=BIRD.list||[],known=L.filter(s=>(st.sp[s.code]||{}).ok>0).length;
+  $('bqProg').textContent=L.length?`Identified ${known}/${L.length} species · ${st.ok} right of ${st.tries}`:'Bird sounds are not in the game yet.';
+  const q=bqCur(),info=$('bqInfo');$('bqMsg').textContent=msg||'';$('bqMsg').className=cls||'';
+  if(q&&st.cur.done){const c=q.c,lic=(c.lic||'').replace(/^.*licenses\//,'CC ').replace(/\/$/,'').replace(/\//,' ').toUpperCase().replace('CC ','CC ');
+    info.innerHTML=`<b>${q.s.fi}</b> · ${q.s.en} · <i>${q.s.sci}</i><br>`+[c.type&&`Sound: ${c.type}`,c.loc&&`Recorded: ${c.loc}${c.cnt?', '+c.cnt:''}`,c.date&&`Date: ${c.date}`,c.rmk&&`Recordist's notes: ${c.rmk}`,`Recording: <a href="${c.url}" target="_blank" rel="noopener">XC${c.xc}</a> by ${c.rec} (${lic})`].filter(Boolean).join('<br>');info.style.display='block'}
+  else info.style.display='none';$('bqNext').style.display=q&&st.cur.done?'inline-block':'none';$('bqTell').style.display=q&&!st.cur.done?'inline-block':'none'}
+function bqCheck(){const q=bqCur();if(!q||BQ.st.cur.done)return;const a=$('bqIn').value,st=BQ.st,r=st.sp[q.s.code]||(st.sp[q.s.code]={ok:0,miss:0});if(!bqNorm(a))return;st.tries++;
+  if(bqMatch(a,q.s)){st.ok++;r.ok++;st.cur.done=true;bqSave();bqRender('Right! 🎉','ok')}else{if(!st.cur.missed){r.miss++;st.cur.missed=true}bqSave();bqRender('Not quite — listen again, or try another name.','no')}}
+function bqTell(){const q=bqCur();if(!q)return;const r=BQ.st.sp[q.s.code]||(BQ.st.sp[q.s.code]={ok:0,miss:0});if(!BQ.st.cur.missed)r.miss++;BQ.st.cur.done=true;bqSave();bqRender('The answer:','tell')}
+function bqNext(){bqPick();$('bqIn').value='';bqRender();bqPlay()}
+window.__BQ={BIRD,BQ};   /* for tests */
+async function bqOpen(on){const box=$('bqBox');box.style.display=on?'block':'none';if(!on){if(BQ.audio)BQ.audio.pause();return}bqLoad();await birdInit();if(BIRD.list.length&&!bqCur())bqPick();bqRender()}
+{const b=document.createElement('button');b.id='bqBtn';b.textContent='🐦';b.title='Bird sound quiz';b.setAttribute('aria-label','Bird sound quiz');
+  b.style.cssText='position:fixed;left:max(12px,env(safe-area-inset-left));bottom:calc(max(12px,env(safe-area-inset-bottom)) + '+(innerWidth<=600?166:226)+'px);z-index:100;width:40px;height:40px;min-height:0;padding:0;border-radius:20px;border:0;font-size:20px;background:rgba(255,255,255,.92);box-shadow:0 2px 6px rgba(0,0,0,.3);cursor:pointer';
+  const w=document.createElement('div');w.id='bqBox';w.style.cssText='display:none;position:fixed;left:max(12px,env(safe-area-inset-left));bottom:calc(max(12px,env(safe-area-inset-bottom)) + '+(innerWidth<=600?214:274)+'px);z-index:120;width:min(360px,88vw);max-height:60vh;overflow:auto;background:#fff;color:#14181f;border-radius:16px;padding:14px 14px 12px;box-shadow:0 8px 28px rgba(0,0,0,.35);font:15px/1.4 "Inter Tight",system-ui,sans-serif';
+  w.innerHTML='<div style="display:flex;align-items:center;gap:8px"><b style="font-size:17px;flex:1">🐦 Which bird is it?</b><button id="bqX" aria-label="Close" style="border:0;background:#eef0f3;border-radius:14px;width:32px;height:32px;min-height:0;padding:0;font-size:16px">✕</button></div>'+
+   '<div id="bqProg" style="color:#5a6270;font-size:13px;margin:4px 0 10px"></div>'+
+   '<div style="display:flex;gap:8px;margin-bottom:8px"><button id="bqPlay" style="flex:none;border:0;background:#1d4ed8;color:#fff;border-radius:12px;padding:8px 14px;min-height:0;font-weight:700">▶ Listen</button>'+
+   '<input id="bqIn" placeholder="Name in Finnish or English" autocomplete="off" style="flex:1;min-width:0;border:1px solid #c9ced6;border-radius:12px;padding:8px 10px;font:inherit;background:#fff;color:#14181f"></div>'+
+   '<div style="display:flex;gap:8px;flex-wrap:wrap"><button id="bqOk" style="border:0;background:#16a34a;color:#fff;border-radius:12px;padding:8px 14px;min-height:0;font-weight:700">Check</button><button id="bqTell" style="border:0;background:#eef0f3;border-radius:12px;padding:8px 14px;min-height:0">Tell answer</button><button id="bqNext" style="display:none;border:0;background:#1d4ed8;color:#fff;border-radius:12px;padding:8px 14px;min-height:0;font-weight:700">Next bird ▶</button></div>'+
+   '<div id="bqMsg" style="margin-top:8px;font-weight:700"></div><div id="bqInfo" style="display:none;margin-top:6px;font-size:13px;color:#2b3140;line-height:1.45"></div>'+
+   '<div style="margin-top:8px;font-size:11px;color:#8a919c">Recordings: xeno-canto.org, grade A, CC licences.</div>';
+  document.body.appendChild(b);document.body.appendChild(w);
+  for(const el of [b,w]){el.addEventListener('pointerdown',e=>e.stopPropagation());el.addEventListener('touchstart',e=>e.stopPropagation(),{passive:true})}
+  w.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'&&e.target.id==='bqIn')bqCheck()});w.addEventListener('keyup',e=>e.stopPropagation());
+  b.onclick=e=>{e.stopPropagation();bqOpen(w.style.display==='none')};$('bqX').onclick=e=>{e.stopPropagation();bqOpen(false)};
+  $('bqPlay').onclick=e=>{e.stopPropagation();bqPlay()};$('bqOk').onclick=e=>{e.stopPropagation();bqCheck()};$('bqTell').onclick=e=>{e.stopPropagation();bqTell()};$('bqNext').onclick=e=>{e.stopPropagation();bqNext()}}
 function sndToggle(){SNDON=!SNDON;try{localStorage.setItem('skh-snd',SNDON?'1':'0')}catch(e){}if(SNDON){sndInit();if(AC)AC.resume()}else if(AC)AC.suspend();$('sndBtn').textContent=SNDON?'🔊':'🔇'}
 
 /* ---------------- people on the pavements: a handful of walkers near you, on footways and sidewalks, turning back at the ends ---------------- */

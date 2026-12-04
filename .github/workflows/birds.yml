@@ -3,12 +3,12 @@ name: Fetch bird sounds (Xeno-canto)
 on:
   workflow_dispatch:
     inputs:
-      recs:
-        description: Recordings per species
-        default: '2'
+      minclips:
+        description: Clips per species (at least)
+        default: '10'
       clips:
-        description: Clips cut from each recording
-        default: '3'
+        description: Most clips cut from one recording
+        default: '4'
 permissions:
   contents: write
 jobs:
@@ -24,7 +24,7 @@ jobs:
       - run: node tools/birds.mjs
         env:
           XENOCANTO_API_KEY: ${{ secrets.XENOCANTO_API_KEY }}
-          RECS: ${{ inputs.recs }}
+          MINCLIPS: ${{ inputs.minclips }}
           CLIPS: ${{ inputs.clips }}
       - name: Commit result
         run: |

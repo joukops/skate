@@ -1754,7 +1754,7 @@ function carCam(dt){if(!(CAR.on&&CAR.fp))return;const c=CAR.cur;c.g.updateMatrix
 const MIRR={rts:null,cam:null,i:0,mats:null};
 function mirrorsUpdate(){const c=CAR.on&&CAR.fp?CAR.cur:null;
   for(const k of CARS){const on=k===c&&quality!=='fast';if(!!k.mirOn===on||!k.mir)continue;k.mirOn=on;if(on&&!MIRR.rts){const sc=quality==='ultra'?2:1;MIRR.rts=k.mir.map(m=>new THREE.RenderTarget(Math.round(96*sc*m.asp),Math.round(96*sc)));
-      MIRR.mats=MIRR.rts.map(rt=>new THREE.MeshBasicMaterial({map:rt.texture}));MIRR.cam=new THREE.PerspectiveCamera(30,1,.15,140)}
+      MIRR.mats=MIRR.rts.map(rt=>{const tx=rt.texture;if(renderer.backend&&renderer.backend.isWebGPUBackend){tx.repeat.set(1,-1);tx.offset.set(0,1);tx.updateMatrix()}return new THREE.MeshBasicMaterial({map:tx})});   /* WebGPU render targets come out upside down against WebGL: flip them back */MIRR.cam=new THREE.PerspectiveCamera(30,1,.15,140)}
     k.mir.forEach((m,i)=>{m.gl.material=on?MIRR.mats[i]:CARMAT.mirror})}
   if(!c||!c.mirOn)return;const nm=quality==='ultra'?3:2;for(let k=0;k<nm;k++)mirrorOne(c);}   /* every mirror every frame on Ultra, two a frame otherwise (narrow views, short range: cheap) */
 function mirrorOne(c){const i=MIRR.i=(MIRR.i+1)%c.mir.length,m=c.mir[i],cam=MIRR.cam,rt=MIRR.rts[i];

@@ -24,12 +24,12 @@ const LIST=[
  ['skate_roll',['skateboard rolling','skateboard roll asphalt'],3,120,8,true,1],
  ['footsteps',['footsteps concrete walking','footsteps pavement','footsteps asphalt outdoor'],3,120,8,true,1,/step/i,/wood|floor|stairs|indoor|snow/i],
 ];
-const api=async(u)=>{const r=await fetch(u+(u.includes('?')?'&':'?')+'token='+KEY);if(!r.ok)throw new Error(r.status+' '+u);return r.json()};
+const api=async(u)=>{for(let k=0;k<4;k++){const r=await fetch(u+(u.includes('?')?'&':'?')+'token='+KEY);if(r.ok)return r.json();console.log('retry',r.status,u.slice(0,90));await new Promise(s=>setTimeout(s,3000*(k+1)))}return{results:[]}};   /* a failed search is skipped, not fatal */
 const credits=[];
 const used=new Set();
 for(const[name,qs,dmin,dmax,keep,loop,count,need,avoid]of LIST){const hits=[];
   for(const q of qs){if(hits.length>=count)break;const f=`license:"Creative Commons 0" duration:[${dmin} TO ${dmax}]`;
-    const j=await api(`https://freesound.org/apiv2/search/text/?query=${encodeURIComponent(q)}&filter=${encodeURIComponent(f)}&sort=rating_desc&page_size=40&fields=id,name,username,license,duration,previews,url,num_ratings,tags`);
+    const j=await api(`https://freesound.org/apiv2/search/text/?query=${encodeURIComponent(q)}&filter=${encodeURIComponent(f)}&sort=rating_desc&page_size=15&fields=id,name,username,license,duration,previews,url,num_ratings,tags`);
     for(const r of j.results||[]){if(hits.length>=count)break;if(!r.previews||!r.previews['preview-hq-ogg']||used.has(r.id))continue;const txt=r.name+' '+(r.tags||[]).join(' ');if(need&&!need.test(txt)||avoid&&avoid.test(txt))continue;   /* the name or tags must say what it is */if(hits.some(h=>h.username===r.username&&hits.length<count-1))continue;used.add(r.id);hits.push({...r,q})}}
   if(!hits.length){console.log('none for',name);continue}
   for(let k=0;k<hits.length;k++){const hit=hits[k],fn=`${name}_${k+1}`;

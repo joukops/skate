@@ -46,7 +46,7 @@ html,body{background:linear-gradient(180deg,#1b2a52 0%,#3b4a7a 45%,#c98f6a 82%,#
 #joy::before{content:'';position:absolute;left:50%;top:8px;margin-left:-8px;border:8px solid transparent;border-bottom:11px solid rgba(255,255,255,.85);border-top:0}
 #knob{position:absolute;left:50%;top:50%;width:66px;height:66px;margin:-33px 0 0 -33px;border-radius:50%;background:var(--yel);border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.3);pointer-events:none}
 #mouseHint{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);font:700 14px 'Inter Tight';text-shadow:0 1px 4px rgba(0,0,0,.6);white-space:nowrap;display:none;pointer-events:none;background:rgba(11,20,64,.5);padding:4px 12px;border-radius:12px}
-#joyHint{line-height:1.35;position:fixed;right:max(20px,env(safe-area-inset-right));bottom:calc(max(28px,env(safe-area-inset-bottom)) + 178px);text-align:right;font:700 14px 'Inter Tight';text-shadow:0 1px 4px rgba(0,0,0,.6);white-space:nowrap;display:none;pointer-events:none;transition:opacity .6s}
+#joyHint{display:none!important;line-height:1.35;position:fixed;right:max(20px,env(safe-area-inset-right));bottom:calc(max(28px,env(safe-area-inset-bottom)) + 178px);text-align:right;font:700 14px 'Inter Tight';text-shadow:0 1px 4px rgba(0,0,0,.6);white-space:nowrap;display:none;pointer-events:none;transition:opacity .6s}
 #pops{position:fixed;left:0;right:0;top:22%;text-align:center;pointer-events:none}
 .pop{font:800 32px 'Inter Tight';color:#fff;text-shadow:0 3px 10px rgba(0,0,0,.45);animation:up 1.2s ease-out forwards}
 .land{display:inline-block;padding:10px 22px 12px;animation:up 3.2s ease-out forwards}

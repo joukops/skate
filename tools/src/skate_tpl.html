@@ -1406,7 +1406,7 @@ function smartModel(){const C=carMats(),g=new THREE.Group(),bodyG=new THREE.Grou
   /* front and rear edge of the side outline at height y; half width at height y (front photo) */
   const FE=[[.19,-1.2],[.216,-1.29],[.3,-1.307],[.42,-1.31],[.5,-1.299],[.62,-1.257],[.7,-1.225],[.744,-1.218],[.785,-1.188],[.844,-1.112],[.909,-1.015],[.974,-.893],[1.039,-.814],[1.104,-.701],[1.2,-.571],[1.3,-.441],[1.396,-.3],[1.461,-.184],[1.494,-.081],[1.515,.0],[1.524,.1]];   /* front edge traced from a clean side photo: the long raked windscreen */
   const RE=[[.19,1.16],[.335,1.293],[.368,1.298],[.503,1.293],[.67,1.267],[.81,1.217],[.961,1.2],[1.028,1.175],[1.079,1.141],[1.197,1.107],[1.316,1.065],[1.435,1.014],[1.469,1.005],[1.477,.963],[1.499,.743],[1.519,.405],[1.524,.2]];
-  const HWT=[[.1,.75],[.2,.775],[.36,.785],[.51,.785],[.67,.775],[.82,.735],[.94,.7],[1.04,.665],[1.13,.652],[1.28,.635],[1.43,.61],[1.49,.585],[1.524,.52]];   /* the greenhouse is nearly as wide at the roof as at the waist (front photo): near-upright pillars at the cabin's corners */
+  const HWT=[[.1,.75],[.2,.775],[.36,.785],[.51,.785],[.67,.775],[.82,.735],[.94,.7],[1.04,.655],[1.12,.632],[1.2,.603],[1.265,.577],[1.34,.544],[1.414,.505],[1.47,.47],[1.5,.44],[1.524,.36]];   /* the greenhouse measured row by row from the front photo: it leans in toward the roof, the pillars at its corners */
   const PEXP=y=>y<.95?3.6:y>1.06?5.4:3.6+(y-.95)/.11*1.8;   /* plan shape: rounded below the waist, squarer corners on the cabin */
   const YB=.19,YT=1.524,WF=-.932,WRr=.935,WY=.28,ARF=.33,ARR=.355,WELL=.53;
   /* rings of a rounded rectangle (superellipse) stacked from the sill to the roof */
@@ -1425,7 +1425,7 @@ function smartModel(){const C=carMats(),g=new THREE.Group(),bodyG=new THREE.Grou
   const sz=(dx,dy)=>[-(dx*1.288-SX0)/PX,(SY0-dy*1.288)/PX];   /* side photo (as shown at 2000 px wide) to z,y */
   const inPoly=(pt,poly)=>{let c=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const[a,b]=poly[i],[c1,d]=poly[j];if((b>pt[1])!==(d>pt[1])&&pt[0]<(c1-a)*(pt[1]-b)/(d-b)+a)c=!c}return c};
   const WIN=[[662,148],[770,142],[1050,140],[1300,150],[1560,372],[1235,378],[770,357],[655,322]].map(([a,b])=>sz(a,b));
-  const DOOR=[[640,140],[1075,141],[1132,170],[1167,194],[1388,354],[1396,620],[1386,780],[1345,805],[850,792],[800,760],[720,640],[670,500],[645,330]].map(([a,b])=>sz(a,b));
+  const DOOR=[[640,140],[1085,141],[1140,170],[1174,194],[1388,354],[1396,620],[1386,780],[1345,805],[850,792],[800,760],[720,640],[670,500],[645,330]].map(([a,b])=>sz(a,b));
   const pos=base.attributes.position,nor=base.attributes.normal,I=base.index.array,sets={body:[],glass:[],door:[],dglass:[]};const v=new THREE.Vector3(),n=new THREE.Vector3();
   for(let t=0;t<I.length;t+=3){let x=0,y=0,z=0,nx=0,ny=0,nz=0;for(let q=0;q<3;q++){const k=I[t+q];x+=pos.getX(k);y+=pos.getY(k);z+=pos.getZ(k);nx+=nor.getX(k);ny+=nor.getY(k);nz+=nor.getZ(k)}x/=3;y/=3;z/=3;
     const L=Math.hypot(nx,ny,nz)||1;nx/=L;ny/=L;nz/=L;const side=Math.abs(nx)>.55&&y>.95;
@@ -1438,14 +1438,14 @@ function smartModel(){const C=carMats(),g=new THREE.Group(),bodyG=new THREE.Grou
   const T={side:C.sT||(C.sT=tx('side.jpg')),front:C.fT||(C.fT=tx('front.jpg')),rear:C.rT||(C.rT=tx('rear.jpg'))};
   /* windows, per pixel: windscreen and rear glass by facing and height, the side windows inside the photo's window outline */
   /* the A-pillar: an even 8 cm wide band round the body's corner, the same edges outside and in (windscreen inside |x|<XF, side glass behind z>ZS) */
-  const PILT=[[1.0,.5473,-.6826],[1.04,.5499,-.654],[1.08,.5515,-.5925],[1.12,.5492,-.529],[1.16,.5467,-.4761],[1.2,.5448,-.4253],[1.24,.5429,-.3751],[1.28,.5404,-.3251],[1.32,.5376,-.2721],[1.36,.5346,-.2165],[1.4,.5305,-.1567],[1.44,.5246,-.0927],[1.48,.5152,-.0003]];
+  const PILT=[[1.0,.5427,-.6835],[1.04,.5401,-.6555],[1.08,.5367,-.5946],[1.12,.5283,-.532],[1.16,.5169,-.4803],[1.2,.5042,-.4309],[1.24,.491,-.3822],[1.28,.4769,-.3337],[1.32,.4622,-.2822],[1.36,.446,-.2281],[1.4,.4278,-.1698],[1.44,.4081,-.1073],[1.48,.3866,-.0154]];
   const pilJ=(y,k)=>{if(y<=PILT[0][0])return PILT[0][k];for(let i=0;i<PILT.length-1;i++)if(y<=PILT[i+1][0])return PILT[i][k]+(PILT[i+1][k]-PILT[i][k])*(y-PILT[i][0])/(PILT[i+1][0]-PILT[i][0]);return PILT[PILT.length-1][k]};
   const pilT=(y,k)=>{const{float,clamp}=TSL;let f=float(PILT[0][k]);for(let i=0;i<PILT.length-1;i++)f=f.add(clamp(y.sub(PILT[i][0]).div(PILT[i+1][0]-PILT[i][0]),0,1).mul(PILT[i+1][k]-PILT[i][k]));return f};
   const polyM=(PL,z,y)=>{const{step,float}=TSL;const pc=PL.reduce((a,p)=>[a[0]+p[0]/PL.length,a[1]+p[1]/PL.length],[0,0]);let poly=float(1);   /* inside a convex outline in the side view */
     for(let i=0;i<PL.length;i++){const a=PL[i],b=PL[(i+1)%PL.length],sg=Math.sign((b[0]-a[0])*(pc[1]-a[1])-(b[1]-a[1])*(pc[0]-a[0]));poly=poly.mul(step(0,y.sub(a[1]).mul((b[0]-a[0])*sg).sub(z.sub(a[0]).mul((b[1]-a[1])*sg))))}return poly};
   const winMask=(x,y,z,nl)=>{const{step,abs,max,float}=TSL;const poly=polyM(WIN,z,y);
     const ws=step(.98,y).mul(step(y,1.492)).mul(step(abs(x),pilT(y,1))).mul(step(z,pilT(y,2))).mul(step(nl.y,.9));   /* the windscreen: everything inside the pillar edges */
-    const rg=step(abs(nl.x),.62).mul(step(1.09,y)).mul(step(y,1.47)).mul(step(abs(x),float(.49).sub(y.sub(1.04).mul(.36)))).mul(step(.9,z));
+    const rg=step(abs(nl.x),.62).mul(step(1.09,y)).mul(step(y,1.47)).mul(step(abs(x),pilT(y,1).sub(.02))).mul(step(.9,z));
     const zp=max(float(-.7).add(y.sub(1.08).mul(.737)),float(-.526).add(y.sub(1.316).mul(1.24)));   /* the windscreen's edge in the side view: the side glass starts an A-pillar's width behind it */
     return max(max(ws,rg),step(.3,abs(x)).mul(poly).mul(step(pilT(y,2),z)))};
   /* the door's seams: dark lines along its outline */
@@ -1509,7 +1509,7 @@ function smartModel(){const C=carMats(),g=new THREE.Group(),bodyG=new THREE.Grou
   shell.material.side=THREE.DoubleSide;   /* placing plates and lamps casts from inside */
   {const RC=new THREE.Raycaster();const stickP=(o,d,w)=>{bodyG.updateMatrixWorld(true);RC.set(new THREE.Vector3(...o),new THREE.Vector3(...d));const h=RC.intersectObject(shell,false)[0];if(!h)return;const pl=new THREE.Mesh(new THREE.PlaneGeometry(w,w*.23),C.plate);pl.position.copy(h.point).addScaledVector(new THREE.Vector3(...d),.012);pl.lookAt(pl.position.clone().add(new THREE.Vector3(...d)));bodyG.add(pl)};
    stickP([0,.37,0],[0,0,-1],.48);stickP([0,.82,0],[0,0,1],.46)}
-  {const an=new THREE.Mesh(new THREE.CylinderGeometry(.003,.005,.6,5),C.black);an.position.set(.6,1.55,-.4);an.rotation.x=.06;bodyG.add(an)}   /* antenna on the right A-pillar foot */
+  {const an=new THREE.Mesh(new THREE.CylinderGeometry(.003,.005,.6,5),C.black);an.position.set(.555,1.55,-.4);an.rotation.x=.06;bodyG.add(an)}   /* antenna on the right A-pillar foot */
   const bodyHW=(y,z)=>{const z0=lerpT(FE,y),z1=lerpT(RE,y),hw=lerpT(HWT,y),zc=(z0+z1)/2,zh=(z1-z0)/2,p=PEXP(y),u=Math.min(1,Math.abs((z-zc)/zh));return hw*Math.pow(Math.max(0,1-Math.pow(u,p)),1/p)};
   const fitW=(w,y,z,dz)=>Math.min(w,2*(Math.min(bodyHW(y,z-dz),bodyHW(y,z+dz),bodyHW(y+.05,z),bodyHW(y-.05,z))-.05));
   /* ---- tail lamps (rear and side photos): two red bullets on each rear corner, the round ends facing back, the noses running forward into the flank;

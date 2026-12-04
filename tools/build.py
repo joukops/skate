@@ -18,3 +18,9 @@ s = s.replace('__VER__', VER)
 open(os.path.join(R, '..', 'index.html'), 'w').write(s)
 open('/tmp/sk.mjs', 'w').write(re.findall(r'<script type="module">(.*?)</script>', s, re.S)[0])
 print('built index.html', len(s) // 1024, 'KB')
+# the README's play link carries the version of the build it points at
+_rm = os.path.join(R, '..', 'README.md')
+if os.path.exists(_rm):
+    _t = open(_rm).read()
+    _t2 = re.sub(r'^Play: https://joukops\.github\.io/skate/.*$', 'Play: https://joukops.github.io/skate/ (' + VER.replace(' · ', ', ') + ')', _t, count=1, flags=re.M)
+    if _t2 != _t: open(_rm, 'w').write(_t2)

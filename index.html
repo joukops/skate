@@ -119,7 +119,7 @@ button.pri{background:var(--yel);border-color:var(--yel);color:var(--ink);font-s
 <div id="pops"></div>
 <div id="diag"></div>
 
-<div id="ver">v0.218 · 4.12. 03:14</div>
+<div id="ver">v0.219 · 4.12. 03:36</div>
 <div id="warm">Preparing the view…<br><small>the first moments can be slow</small></div>
 <div id="menu" class="ov" style="display:block"><div class="col">
   <div class="crest"><i style="background:#0000bf"></i><i style="background:#009246"></i><i style="background:#ffe977"></i><i style="background:#f5a3c7"></i></div>
@@ -1400,6 +1400,8 @@ function tramEta(R,name,D){const i=R.STOPX.findIndex(q=>q.name===name);if(i<0)re
 function stopScreens(dt){if((stopScreens.t=(stopScreens.t||0)-dt)>0)return;stopScreens.t=2;const now=new Date(),hm=d=>String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
   for(const S2 of STOPSCR){if(Math.hypot(S2.x-Pl.x,S2.z-Pl.z)>90)continue;const g=S2.s2.g,w=512,h=256;g.setTransform(2,0,0,2,0,0);const rows=[];
     for(const[n,dst]of S2.ends){if(n===undefined)continue;const es=TRAMS.filter(q=>q.num===n).map(R=>tramEta(R,S2.sx.name,S2.D*(S2.sx.dirs[n]||1))).filter(e=>e!==null).sort((a,b)=>a-b);if(!es.length)continue;for(const e of es)rows.push([n,dst,e]);if(es.length<2)rows.push([n,dst,es[0]+(n==='13'?600:720)])}
+    if(performance.now()-TRAMDIS.t<6000){g.fillStyle='#1b57a8';g.fillRect(0,0,w,h);g.fillStyle='#ffd400';g.fillRect(0,0,w,44);g.fillStyle='#0f2f60';g.font="800 24px 'Inter Tight',sans-serif";g.fillText('DISRUPTION:',12,31);
+      g.fillStyle='#fff';g.font="800 30px 'Inter Tight',sans-serif";g.fillText(TRAMDIS.what+' ON TRACK',12,96);g.font="600 24px 'Inter Tight',sans-serif";g.fillText(('at '+TRAMDIS.where).slice(0,34),12,140);g.fillStyle='#cfe0ff';g.font="500 19px 'Inter Tight',sans-serif";g.fillText('Trams are held. Expect delays.',12,190);S2.s2.t.needsUpdate=true;continue}   /* a car blocking the line */
     rows.sort((a,b)=>a[2]-b[2]);g.fillStyle='#1b57a8';g.fillRect(0,0,w,h);g.fillStyle='#0f3e7e';g.fillRect(0,0,w,40);g.fillStyle='#cfe0ff';g.font="600 17px 'Inter Tight',sans-serif";g.fillText('Linja',10,27);g.fillText('Määränpää / Destination',70,27);
     g.fillStyle='#fff';g.fillRect(w-78,9,68,24);g.fillStyle='#0f3e7e';g.font="700 17px 'Inter Tight',sans-serif";g.fillText(hm(now),w-70,27);
     rows.slice(0,4).forEach(([n,dst,e],k)=>{const y=74+k*50;g.fillStyle='rgba(255,255,255,.12)';g.fillRect(0,y+12,w,1);g.fillStyle='#fff';g.font="800 30px 'Inter Tight',sans-serif";g.fillText(n,12,y);g.font="600 24px 'Inter Tight',sans-serif";g.fillText(dst,70,y);
@@ -1413,12 +1415,16 @@ function tramDoors(R,dt){const want=R.state==='dwell'&&R.dwell>2&&R.dwell<13.5?1
   if(o<.02&&n>=.02&&typeof sfx==='function')sfx('doorOpen',R);if(o>.98&&n<=.98&&typeof sfx==='function')sfx('doorClose',R)}
 const stopAt=(R,i)=>R.stopD?R.stopD[R.dir>0?0:1][i]:R.stopS[i];
 function tramStep(R,dt,quiet){if(LIVE.on&&!quiet){liveStep(R,dt);return}if(R.spare)return;if(!quiet)tramDoors(R,dt);
+  if(R.state==='dwell'&&R.dwell<=1&&!quiet&&(R.blkT=(R.blkT||0)-dt)<=0){R.blkT=.5;const bc=tramLegBlocked(R);
+    if(bc){R.held=true;R.dwell=1;TRAMDIS.t=performance.now();TRAMDIS.what=bc.what||'CAR';TRAMDIS.where=placeAt(bc.x,bc.z,bc.y)}   /* the line ahead is blocked: wait here at the stop, in the queue */
+    else if(R.held){R.held=false;const now=performance.now();TRAMDIS.rel=(TRAMDIS.rel||[]).filter(t2=>now-t2<90000);R.dwell=5+TRAMDIS.rel.length*30;TRAMDIS.rel.push(now)}}   /* cleared: the queued trams leave one after another, half a minute apart, as the timetable resumes */
   if(R.state==='dwell'){const hold=R.busy&&R.dwell<2.6&&R.dwell>2&&(R.holdT=(R.holdT||0)+dt)<20;if(!hold)R.holdT=0;R.dwell-=hold?0:dt;if(R.dwell<=0){if(R.next>=R.stopS.length||R.next<0){R.dir=-R.dir;R.next=R.at_+R.dir;for(const m of R.secs.signs)m.material=R.dir>0?R.sgF:R.sgB}R.state='run'}}
   else{const tgt=stopAt(R,R.next),rem=(tgt-R.s)*R.dir;let lim=1e9;
     if(!quiet){const f=R.at(R.s+R.dir*17.5,R.dir),f2=R.at(R.s+R.dir*19.5,R.dir),hx=f2[0]-f[0],hz=f2[2]-f[2],hl=Math.hypot(hx,hz)||1;
       for(const O of TRAMS){if(O===R)continue;for(const e of [-17.5,17.5]){const q=O.at(O.s+e,O.dir),q2=O.at(O.s+e+O.dir*2,O.dir),oh=((q2[0]-q[0])*hx+(q2[2]-q[2])*hz)/(2*hl),dx=q[0]-f[0],dz=q[2]-f[2],ahead=(dx*hx+dz*hz)/hl,lat=Math.abs((dx*hz-dz*hx)/hl);
         if(oh>.6&&ahead>-1&&ahead<80&&lat<1.4&&Math.abs(q[1]-f[1])<3){const need=O.state==='dwell'&&rem<40?1:5;lim=Math.min(lim,Math.sqrt(2*1.1*Math.max(0,ahead-need)))}}}
-      {const yv=tramYield(R);if(yv!==null)lim=Math.min(lim,yv)}}   /* keep 5 m to the tram ahead, close up to 1 m behind one at a stop */
+      {const yv=tramYield(R);if(yv!==null)lim=Math.min(lim,yv)}
+      {const cb=tramCar(R,dt);if(cb){lim=Math.min(lim,Math.sqrt(2*1.1*Math.max(0,cb.ahead-5.5)));if(cb.ahead<7)R.v=Math.min(R.v,Math.max(0,cb.ahead-5.5))}}}   /* a car on the track: the tram stops a few metres short of it */   /* keep 5 m to the tram ahead, close up to 1 m behind one at a stop */
     {const vt=Math.min(13.9,Math.sqrt(Math.max(0,2*rem))+.2,lim);R.v=vt>R.v?Math.min(vt,R.v+dt*1.1):Math.max(vt,R.v-dt*(vt<R.v-1.5?2.8:1.4))}   /* a 50-tonne tram: about 1.1 m/s² to speed up, 1.4 to brake (2.8 in an emergency), never instantly */R.s+=R.dir*Math.min(R.v*dt,Math.max(0,rem));
     if(rem<=.05){R.s=tgt;R.v=0;R.state='dwell';R.dwell=14;R.at_=R.next;R.next+=R.dir;if(quiet)return;if(RIDE_T===R&&R.leave)tramOff(R.at_);else if(RIDE_T===R)pop(R.STOPX[R.at_].name)}}
   if(!quiet)tramPlace(R)}
@@ -1459,6 +1465,7 @@ function liveStep(R,dt){const o=R.lv;
   if(R.dir!==o.dir){R.dir=o.dir;for(const m of R.secs.signs)m.material=R.dir>0?R.sgF:R.sgB}
   const age=(performance.now()-o.t)/1000;let tgt=clamp(o.s+R.dir*o.spd*Math.min(age,3),0,R.Smax);R.v=o.spd;
   if(tramYield(R)!==null){const A=tramAhead(R);if(A){const mx=Math.max(0,A.ahead-3.5);if((tgt-R.s)*R.dir>mx)tgt=R.s+R.dir*mx}}   /* the model waits for you; the real tram's position is caught up once you are clear */   /* the feed is ~1 s behind: run on at its speed for up to 3 s */
+  {const cb=tramCar(R,dt);if(cb){const mx=Math.max(0,cb.ahead-5.5);if((tgt-R.s)*R.dir>mx)tgt=R.s+R.dir*mx}}   /* a car on the track holds the real tram's model too */
   const err=tgt-R.s;if(Math.abs(err)>60){R.s=tgt;R.mv=o.spd*R.dir}else{const want=clamp(err*1.2,-14,14);R.mv=(R.mv||0)+clamp(want-(R.mv||0),-2.8*dt,2.8*dt);R.s+=R.mv*dt}R.v=Math.abs(R.mv||0);   /* the model has a tram's inertia too */
   /* state for doors, boarding and the stop screens: stopped with doors open at a platform = dwell */
   let si=-1,bd=30;for(let i=0;i<R.stopS.length;i++){const d=Math.abs(stopAt(R,i)-R.s);if(d<bd){bd=d;si=i}}
@@ -1474,7 +1481,17 @@ function tramHit(x,z,y){for(const R of TRAMS){if(R.hidden||R===RIDE_T)continue;c
 function tramAhead(R){if(state!=='play'||R.hidden||RIDE_T===R||Pl.knock)return null;const f=R.at(R.s+R.dir*17.5,R.dir),f2=R.at(R.s+R.dir*19.5,R.dir),hx=f2[0]-f[0],hz=f2[2]-f[2],hl=Math.hypot(hx,hz)||1;
   if(!isFinite(f[0]+f[2]+f2[0]+f2[2]+f[1]))return null;{const m=R.secs[2].g.position;if(!R.secs[2].g.visible&&!R.secs[0].g.visible||Math.hypot(m.x-Pl.x,m.z-Pl.z)>110||Math.hypot(m.x-f[0],m.z-f[2])>40)return null}   /* only a real, shown tram that is actually there */
   const dx=Pl.x-f[0],dz=Pl.z-f[2],ahead=(dx*hx+dz*hz)/hl,lat=Math.abs((dx*hz-dz*hx)/hl);if(lat>2.1||ahead<-2||ahead>80||Math.abs(Pl.y-f[1])>3)return null;return{ahead,lat,hx:hx/hl,hz:hz/hl}}
-function tramYield(R){const A=tramAhead(R);if(!A)return null;
+/* a car on the track ahead: the nearest one's distance from the tram's nose (null if none); the stop screens report it */
+const TRAMDIS={t:0,where:'',what:'CAR'};
+const blockWhat=()=>CAR.on?'CAR':RIDE==='walk'?'PEDESTRIAN':RIDE==='kick'?'SCOOTER':RIDE==='wolt'?'CYCLIST':'SKATEBOARDER';   /* what you are on, as the stop screens name it */
+function tramCar(R,dt){if(R.hidden||!CARS.length)return null;if((R.cbT=(R.cbT||0)-(dt||0))>0){if(R.cb)R.cb.ahead-=R.v*(dt||0);return R.cb}R.cbT=.2;let best=null;   /* along the track itself, so curves count */
+  const near=CARS.filter(c=>{const m=R.at(R.s,R.dir);return Math.abs(c.x-m[0])<130&&Math.abs(c.z-m[2])<130});
+  if(near.length)for(let d=0;d<=95&&!best;d+=3){const q=R.at(R.s+R.dir*(17.5+d),R.dir);if(!isFinite(q[0]))break;for(const c of near)if(Math.abs(q[0]-c.x)<2.4&&Math.abs(q[2]-c.z)<2.4&&Math.hypot(q[0]-c.x,q[2]-c.z)<2.3&&Math.abs(q[1]-(c.y||0))<3){best={ahead:Math.max(0,d-1.3),c};break}}
+  R.cb=best;if(best&&best.ahead<30&&R.v<1.5){TRAMDIS.t=performance.now();TRAMDIS.what='CAR';TRAMDIS.where=placeAt(best.c.x,best.c.z,best.c.y)}return best}
+function tramLegBlocked(R){const n=R.next>=R.stopS.length||R.next<0?R.at_-R.dir:R.next,dir=R.next>=R.stopS.length||R.next<0?-R.dir:R.dir;if(n<0||n>=R.stopS.length)return null;const tgt=stopAt(R,n),L=Math.abs(tgt-R.s);
+  const obs=CARS.filter(c=>!(CAR.on&&c===CAR.cur));if(state==='play'&&!Pl.knock&&Math.abs(Pl.v)<.5&&RIDE_T!==R&&!(RIDE_T))obs.push({x:Pl.x,z:Pl.z,y:Pl.y,what:blockWhat()});   /* parked cars, and you if you stand still on the rails */
+  for(const c of obs){for(let d=10;d<L+20;d+=5){const q=R.at(R.s+dir*d,dir);if(!isFinite(q[0]))break;if(Math.abs(q[0]-c.x)<2.5&&Math.abs(q[2]-c.z)<2.5&&Math.hypot(q[0]-c.x,q[2]-c.z)<2.3&&Math.abs(q[1]-(c.y||0))<3)return c}}return null}
+function tramYield(R){const A=tramAhead(R);if(!A)return null;if(A.ahead<30&&R.v<1.5){TRAMDIS.t=performance.now();TRAMDIS.what=blockWhat();TRAMDIS.where=placeAt(Pl.x,Pl.z,Pl.y)}
   if(A.ahead<50&&R.v>1&&performance.now()-(R.bellT||0)>2600){R.bellT=performance.now();sfx('bell',R)}
   if(A.ahead<1.2&&A.lat<1.35&&R.v>1.2&&!CAR.on){knockDown(A.hx*(R.v+1.5),A.hz*(R.v+1.5),R.v);return 0}
   return Math.sqrt(2*1.4*Math.max(0,A.ahead-3.5))}   /* stop 3.5 m short of you */
@@ -1842,13 +1859,15 @@ function placeSmarts(){const spots=[[60,690,'#c8141c'],[-870,770,'#f2c200'],[219
   for(const[x0,z0,c]of spots){const[x,z]=nearestOpen(x0,z0);if(!blockedCar(x,z,0))parkSmart(x,z,Math.random()*6.28,c)}
   if(CARS.length)SPOTS.push({id:'smart',n:'smart fortwo',s:'smart fortwo (451) — get in and drive',x:toCarW(CARS[0],-2.2,0)[0],z:toCarW(CARS[0],-2.2,0)[1],r:6})}
 /* is the footprint free? corners and edge midpoints of the 2.5 × 1.5 m car */
+function carTram(x,z,yaw){const s=Math.sin(yaw),c=Math.cos(yaw);for(const[lx,lz]of [[-.7,-1.3],[.7,-1.3],[-.7,1.3],[.7,1.3],[-.78,0],[.78,0]])if(tramHit(x+lx*c+lz*s,z-lx*s+lz*c,Pl.y))return true;return false}   /* trams are solid to the car */
 function blockedCar(x,z,yaw){const s=Math.sin(yaw),c=Math.cos(yaw);for(const[lx,lz]of [[-.7,-1.28],[.7,-1.28],[0,-1.34],[-.7,1.28],[.7,1.28],[-.78,0],[.78,0]]){const b=blocked(x+lx*c+lz*s,z-lx*s+lz*c);if(b)return b}return 0}
 /* parked cars are solid for the skater */
 function carHit(x,z){for(const c of CARS){if(CAR.on&&c===CAR.cur)continue;const dx=x-c.x,dz=z-c.z;if(dx*dx+dz*dz>4)continue;const s=Math.sin(c.yaw),co=Math.cos(c.yaw),lx=dx*co-dz*s,lz=dx*s+dz*co;if(Math.abs(lx)<.8&&lz>-1.37&&lz<1.37)return true}return false}
 /* body on its wheels: pitch and roll from the ground under the four tyres, plus a little roll and dive from the forces */
 const CARFOOT=[[0,0],[0,.13],[0,-.13],[.07,0],[-.07,0],[0,.24],[0,-.24]];
 function carPose(c,ax,ay,dt){const h=c.wheels.map(w=>{let m=-1e9;for(const[ox,oz]of CARFOOT){const[x,z]=toCarW(c,w.x+ox,w.z+oz);m=Math.max(m,G(x,z,c.y+.5))}return m+.018});   /* the highest ground under each tyre's footprint: tyres sit on the drawn ground, not in it */const fr=(h[0]+h[1])/2,rr=(h[2]+h[3])/2,lf=(h[0]+h[2])/2,rt=(h[1]+h[3])/2;
-  c.y=(fr+rr)/2;const pitch=Math.atan2(fr-rr,SM.L),roll=Math.atan2(rt-lf,1.31);c.g.position.set(c.x,c.y,c.z);c.g.rotation.set(0,0,0);c.g.rotateY(c.yaw);c.g.rotateX(-pitch);c.g.rotateZ(roll);
+  let pitch,roll;if(c.air&&dt>0){c.ap=(c.ap||0)+((-.12)-(c.ap||0))*Math.min(1,dt*.7);c.ar=(c.ar||0)*(1-Math.min(1,dt*1.5));pitch=c.ap;roll=c.ar}   /* in the air: the attitude it left the ground with, the nose slowly dropping */
+  else{c.y=(fr+rr)/2;pitch=Math.atan2(fr-rr,SM.L);roll=Math.atan2(rt-lf,1.31);c.ap=pitch;c.ar=roll}c.g.position.set(c.x,c.y,c.z);c.g.rotation.set(0,0,0);c.g.rotateY(c.yaw);c.g.rotateX(-pitch);c.g.rotateZ(roll);
   /* suspension: the body is sprung on the wheels. It lags when the wheels jump (bumps, kerbs), squats and dives with the throttle and brakes, leans out in turns */
   const S=c.sus||(c.sus={h:0,hv:0,p:0,pv:0,r:0,rv:0,gy:c.y,gp:pitch,gr:roll});
   if(dt>0){const dy=c.y-S.gy,dp=pitch-S.gp,dr=roll-S.gr;if(Math.abs(dy)<.4){S.h-=dy*.6;S.p+=dp*.55;S.r-=dr*.3}
@@ -1861,7 +1880,7 @@ function carNear(){if(CAR.on||CAR.sw)return null;let b=null,bd=5;for(const c of 
 function carUpdate(dt){const c=CAR.cur,k=inp.keys,up=k.arrowup||k.w,dn=k.arrowdown||k.s,lf=k.arrowleft||k.a,rt=k.arrowright||k.d;let fwd=inp.jy,turn=inp.jx;if(up)fwd=1;if(dn)fwd=-1;if(lf)turn=-1;if(rt)turn=1;
   inp.fwd+=(fwd-inp.fwd)*Math.min(1,dt*6);inp.turn+=(turn-inp.turn)*Math.min(1,dt*5);const v=Pl.v,av=Math.abs(v),g=9.81;
   const dmax=Math.min(SM.dmax,Math.atan(SM.L*SM.lat/Math.max(1,av*av)));CAR.steer+=(-inp.turn*dmax-CAR.steer)*Math.min(1,dt*12);
-  const w=v*Math.tan(CAR.steer)/SM.L;Pl.yaw+=w*dt;Pl.w=w;
+  const AIR=!!CAR.air,w=AIR?0:v*Math.tan(CAR.steer)/SM.L;Pl.yaw+=w*dt;Pl.w=w;   /* wheels off the ground: no grip to turn or drive with */
   /* gearbox: six ratios, a short torque cut on each shift */
   const GS=[0,5,9,13.4,18.4,24.5,99],gNow=CAR.gear;let gw=1;while(gw<6&&av>GS[gw]+(gw>=gNow?.6:-.6))gw++;if(v<-.2)gw=1;if(gw!==gNow){CAR.gear=gw;if(gw>gNow&&inp.fwd>.2)CAR.shiftT=.32}CAR.shiftT-=dt;
   const lo=GS[gw-1],hi=Math.min(GS[gw],SM.vmax);CAR.rpm=lerp(CAR.rpm,av<.3&&inp.fwd<.1?850:1800+clamp((av-lo)/Math.max(1,hi-lo),0,1)*3900+(inp.fwd>.1&&av<1?1200:0),Math.min(1,dt*6));
@@ -1869,15 +1888,24 @@ function carUpdate(dt){const c=CAR.cur,k=inp.keys,up=k.arrowup||k.w,dn=k.arrowdo
   if(inp.fwd>.05){if(v<-.3)a+=SM.brake*inp.fwd;else{const F=Math.min(SM.F,SM.P/Math.max(1,av))*inp.fwd*(CAR.shiftT>0?.25:1)*clamp((SM.vmax-v)*1.5,0,1);a+=F/SM.m}}
   else if(inp.fwd<-.05){if(v>.3)a-=SM.brake*-inp.fwd;else if(v>-5)a-=-inp.fwd*1.6}
   const grade=(G(Pl.x+fx*.9,Pl.z+fz*.9,Pl.y+.5)-G(Pl.x-fx*.9,Pl.z-fz*.9,Pl.y+.5))/1.8;a-=g*Math.sin(Math.atan(clamp(grade,-1,1)));
-  const res=.013*g+.5*1.2*SM.cda*v*v/SM.m;if(av>.05)a-=Math.sign(v)*res;else if(Math.abs(a)<res)a=0;
+  if(AIR)a=0;const res=(AIR?0:.013*g)+.5*1.2*SM.cda*v*v/SM.m;if(av>.05)a-=Math.sign(v)*res;else if(Math.abs(a)<res)a=0;
   let nv=v+a*dt;if(inp.fwd<-.05&&v>.3&&nv<0)nv=0;if(inp.fwd>.05&&v<-.3&&nv>0)nv=0;if(Math.abs(inp.fwd)<.05&&Math.sign(nv)!==Math.sign(v)&&av<.3)nv=0;Pl.v=clamp(nv,-15,SM.vmax);
   {const du=deckUnder(Pl.x,Pl.z,Pl.y);Pl.deck=du?du.d:null}
   /* move with the footprint checked against walls, water, buildings and parked cars */
   const tot=Math.abs(Pl.v)*dt,ns=Math.max(1,Math.ceil(tot/.15)),sg=Math.sign(Pl.v);let moved=0;
   for(let i=0;i<ns;i++){const nx=Pl.x+fx*sg*tot/ns,nz=Pl.z+fz*sg*tot/ns;YREF=Pl.y;
-    if(blockedCar(nx,nz,Pl.yaw)&&!blockedCar(Pl.x,Pl.z,Pl.yaw)||carHit(nx+fx*sg*1.2,nz+fz*sg*1.2)){if(Math.abs(Pl.v)>6&&Pl.hitT<=0){pop('Kolahti!');Pl.hitT=1.2}if(c.sus){const k=Math.min(1.6,Math.abs(Pl.v)/6);c.sus.pv-=sg*k*.9;c.sus.hv+=k*.12;c.sus.rv+=(Math.random()-.5)*k*.4}Pl.v=-Pl.v*.15;break}   /* a knock rocks the body */
+    if(blockedCar(nx,nz,Pl.yaw)&&!blockedCar(Pl.x,Pl.z,Pl.yaw)||carHit(nx+fx*sg*1.2,nz+fz*sg*1.2)||carTram(nx,nz,Pl.yaw)&&!carTram(Pl.x,Pl.z,Pl.yaw)){if(Math.abs(Pl.v)>6&&Pl.hitT<=0){pop('Kolahti!');Pl.hitT=1.2}if(c.sus){const k=Math.min(1.6,Math.abs(Pl.v)/6);c.sus.pv-=sg*k*.9;c.sus.hv+=k*.12;c.sus.rv+=(Math.random()-.5)*k*.4}Pl.v=-Pl.v*.15;break}   /* a knock rocks the body */
     Pl.x=nx;Pl.z=nz;moved+=tot/ns}
-  Pl.hitT-=dt;YREF=Pl.y+.5;const gy=G(Pl.x,Pl.z,Pl.y+.6);Pl.y=Math.abs(gy-Pl.y)>3?gy:lerp(Pl.y,gy,Math.min(1,dt*20));Pl.visY=Pl.y;Pl.air=false;Pl.lean=0;
+  Pl.hitT-=dt;YREF=Pl.y+.5;const gy=G(Pl.x,Pl.z,Pl.y+.6);
+  /* vertical motion, semi-implicit Euler in small steps: on the ground the car follows it; where the ground falls away faster than gravity can pull the car down
+     (a crest, a ramp's lip, a bump taken fast) it leaves the ground on its own momentum and flies a ballistic arc at g = 9.81 m/s² */
+  if(Math.abs(gy-Pl.y)>3||!isFinite(CAR.vy||0)){Pl.y=gy;CAR.vy=0;CAR.air=false}
+  else if(CAR.air){const n=Math.max(1,Math.ceil(dt/.008)),h=dt/n;for(let i=0;i<n;i++){CAR.vy-=g*h;Pl.y+=CAR.vy*h}CAR.airT=(CAR.airT||0)+dt;
+    if(Pl.y<=gy){const imp=CAR.vy;Pl.y=gy;CAR.air=false;CAR.vy=0;if(c.sus){c.sus.hv+=imp*.32;c.sus.pv-=imp*.06}if(imp<-3.2){Pl.v*=.94;if(CAR.airT>.35)pop('Bump!')}CAR.airT=0}}
+  else{const vg=clamp((gy-Pl.y)/Math.max(dt,1e-3),-6,3),yf=Pl.y+(CAR.vy||0)*dt-.5*g*dt*dt;
+    if(gy<yf-.03&&Math.abs(Pl.v)>3&&(CAR.vy||0)>.4){CAR.air=true;CAR.airT=0;Pl.y=yf;CAR.vy-=g*dt}   /* the ground drops away under the car: airborne */
+    else{CAR.vy=lerp(CAR.vy||0,vg,.6);Pl.y=gy}}
+  c.air=CAR.air;Pl.visY=Pl.y;Pl.air=false;Pl.lean=0;
   Object.assign(c,{x:Pl.x,z:Pl.z,yaw:Pl.yaw,y:Pl.y});const ax=(Pl.v-(CAR.pv??Pl.v))/Math.max(dt,1e-3);CAR.pv=Pl.v;CAR.ax=lerp(CAR.ax||0,ax,Math.min(1,dt*4));carPose(c,CAR.ax,Pl.v*w,dt);
   St.dist+=moved;St.top=Math.max(St.top,Math.abs(Pl.v));St.t+=dt;
   for(const s of SPOTS){if(seen.has(s.id))continue;if(Math.hypot(Pl.x-s.x,Pl.z-s.z)<s.r){seen.add(s.id);landPop(s.n,s.s);buildTele();if(s.ring)s.ring.material.color.set(0x7fd18f)}}
@@ -3846,7 +3874,7 @@ function stepMove(dx,dz,fx,fz){const nx=Pl.x+dx,nz=Pl.z+dz;if(inPoly(Pl.x,Pl.z,S
     if(WK&&Math.abs(g-(Pl.stepUp?Pl.stepUp.to:Pl.y))>.06&&g>Pl.y-.56){   /* on foot: a step up onto a kerb or platform, or down off one, is walked, not jumped or fallen */
       const from=Pl.stepUp?Pl.y:Pl.y,h=g-from;if(!Pl.stepUp||Math.abs(Pl.stepUp.to-g)>.04)Pl.stepUp={from,to:g,t:0,dur:clamp(.16+Math.abs(h)*.55,.18,.46),up:h>0}}
     else if(Pl.stepUp&&Math.abs(g-Pl.stepUp.to)<=.06){}   /* still finishing the step */
-    else if(g<Pl.y-.16){Pl.air=true;Pl.vy=Math.min(Pl.gvy,0)}else if(g<Pl.y-.035&&Pl.gvy>1.2){Pl.air=true;Pl.vy=Pl.gvy}else Pl.y=g}
+    else if(g<Pl.y-.16){Pl.air=true;Pl.vy=Math.min(Pl.gvy,0)}else if(g<Pl.y-.03&&Pl.gvy>.8){Pl.air=true;Pl.vy=Pl.gvy}   /* the ground falls away faster than you do: your own momentum carries you off it */else Pl.y=g}
   else if(Pl.y<=g){Pl.y=g;Pl.air=false;Pl.vy=0;Pl.gvy=0}
   return 0}
 /* Skating model (SI units, 75 kg skater):
@@ -3889,9 +3917,9 @@ function updatePlayer(dt){
     const nv=Pl.v+a*dt;if(Pl.mode==='brake'&&nv<0||Pl.mode==='brakeB'&&nv>0)Pl.v=0;else if(Pl.mode==='coast'&&Math.sign(nv)!==Math.sign(Pl.v)&&Math.abs(a)<.6)Pl.v=0;else Pl.v=nv}
   if(RIDE==='walk'&&Math.abs(inp.fwd)<.05)Pl.v*=Math.max(0,1-dt*9);
   Pl.v=clamp(Pl.v,-8,19);
-  if(inp.jump&&!Pl.air){Pl.vy=5.2+Math.max(0,Pl.gvy)*.6;Pl.air=true;Pl.avx=fx*Pl.v;Pl.avz=fz*Pl.v}inp.jump=false;
+  if(inp.jump&&!Pl.air){Pl.vy=4.2+Math.max(0,Pl.gvy)*.6;Pl.air=true;Pl.avx=fx*Pl.v;Pl.avz=fz*Pl.v}inp.jump=false;
   const y0=Pl.y;
-  if(Pl.air){Pl.vy-=15*dt;const ny=Pl.y+Pl.vy*dt;const gH=G(Pl.x,Pl.z,Pl.y);if(ny<=gH){Pl.y=gH;Pl.air=false;Pl.vy=0;Pl.gvy=0;Pl.v=Pl.avx*fx+Pl.avz*fz}else Pl.y=ny}
+  if(Pl.air){Pl.vy-=9.81*dt;const ny=Pl.y+Pl.vy*dt;   /* real gravity: the same jump height as before, a longer, truer arc */const gH=G(Pl.x,Pl.z,Pl.y);if(ny<=gH){Pl.y=gH;Pl.air=false;Pl.vy=0;Pl.gvy=0;Pl.v=Pl.avx*fx+Pl.avz*fz}else Pl.y=ny}
   YREF=Pl.y;
   /* move: on the ground along the skates, in the air along the take-off velocity */
   let mvx,mvz,spd;if(Pl.air&&(Pl.avx||Pl.avz)){spd=Math.hypot(Pl.avx,Pl.avz);mvx=Pl.avx/(spd||1);mvz=Pl.avz/(spd||1)}else{spd=Math.abs(Pl.v);const sg=Pl.v<0?-1:1;mvx=fx*sg;mvz=fz*sg;if(!Pl.air){Pl.avx=fx*Pl.v;Pl.avz=fz*Pl.v}}
@@ -3989,7 +4017,8 @@ function updateCamera(dt,orbit){
   const fov=60+Math.min(Math.abs(Pl.v),20)*.8;if(Math.abs(camera.fov-fov)>.05){camera.fov+=(fov-camera.fov)*k;camera.updateProjectionMatrix()}
   sun.position.set(Pl.x+SUNV.x*300,Pl.y+SUNV.y*300,Pl.z+SUNV.z*300);sun.target.position.set(Pl.x,Pl.y,Pl.z);sun.target.updateMatrixWorld();
   clouds.position.copy(camera.position);sky.position.copy(camera.position)}
-function whereName(){const[lat,lon]=[LAT0-Pl.z/KZ,LON0+Pl.x/KX];if(Pl.deck&&Pl.deck.name)return Pl.deck.name;
+function whereName(){if(Pl.deck&&Pl.deck.name)return Pl.deck.name;return placeAt(Pl.x,Pl.z,null)}
+function placeAt(x,z,y){if(y!=null){const du=deckUnder(x,z,y);if(du&&du.d&&du.d.name)return du.d.name}const[lat,lon]=[LAT0-z/KZ,LON0+x/KX];
   const A=[['Vallila',60.1985,60.1900,24.940,24.965],['Hermanni',60.1985,60.1880,24.965,24.985],['Kallio',60.1900,60.1800,24.937,24.957],['Suvilahti',60.1895,60.1830,24.965,24.980],['Sörnäinen',60.1900,60.1820,24.957,24.965],['Kalasatama',60.1925,60.1795,24.976,24.992],['Hakaniemi',60.1800,60.1760,24.937,24.955],['Merihaka',60.1800,60.1750,24.955,24.966],['Hanasaari',60.1840,60.1780,24.964,24.976],['Sompasaari',60.1810,60.1750,24.976,24.990],['Korkeasaari',60.1795,60.1715,24.978,24.995],['Mustikkamaa',60.1880,60.1795,24.990,25.010],['Kruunuvuorenselkä',60.1790,60.1680,24.995,25.017]];
   for(const a of A)if(lat<=a[1]&&lat>=a[2]&&lon>=a[3]&&lon<=a[4])return a[0];return'Helsinki'}
 let last=performance.now(),hudT=0;

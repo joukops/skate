@@ -119,7 +119,7 @@ button.pri{background:var(--yel);border-color:var(--yel);color:var(--ink);font-s
 <div id="pops"></div>
 <div id="diag"></div>
 
-<div id="ver">v0.210 · 4.12. 02:50</div>
+<div id="ver">v0.211 · 4.12. 02:51</div>
 <div id="warm">Preparing the view…<br><small>the first moments can be slow</small></div>
 <div id="menu" class="ov" style="display:block"><div class="col">
   <div class="crest"><i style="background:#0000bf"></i><i style="background:#009246"></i><i style="background:#ffe977"></i><i style="background:#f5a3c7"></i></div>
@@ -1886,7 +1886,7 @@ function carUpdate(dt){const c=CAR.cur,k=inp.keys,up=k.arrowup||k.w,dn=k.arrowdo
 function carsAnimate(dt){const now=new Date();for(const c of CARS){const drive=CAR.on&&c===CAR.cur,v=drive?Pl.v:0;
     if(!drive&&!(CAR.sw&&CAR.sw.c===c)&&(c.reT=(c.reT||0)-dt)<=0&&Math.hypot(c.x-camera.position.x,c.z-camera.position.z)<60){c.reT=.5+Math.random()*.2;c.y=Math.max(c.y,G(c.x,c.z,c.y+2)-.3);carPose(c,0,0)}   /* parked cars settle on the ground as it loads in */
     for(const w of c.wheels){w.spin.rotation.x-=v*dt/w.r;if(w.front)w.st.rotation.y=drive?CAR.steer:w.st.rotation.y}
-    c.doorG.rotation.y=-1.15*(c.doorT<.5?2*c.doorT*c.doorT:1-2*(1-c.doorT)**2);
+    c.doorG.rotation.y=-1.15*c.doorT;
     if(c===CAR.cur||Math.hypot(c.x-camera.position.x,c.z-camera.position.z)<12){c.swR.rotation.z=(drive?CAR.steer:0)*14;c.sp.n.rotation.z=Math.PI/2-Math.min(1,Math.abs(v)*3.6/160)*Math.PI;
       c.pods.rev.n.rotation.z=-(Math.PI*.75+(drive?CAR.rpm:0)/7000*Math.PI*1.5)+Math.PI*1.25;c.pods.clk.n.rotation.z=-(now.getMinutes()/60)*Math.PI*2;c.pods.hr.rotation.z=-((now.getHours()%12)/12+now.getMinutes()/720)*Math.PI*2}}}
 /* seated and walking poses for the driver figure */
@@ -1910,10 +1910,11 @@ function carSwitchUpdate(dt){const S=CAR.sw;if(!S)return;const c=S.c,d=c.drv,J=d
     c.doorT=0;d.g.removeFromParent();c.g.add(d.g);d.g.position.copy(SEAT);d.g.rotation.set(0,0,0);poseSit(J,1);
     CAR.on=true;CAR.cur=c;CAR.sw=null;Object.assign(Pl,{x:c.x,z:c.z,yaw:c.yaw,y:c.y,visY:c.y,v:0,camYaw:c.yaw});CAR.gear=1;CAR.steer=0;CAR.ly=0;CAR.lp=0;pop('smart fortwo · W/S drive & brake · A/D steer · V inside view');return}
   /* out */
-  const T0=.55,T1=T0+.9,T2=T1+.9,T3=T2+.35;const ox=toCarW(c,-2.1,-.1);
-  if(S.t<T0){c.doorT=sm(S.t/T0);put(seatW.x,seatW.y,seatW.z,c.yaw);poseSit(J,1);return}
+  const T0=1.0,T1=T0+1.0,T2=T1+1.1,T3=T2+.35;const ox=toCarW(c,-2.1,-.1);
+  const opn=u=>{u=clamp(u,0,1);const e=1-Math.pow(1-u,3);return e+Math.sin(Math.PI*u)*.06*u},shut=u=>{u=clamp(u,0,1);const e=u*u*u;return 1-e+(u>.9?Math.sin((u-.9)*Math.PI*10)*.03:0)};   /* unlatch and swing open, a little bounce at the stop; pushed shut, a small rebound at the latch */
+  if(S.t<T0){c.doorT=S.t<.2?0:opn((S.t-.2)/(T0-.2));put(seatW.x,seatW.y,seatW.z,c.yaw);poseSit(J,1);return}
   if(S.t<T1){const u=sm((S.t-T0)/.9);put(lerp(seatW.x,dx,u),lerp(seatW.y,standY(dx,dz),u),lerp(seatW.z,dz,u),c.yaw+Math.PI/2*u);poseSit(J,1-u);return}
-  if(S.t<T2){const u=(S.t-T1)/.9,x=lerp(dx,ox[0],u),z=lerp(dz,ox[1],u);S.ph+=dt*Math.PI*2*1.7;put(x,standY(x,z),z,c.yaw+Math.PI/2);poseWalk(J,S.ph,1);c.doorT=1-sm(u*1.3);return}
+  if(S.t<T2){const u=(S.t-T1)/.9,x=lerp(dx,ox[0],u),z=lerp(dz,ox[1],u);S.ph+=dt*Math.PI*2*1.7;put(x,standY(x,z),z,c.yaw+Math.PI/2);poseWalk(J,S.ph,1);c.doorT=u<.3?1:shut((u-.3)/.7);return}
   c.doorT=0;if(S.t<T3){const k=Math.sin(Math.PI*(S.t-T2)/.35);if(!S.sw){S.sw=1;d.g.visible=false;d.g.removeFromParent();c.g.add(d.g);d.g.position.copy(SEAT);d.g.rotation.set(0,0,0);poseSit(J,1);d.g.visible=false;
       sk.visible=true;Pl.yaw=c.yaw+Math.PI/2;Pl.camYaw=Pl.yaw;Pl.y=G(Pl.x,Pl.z);Pl.visY=Pl.y;setRide(CAR.prev&&(CAR.prev.from==='wolt'||CAR.prev.from==='walk')?CAR.prev.from:'board')}sk.scale.set(1,1-.2*k,1);return}
   sk.scale.set(1,1,1);CAR.sw=null;CAR.cur=null}

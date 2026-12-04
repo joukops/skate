@@ -7,7 +7,7 @@
   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
   "url": "https://freesound.org/people/susipekka/sounds/454995/",
   "query": "pinned",
-  "seconds": 40,
+  "seconds": 60,
   "loop": true
  },
  {
@@ -18,7 +18,7 @@
   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
   "url": "https://freesound.org/people/soundandmelodies/sounds/776090/",
   "query": "pinned",
-  "seconds": 40,
+  "seconds": 60,
   "loop": true
  },
  {
@@ -29,7 +29,7 @@
   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
   "url": "https://freesound.org/people/ilmari_freesound/sounds/672063/",
   "query": "pinned",
-  "seconds": 40,
+  "seconds": 60,
   "loop": true
  },
  {
@@ -40,7 +40,7 @@
   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
   "url": "https://freesound.org/people/Villehardt/sounds/614002/",
   "query": "pinned",
-  "seconds": 40,
+  "seconds": 60,
   "loop": true
  },
  {
@@ -51,7 +51,7 @@
   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
   "url": "https://freesound.org/people/vhio/sounds/824369/",
   "query": "pinned",
-  "seconds": 40,
+  "seconds": 60,
   "loop": true
  },
  {
@@ -286,6 +286,281 @@
   "loop": false
  },
  {
+  "file": "ship_horn_1",
+  "id": 507471,
+  "title": "Long Distant Foghorn.aiff",
+  "author": "Danjocross",
+  "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+  "url": "https://freesound.org/people/Danjocross/sounds/507471/",
+  "query": "ship horn distant",
+  "seconds": 8.2,
+  "loop": false
+ },
+ {
+  "file": "ship_horn_2",
+  "id": 208714,
+  "title": "ship horn.wav",
+  "author": "monotraum",
+  "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+  "url": "https://freesound.org/people/monotraum/sounds/208714/",
+  "query": "ship horn distant",
+  "seconds": 12,
+  "loop": false
+ },
+ {
+  "file": "ship_horn_3",
+  "id": 541608,
+  "title": "Ship Horn Distant.wav",
+  "author": "oddbro2020",
+  "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+  "url": "https://freesound.org/people/oddbro2020/sounds/541608/",
+  "query": "ship horn distant",
+  "seconds": 6.6,
+  "loop": false
+ },
+ {
+  "file": "boat_far_1",
+  "id": 690162,
+  "title": "River boat with outboard engine (bow breaking through water)",
+  "author": "nomadas",
+  "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+  "url": "https://freesound.org/people/nomadas/sounds/690162/",
+  "query": "boat engine distant water",
+  "seconds": 20,
+  "loop": false
+ },
+ {
+  "file": "boat_far_2",
+  "id": 717857,
+  "title": "230621 Ocean Waves, distant muffled at sand level, common terns, distant fishing boat engines, Brackley Beach, R-07 EM272stereo, PEI 8am",
+  "author": "TRP",
+  "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+  "url": "https://freesound.org/people/TRP/sounds/717857/",
+  "query": "boat engine distant water",
+  "seconds": 20,
+  "loop": false
+ },
+ {
+  "file": "boat_far_3",
+  "id": 264837,
+  "title": "distant motor start and boat head off.wav",
+  "author": "clivew",
+  "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+  "url": "https://freesound.org/people/clivew/sounds/264837/",
+  "query": "boat engine distant water",
+  "seconds": 20,
+  "loop": false
+ },
+ {
+  "file": "marina_rigging_1",
+  "id": 561815,
+  "title": "Genaral Habour Ambience",
+  "author": "Kinoton",
+  "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+  "url": "https://freesound.org/people/Kinoton/sounds/561815/",
+  "query": "harbour boats creaking",
+  "seconds": 40,
+  "loop": true
+ },
+ {
+  "file": "marina_rigging_2",
+  "id": 234361,
+  "title": "080101-rowing boat various paddles creak6-M.wav",
+  "author": "martian",
+  "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+  "url": "https://freesound.org/people/martian/sounds/234361/",
+  "query": "harbour boats creaking",
+  "seconds": 40,
+  "loop": true
+ },
+ {
+  "file": "church_bells_1",
+  "id": 149967,
+  "title": "Uusi Valamo, Bells from the Finnish Orthodox Monastery",
+  "author": "vollkornbrot",
+  "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+  "url": "https://freesound.org/people/vollkornbrot/sounds/149967/",
+  "query": "church bells Finland",
+  "seconds": 30,
+  "loop": false
+ },
+ {
+  "file": "church_bells_2",
+  "id": 505050,
+  "title": "valamo_2019.m4a",
+  "author": "vollkornbrot",
+  "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+  "url": "https://freesound.org/people/vollkornbrot/sounds/505050/",
+  "query": "church bells Finland",
+  "seconds": 30,
+  "loop": false
+ },
+ {
+  "file": "playground_1",
+  "id": 469613,
+  "title": "Kids Playing",
+  "author": "brunoboselli",
+  "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+  "url": "https://freesound.org/people/brunoboselli/sounds/469613/",
+  "query": "children playground distant",
+  "seconds": 30,
+  "loop": true
+ },
+ {
+  "file": "playground_2",
+  "id": 843925,
+  "title": "Elementary_school_Paris12",
+  "author": "nicotep",
+  "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+  "url": "https://freesound.org/people/nicotep/sounds/843925/",
+  "query": "children playground distant",
+  "seconds": 30,
+  "loop": true
+ },
+ {
+  "file": "dog_bark_1",
+  "id": 344955,
+  "title": "Dogs Barking",
+  "author": "darranambler",
+  "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+  "url": "https://freesound.org/people/darranambler/sounds/344955/",
+  "query": "dog barking distance",
+  "seconds": 6,
+  "loop": false
+ },
+ {
+  "file": "dog_bark_2",
+  "id": 54545,
+  "title": "distant_dog.wav",
+  "author": "Heigh-hoo",
+  "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+  "url": "https://freesound.org/people/Heigh-hoo/sounds/54545/",
+  "query": "dog barking distance",
+  "seconds": 6,
+  "loop": false
+ },
+ {
+  "file": "dog_bark_3",
+  "id": 573146,
+  "title": "dog barking in the distance",
+  "author": "fleurescence",
+  "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+  "url": "https://freesound.org/people/fleurescence/sounds/573146/",
+  "query": "dog barking distance",
+  "seconds": 6,
+  "loop": false
+ },
+ {
+  "file": "bike_bell_1",
+  "id": 383602,
+  "title": "bicycle-bell_09.wav",
+  "author": "newagesoup",
+  "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+  "url": "https://freesound.org/people/newagesoup/sounds/383602/",
+  "query": "bicycle bell",
+  "seconds": 2,
+  "loop": false
+ },
+ {
+  "file": "bike_bell_2",
+  "id": 383627,
+  "title": "bicycle-bell_18.wav",
+  "author": "newagesoup",
+  "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+  "url": "https://freesound.org/people/newagesoup/sounds/383627/",
+  "query": "bicycle bell",
+  "seconds": 2,
+  "loop": false
+ },
+ {
+  "file": "airplane_1",
+  "id": 333423,
+  "title": "Plane Flying Overhead.WAV",
+  "author": "MDRivet",
+  "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+  "url": "https://freesound.org/people/MDRivet/sounds/333423/",
+  "query": "plane overhead distant",
+  "seconds": 25,
+  "loop": false
+ },
+ {
+  "file": "airplane_2",
+  "id": 577775,
+  "title": "Distant old plane overhead 77mel binaural 2-8-12.flac",
+  "author": "TRP",
+  "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+  "url": "https://freesound.org/people/TRP/sounds/577775/",
+  "query": "plane overhead distant",
+  "seconds": 25,
+  "loop": false
+ },
+ {
+  "file": "construction_far_1",
+  "id": 650696,
+  "title": "Construction site with hammering and banging noises",
+  "author": "khenshom",
+  "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+  "url": "https://freesound.org/people/khenshom/sounds/650696/",
+  "query": "construction site distant",
+  "seconds": 40,
+  "loop": true
+ },
+ {
+  "file": "construction_far_2",
+  "id": 20107,
+  "title": "landscaping equipment.flac",
+  "author": "cognito perceptu",
+  "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+  "url": "https://freesound.org/people/cognito%20perceptu/sounds/20107/",
+  "query": "construction site distant",
+  "seconds": 40,
+  "loop": true
+ },
+ {
+  "file": "leaves_1",
+  "id": 537332,
+  "title": "truck passes on windy fall street distant train whistle",
+  "author": "PostProdDog",
+  "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+  "url": "https://freesound.org/people/PostProdDog/sounds/537332/",
+  "query": "leaves rustling wind trees",
+  "seconds": 40,
+  "loop": true
+ },
+ {
+  "file": "leaves_2",
+  "id": 842151,
+  "title": "Camp John Hay - General Ambience",
+  "author": "ElevatorFan2020",
+  "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+  "url": "https://freesound.org/people/ElevatorFan2020/sounds/842151/",
+  "query": "leaves rustling wind trees",
+  "seconds": 40,
+  "loop": true
+ },
+ {
+  "file": "rain_1",
+  "id": 824738,
+  "title": "Light rain on a metallic balcony",
+  "author": "bassimat",
+  "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+  "url": "https://freesound.org/people/bassimat/sounds/824738/",
+  "query": "light rain ambience",
+  "seconds": 40,
+  "loop": true
+ },
+ {
+  "file": "rain_2",
+  "id": 835893,
+  "title": "Light Rain with Voices",
+  "author": "Artem_Zaitsev",
+  "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+  "url": "https://freesound.org/people/Artem_Zaitsev/sounds/835893/",
+  "query": "light rain ambience",
+  "seconds": 40,
+  "loop": true
+ },
+ {
   "file": "car_door_open_1",
   "id": 123020,
   "title": "cardooropen_2.wav",
@@ -298,13 +573,13 @@
  },
  {
   "file": "car_door_close_1",
-  "id": 784747,
-  "title": "Car Door Open & Close",
-  "author": "djfigs1",
+  "id": 437039,
+  "title": "Car door close",
+  "author": "Frederik_Sunne",
   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
-  "url": "https://freesound.org/people/djfigs1/sounds/784747/",
+  "url": "https://freesound.org/people/Frederik_Sunne/sounds/437039/",
   "query": "car door close",
-  "seconds": 2,
+  "seconds": 0.3,
   "loop": false
  },
  {

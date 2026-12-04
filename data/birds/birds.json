@@ -25,7 +25,7 @@
     "also": [
      "Cyanistes caeruleus"
     ],
-    "secs": 9.6
+    "secs": 1.4
    },
    {
     "file": "hergul_2",
@@ -42,24 +42,22 @@
     "also": [
      "Cyanistes caeruleus"
     ],
-    "secs": 9.5
+    "secs": 14.9
    },
    {
     "file": "hergul_3",
-    "xc": 1087274,
-    "url": "https://xeno-canto.org/1087274",
-    "rec": "Eetu Paljakka",
+    "xc": 1005243,
+    "url": "https://xeno-canto.org/1005243",
+    "rec": "Lars Edenius",
     "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
-    "type": "alarm call, flight call",
-    "loc": "Haapasaari, Kotka, Kymenlaakso",
-    "cnt": "Finland",
-    "date": "2026-03-11",
-    "rmk": "",
-    "tier": "southern Finland",
-    "also": [
-     "Cyanistes caeruleus"
-    ],
-    "secs": 9.5
+    "type": "call",
+    "loc": "Överkalix, Norrbotten County",
+    "cnt": "Sweden",
+    "date": "2025-06-08",
+    "rmk": "[SNR 55dB(ISO/ITU)](https://xeno-canto.org/article/275)",
+    "tier": "Nordic",
+    "also": [],
+    "secs": 4.7
    },
    {
     "file": "hergul_4",
@@ -74,7 +72,7 @@
     "rmk": "[SNR 55dB(ISO/ITU)](https://xeno-canto.org/article/275)",
     "tier": "Nordic",
     "also": [],
-    "secs": 4
+    "secs": 3.3
    },
    {
     "file": "hergul_5",
@@ -89,7 +87,115 @@
     "rmk": "[SNR 55dB(ISO/ITU)](https://xeno-canto.org/article/275)",
     "tier": "Nordic",
     "also": [],
-    "secs": 3.3
+    "secs": 2
+   },
+   {
+    "file": "hergul_6",
+    "xc": 1085537,
+    "url": "https://xeno-canto.org/1085537",
+    "rec": "Petter Westberg",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "call, flight call",
+    "loc": "Klockarnäs, Falun Municipality, Dalarnas län",
+    "cnt": "Sweden",
+    "date": "2025-04-27",
+    "rmk": "",
+    "tier": "Nordic",
+    "also": [
+     "Turdus iliacus",
+     "Parus major"
+    ],
+    "secs": 4.5
+   },
+   {
+    "file": "hergul_7",
+    "xc": 1085537,
+    "url": "https://xeno-canto.org/1085537",
+    "rec": "Petter Westberg",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "call, flight call",
+    "loc": "Klockarnäs, Falun Municipality, Dalarnas län",
+    "cnt": "Sweden",
+    "date": "2025-04-27",
+    "rmk": "",
+    "tier": "Nordic",
+    "also": [
+     "Turdus iliacus",
+     "Parus major"
+    ],
+    "secs": 9.5
+   },
+   {
+    "file": "hergul_8",
+    "xc": 511610,
+    "url": "https://xeno-canto.org/511610",
+    "rec": "Patrik Åberg",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "alarm call",
+    "loc": "Stora Karlsö, Gotland",
+    "cnt": "Sweden",
+    "date": "2019-06-04",
+    "rmk": "",
+    "tier": "Nordic",
+    "also": [
+     "Columba oenas",
+     "Luscinia luscinia"
+    ],
+    "secs": 5.1
+   },
+   {
+    "file": "hergul_9",
+    "xc": 511610,
+    "url": "https://xeno-canto.org/511610",
+    "rec": "Patrik Åberg",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "alarm call",
+    "loc": "Stora Karlsö, Gotland",
+    "cnt": "Sweden",
+    "date": "2019-06-04",
+    "rmk": "",
+    "tier": "Nordic",
+    "also": [
+     "Columba oenas",
+     "Luscinia luscinia"
+    ],
+    "secs": 3.7
+   },
+   {
+    "file": "hergul_10",
+    "xc": 511610,
+    "url": "https://xeno-canto.org/511610",
+    "rec": "Patrik Åberg",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "alarm call",
+    "loc": "Stora Karlsö, Gotland",
+    "cnt": "Sweden",
+    "date": "2019-06-04",
+    "rmk": "",
+    "tier": "Nordic",
+    "also": [
+     "Columba oenas",
+     "Luscinia luscinia"
+    ],
+    "secs": 3.7
+   },
+   {
+    "file": "hergul_11",
+    "xc": 511610,
+    "url": "https://xeno-canto.org/511610",
+    "rec": "Patrik Åberg",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "alarm call",
+    "loc": "Stora Karlsö, Gotland",
+    "cnt": "Sweden",
+    "date": "2019-06-04",
+    "rmk": "",
+    "tier": "Nordic",
+    "also": [
+     "Columba oenas",
+     "Luscinia luscinia"
+    ],
+    "secs": 6.3
    }
   ]
  },
@@ -121,7 +227,7 @@
      "Chloris chloris",
      "Passer domesticus"
     ],
-    "secs": 9.6
+    "secs": 1.8
    },
    {
     "file": "comgul_2",
@@ -136,7 +242,7 @@
     "rmk": "",
     "tier": "Finland",
     "also": [],
-    "secs": 9.3
+    "secs": 2.3
    },
    {
     "file": "comgul_3",
@@ -151,7 +257,142 @@
     "rmk": "",
     "tier": "Finland",
     "also": [],
-    "secs": 6.9
+    "secs": 6.2
+   },
+   {
+    "file": "comgul_4",
+    "xc": 1168405,
+    "url": "https://xeno-canto.org/1168405",
+    "rec": "Stanislas Wroza",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "call, flight call",
+    "loc": "Karigasniemi",
+    "cnt": "Finland",
+    "date": "2026-05-29",
+    "rmk": "",
+    "tier": "Finland",
+    "also": [],
+    "secs": 9.1
+   },
+   {
+    "file": "comgul_5",
+    "xc": 740351,
+    "url": "https://xeno-canto.org/740351",
+    "rec": "Philippe J. DUBOIS",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "call",
+    "loc": "Lieksa (near  Haaravaara), Pielinen Karelia, North Karelia",
+    "cnt": "Finland",
+    "date": "2022-05-25",
+    "rmk": "with a wolverine chewing meat!",
+    "tier": "Finland",
+    "also": [],
+    "secs": 5
+   },
+   {
+    "file": "comgul_6",
+    "xc": 740351,
+    "url": "https://xeno-canto.org/740351",
+    "rec": "Philippe J. DUBOIS",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "call",
+    "loc": "Lieksa (near  Haaravaara), Pielinen Karelia, North Karelia",
+    "cnt": "Finland",
+    "date": "2022-05-25",
+    "rmk": "with a wolverine chewing meat!",
+    "tier": "Finland",
+    "also": [],
+    "secs": 1.4
+   },
+   {
+    "file": "comgul_7",
+    "xc": 1167929,
+    "url": "https://xeno-canto.org/1167929",
+    "rec": "Stanislas Wroza",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "flight call",
+    "loc": "Soppavann",
+    "cnt": "Finland",
+    "date": "2026-06-02",
+    "rmk": "",
+    "tier": "Finland",
+    "also": [],
+    "secs": 4.3
+   },
+   {
+    "file": "comgul_8",
+    "xc": 1167929,
+    "url": "https://xeno-canto.org/1167929",
+    "rec": "Stanislas Wroza",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "flight call",
+    "loc": "Soppavann",
+    "cnt": "Finland",
+    "date": "2026-06-02",
+    "rmk": "",
+    "tier": "Finland",
+    "also": [],
+    "secs": 8.2
+   },
+   {
+    "file": "comgul_9",
+    "xc": 1167929,
+    "url": "https://xeno-canto.org/1167929",
+    "rec": "Stanislas Wroza",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "flight call",
+    "loc": "Soppavann",
+    "cnt": "Finland",
+    "date": "2026-06-02",
+    "rmk": "",
+    "tier": "Finland",
+    "also": [],
+    "secs": 18.5
+   },
+   {
+    "file": "comgul_10",
+    "xc": 1167900,
+    "url": "https://xeno-canto.org/1167900",
+    "rec": "Stanislas Wroza",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "flight call",
+    "loc": "Soppavann",
+    "cnt": "Finland",
+    "date": "2026-06-02",
+    "rmk": "",
+    "tier": "Finland",
+    "also": [],
+    "secs": 7.6
+   },
+   {
+    "file": "comgul_11",
+    "xc": 1167900,
+    "url": "https://xeno-canto.org/1167900",
+    "rec": "Stanislas Wroza",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "flight call",
+    "loc": "Soppavann",
+    "cnt": "Finland",
+    "date": "2026-06-02",
+    "rmk": "",
+    "tier": "Finland",
+    "also": [],
+    "secs": 9.2
+   },
+   {
+    "file": "comgul_12",
+    "xc": 1167900,
+    "url": "https://xeno-canto.org/1167900",
+    "rec": "Stanislas Wroza",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "flight call",
+    "loc": "Soppavann",
+    "cnt": "Finland",
+    "date": "2026-06-02",
+    "rmk": "",
+    "tier": "Finland",
+    "also": [],
+    "secs": 11.2
    }
   ]
  },
@@ -186,7 +427,7 @@
      "Podiceps cristatus",
      "Sturnus vulgaris"
     ],
-    "secs": 9.6
+    "secs": 4.2
    },
    {
     "file": "bhgul_2",
@@ -208,37 +449,51 @@
      "Podiceps cristatus",
      "Sturnus vulgaris"
     ],
-    "secs": 9.5
+    "secs": 7.2
    },
    {
     "file": "bhgul_3",
-    "xc": 507655,
-    "url": "https://xeno-canto.org/507655",
-    "rec": "Juha Honkala",
+    "xc": 546647,
+    "url": "https://xeno-canto.org/546647",
+    "rec": "Eetu Paljakka",
     "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
-    "type": "call",
-    "loc": "Lågskär, Lemland",
+    "type": "call, flight call",
+    "loc": "Strömsinlahti, Helsinki, Uusimaa",
     "cnt": "Finland",
-    "date": "2014-06-22",
+    "date": "2020-04-11",
     "rmk": "",
-    "tier": "southern Finland",
-    "also": [],
-    "secs": 9.6
+    "tier": "Helsinki",
+    "also": [
+     "Fringilla coelebs",
+     "Turdus merula",
+     "Fulica atra",
+     "Larus canus",
+     "Podiceps cristatus",
+     "Sturnus vulgaris"
+    ],
+    "secs": 8.4
    },
    {
     "file": "bhgul_4",
-    "xc": 507655,
-    "url": "https://xeno-canto.org/507655",
-    "rec": "Juha Honkala",
+    "xc": 546647,
+    "url": "https://xeno-canto.org/546647",
+    "rec": "Eetu Paljakka",
     "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
-    "type": "call",
-    "loc": "Lågskär, Lemland",
+    "type": "call, flight call",
+    "loc": "Strömsinlahti, Helsinki, Uusimaa",
     "cnt": "Finland",
-    "date": "2014-06-22",
+    "date": "2020-04-11",
     "rmk": "",
-    "tier": "southern Finland",
-    "also": [],
-    "secs": 2
+    "tier": "Helsinki",
+    "also": [
+     "Fringilla coelebs",
+     "Turdus merula",
+     "Fulica atra",
+     "Larus canus",
+     "Podiceps cristatus",
+     "Sturnus vulgaris"
+    ],
+    "secs": 14.7
    },
    {
     "file": "bhgul_5",
@@ -253,7 +508,39 @@
     "rmk": "",
     "tier": "southern Finland",
     "also": [],
-    "secs": 2
+    "secs": 3.1
+   },
+   {
+    "file": "bhgul_6",
+    "xc": 507655,
+    "url": "https://xeno-canto.org/507655",
+    "rec": "Juha Honkala",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "call",
+    "loc": "Lågskär, Lemland",
+    "cnt": "Finland",
+    "date": "2014-06-22",
+    "rmk": "",
+    "tier": "southern Finland",
+    "also": [],
+    "secs": 2.9
+   },
+   {
+    "file": "bhgul_7",
+    "xc": 279004,
+    "url": "https://xeno-canto.org/279004",
+    "rec": "Eetu Paljakka",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "flight call",
+    "loc": "Siikalahti, Parikkala, South Karelia",
+    "cnt": "Finland",
+    "date": "2014-06-05",
+    "rmk": "",
+    "tier": "southern Finland",
+    "also": [
+     "Fulica atra"
+    ],
+    "secs": 3.9
    }
   ]
  },
@@ -286,7 +573,7 @@
      "Erithacus rubecula",
      "Pica pica"
     ],
-    "secs": 9.5
+    "secs": 8
    },
    {
     "file": "hoocro_2",
@@ -306,7 +593,7 @@
      "Erithacus rubecula",
      "Pica pica"
     ],
-    "secs": 9.5
+    "secs": 9.3
    },
    {
     "file": "hoocro_3",
@@ -326,22 +613,27 @@
      "Erithacus rubecula",
      "Pica pica"
     ],
-    "secs": 9.1
+    "secs": 9.8
    },
    {
     "file": "hoocro_4",
-    "xc": 1168285,
-    "url": "https://xeno-canto.org/1168285",
-    "rec": "Stanislas Wroza",
+    "xc": 213462,
+    "url": "https://xeno-canto.org/213462",
+    "rec": "Ilkka Heiskanen",
     "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
-    "type": "call",
-    "loc": "Tolpanniemi",
+    "type": "alarm call, call",
+    "loc": "Vuolenkoski, Iitti",
     "cnt": "Finland",
-    "date": "2026-05-26",
+    "date": "1986-08-19",
     "rmk": "",
-    "tier": "Finland",
-    "also": [],
-    "secs": 3.1
+    "tier": "southern Finland",
+    "also": [
+     "Phylloscopus trochilus",
+     "Parus major",
+     "Erithacus rubecula",
+     "Pica pica"
+    ],
+    "secs": 19.4
    },
    {
     "file": "hoocro_5",
@@ -356,7 +648,7 @@
     "rmk": "",
     "tier": "Finland",
     "also": [],
-    "secs": 3
+    "secs": 4.8
    },
    {
     "file": "hoocro_6",
@@ -371,7 +663,97 @@
     "rmk": "",
     "tier": "Finland",
     "also": [],
-    "secs": 2.7
+    "secs": 3.2
+   },
+   {
+    "file": "hoocro_7",
+    "xc": 1168285,
+    "url": "https://xeno-canto.org/1168285",
+    "rec": "Stanislas Wroza",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "call",
+    "loc": "Tolpanniemi",
+    "cnt": "Finland",
+    "date": "2026-05-26",
+    "rmk": "",
+    "tier": "Finland",
+    "also": [],
+    "secs": 3
+   },
+   {
+    "file": "hoocro_8",
+    "xc": 1168285,
+    "url": "https://xeno-canto.org/1168285",
+    "rec": "Stanislas Wroza",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "call",
+    "loc": "Tolpanniemi",
+    "cnt": "Finland",
+    "date": "2026-05-26",
+    "rmk": "",
+    "tier": "Finland",
+    "also": [],
+    "secs": 2.8
+   },
+   {
+    "file": "hoocro_9",
+    "xc": 1168282,
+    "url": "https://xeno-canto.org/1168282",
+    "rec": "Stanislas Wroza",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "call",
+    "loc": "Tolpanniemi",
+    "cnt": "Finland",
+    "date": "2026-05-26",
+    "rmk": "",
+    "tier": "Finland",
+    "also": [],
+    "secs": 3.5
+   },
+   {
+    "file": "hoocro_10",
+    "xc": 1168282,
+    "url": "https://xeno-canto.org/1168282",
+    "rec": "Stanislas Wroza",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "call",
+    "loc": "Tolpanniemi",
+    "cnt": "Finland",
+    "date": "2026-05-26",
+    "rmk": "",
+    "tier": "Finland",
+    "also": [],
+    "secs": 3.9
+   },
+   {
+    "file": "hoocro_11",
+    "xc": 1168282,
+    "url": "https://xeno-canto.org/1168282",
+    "rec": "Stanislas Wroza",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "call",
+    "loc": "Tolpanniemi",
+    "cnt": "Finland",
+    "date": "2026-05-26",
+    "rmk": "",
+    "tier": "Finland",
+    "also": [],
+    "secs": 5.5
+   },
+   {
+    "file": "hoocro_12",
+    "xc": 1168282,
+    "url": "https://xeno-canto.org/1168282",
+    "rec": "Stanislas Wroza",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "call",
+    "loc": "Tolpanniemi",
+    "cnt": "Finland",
+    "date": "2026-05-26",
+    "rmk": "",
+    "tier": "Finland",
+    "also": [],
+    "secs": 2.5
    }
   ]
  },
@@ -387,21 +769,6 @@
   "clips": [
    {
     "file": "jackda_1",
-    "xc": 1085600,
-    "url": "https://xeno-canto.org/1085600",
-    "rec": "Petter Westberg",
-    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
-    "type": "call",
-    "loc": "Busör, Halland County",
-    "cnt": "Sweden",
-    "date": "2026-02-18",
-    "rmk": "",
-    "tier": "Nordic",
-    "also": [],
-    "secs": 9.3
-   },
-   {
-    "file": "jackda_2",
     "xc": 1004412,
     "url": "https://xeno-canto.org/1004412",
     "rec": "Esperanza Poveda",
@@ -413,7 +780,118 @@
     "rmk": "Viaje de grabación con José Carlos Sires y Gregorio Para. Interacción agresiva por comida. Paseo fluvial en un río cerca de su desembocadura en el Báltico. Las orillas tienen arbolado, praderitas y cañas ya pegadas a la zona acuática.",
     "tier": "Nordic",
     "also": [],
-    "secs": 5.6
+    "secs": 6.1
+   },
+   {
+    "file": "jackda_2",
+    "xc": 801264,
+    "url": "https://xeno-canto.org/801264",
+    "rec": "Gunnar Dolk",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "uncertain",
+    "loc": "Lindholmen",
+    "cnt": "Sweden",
+    "date": "2023-05-15",
+    "rmk": "Some ten individuals giving calls,probably only some gave calls.It sounds if it is some kind of warningcalls,perhaps the saw an owl or some other threts in two trees where they use to nest.",
+    "tier": "Nordic",
+    "also": [],
+    "secs": 2.6
+   },
+   {
+    "file": "jackda_3",
+    "xc": 801264,
+    "url": "https://xeno-canto.org/801264",
+    "rec": "Gunnar Dolk",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "uncertain",
+    "loc": "Lindholmen",
+    "cnt": "Sweden",
+    "date": "2023-05-15",
+    "rmk": "Some ten individuals giving calls,probably only some gave calls.It sounds if it is some kind of warningcalls,perhaps the saw an owl or some other threts in two trees where they use to nest.",
+    "tier": "Nordic",
+    "also": [],
+    "secs": 8.4
+   },
+   {
+    "file": "jackda_4",
+    "xc": 626576,
+    "url": "https://xeno-canto.org/626576",
+    "rec": "Alan Dalton",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "call, flight call",
+    "loc": "Angarnsjöängen, Vallentuna Municipality, Stockholms län",
+    "cnt": "Sweden",
+    "date": "2021-03-05",
+    "rmk": "Flock of 70 birds feeding around horse paddock",
+    "tier": "Nordic",
+    "also": [],
+    "secs": 6.9
+   },
+   {
+    "file": "jackda_5",
+    "xc": 42332,
+    "url": "https://xeno-canto.org/42332",
+    "rec": "Patrik Åberg",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/3.0/",
+    "type": "call",
+    "loc": "Källedalen, Fröstorp, Tibro, Västergötland",
+    "cnt": "Sweden",
+    "date": "2009-03-21",
+    "rmk": "",
+    "tier": "Nordic",
+    "also": [],
+    "secs": 6.1
+   },
+   {
+    "file": "jackda_6",
+    "xc": 294443,
+    "url": "https://xeno-canto.org/294443",
+    "rec": "Mikael Litsgård",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "alarm call",
+    "loc": "Asköviken, Västerås",
+    "cnt": "Sweden",
+    "date": "2015-06-13",
+    "rmk": "Calls from a bird in a high tree at the edge of an open field. In the end of the recording, it flew away across the field. A juvenile was seen in a nearby bush.",
+    "tier": "Nordic",
+    "also": [
+     "Luscinia luscinia"
+    ],
+    "secs": 6
+   },
+   {
+    "file": "jackda_7",
+    "xc": 294443,
+    "url": "https://xeno-canto.org/294443",
+    "rec": "Mikael Litsgård",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "alarm call",
+    "loc": "Asköviken, Västerås",
+    "cnt": "Sweden",
+    "date": "2015-06-13",
+    "rmk": "Calls from a bird in a high tree at the edge of an open field. In the end of the recording, it flew away across the field. A juvenile was seen in a nearby bush.",
+    "tier": "Nordic",
+    "also": [
+     "Luscinia luscinia"
+    ],
+    "secs": 6.5
+   },
+   {
+    "file": "jackda_8",
+    "xc": 294443,
+    "url": "https://xeno-canto.org/294443",
+    "rec": "Mikael Litsgård",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "alarm call",
+    "loc": "Asköviken, Västerås",
+    "cnt": "Sweden",
+    "date": "2015-06-13",
+    "rmk": "Calls from a bird in a high tree at the edge of an open field. In the end of the recording, it flew away across the field. A juvenile was seen in a nearby bush.",
+    "tier": "Nordic",
+    "also": [
+     "Luscinia luscinia"
+    ],
+    "secs": 15
    }
   ]
  },
@@ -439,24 +917,82 @@
     "rmk": "Domestic dove.",
     "tier": "Nordic",
     "also": [],
-    "secs": 9.3
+    "secs": 13
    },
    {
     "file": "rocpig_2",
-    "xc": 559541,
-    "url": "https://xeno-canto.org/559541",
-    "rec": "Stein Ø. Nilsen",
+    "xc": 541143,
+    "url": "https://xeno-canto.org/541143",
+    "rec": "Marie-Lan Taÿ Pamart",
+    "lic": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "type": "call",
+    "loc": "Paris, Arrondissement de Paris, Île-de-France",
+    "cnt": "France",
+    "date": "2020-04-03",
+    "rmk": "Pedro the friendly feral pigeon begging for food at the window.\r\n\r\nDistance: ~30cm\r\n\r\nBackground noise: vacuum cleaner\r\n\r\nEquipment: Olympus LS-12 (internal mics)",
+    "tier": "Europe",
+    "also": [],
+    "secs": 8.1
+   },
+   {
+    "file": "rocpig_3",
+    "xc": 541143,
+    "url": "https://xeno-canto.org/541143",
+    "rec": "Marie-Lan Taÿ Pamart",
+    "lic": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "type": "call",
+    "loc": "Paris, Arrondissement de Paris, Île-de-France",
+    "cnt": "France",
+    "date": "2020-04-03",
+    "rmk": "Pedro the friendly feral pigeon begging for food at the window.\r\n\r\nDistance: ~30cm\r\n\r\nBackground noise: vacuum cleaner\r\n\r\nEquipment: Olympus LS-12 (internal mics)",
+    "tier": "Europe",
+    "also": [],
+    "secs": 10
+   },
+   {
+    "file": "rocpig_4",
+    "xc": 541143,
+    "url": "https://xeno-canto.org/541143",
+    "rec": "Marie-Lan Taÿ Pamart",
+    "lic": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "type": "call",
+    "loc": "Paris, Arrondissement de Paris, Île-de-France",
+    "cnt": "France",
+    "date": "2020-04-03",
+    "rmk": "Pedro the friendly feral pigeon begging for food at the window.\r\n\r\nDistance: ~30cm\r\n\r\nBackground noise: vacuum cleaner\r\n\r\nEquipment: Olympus LS-12 (internal mics)",
+    "tier": "Europe",
+    "also": [],
+    "secs": 9.8
+   },
+   {
+    "file": "rocpig_5",
+    "xc": 270097,
+    "url": "https://xeno-canto.org/270097",
+    "rec": "Timo Schnabel",
     "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
     "type": "song",
-    "loc": "Tromsø, Tromsø, Troms og Finnmark",
-    "cnt": "Norway",
-    "date": "2020-05-14",
-    "rmk": "Feral pigeons in city center",
-    "tier": "Nordic",
-    "also": [
-     "Larus canus"
-    ],
-    "secs": 9.6
+    "loc": "Sélestat, Bas-Rhin, Alsace",
+    "cnt": "France",
+    "date": "2015-04-08",
+    "rmk": "",
+    "tier": "Europe",
+    "also": [],
+    "secs": 1.7
+   },
+   {
+    "file": "rocpig_6",
+    "xc": 270097,
+    "url": "https://xeno-canto.org/270097",
+    "rec": "Timo Schnabel",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "song",
+    "loc": "Sélestat, Bas-Rhin, Alsace",
+    "cnt": "France",
+    "date": "2015-04-08",
+    "rmk": "",
+    "tier": "Europe",
+    "also": [],
+    "secs": 10.1
    }
   ]
  },
@@ -483,7 +1019,7 @@
     "rmk": "",
     "tier": "southern Finland",
     "also": [],
-    "secs": 9.6
+    "secs": 4.6
    },
    {
     "file": "woopig_2",
@@ -498,25 +1034,40 @@
     "rmk": "",
     "tier": "southern Finland",
     "also": [],
-    "secs": 9.6
+    "secs": 5.2
    },
    {
     "file": "woopig_3",
-    "xc": 920601,
-    "url": "https://xeno-canto.org/920601",
-    "rec": "Lars Edenius",
+    "xc": 228541,
+    "url": "https://xeno-canto.org/228541",
+    "rec": "Harry Lehto",
     "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
-    "type": "wing flaps",
-    "loc": "Kåddis, Umeå, Västerbottens län",
-    "cnt": "Sweden",
-    "date": "2024-07-13",
-    "rmk": "[SNR 59dB(ISO/ITU)](https://xeno-canto.org/article/275) ",
-    "tier": "Nordic",
+    "type": "song",
+    "loc": "Kaarina",
+    "cnt": "Finland",
+    "date": "2007-06-29",
+    "rmk": "",
+    "tier": "southern Finland",
+    "also": [],
+    "secs": 8.8
+   },
+   {
+    "file": "woopig_4",
+    "xc": 228541,
+    "url": "https://xeno-canto.org/228541",
+    "rec": "Harry Lehto",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "song",
+    "loc": "Kaarina",
+    "cnt": "Finland",
+    "date": "2007-06-29",
+    "rmk": "",
+    "tier": "southern Finland",
     "also": [],
     "secs": 9.3
    },
    {
-    "file": "woopig_4",
+    "file": "woopig_5",
     "xc": 920601,
     "url": "https://xeno-canto.org/920601",
     "rec": "Lars Edenius",
@@ -528,7 +1079,97 @@
     "rmk": "[SNR 59dB(ISO/ITU)](https://xeno-canto.org/article/275) ",
     "tier": "Nordic",
     "also": [],
-    "secs": 5.1
+    "secs": 5.8
+   },
+   {
+    "file": "woopig_6",
+    "xc": 920601,
+    "url": "https://xeno-canto.org/920601",
+    "rec": "Lars Edenius",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "wing flaps",
+    "loc": "Kåddis, Umeå, Västerbottens län",
+    "cnt": "Sweden",
+    "date": "2024-07-13",
+    "rmk": "[SNR 59dB(ISO/ITU)](https://xeno-canto.org/article/275) ",
+    "tier": "Nordic",
+    "also": [],
+    "secs": 19
+   },
+   {
+    "file": "woopig_7",
+    "xc": 511689,
+    "url": "https://xeno-canto.org/511689",
+    "rec": "Patrik Åberg",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "song",
+    "loc": "Albrunna lund, Öland",
+    "cnt": "Sweden",
+    "date": "2019-05-18",
+    "rmk": "",
+    "tier": "Nordic",
+    "also": [],
+    "secs": 12.6
+   },
+   {
+    "file": "woopig_8",
+    "xc": 920599,
+    "url": "https://xeno-canto.org/920599",
+    "rec": "Lars Edenius",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "song",
+    "loc": "Kåddis, Umeå, Västerbottens län",
+    "cnt": "Sweden",
+    "date": "2024-07-13",
+    "rmk": "[SNR 50dB(ISO/ITU)](https://xeno-canto.org/article/275) ",
+    "tier": "Nordic",
+    "also": [],
+    "secs": 2.8
+   },
+   {
+    "file": "woopig_9",
+    "xc": 920599,
+    "url": "https://xeno-canto.org/920599",
+    "rec": "Lars Edenius",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "song",
+    "loc": "Kåddis, Umeå, Västerbottens län",
+    "cnt": "Sweden",
+    "date": "2024-07-13",
+    "rmk": "[SNR 50dB(ISO/ITU)](https://xeno-canto.org/article/275) ",
+    "tier": "Nordic",
+    "also": [],
+    "secs": 2.6
+   },
+   {
+    "file": "woopig_10",
+    "xc": 920599,
+    "url": "https://xeno-canto.org/920599",
+    "rec": "Lars Edenius",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "song",
+    "loc": "Kåddis, Umeå, Västerbottens län",
+    "cnt": "Sweden",
+    "date": "2024-07-13",
+    "rmk": "[SNR 50dB(ISO/ITU)](https://xeno-canto.org/article/275) ",
+    "tier": "Nordic",
+    "also": [],
+    "secs": 2.2
+   },
+   {
+    "file": "woopig_11",
+    "xc": 920599,
+    "url": "https://xeno-canto.org/920599",
+    "rec": "Lars Edenius",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "song",
+    "loc": "Kåddis, Umeå, Västerbottens län",
+    "cnt": "Sweden",
+    "date": "2024-07-13",
+    "rmk": "[SNR 50dB(ISO/ITU)](https://xeno-canto.org/article/275) ",
+    "tier": "Nordic",
+    "also": [],
+    "secs": 6.8
    }
   ]
  },
@@ -554,7 +1195,7 @@
     "rmk": "",
     "tier": "Finland",
     "also": [],
-    "secs": 9.6
+    "secs": 4.2
    },
    {
     "file": "houspa_2",
@@ -569,7 +1210,7 @@
     "rmk": "",
     "tier": "Finland",
     "also": [],
-    "secs": 9.5
+    "secs": 5.8
    },
    {
     "file": "houspa_3",
@@ -584,10 +1225,25 @@
     "rmk": "",
     "tier": "Finland",
     "also": [],
-    "secs": 9.5
+    "secs": 5.9
    },
    {
     "file": "houspa_4",
+    "xc": 1167340,
+    "url": "https://xeno-canto.org/1167340",
+    "rec": "Stanislas Wroza",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "song",
+    "loc": "Neljan Tuulen Tupa",
+    "cnt": "Finland",
+    "date": "2026-05-29",
+    "rmk": "",
+    "tier": "Finland",
+    "also": [],
+    "secs": 6.4
+   },
+   {
+    "file": "houspa_5",
     "xc": 563091,
     "url": "https://xeno-canto.org/563091",
     "rec": "Hans Norelius",
@@ -599,7 +1255,82 @@
     "rmk": "",
     "tier": "Nordic",
     "also": [],
-    "secs": 7.3
+    "secs": 5
+   },
+   {
+    "file": "houspa_6",
+    "xc": 563091,
+    "url": "https://xeno-canto.org/563091",
+    "rec": "Hans Norelius",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "song",
+    "loc": "Bergaholm, Salem Municipality, Stockholms län",
+    "cnt": "Sweden",
+    "date": "2020-05-29",
+    "rmk": "",
+    "tier": "Nordic",
+    "also": [],
+    "secs": 5.1
+   },
+   {
+    "file": "houspa_7",
+    "xc": 563091,
+    "url": "https://xeno-canto.org/563091",
+    "rec": "Hans Norelius",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "song",
+    "loc": "Bergaholm, Salem Municipality, Stockholms län",
+    "cnt": "Sweden",
+    "date": "2020-05-29",
+    "rmk": "",
+    "tier": "Nordic",
+    "also": [],
+    "secs": 3.9
+   },
+   {
+    "file": "houspa_8",
+    "xc": 563091,
+    "url": "https://xeno-canto.org/563091",
+    "rec": "Hans Norelius",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "song",
+    "loc": "Bergaholm, Salem Municipality, Stockholms län",
+    "cnt": "Sweden",
+    "date": "2020-05-29",
+    "rmk": "",
+    "tier": "Nordic",
+    "also": [],
+    "secs": 1.9
+   },
+   {
+    "file": "houspa_9",
+    "xc": 511607,
+    "url": "https://xeno-canto.org/511607",
+    "rec": "Patrik Åberg",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "song",
+    "loc": "Össby, Öland",
+    "cnt": "Sweden",
+    "date": "2019-05-22",
+    "rmk": "",
+    "tier": "Nordic",
+    "also": [],
+    "secs": 4.7
+   },
+   {
+    "file": "houspa_10",
+    "xc": 511607,
+    "url": "https://xeno-canto.org/511607",
+    "rec": "Patrik Åberg",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "song",
+    "loc": "Össby, Öland",
+    "cnt": "Sweden",
+    "date": "2019-05-22",
+    "rmk": "",
+    "tier": "Nordic",
+    "also": [],
+    "secs": 9.9
    }
   ]
  },
@@ -629,7 +1360,7 @@
     "also": [
      "Certhia familiaris"
     ],
-    "secs": 5.4
+    "secs": 4.1
    },
    {
     "file": "gretit_2",
@@ -646,7 +1377,7 @@
     "also": [
      "Certhia familiaris"
     ],
-    "secs": 4.1
+    "secs": 4
    },
    {
     "file": "gretit_3",
@@ -663,25 +1394,24 @@
     "also": [
      "Certhia familiaris"
     ],
-    "secs": 3.9
+    "secs": 3.8
    },
    {
     "file": "gretit_4",
-    "xc": 555154,
-    "url": "https://xeno-canto.org/555154",
-    "rec": "Eetu Paljakka",
+    "xc": 1088818,
+    "url": "https://xeno-canto.org/1088818",
+    "rec": "Miika Silfverberg",
     "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
-    "type": "aberrant, song",
-    "loc": "Myllypuro, Helsinki, Uusimaa",
+    "type": "",
+    "loc": "Porvarinlahti, Helsinki",
     "cnt": "Finland",
-    "date": "2020-05-08",
-    "rmk": "",
+    "date": "2026-03-17",
+    "rmk": "Singing not very fluent, probably a young bird?",
     "tier": "Helsinki",
     "also": [
-     "Turdus merula",
-     "Phoenicurus phoenicurus"
+     "Certhia familiaris"
     ],
-    "secs": 6.4
+    "secs": 3.8
    },
    {
     "file": "gretit_5",
@@ -699,7 +1429,7 @@
      "Turdus merula",
      "Phoenicurus phoenicurus"
     ],
-    "secs": 5.6
+    "secs": 4
    },
    {
     "file": "gretit_6",
@@ -718,6 +1448,118 @@
      "Phoenicurus phoenicurus"
     ],
     "secs": 3.9
+   },
+   {
+    "file": "gretit_7",
+    "xc": 555154,
+    "url": "https://xeno-canto.org/555154",
+    "rec": "Eetu Paljakka",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "aberrant, song",
+    "loc": "Myllypuro, Helsinki, Uusimaa",
+    "cnt": "Finland",
+    "date": "2020-05-08",
+    "rmk": "",
+    "tier": "Helsinki",
+    "also": [
+     "Turdus merula",
+     "Phoenicurus phoenicurus"
+    ],
+    "secs": 3.5
+   },
+   {
+    "file": "gretit_8",
+    "xc": 555154,
+    "url": "https://xeno-canto.org/555154",
+    "rec": "Eetu Paljakka",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "aberrant, song",
+    "loc": "Myllypuro, Helsinki, Uusimaa",
+    "cnt": "Finland",
+    "date": "2020-05-08",
+    "rmk": "",
+    "tier": "Helsinki",
+    "also": [
+     "Turdus merula",
+     "Phoenicurus phoenicurus"
+    ],
+    "secs": 3.2
+   },
+   {
+    "file": "gretit_9",
+    "xc": 555156,
+    "url": "https://xeno-canto.org/555156",
+    "rec": "Eetu Paljakka",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "song",
+    "loc": "Myllypuro, Helsinki, Uusimaa",
+    "cnt": "Finland",
+    "date": "2020-05-08",
+    "rmk": "",
+    "tier": "Helsinki",
+    "also": [
+     "Turdus pilaris",
+     "Turdus merula",
+     "Phoenicurus phoenicurus"
+    ],
+    "secs": 4.5
+   },
+   {
+    "file": "gretit_10",
+    "xc": 555156,
+    "url": "https://xeno-canto.org/555156",
+    "rec": "Eetu Paljakka",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "song",
+    "loc": "Myllypuro, Helsinki, Uusimaa",
+    "cnt": "Finland",
+    "date": "2020-05-08",
+    "rmk": "",
+    "tier": "Helsinki",
+    "also": [
+     "Turdus pilaris",
+     "Turdus merula",
+     "Phoenicurus phoenicurus"
+    ],
+    "secs": 3.9
+   },
+   {
+    "file": "gretit_11",
+    "xc": 555156,
+    "url": "https://xeno-canto.org/555156",
+    "rec": "Eetu Paljakka",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "song",
+    "loc": "Myllypuro, Helsinki, Uusimaa",
+    "cnt": "Finland",
+    "date": "2020-05-08",
+    "rmk": "",
+    "tier": "Helsinki",
+    "also": [
+     "Turdus pilaris",
+     "Turdus merula",
+     "Phoenicurus phoenicurus"
+    ],
+    "secs": 4
+   },
+   {
+    "file": "gretit_12",
+    "xc": 555156,
+    "url": "https://xeno-canto.org/555156",
+    "rec": "Eetu Paljakka",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "song",
+    "loc": "Myllypuro, Helsinki, Uusimaa",
+    "cnt": "Finland",
+    "date": "2020-05-08",
+    "rmk": "",
+    "tier": "Helsinki",
+    "also": [
+     "Turdus pilaris",
+     "Turdus merula",
+     "Phoenicurus phoenicurus"
+    ],
+    "secs": 3.8
    }
   ]
  },
@@ -744,37 +1586,37 @@
     "rmk": "",
     "tier": "southern Finland",
     "also": [],
-    "secs": 2.3
+    "secs": 2.4
    },
    {
     "file": "blutit_2",
-    "xc": 1102056,
-    "url": "https://xeno-canto.org/1102056",
-    "rec": "Mats Olsson",
+    "xc": 1035544,
+    "url": "https://xeno-canto.org/1035544",
+    "rec": "Miika Silfverberg",
     "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
-    "type": "call",
-    "loc": "Svarte mosse, Karlshamn, Blekinge ",
-    "cnt": "Sweden",
-    "date": "2026-03-23",
+    "type": "",
+    "loc": "Kuninkaanmäki, Vantaa",
+    "cnt": "Finland",
+    "date": "2025-09-03",
     "rmk": "",
-    "tier": "Nordic",
+    "tier": "southern Finland",
     "also": [],
-    "secs": 9.2
+    "secs": 1.6
    },
    {
     "file": "blutit_3",
-    "xc": 1102056,
-    "url": "https://xeno-canto.org/1102056",
-    "rec": "Mats Olsson",
+    "xc": 1035544,
+    "url": "https://xeno-canto.org/1035544",
+    "rec": "Miika Silfverberg",
     "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
-    "type": "call",
-    "loc": "Svarte mosse, Karlshamn, Blekinge ",
-    "cnt": "Sweden",
-    "date": "2026-03-23",
+    "type": "",
+    "loc": "Kuninkaanmäki, Vantaa",
+    "cnt": "Finland",
+    "date": "2025-09-03",
     "rmk": "",
-    "tier": "Nordic",
+    "tier": "southern Finland",
     "also": [],
-    "secs": 5.3
+    "secs": 1.4
    },
    {
     "file": "blutit_4",
@@ -789,7 +1631,112 @@
     "rmk": "",
     "tier": "Nordic",
     "also": [],
-    "secs": 4.9
+    "secs": 4.6
+   },
+   {
+    "file": "blutit_5",
+    "xc": 1102056,
+    "url": "https://xeno-canto.org/1102056",
+    "rec": "Mats Olsson",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "call",
+    "loc": "Svarte mosse, Karlshamn, Blekinge ",
+    "cnt": "Sweden",
+    "date": "2026-03-23",
+    "rmk": "",
+    "tier": "Nordic",
+    "also": [],
+    "secs": 4.5
+   },
+   {
+    "file": "blutit_6",
+    "xc": 1102056,
+    "url": "https://xeno-canto.org/1102056",
+    "rec": "Mats Olsson",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "call",
+    "loc": "Svarte mosse, Karlshamn, Blekinge ",
+    "cnt": "Sweden",
+    "date": "2026-03-23",
+    "rmk": "",
+    "tier": "Nordic",
+    "also": [],
+    "secs": 4.8
+   },
+   {
+    "file": "blutit_7",
+    "xc": 1102056,
+    "url": "https://xeno-canto.org/1102056",
+    "rec": "Mats Olsson",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "call",
+    "loc": "Svarte mosse, Karlshamn, Blekinge ",
+    "cnt": "Sweden",
+    "date": "2026-03-23",
+    "rmk": "",
+    "tier": "Nordic",
+    "also": [],
+    "secs": 3.4
+   },
+   {
+    "file": "blutit_8",
+    "xc": 1099214,
+    "url": "https://xeno-canto.org/1099214",
+    "rec": "Lennart Jeppsson",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "call",
+    "loc": "Baskemölla, Simrishamn Municipality, Skåne län",
+    "cnt": "Sweden",
+    "date": "2026-03-12",
+    "rmk": "SNR 51db, (ISO/ITU). Recorded in my garden, close to the feeding station",
+    "tier": "Nordic",
+    "also": [],
+    "secs": 3.6
+   },
+   {
+    "file": "blutit_9",
+    "xc": 1099214,
+    "url": "https://xeno-canto.org/1099214",
+    "rec": "Lennart Jeppsson",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "call",
+    "loc": "Baskemölla, Simrishamn Municipality, Skåne län",
+    "cnt": "Sweden",
+    "date": "2026-03-12",
+    "rmk": "SNR 51db, (ISO/ITU). Recorded in my garden, close to the feeding station",
+    "tier": "Nordic",
+    "also": [],
+    "secs": 2.5
+   },
+   {
+    "file": "blutit_10",
+    "xc": 1099214,
+    "url": "https://xeno-canto.org/1099214",
+    "rec": "Lennart Jeppsson",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "call",
+    "loc": "Baskemölla, Simrishamn Municipality, Skåne län",
+    "cnt": "Sweden",
+    "date": "2026-03-12",
+    "rmk": "SNR 51db, (ISO/ITU). Recorded in my garden, close to the feeding station",
+    "tier": "Nordic",
+    "also": [],
+    "secs": 2.5
+   },
+   {
+    "file": "blutit_11",
+    "xc": 1099214,
+    "url": "https://xeno-canto.org/1099214",
+    "rec": "Lennart Jeppsson",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "call",
+    "loc": "Baskemölla, Simrishamn Municipality, Skåne län",
+    "cnt": "Sweden",
+    "date": "2026-03-12",
+    "rmk": "SNR 51db, (ISO/ITU). Recorded in my garden, close to the feeding station",
+    "tier": "Nordic",
+    "also": [],
+    "secs": 2.4
    }
   ]
  },
@@ -817,7 +1764,7 @@
     "rmk": "SNR 51dB(ISO/ITU)",
     "tier": "Helsinki",
     "also": [],
-    "secs": 8.7
+    "secs": 5.4
    },
    {
     "file": "blackb_2",
@@ -832,7 +1779,7 @@
     "rmk": "SNR 51dB(ISO/ITU)",
     "tier": "Helsinki",
     "also": [],
-    "secs": 6.9
+    "secs": 2.8
    },
    {
     "file": "blackb_3",
@@ -847,25 +1794,22 @@
     "rmk": "SNR 51dB(ISO/ITU)",
     "tier": "Helsinki",
     "also": [],
-    "secs": 6.2
+    "secs": 2.6
    },
    {
     "file": "blackb_4",
-    "xc": 1099338,
-    "url": "https://xeno-canto.org/1099338",
-    "rec": "Miika Silfverberg",
+    "xc": 1001968,
+    "url": "https://xeno-canto.org/1001968",
+    "rec": "Samir Hellal",
     "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
-    "type": "song",
-    "loc": "Porvarinlahti, Helsinki",
+    "type": "call",
+    "loc": "Espoo (near  Esbo), Helsinki, Uusimaa",
     "cnt": "Finland",
-    "date": "2026-04-12",
-    "rmk": "",
+    "date": "2025-05-22",
+    "rmk": "SNR 51dB(ISO/ITU)",
     "tier": "Helsinki",
-    "also": [
-     "Turdus philomelos",
-     "Erithacus rubecula"
-    ],
-    "secs": 9.6
+    "also": [],
+    "secs": 6.5
    },
    {
     "file": "blackb_5",
@@ -883,7 +1827,7 @@
      "Turdus philomelos",
      "Erithacus rubecula"
     ],
-    "secs": 9.6
+    "secs": 4.5
    },
    {
     "file": "blackb_6",
@@ -901,7 +1845,115 @@
      "Turdus philomelos",
      "Erithacus rubecula"
     ],
-    "secs": 9.6
+    "secs": 4.1
+   },
+   {
+    "file": "blackb_7",
+    "xc": 1099338,
+    "url": "https://xeno-canto.org/1099338",
+    "rec": "Miika Silfverberg",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "song",
+    "loc": "Porvarinlahti, Helsinki",
+    "cnt": "Finland",
+    "date": "2026-04-12",
+    "rmk": "",
+    "tier": "Helsinki",
+    "also": [
+     "Turdus philomelos",
+     "Erithacus rubecula"
+    ],
+    "secs": 4
+   },
+   {
+    "file": "blackb_8",
+    "xc": 1099338,
+    "url": "https://xeno-canto.org/1099338",
+    "rec": "Miika Silfverberg",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "song",
+    "loc": "Porvarinlahti, Helsinki",
+    "cnt": "Finland",
+    "date": "2026-04-12",
+    "rmk": "",
+    "tier": "Helsinki",
+    "also": [
+     "Turdus philomelos",
+     "Erithacus rubecula"
+    ],
+    "secs": 5
+   },
+   {
+    "file": "blackb_9",
+    "xc": 634708,
+    "url": "https://xeno-canto.org/634708",
+    "rec": "Hannu Varkki",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "call, song",
+    "loc": "Östersundom, Helsinki, Uusimaa",
+    "cnt": "Finland",
+    "date": "2021-03-27",
+    "rmk": "Blackbird and spring!",
+    "tier": "Helsinki",
+    "also": [
+     "Parus major",
+     "Dendrocopos major"
+    ],
+    "secs": 4.7
+   },
+   {
+    "file": "blackb_10",
+    "xc": 634708,
+    "url": "https://xeno-canto.org/634708",
+    "rec": "Hannu Varkki",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "call, song",
+    "loc": "Östersundom, Helsinki, Uusimaa",
+    "cnt": "Finland",
+    "date": "2021-03-27",
+    "rmk": "Blackbird and spring!",
+    "tier": "Helsinki",
+    "also": [
+     "Parus major",
+     "Dendrocopos major"
+    ],
+    "secs": 4.1
+   },
+   {
+    "file": "blackb_11",
+    "xc": 634708,
+    "url": "https://xeno-canto.org/634708",
+    "rec": "Hannu Varkki",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "call, song",
+    "loc": "Östersundom, Helsinki, Uusimaa",
+    "cnt": "Finland",
+    "date": "2021-03-27",
+    "rmk": "Blackbird and spring!",
+    "tier": "Helsinki",
+    "also": [
+     "Parus major",
+     "Dendrocopos major"
+    ],
+    "secs": 3.9
+   },
+   {
+    "file": "blackb_12",
+    "xc": 634708,
+    "url": "https://xeno-canto.org/634708",
+    "rec": "Hannu Varkki",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "call, song",
+    "loc": "Östersundom, Helsinki, Uusimaa",
+    "cnt": "Finland",
+    "date": "2021-03-27",
+    "rmk": "Blackbird and spring!",
+    "tier": "Helsinki",
+    "also": [
+     "Parus major",
+     "Dendrocopos major"
+    ],
+    "secs": 3.9
    }
   ]
  },
@@ -928,7 +1980,7 @@
     "rmk": "Pair of birds alarming close their nest.",
     "tier": "southern Finland",
     "also": [],
-    "secs": 9.6
+    "secs": 2.9
    },
    {
     "file": "fieldf_2",
@@ -943,7 +1995,7 @@
     "rmk": "Pair of birds alarming close their nest.",
     "tier": "southern Finland",
     "also": [],
-    "secs": 7.7
+    "secs": 8.5
    },
    {
     "file": "fieldf_3",
@@ -958,22 +2010,22 @@
     "rmk": "Pair of birds alarming close their nest.",
     "tier": "southern Finland",
     "also": [],
-    "secs": 4.5
+    "secs": 9.6
    },
    {
     "file": "fieldf_4",
-    "xc": 1168710,
-    "url": "https://xeno-canto.org/1168710",
-    "rec": "Stanislas Wroza",
+    "xc": 607512,
+    "url": "https://xeno-canto.org/607512",
+    "rec": "Teijo Kujala",
     "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
-    "type": "alarm call, call",
-    "loc": "Vestre Jakobselv",
+    "type": "alarm call",
+    "loc": "Puumala (near  Liukkosenmäki), Mikkeli sub-region, Southern Savonia",
     "cnt": "Finland",
-    "date": "2026-06-03",
-    "rmk": "",
-    "tier": "Finland",
+    "date": "2020-06-14",
+    "rmk": "Pair of birds alarming close their nest.",
+    "tier": "southern Finland",
     "also": [],
-    "secs": 9.6
+    "secs": 9.3
    },
    {
     "file": "fieldf_5",
@@ -988,7 +2040,7 @@
     "rmk": "",
     "tier": "Finland",
     "also": [],
-    "secs": 8.9
+    "secs": 4.3
    },
    {
     "file": "fieldf_6",
@@ -1003,7 +2055,97 @@
     "rmk": "",
     "tier": "Finland",
     "also": [],
-    "secs": 8.3
+    "secs": 3.9
+   },
+   {
+    "file": "fieldf_7",
+    "xc": 1168710,
+    "url": "https://xeno-canto.org/1168710",
+    "rec": "Stanislas Wroza",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "alarm call, call",
+    "loc": "Vestre Jakobselv",
+    "cnt": "Finland",
+    "date": "2026-06-03",
+    "rmk": "",
+    "tier": "Finland",
+    "also": [],
+    "secs": 4.9
+   },
+   {
+    "file": "fieldf_8",
+    "xc": 1168710,
+    "url": "https://xeno-canto.org/1168710",
+    "rec": "Stanislas Wroza",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "alarm call, call",
+    "loc": "Vestre Jakobselv",
+    "cnt": "Finland",
+    "date": "2026-06-03",
+    "rmk": "",
+    "tier": "Finland",
+    "also": [],
+    "secs": 9
+   },
+   {
+    "file": "fieldf_9",
+    "xc": 1168708,
+    "url": "https://xeno-canto.org/1168708",
+    "rec": "Stanislas Wroza",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "alarm call, call",
+    "loc": "Vestre Jakobselv",
+    "cnt": "Finland",
+    "date": "2026-06-03",
+    "rmk": "",
+    "tier": "Finland",
+    "also": [],
+    "secs": 5
+   },
+   {
+    "file": "fieldf_10",
+    "xc": 1168708,
+    "url": "https://xeno-canto.org/1168708",
+    "rec": "Stanislas Wroza",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "alarm call, call",
+    "loc": "Vestre Jakobselv",
+    "cnt": "Finland",
+    "date": "2026-06-03",
+    "rmk": "",
+    "tier": "Finland",
+    "also": [],
+    "secs": 3.7
+   },
+   {
+    "file": "fieldf_11",
+    "xc": 1168708,
+    "url": "https://xeno-canto.org/1168708",
+    "rec": "Stanislas Wroza",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "alarm call, call",
+    "loc": "Vestre Jakobselv",
+    "cnt": "Finland",
+    "date": "2026-06-03",
+    "rmk": "",
+    "tier": "Finland",
+    "also": [],
+    "secs": 5.7
+   },
+   {
+    "file": "fieldf_12",
+    "xc": 1168708,
+    "url": "https://xeno-canto.org/1168708",
+    "rec": "Stanislas Wroza",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "alarm call, call",
+    "loc": "Vestre Jakobselv",
+    "cnt": "Finland",
+    "date": "2026-06-03",
+    "rmk": "",
+    "tier": "Finland",
+    "also": [],
+    "secs": 3.3
    }
   ]
  },
@@ -1030,41 +2172,37 @@
     "rmk": "",
     "tier": "Helsinki",
     "also": [],
-    "secs": 6
+    "secs": 2.2
    },
    {
     "file": "chaffi_2",
-    "xc": 1105911,
-    "url": "https://xeno-canto.org/1105911",
-    "rec": "Miika Silfverberg",
+    "xc": 807677,
+    "url": "https://xeno-canto.org/807677",
+    "rec": "Juha Saari",
     "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
-    "type": "song",
-    "loc": "Torpviken, Helsinki",
+    "type": "call",
+    "loc": "Helsinki, Santahamina",
     "cnt": "Finland",
-    "date": "2026-05-06",
+    "date": "2023-06-08",
     "rmk": "",
     "tier": "Helsinki",
-    "also": [
-     "Ficedula hypoleuca"
-    ],
-    "secs": 3
+    "also": [],
+    "secs": 2.1
    },
    {
     "file": "chaffi_3",
-    "xc": 1105911,
-    "url": "https://xeno-canto.org/1105911",
-    "rec": "Miika Silfverberg",
+    "xc": 807677,
+    "url": "https://xeno-canto.org/807677",
+    "rec": "Juha Saari",
     "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
-    "type": "song",
-    "loc": "Torpviken, Helsinki",
+    "type": "call",
+    "loc": "Helsinki, Santahamina",
     "cnt": "Finland",
-    "date": "2026-05-06",
+    "date": "2023-06-08",
     "rmk": "",
     "tier": "Helsinki",
-    "also": [
-     "Ficedula hypoleuca"
-    ],
-    "secs": 2.7
+    "also": [],
+    "secs": 1.5
    },
    {
     "file": "chaffi_4",
@@ -1081,7 +2219,126 @@
     "also": [
      "Ficedula hypoleuca"
     ],
-    "secs": 2.5
+    "secs": 2.9
+   },
+   {
+    "file": "chaffi_5",
+    "xc": 1105911,
+    "url": "https://xeno-canto.org/1105911",
+    "rec": "Miika Silfverberg",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "song",
+    "loc": "Torpviken, Helsinki",
+    "cnt": "Finland",
+    "date": "2026-05-06",
+    "rmk": "",
+    "tier": "Helsinki",
+    "also": [
+     "Ficedula hypoleuca"
+    ],
+    "secs": 2.8
+   },
+   {
+    "file": "chaffi_6",
+    "xc": 1105911,
+    "url": "https://xeno-canto.org/1105911",
+    "rec": "Miika Silfverberg",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "song",
+    "loc": "Torpviken, Helsinki",
+    "cnt": "Finland",
+    "date": "2026-05-06",
+    "rmk": "",
+    "tier": "Helsinki",
+    "also": [
+     "Ficedula hypoleuca"
+    ],
+    "secs": 2.6
+   },
+   {
+    "file": "chaffi_7",
+    "xc": 1105911,
+    "url": "https://xeno-canto.org/1105911",
+    "rec": "Miika Silfverberg",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "song",
+    "loc": "Torpviken, Helsinki",
+    "cnt": "Finland",
+    "date": "2026-05-06",
+    "rmk": "",
+    "tier": "Helsinki",
+    "also": [
+     "Ficedula hypoleuca"
+    ],
+    "secs": 1.5
+   },
+   {
+    "file": "chaffi_8",
+    "xc": 1095776,
+    "url": "https://xeno-canto.org/1095776",
+    "rec": "Hannu Varkki",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "call, song",
+    "loc": "Kallvik, Helsinki, Uusimaa",
+    "cnt": "Finland",
+    "date": "2026-04-09",
+    "rmk": "",
+    "tier": "Helsinki",
+    "also": [
+     "Chroicocephalus ridibundus"
+    ],
+    "secs": 5.8
+   },
+   {
+    "file": "chaffi_9",
+    "xc": 1095776,
+    "url": "https://xeno-canto.org/1095776",
+    "rec": "Hannu Varkki",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "call, song",
+    "loc": "Kallvik, Helsinki, Uusimaa",
+    "cnt": "Finland",
+    "date": "2026-04-09",
+    "rmk": "",
+    "tier": "Helsinki",
+    "also": [
+     "Chroicocephalus ridibundus"
+    ],
+    "secs": 2.9
+   },
+   {
+    "file": "chaffi_10",
+    "xc": 1095776,
+    "url": "https://xeno-canto.org/1095776",
+    "rec": "Hannu Varkki",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "call, song",
+    "loc": "Kallvik, Helsinki, Uusimaa",
+    "cnt": "Finland",
+    "date": "2026-04-09",
+    "rmk": "",
+    "tier": "Helsinki",
+    "also": [
+     "Chroicocephalus ridibundus"
+    ],
+    "secs": 2.8
+   },
+   {
+    "file": "chaffi_11",
+    "xc": 1095776,
+    "url": "https://xeno-canto.org/1095776",
+    "rec": "Hannu Varkki",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "call, song",
+    "loc": "Kallvik, Helsinki, Uusimaa",
+    "cnt": "Finland",
+    "date": "2026-04-09",
+    "rmk": "",
+    "tier": "Helsinki",
+    "also": [
+     "Chroicocephalus ridibundus"
+    ],
+    "secs": 2.7
    }
   ]
  },
@@ -1112,7 +2369,7 @@
      "Turdus merula",
      "Acrocephalus palustris"
     ],
-    "secs": 8.6
+    "secs": 4.4
    },
    {
     "file": "wilwar_2",
@@ -1131,7 +2388,7 @@
      "Turdus merula",
      "Acrocephalus palustris"
     ],
-    "secs": 8.4
+    "secs": 4
    },
    {
     "file": "wilwar_3",
@@ -1150,28 +2407,26 @@
      "Turdus merula",
      "Acrocephalus palustris"
     ],
-    "secs": 6.6
+    "secs": 6.9
    },
    {
     "file": "wilwar_4",
-    "xc": 316210,
-    "url": "https://xeno-canto.org/316210",
-    "rec": "Eetu Paljakka",
+    "xc": 1139033,
+    "url": "https://xeno-canto.org/1139033",
+    "rec": "Miika Silfverberg",
     "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
     "type": "song",
-    "loc": "Tollsträsket, Kirkkonummi, Uusimaa",
+    "loc": "Östersundom, Helsinki, Uusimaa",
     "cnt": "Finland",
-    "date": "2016-05-12",
+    "date": "2026-05-31",
     "rmk": "",
-    "tier": "southern Finland",
+    "tier": "Helsinki",
     "also": [
-     "Turdus iliacus",
-     "Fringilla coelebs",
-     "Sylvia atricapilla",
-     "Emberiza citrinella",
-     "Dendrocopos major"
+     "Acrocephalus scirpaceus",
+     "Turdus merula",
+     "Acrocephalus palustris"
     ],
-    "secs": 4.9
+    "secs": 9.2
    },
    {
     "file": "wilwar_5",
@@ -1192,7 +2447,7 @@
      "Emberiza citrinella",
      "Dendrocopos major"
     ],
-    "secs": 4.2
+    "secs": 5
    },
    {
     "file": "wilwar_6",
@@ -1214,6 +2469,108 @@
      "Dendrocopos major"
     ],
     "secs": 4.1
+   },
+   {
+    "file": "wilwar_7",
+    "xc": 316210,
+    "url": "https://xeno-canto.org/316210",
+    "rec": "Eetu Paljakka",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "song",
+    "loc": "Tollsträsket, Kirkkonummi, Uusimaa",
+    "cnt": "Finland",
+    "date": "2016-05-12",
+    "rmk": "",
+    "tier": "southern Finland",
+    "also": [
+     "Turdus iliacus",
+     "Fringilla coelebs",
+     "Sylvia atricapilla",
+     "Emberiza citrinella",
+     "Dendrocopos major"
+    ],
+    "secs": 4.1
+   },
+   {
+    "file": "wilwar_8",
+    "xc": 316210,
+    "url": "https://xeno-canto.org/316210",
+    "rec": "Eetu Paljakka",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "song",
+    "loc": "Tollsträsket, Kirkkonummi, Uusimaa",
+    "cnt": "Finland",
+    "date": "2016-05-12",
+    "rmk": "",
+    "tier": "southern Finland",
+    "also": [
+     "Turdus iliacus",
+     "Fringilla coelebs",
+     "Sylvia atricapilla",
+     "Emberiza citrinella",
+     "Dendrocopos major"
+    ],
+    "secs": 4.1
+   },
+   {
+    "file": "wilwar_9",
+    "xc": 1188800,
+    "url": "https://xeno-canto.org/1188800",
+    "rec": "JJSUN",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "song",
+    "loc": "Liminka, Liminganlahti",
+    "cnt": "Finland",
+    "date": "2026-05-30",
+    "rmk": "",
+    "tier": "Finland",
+    "also": [],
+    "secs": 4.3
+   },
+   {
+    "file": "wilwar_10",
+    "xc": 1188800,
+    "url": "https://xeno-canto.org/1188800",
+    "rec": "JJSUN",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "song",
+    "loc": "Liminka, Liminganlahti",
+    "cnt": "Finland",
+    "date": "2026-05-30",
+    "rmk": "",
+    "tier": "Finland",
+    "also": [],
+    "secs": 4.4
+   },
+   {
+    "file": "wilwar_11",
+    "xc": 1188800,
+    "url": "https://xeno-canto.org/1188800",
+    "rec": "JJSUN",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "song",
+    "loc": "Liminka, Liminganlahti",
+    "cnt": "Finland",
+    "date": "2026-05-30",
+    "rmk": "",
+    "tier": "Finland",
+    "also": [],
+    "secs": 5
+   },
+   {
+    "file": "wilwar_12",
+    "xc": 1188800,
+    "url": "https://xeno-canto.org/1188800",
+    "rec": "JJSUN",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "song",
+    "loc": "Liminka, Liminganlahti",
+    "cnt": "Finland",
+    "date": "2026-05-30",
+    "rmk": "",
+    "tier": "Finland",
+    "also": [],
+    "secs": 3.5
    }
   ]
  },
@@ -1240,7 +2597,7 @@
     "rmk": "",
     "tier": "Helsinki",
     "also": [],
-    "secs": 4.5
+    "secs": 4.6
    },
    {
     "file": "robin_2",
@@ -1274,18 +2631,18 @@
    },
    {
     "file": "robin_4",
-    "xc": 808189,
-    "url": "https://xeno-canto.org/808189",
-    "rec": "Michał Jezierski",
+    "xc": 1096263,
+    "url": "https://xeno-canto.org/1096263",
+    "rec": "Miika Silfverberg",
     "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
     "type": "song",
-    "loc": "Siikaniemi, Nuuksio National Park, Helsinki",
+    "loc": "Porvarinlahti, Helsinki",
     "cnt": "Finland",
-    "date": "2023-06-07",
-    "rmk": "Bird perched in a spruce tree, another individual singing in the background. No edits. ",
+    "date": "2026-04-11",
+    "rmk": "",
     "tier": "Helsinki",
     "also": [],
-    "secs": 9.6
+    "secs": 4.2
    },
    {
     "file": "robin_5",
@@ -1300,7 +2657,7 @@
     "rmk": "Bird perched in a spruce tree, another individual singing in the background. No edits. ",
     "tier": "Helsinki",
     "also": [],
-    "secs": 9.6
+    "secs": 5.2
    },
    {
     "file": "robin_6",
@@ -1315,7 +2672,90 @@
     "rmk": "Bird perched in a spruce tree, another individual singing in the background. No edits. ",
     "tier": "Helsinki",
     "also": [],
-    "secs": 9.6
+    "secs": 5.6
+   },
+   {
+    "file": "robin_7",
+    "xc": 808189,
+    "url": "https://xeno-canto.org/808189",
+    "rec": "Michał Jezierski",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "song",
+    "loc": "Siikaniemi, Nuuksio National Park, Helsinki",
+    "cnt": "Finland",
+    "date": "2023-06-07",
+    "rmk": "Bird perched in a spruce tree, another individual singing in the background. No edits. ",
+    "tier": "Helsinki",
+    "also": [],
+    "secs": 5.7
+   },
+   {
+    "file": "robin_8",
+    "xc": 992147,
+    "url": "https://xeno-canto.org/992147",
+    "rec": "Hannu Varkki",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "song",
+    "loc": "Mustavuori, Helsinki, Uusimaa",
+    "cnt": "Finland",
+    "date": "2025-04-27",
+    "rmk": "Beautiful singing.",
+    "tier": "Helsinki",
+    "also": [
+     "Turdus merula"
+    ],
+    "secs": 4.9
+   },
+   {
+    "file": "robin_9",
+    "xc": 992147,
+    "url": "https://xeno-canto.org/992147",
+    "rec": "Hannu Varkki",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "song",
+    "loc": "Mustavuori, Helsinki, Uusimaa",
+    "cnt": "Finland",
+    "date": "2025-04-27",
+    "rmk": "Beautiful singing.",
+    "tier": "Helsinki",
+    "also": [
+     "Turdus merula"
+    ],
+    "secs": 6
+   },
+   {
+    "file": "robin_10",
+    "xc": 992147,
+    "url": "https://xeno-canto.org/992147",
+    "rec": "Hannu Varkki",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "song",
+    "loc": "Mustavuori, Helsinki, Uusimaa",
+    "cnt": "Finland",
+    "date": "2025-04-27",
+    "rmk": "Beautiful singing.",
+    "tier": "Helsinki",
+    "also": [
+     "Turdus merula"
+    ],
+    "secs": 6.2
+   },
+   {
+    "file": "robin_11",
+    "xc": 992147,
+    "url": "https://xeno-canto.org/992147",
+    "rec": "Hannu Varkki",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "song",
+    "loc": "Mustavuori, Helsinki, Uusimaa",
+    "cnt": "Finland",
+    "date": "2025-04-27",
+    "rmk": "Beautiful singing.",
+    "tier": "Helsinki",
+    "also": [
+     "Turdus merula"
+    ],
+    "secs": 6.3
    }
   ]
  },
@@ -1344,26 +2784,157 @@
     "also": [
      "Pyrrhula pyrrhula"
     ],
-    "secs": 4.4
+    "secs": 5.3
    },
    {
     "file": "magpie_2",
-    "xc": 992152,
-    "url": "https://xeno-canto.org/992152",
-    "rec": "Hannu Varkki",
+    "xc": 1017982,
+    "url": "https://xeno-canto.org/1017982",
+    "rec": "Aku Kalliomäki",
     "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
-    "type": "song",
-    "loc": "Puotila, Helsinki, Uusimaa",
+    "type": "call",
+    "loc": "Nokia",
     "cnt": "Finland",
-    "date": "2025-04-27",
-    "rmk": "Two birds socialising.",
-    "tier": "Helsinki",
-    "also": [
-     "Columba palumbus",
-     "Branta leucopsis",
-     "Parus major"
-    ],
-    "secs": 9.6
+    "date": "2025-07-14",
+    "rmk": "",
+    "tier": "southern Finland",
+    "also": [],
+    "secs": 4
+   },
+   {
+    "file": "magpie_3",
+    "xc": 1017982,
+    "url": "https://xeno-canto.org/1017982",
+    "rec": "Aku Kalliomäki",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "call",
+    "loc": "Nokia",
+    "cnt": "Finland",
+    "date": "2025-07-14",
+    "rmk": "",
+    "tier": "southern Finland",
+    "also": [],
+    "secs": 2.9
+   },
+   {
+    "file": "magpie_4",
+    "xc": 1017982,
+    "url": "https://xeno-canto.org/1017982",
+    "rec": "Aku Kalliomäki",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "call",
+    "loc": "Nokia",
+    "cnt": "Finland",
+    "date": "2025-07-14",
+    "rmk": "",
+    "tier": "southern Finland",
+    "also": [],
+    "secs": 2.4
+   },
+   {
+    "file": "magpie_5",
+    "xc": 1017982,
+    "url": "https://xeno-canto.org/1017982",
+    "rec": "Aku Kalliomäki",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "call",
+    "loc": "Nokia",
+    "cnt": "Finland",
+    "date": "2025-07-14",
+    "rmk": "",
+    "tier": "southern Finland",
+    "also": [],
+    "secs": 2.4
+   },
+   {
+    "file": "magpie_6",
+    "xc": 215042,
+    "url": "https://xeno-canto.org/215042",
+    "rec": "Jimmy Träskelin",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "call, song",
+    "loc": "Soukanlahti, Espoo, Uusimaa",
+    "cnt": "Finland",
+    "date": "2015-02-28",
+    "rmk": "",
+    "tier": "southern Finland",
+    "also": [],
+    "secs": 3.9
+   },
+   {
+    "file": "magpie_7",
+    "xc": 215042,
+    "url": "https://xeno-canto.org/215042",
+    "rec": "Jimmy Träskelin",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "call, song",
+    "loc": "Soukanlahti, Espoo, Uusimaa",
+    "cnt": "Finland",
+    "date": "2015-02-28",
+    "rmk": "",
+    "tier": "southern Finland",
+    "also": [],
+    "secs": 9.1
+   },
+   {
+    "file": "magpie_8",
+    "xc": 1017981,
+    "url": "https://xeno-canto.org/1017981",
+    "rec": "Aku Kalliomäki",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "call",
+    "loc": "Nokia",
+    "cnt": "Finland",
+    "date": "2025-07-14",
+    "rmk": "",
+    "tier": "southern Finland",
+    "also": [],
+    "secs": 5.1
+   },
+   {
+    "file": "magpie_9",
+    "xc": 1017981,
+    "url": "https://xeno-canto.org/1017981",
+    "rec": "Aku Kalliomäki",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "call",
+    "loc": "Nokia",
+    "cnt": "Finland",
+    "date": "2025-07-14",
+    "rmk": "",
+    "tier": "southern Finland",
+    "also": [],
+    "secs": 5.6
+   },
+   {
+    "file": "magpie_10",
+    "xc": 1017981,
+    "url": "https://xeno-canto.org/1017981",
+    "rec": "Aku Kalliomäki",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "call",
+    "loc": "Nokia",
+    "cnt": "Finland",
+    "date": "2025-07-14",
+    "rmk": "",
+    "tier": "southern Finland",
+    "also": [],
+    "secs": 2.8
+   },
+   {
+    "file": "magpie_11",
+    "xc": 1017981,
+    "url": "https://xeno-canto.org/1017981",
+    "rec": "Aku Kalliomäki",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "call",
+    "loc": "Nokia",
+    "cnt": "Finland",
+    "date": "2025-07-14",
+    "rmk": "",
+    "tier": "southern Finland",
+    "also": [],
+    "secs": 2.5
    }
   ]
  },
@@ -1393,7 +2964,7 @@
      "Emberiza citrinella",
      "Corvus cornix"
     ],
-    "secs": 6.1
+    "secs": 4
    },
    {
     "file": "mallar_2",
@@ -1411,7 +2982,7 @@
      "Emberiza citrinella",
      "Corvus cornix"
     ],
-    "secs": 5.5
+    "secs": 3.6
    },
    {
     "file": "mallar_3",
@@ -1429,25 +3000,25 @@
      "Emberiza citrinella",
      "Corvus cornix"
     ],
-    "secs": 3.7
+    "secs": 10
    },
    {
     "file": "mallar_4",
-    "xc": 1035831,
-    "url": "https://xeno-canto.org/1035831",
+    "xc": 1092629,
+    "url": "https://xeno-canto.org/1092629",
     "rec": "Miika Silfverberg",
     "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
-    "type": "call",
-    "loc": "Koukkusuo, Kerava",
+    "type": "",
+    "loc": "Östersundom, Helsinki, Uusimaa",
     "cnt": "Finland",
-    "date": "2025-09-04",
-    "rmk": "Young bird, still practising the call.",
-    "tier": "southern Finland",
+    "date": "2026-04-01",
+    "rmk": "",
+    "tier": "Helsinki",
     "also": [
-     "Cyanistes caeruleus",
-     "Parus major"
+     "Emberiza citrinella",
+     "Corvus cornix"
     ],
-    "secs": 9.6
+    "secs": 9.9
    },
    {
     "file": "mallar_5",
@@ -1465,7 +3036,7 @@
      "Cyanistes caeruleus",
      "Parus major"
     ],
-    "secs": 9.5
+    "secs": 1.9
    },
    {
     "file": "mallar_6",
@@ -1483,7 +3054,73 @@
      "Cyanistes caeruleus",
      "Parus major"
     ],
-    "secs": 9.3
+    "secs": 1.9
+   },
+   {
+    "file": "mallar_7",
+    "xc": 1035831,
+    "url": "https://xeno-canto.org/1035831",
+    "rec": "Miika Silfverberg",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "call",
+    "loc": "Koukkusuo, Kerava",
+    "cnt": "Finland",
+    "date": "2025-09-04",
+    "rmk": "Young bird, still practising the call.",
+    "tier": "southern Finland",
+    "also": [
+     "Cyanistes caeruleus",
+     "Parus major"
+    ],
+    "secs": 17.3
+   },
+   {
+    "file": "mallar_8",
+    "xc": 1035831,
+    "url": "https://xeno-canto.org/1035831",
+    "rec": "Miika Silfverberg",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "call",
+    "loc": "Koukkusuo, Kerava",
+    "cnt": "Finland",
+    "date": "2025-09-04",
+    "rmk": "Young bird, still practising the call.",
+    "tier": "southern Finland",
+    "also": [
+     "Cyanistes caeruleus",
+     "Parus major"
+    ],
+    "secs": 18.3
+   },
+   {
+    "file": "mallar_9",
+    "xc": 976697,
+    "url": "https://xeno-canto.org/976697",
+    "rec": "Lennart Jeppsson",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "alarm call",
+    "loc": "Glivarpa mosse, Simrishamn Municipality, Skåne County",
+    "cnt": "Sweden",
+    "date": "2025-02-28",
+    "rmk": "SNR 54db, (ISO/ITU). This bird lifted from the pond and flew away screaming",
+    "tier": "Nordic",
+    "also": [],
+    "secs": 7.9
+   },
+   {
+    "file": "mallar_10",
+    "xc": 976697,
+    "url": "https://xeno-canto.org/976697",
+    "rec": "Lennart Jeppsson",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "alarm call",
+    "loc": "Glivarpa mosse, Simrishamn Municipality, Skåne County",
+    "cnt": "Sweden",
+    "date": "2025-02-28",
+    "rmk": "SNR 54db, (ISO/ITU). This bird lifted from the pond and flew away screaming",
+    "tier": "Nordic",
+    "also": [],
+    "secs": 9.9
    }
   ]
  },
@@ -1511,7 +3148,7 @@
     "rmk": "At the nest during a nest count.",
     "tier": "Helsinki",
     "also": [],
-    "secs": 8.2
+    "secs": 6.2
    },
    {
     "file": "bargoo_2",
@@ -1526,22 +3163,127 @@
     "rmk": "At the nest during a nest count.",
     "tier": "Helsinki",
     "also": [],
-    "secs": 7.4
+    "secs": 8
    },
    {
     "file": "bargoo_3",
-    "xc": 599242,
-    "url": "https://xeno-canto.org/599242",
-    "rec": "Juha Saari",
+    "xc": 948930,
+    "url": "https://xeno-canto.org/948930",
+    "rec": "Kévin Westeel",
     "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
-    "type": "nocturnal flight call",
-    "loc": "Pihlajamäki, Helsinki, Uusimaa",
-    "cnt": "Finland",
-    "date": "2020-10-31",
-    "rmk": "",
-    "tier": "Helsinki",
+    "type": "flight call",
+    "loc": "Ottenby gård (near  Ottenby), Mörbylånga Municipality, Kalmar län",
+    "cnt": "Sweden",
+    "date": "2024-10-19",
+    "rmk": "Record with no modification exept gain.\r\nAround 500 individus resting, feeding in a grass field. 1 Branta ruficollis in the group. Flew above us after disturbance (time of the recording).",
+    "tier": "Nordic",
     "also": [],
-    "secs": 9.3
+    "secs": 8.9
+   },
+   {
+    "file": "bargoo_4",
+    "xc": 903305,
+    "url": "https://xeno-canto.org/903305",
+    "rec": "Lars Edenius",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "call",
+    "loc": "Storavan, Stöcke, Umeå Municipality, Västerbottens län",
+    "cnt": "Sweden",
+    "date": "2024-05-15",
+    "rmk": "[SNR 52dB(ISO/ITU)](https://xeno-canto.org/article/275)",
+    "tier": "Nordic",
+    "also": [],
+    "secs": 7.6
+   },
+   {
+    "file": "bargoo_5",
+    "xc": 552438,
+    "url": "https://xeno-canto.org/552438",
+    "rec": "Hans Norelius",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "call",
+    "loc": "Hjälstaviken, Enköping Municipality, Uppsala län",
+    "cnt": "Sweden",
+    "date": "2020-04-30",
+    "rmk": "Recording of flocks of Barnacle goose flying around us.",
+    "tier": "Nordic",
+    "also": [],
+    "secs": 12.1
+   },
+   {
+    "file": "bargoo_6",
+    "xc": 552438,
+    "url": "https://xeno-canto.org/552438",
+    "rec": "Hans Norelius",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "call",
+    "loc": "Hjälstaviken, Enköping Municipality, Uppsala län",
+    "cnt": "Sweden",
+    "date": "2020-04-30",
+    "rmk": "Recording of flocks of Barnacle goose flying around us.",
+    "tier": "Nordic",
+    "also": [],
+    "secs": 17.8
+   },
+   {
+    "file": "bargoo_7",
+    "xc": 27167,
+    "url": "https://xeno-canto.org/27167",
+    "rec": "Patrik Åberg",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/3.0/",
+    "type": "alarm call",
+    "loc": "Hammarsudden, Brevik, Västergötland ",
+    "cnt": "Sweden",
+    "date": "2007-07-17",
+    "rmk": "Pair with chicks",
+    "tier": "Nordic",
+    "also": [],
+    "secs": 5
+   },
+   {
+    "file": "bargoo_8",
+    "xc": 27167,
+    "url": "https://xeno-canto.org/27167",
+    "rec": "Patrik Åberg",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/3.0/",
+    "type": "alarm call",
+    "loc": "Hammarsudden, Brevik, Västergötland ",
+    "cnt": "Sweden",
+    "date": "2007-07-17",
+    "rmk": "Pair with chicks",
+    "tier": "Nordic",
+    "also": [],
+    "secs": 5.2
+   },
+   {
+    "file": "bargoo_9",
+    "xc": 27167,
+    "url": "https://xeno-canto.org/27167",
+    "rec": "Patrik Åberg",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/3.0/",
+    "type": "alarm call",
+    "loc": "Hammarsudden, Brevik, Västergötland ",
+    "cnt": "Sweden",
+    "date": "2007-07-17",
+    "rmk": "Pair with chicks",
+    "tier": "Nordic",
+    "also": [],
+    "secs": 5.5
+   },
+   {
+    "file": "bargoo_10",
+    "xc": 27167,
+    "url": "https://xeno-canto.org/27167",
+    "rec": "Patrik Åberg",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/3.0/",
+    "type": "alarm call",
+    "loc": "Hammarsudden, Brevik, Västergötland ",
+    "cnt": "Sweden",
+    "date": "2007-07-17",
+    "rmk": "Pair with chicks",
+    "tier": "Nordic",
+    "also": [],
+    "secs": 3.4
    }
   ]
  },
@@ -1571,7 +3313,7 @@
      "Fringilla coelebs",
      "Emberiza citrinella"
     ],
-    "secs": 9.6
+    "secs": 5.3
    },
    {
     "file": "starli_2",
@@ -1589,27 +3331,25 @@
      "Fringilla coelebs",
      "Emberiza citrinella"
     ],
-    "secs": 5.9
+    "secs": 5.7
    },
    {
     "file": "starli_3",
-    "xc": 213464,
-    "url": "https://xeno-canto.org/213464",
+    "xc": 213466,
+    "url": "https://xeno-canto.org/213466",
     "rec": "Ilkka Heiskanen",
     "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
-    "type": "song",
-    "loc": "Keikki, Iitti",
+    "type": "call",
+    "loc": "Lauhjoki, Heinola",
     "cnt": "Finland",
-    "date": "1989-04-11",
-    "rmk": "List of imitates:\r\n0:20 Golden Oriole\r\n0:22 Red-necked Grebe\r\n0:28 Common Crane\r\n0:31 Common Tern\r\n0:35 Mallard\r\n0:41 Dunnock\r\n0:45 Eurasian Curlew\r\n0:57 Human voice!\r\n1:03 European magpie",
+    "date": "1987-06-19",
+    "rmk": "",
     "tier": "southern Finland",
     "also": [
-     "Grus grus",
-     "Emberiza citrinella",
-     "Lyrurus tetrix",
-     "Bucephala clangula"
+     "Fringilla coelebs",
+     "Emberiza citrinella"
     ],
-    "secs": 9.6
+    "secs": 6.6
    },
    {
     "file": "starli_4",
@@ -1629,7 +3369,7 @@
      "Lyrurus tetrix",
      "Bucephala clangula"
     ],
-    "secs": 9.5
+    "secs": 4.8
    },
    {
     "file": "starli_5",
@@ -1649,7 +3389,107 @@
      "Lyrurus tetrix",
      "Bucephala clangula"
     ],
-    "secs": 6.5
+    "secs": 2.1
+   },
+   {
+    "file": "starli_6",
+    "xc": 213464,
+    "url": "https://xeno-canto.org/213464",
+    "rec": "Ilkka Heiskanen",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "song",
+    "loc": "Keikki, Iitti",
+    "cnt": "Finland",
+    "date": "1989-04-11",
+    "rmk": "List of imitates:\r\n0:20 Golden Oriole\r\n0:22 Red-necked Grebe\r\n0:28 Common Crane\r\n0:31 Common Tern\r\n0:35 Mallard\r\n0:41 Dunnock\r\n0:45 Eurasian Curlew\r\n0:57 Human voice!\r\n1:03 European magpie",
+    "tier": "southern Finland",
+    "also": [
+     "Grus grus",
+     "Emberiza citrinella",
+     "Lyrurus tetrix",
+     "Bucephala clangula"
+    ],
+    "secs": 7.3
+   },
+   {
+    "file": "starli_7",
+    "xc": 213464,
+    "url": "https://xeno-canto.org/213464",
+    "rec": "Ilkka Heiskanen",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "song",
+    "loc": "Keikki, Iitti",
+    "cnt": "Finland",
+    "date": "1989-04-11",
+    "rmk": "List of imitates:\r\n0:20 Golden Oriole\r\n0:22 Red-necked Grebe\r\n0:28 Common Crane\r\n0:31 Common Tern\r\n0:35 Mallard\r\n0:41 Dunnock\r\n0:45 Eurasian Curlew\r\n0:57 Human voice!\r\n1:03 European magpie",
+    "tier": "southern Finland",
+    "also": [
+     "Grus grus",
+     "Emberiza citrinella",
+     "Lyrurus tetrix",
+     "Bucephala clangula"
+    ],
+    "secs": 8.4
+   },
+   {
+    "file": "starli_8",
+    "xc": 990167,
+    "url": "https://xeno-canto.org/990167",
+    "rec": "Lennart Jeppsson",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "imitation, song",
+    "loc": "Baskemölla, Simrishamn Municipality, Skåne län",
+    "cnt": "Sweden",
+    "date": "2025-04-20",
+    "rmk": "SNR 52db. (ISO/ITU). This bird was singing trom a treetop in my garden. You can hear it imitate atleast 10 species, like: Chaffinch, Kite, Curlew, Greenfinch, Jackdaw, Greylag Goose, Great Tit, Blackbird and Coot.",
+    "tier": "Nordic",
+    "also": [],
+    "secs": 4.9
+   },
+   {
+    "file": "starli_9",
+    "xc": 990167,
+    "url": "https://xeno-canto.org/990167",
+    "rec": "Lennart Jeppsson",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "imitation, song",
+    "loc": "Baskemölla, Simrishamn Municipality, Skåne län",
+    "cnt": "Sweden",
+    "date": "2025-04-20",
+    "rmk": "SNR 52db. (ISO/ITU). This bird was singing trom a treetop in my garden. You can hear it imitate atleast 10 species, like: Chaffinch, Kite, Curlew, Greenfinch, Jackdaw, Greylag Goose, Great Tit, Blackbird and Coot.",
+    "tier": "Nordic",
+    "also": [],
+    "secs": 5.1
+   },
+   {
+    "file": "starli_10",
+    "xc": 990167,
+    "url": "https://xeno-canto.org/990167",
+    "rec": "Lennart Jeppsson",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "imitation, song",
+    "loc": "Baskemölla, Simrishamn Municipality, Skåne län",
+    "cnt": "Sweden",
+    "date": "2025-04-20",
+    "rmk": "SNR 52db. (ISO/ITU). This bird was singing trom a treetop in my garden. You can hear it imitate atleast 10 species, like: Chaffinch, Kite, Curlew, Greenfinch, Jackdaw, Greylag Goose, Great Tit, Blackbird and Coot.",
+    "tier": "Nordic",
+    "also": [],
+    "secs": 3.5
+   },
+   {
+    "file": "starli_11",
+    "xc": 990167,
+    "url": "https://xeno-canto.org/990167",
+    "rec": "Lennart Jeppsson",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "imitation, song",
+    "loc": "Baskemölla, Simrishamn Municipality, Skåne län",
+    "cnt": "Sweden",
+    "date": "2025-04-20",
+    "rmk": "SNR 52db. (ISO/ITU). This bird was singing trom a treetop in my garden. You can hear it imitate atleast 10 species, like: Chaffinch, Kite, Curlew, Greenfinch, Jackdaw, Greylag Goose, Great Tit, Blackbird and Coot.",
+    "tier": "Nordic",
+    "also": [],
+    "secs": 3.4
    }
   ]
  },
@@ -1676,7 +3516,7 @@
     "rmk": "",
     "tier": "Finland",
     "also": [],
-    "secs": 9.6
+    "secs": 4.1
    },
    {
     "file": "comswi_2",
@@ -1691,7 +3531,7 @@
     "rmk": "",
     "tier": "Finland",
     "also": [],
-    "secs": 9.6
+    "secs": 3.5
    },
    {
     "file": "comswi_3",
@@ -1706,22 +3546,22 @@
     "rmk": "",
     "tier": "Finland",
     "also": [],
-    "secs": 9.6
+    "secs": 6
    },
    {
     "file": "comswi_4",
-    "xc": 1172267,
-    "url": "https://xeno-canto.org/1172267",
+    "xc": 1172285,
+    "url": "https://xeno-canto.org/1172285",
     "rec": "Aku Kalliomäki",
     "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
-    "type": "begging call, call",
+    "type": "flight call",
     "loc": "Virrat",
     "cnt": "Finland",
     "date": "2026-07-10",
-    "rmk": "Calls from the nest",
+    "rmk": "",
     "tier": "Finland",
     "also": [],
-    "secs": 5.4
+    "secs": 3
    },
    {
     "file": "comswi_5",
@@ -1736,7 +3576,7 @@
     "rmk": "Calls from the nest",
     "tier": "Finland",
     "also": [],
-    "secs": 2.3
+    "secs": 5.5
    },
    {
     "file": "comswi_6",
@@ -1751,7 +3591,82 @@
     "rmk": "Calls from the nest",
     "tier": "Finland",
     "also": [],
-    "secs": 1.8
+    "secs": 2.4
+   },
+   {
+    "file": "comswi_7",
+    "xc": 1172267,
+    "url": "https://xeno-canto.org/1172267",
+    "rec": "Aku Kalliomäki",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "begging call, call",
+    "loc": "Virrat",
+    "cnt": "Finland",
+    "date": "2026-07-10",
+    "rmk": "Calls from the nest",
+    "tier": "Finland",
+    "also": [],
+    "secs": 1.9
+   },
+   {
+    "file": "comswi_8",
+    "xc": 1172266,
+    "url": "https://xeno-canto.org/1172266",
+    "rec": "Aku Kalliomäki",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "flight call",
+    "loc": "Virrat",
+    "cnt": "Finland",
+    "date": "2026-07-10",
+    "rmk": "Evening movement near the nestholes",
+    "tier": "Finland",
+    "also": [],
+    "secs": 4.3
+   },
+   {
+    "file": "comswi_9",
+    "xc": 1172266,
+    "url": "https://xeno-canto.org/1172266",
+    "rec": "Aku Kalliomäki",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "flight call",
+    "loc": "Virrat",
+    "cnt": "Finland",
+    "date": "2026-07-10",
+    "rmk": "Evening movement near the nestholes",
+    "tier": "Finland",
+    "also": [],
+    "secs": 5.2
+   },
+   {
+    "file": "comswi_10",
+    "xc": 1172266,
+    "url": "https://xeno-canto.org/1172266",
+    "rec": "Aku Kalliomäki",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "flight call",
+    "loc": "Virrat",
+    "cnt": "Finland",
+    "date": "2026-07-10",
+    "rmk": "Evening movement near the nestholes",
+    "tier": "Finland",
+    "also": [],
+    "secs": 3.5
+   },
+   {
+    "file": "comswi_11",
+    "xc": 1172266,
+    "url": "https://xeno-canto.org/1172266",
+    "rec": "Aku Kalliomäki",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "flight call",
+    "loc": "Virrat",
+    "cnt": "Finland",
+    "date": "2026-07-10",
+    "rmk": "Evening movement near the nestholes",
+    "tier": "Finland",
+    "also": [],
+    "secs": 5.7
    }
   ]
  }

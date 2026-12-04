@@ -22,7 +22,7 @@ const lin=h=>new THREE.Color(h).convertSRGBToLinear();
 scene.fog=new THREE.FogExp2(new THREE.Color(1,1.1,1.3),.0003);
 let sky=null;
 const FOGC=uniform(new THREE.Color(1,1.1,1.3)),FOGD=uniform(.0003);   /* fog for the water, which draws its own colour */
-if(THREE.Sky){sky=new THREE.Sky();sky.scale.setScalar(15000);sky.material.depthTest=false;sky.material.depthWrite=false;sky.renderOrder=-10;sky.frustumCulled=false;scene.add(sky)}   /* drawn first, no depth test: nothing can flicker against it */
+if(THREE.Sky){sky=new THREE.Sky();sky.scale.setScalar(15000);sky.material.depthTest=false;sky.material.depthWrite=false;sky.material.fog=false;   /* the haze must not wash the sky white */sky.renderOrder=-10;sky.frustumCulled=false;scene.add(sky)}   /* drawn first, no depth test: nothing can flicker against it */
 else{const g=new THREE.SphereGeometry(9000,32,16),p=g.attributes.position,cols=[];const zen=lin('#4f86c6'),hor=new THREE.Color(1,1.1,1.25);for(let i=0;i<p.count;i++){const y=Math.max(0,p.getY(i)/9000);const c=hor.clone().lerp(zen,Math.pow(y,.6));cols.push(c.r,c.g,c.b)}g.setAttribute('color',new THREE.Float32BufferAttribute(cols,3));sky=new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.BackSide,fog:false,depthWrite:false}));scene.add(sky)}
 const CLOUDH=1500,CSH=uniform(0),COCC=uniform(0);
 const CU={uTime:uniform(0),uCover:uniform(.3),uDark:uniform(0),uSun:uniform(new THREE.Vector3(0,1,0)),uSunCol:uniform(new THREE.Color(1,.9,.8)),uCol:uniform(new THREE.Color(1,1,1)),uShd:uniform(new THREE.Color(.7,.75,.8)),uHaze:uniform(new THREE.Color(.8,.85,.9)),uHazeA:uniform(0),uStreak:uniform(0),uGlow:uniform(0)};

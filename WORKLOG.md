@@ -217,3 +217,4 @@ Default start is Korkeasaari (choice saved in localStorage `skh-start`). Nothing
 - Steering wheel, speedometer (white half-dial 0-160, live needle, seen through the wheel), centre stack (silver-framed vents with round control, radio, hazard strip), rectangular side vents, grey dash pods, gear selector and handbrake from the dash photo.
 - A-pillar trims (smooth light grey, dash to headliner, covering the windscreen/side glass strip); door outline now starts behind the A-pillar so the pillar stays with the body; oval rear-view mirror on an arm from a windscreen base; ceiling: mirror-base housing with dome light, two sun visors.
 - 3D air vents (centre pair, dash ends turned inward), steering-wheel badge redrawn, speedometer in a round grey housing, plates read SMA-451.
+- A-pillars: an even 8 cm band round the corner (table of edges per height), the same edges for the black outside and the light grey trim inside; trims have dark rubber seal edges.

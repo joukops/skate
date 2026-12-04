@@ -1393,7 +1393,7 @@ function smartModel(){const C=carMats(),g=new THREE.Group(),bodyG=new THREE.Grou
   const sz=(dx,dy)=>[-(dx*1.288-SX0)/PX,(SY0-dy*1.288)/PX];   /* side photo (as shown at 2000 px wide) to z,y */
   const inPoly=(pt,poly)=>{let c=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const[a,b]=poly[i],[c1,d]=poly[j];if((b>pt[1])!==(d>pt[1])&&pt[0]<(c1-a)*(pt[1]-b)/(d-b)+a)c=!c}return c};
   const WIN=[[662,148],[770,142],[1160,152],[1215,180],[1300,290],[1362,372],[1235,378],[770,357],[655,322]].map(([a,b])=>sz(a,b));
-  const DOOR=[[640,140],[1122,141],[1158,170],[1227,230],[1271,289],[1349,395],[1384,470],[1396,620],[1386,780],[1345,805],[850,792],[800,760],[720,640],[670,500],[645,330]].map(([a,b])=>sz(a,b));
+  const DOOR=[[640,140],[1140,141],[1177,170],[1234,218],[1368,407],[1384,470],[1396,620],[1386,780],[1345,805],[850,792],[800,760],[720,640],[670,500],[645,330]].map(([a,b])=>sz(a,b));
   const pos=base.attributes.position,nor=base.attributes.normal,I=base.index.array,sets={body:[],glass:[],door:[],dglass:[]};const v=new THREE.Vector3(),n=new THREE.Vector3();
   for(let t=0;t<I.length;t+=3){let x=0,y=0,z=0,nx=0,ny=0,nz=0;for(let q=0;q<3;q++){const k=I[t+q];x+=pos.getX(k);y+=pos.getY(k);z+=pos.getZ(k);nx+=nor.getX(k);ny+=nor.getY(k);nz+=nor.getZ(k)}x/=3;y/=3;z/=3;
     const L=Math.hypot(nx,ny,nz)||1;nx/=L;ny/=L;nz/=L;const side=Math.abs(nx)>.55&&y>.95;
@@ -1405,13 +1405,17 @@ function smartModel(){const C=carMats(),g=new THREE.Group(),bodyG=new THREE.Grou
   const TL=new THREE.TextureLoader(),tx=f=>{const t=TL.load('data/tex/smart/'+f);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t};
   const T={side:C.sT||(C.sT=tx('side.jpg')),front:C.fT||(C.fT=tx('front.jpg')),rear:C.rT||(C.rT=tx('rear.jpg'))};
   /* windows, per pixel: windscreen and rear glass by facing and height, the side windows inside the photo's window outline */
+  /* the A-pillar: an even 8 cm wide band round the body's corner, the same edges outside and in (windscreen inside |x|<XF, side glass behind z>ZS) */
+  const PILT=[[1.0,.5443,-.5562],[1.08,.5041,-.479],[1.16,.4847,-.4338],[1.24,.4581,-.3778],[1.32,.4378,-.3291],[1.40,.4105,-.2328],[1.47,.3847,-.1467]];
+  const pilJ=(y,k)=>{if(y<=PILT[0][0])return PILT[0][k];for(let i=0;i<PILT.length-1;i++)if(y<=PILT[i+1][0])return PILT[i][k]+(PILT[i+1][k]-PILT[i][k])*(y-PILT[i][0])/(PILT[i+1][0]-PILT[i][0]);return PILT[PILT.length-1][k]};
+  const pilT=(y,k)=>{const{float,clamp}=TSL;let f=float(PILT[0][k]);for(let i=0;i<PILT.length-1;i++)f=f.add(clamp(y.sub(PILT[i][0]).div(PILT[i+1][0]-PILT[i][0]),0,1).mul(PILT[i+1][k]-PILT[i][k]));return f};
   const polyM=(PL,z,y)=>{const{step,float}=TSL;const pc=PL.reduce((a,p)=>[a[0]+p[0]/PL.length,a[1]+p[1]/PL.length],[0,0]);let poly=float(1);   /* inside a convex outline in the side view */
     for(let i=0;i<PL.length;i++){const a=PL[i],b=PL[(i+1)%PL.length],sg=Math.sign((b[0]-a[0])*(pc[1]-a[1])-(b[1]-a[1])*(pc[0]-a[0]));poly=poly.mul(step(0,y.sub(a[1]).mul((b[0]-a[0])*sg).sub(z.sub(a[0]).mul((b[1]-a[1])*sg))))}return poly};
   const winMask=(x,y,z,nl)=>{const{step,abs,max,float}=TSL;const poly=polyM(WIN,z,y);
-    const ws=step(abs(nl.x),.62).mul(step(.98,y)).mul(step(y,1.5)).mul(step(abs(x),float(.52).sub(y.sub(1.04).mul(.36)))).mul(step(z,-.3));
+    const ws=step(abs(nl.x),.62).mul(step(.98,y)).mul(step(y,1.5)).mul(step(abs(x),pilT(y,1))).mul(step(z,-.3));
     const rg=step(abs(nl.x),.62).mul(step(1.09,y)).mul(step(y,1.47)).mul(step(abs(x),float(.49).sub(y.sub(1.04).mul(.36)))).mul(step(.9,z));
     const zp=max(float(-.7).add(y.sub(1.08).mul(.737)),float(-.526).add(y.sub(1.316).mul(1.24)));   /* the windscreen's edge in the side view: the side glass starts an A-pillar's width behind it */
-    return max(max(ws,rg),step(float(.66).sub(y.sub(1.04).mul(.36)).mul(.79),abs(x)).mul(poly).mul(step(zp.add(.22),z)))};
+    return max(max(ws,rg),step(float(.66).sub(y.sub(1.04).mul(.36)).mul(.79),abs(x)).mul(poly).mul(step(pilT(y,2),z)))};
   /* the door's seams: dark lines along its outline */
   const seam=(x,z,y)=>{const{abs,min,max,float,smoothstep,step,clamp,vec2,length}=TSL;let d=float(1);for(let i=0;i<DOOR.length-1;i++){const a=DOOR[i],b=DOOR[i+1],ab=[b[0]-a[0],b[1]-a[1]],l2=ab[0]*ab[0]+ab[1]*ab[1];
       const t=clamp(z.sub(a[0]).mul(ab[0]).add(y.sub(a[1]).mul(ab[1])).div(l2),0,1),dz=z.sub(t.mul(ab[0]).add(a[0])),dy=y.sub(t.mul(ab[1]).add(a[1]));d=min(d,length(vec2(dz,dy)))}
@@ -1420,7 +1424,7 @@ function smartModel(){const C=carMats(),g=new THREE.Group(),bodyG=new THREE.Grou
       const x=pl.x.add(ox),y=pl.y,z=pl.z.add(oz),win=winMask(x,y,z,nl),dP=polyM(DOOR,z,y),keep=isDoor?dP:float(1).sub(dP.mul(step(x,-.45)).mul(step(nl.x,-.42)));   /* the body keeps the corner faces the door does not carry */
       if(isGlass){m.color=lin('#1e272c');m.roughness=.03;m.metalness=.5;m.transparent=true;m.depthWrite=false;m.opacityNode=win.mul(.26).mul(keep);m.alphaTest=.01;return m}
       m.opacityNode=float(1).sub(win).mul(keep);m.alphaTest=.5;
-      if(lining){m.roughness=.85;m.metalness=0;const lite=max(step(1.36,y),step(1.0,y).mul(step(z,-.2)));m.colorNode=mix(vec3(.028,.029,.032),vec3(.36,.36,.34),lite);m.emissiveNode=m.colorNode.mul(.15);return m}   /* the inside: dark trim, light grey headliner and A-pillars */
+      if(lining){m.roughness=.85;m.metalness=0;const lite=step(1.36,y);m.colorNode=mix(vec3(.028,.029,.032),vec3(.36,.36,.34),lite);m.emissiveNode=m.colorNode.mul(.15);return m}   /* the inside: dark trim, light grey headliner and A-pillars */
       const ys=y.sub(max(nl.y,float(0)).mul(.035)),uS=vec2(float(SX0).sub(z.mul(PX)).div(2576),float(SY0).sub(ys.mul(PX)).div(1438).oneMinus());
       const uF=vec2(float(815).sub(x.mul(660)).div(1600),float(1035).sub(y.mul(652)).div(1063).oneMinus());
       const uR=vec2(float(400).add(x.mul(243)).div(811),float(490).sub(y.mul(233)).div(608).oneMinus());
@@ -1571,14 +1575,14 @@ function smartModel(){const C=carMats(),g=new THREE.Group(),bodyG=new THREE.Grou
    const hb=new THREE.Mesh(new THREE.CapsuleGeometry(.018,.2,4,10),C.black);hb.position.set(0,.56,.1);hb.rotation.x=-1.25;bodyG.add(hb)}
   K.rbox(iS,.42,.15,.014,.02,.3,.8,-.402);K.rbox(pc(C.int,'#1b1c1e'),.36,.1,.01,.015,.3,.8,-.396);   /* the grey-framed tray on the passenger side */
   /* ---- A-pillar trims (photo from the seat): light grey, softly rounded, from the dash corners up into the headliner, over the strip between the windscreen and the side glass ---- */
-  {const pm=C.pilM||(C.pilM=new THREE.MeshStandardMaterial({color:lin('#a9aaa6'),roughness:.8,emissive:lin('#a9aaa6'),emissiveIntensity:.12,side:THREE.DoubleSide}));
+  {const pm=C.pilM||(C.pilM=(()=>{const m=new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:.8,side:THREE.DoubleSide});try{m.emissiveNode=TSL.attribute('color','vec3').mul(.12)}catch(e){}return m})());   /* light grey, with the black rubber seals along both edges */
    const zpf=y=>Math.max(-.7+(y-1.08)*.737,-.526+(y-1.316)*1.24);
-   for(const sx of [-1,1]){const NY=28,NS=8,Pp=[],Ix=[];
+   for(const sx of [-1,1]){const NY=28,NS=10,Pp=[],Ix=[],Cc=[];
      for(let j=0;j<=NY;j++){const y=.99+(1.48-.99)*j/NY,z0=lerpT(FE,y),z1=lerpT(RE,y),hw=lerpT(HWT,y),zc=(z0+z1)/2,zh=(z1-z0)/2,p=y>1.0?3.2:3.6;
-       const xf=.52-.36*(y-1.04)+.004,tf=Math.acos(Math.pow(Math.min(1,xf/hw),p/2)),tr=Math.asin(Math.pow(clamp((zc-zpf(y)-.216)/zh,0,1),p/2));
-       for(let k=0;k<=NS;k++){const s=k/NS,t2=tf+(Math.min(tr,tf-.02)-tf)*s,d=.012+.03*Math.sin(Math.PI*s);Pp.push(sx*(hw-d)*Math.pow(Math.cos(t2),2/p),y,zc-(zh-d)*Math.pow(Math.sin(t2),2/p))}}
+       const xf=pilJ(y,1)-.008,tf=Math.acos(Math.pow(Math.min(1,xf/hw),p/2)),tr=Math.asin(Math.pow(clamp((zc-pilJ(y,2)-.008)/zh,0,1),p/2));
+       for(let k=0;k<=NS;k++){const s=k/NS,t2=tf+(Math.min(tr,tf-.02)-tf)*s,d=.012+.03*Math.sin(Math.PI*s),e=k===0||k===NS;Cc.push(...(e?[.02,.02,.022]:[.4,.4,.38]));Pp.push(sx*(hw-d)*Math.pow(Math.cos(t2),2/p),y,zc-(zh-d)*Math.pow(Math.sin(t2),2/p))}}
      for(let j=0;j<NY;j++)for(let k=0;k<NS;k++){const a=j*(NS+1)+k;Ix.push(a,a+1,a+NS+1,a+1,a+NS+2,a+NS+1)}
-     const gg=new THREE.BufferGeometry();gg.setAttribute('position',new THREE.Float32BufferAttribute(Pp,3));gg.setIndex(Ix);gg.computeVertexNormals();bodyG.add(new THREE.Mesh(gg,pm))}}
+     const gg=new THREE.BufferGeometry();gg.setAttribute('position',new THREE.Float32BufferAttribute(Pp,3));gg.setAttribute('color',new THREE.Float32BufferAttribute(Cc,3));gg.setIndex(Ix);gg.computeVertexNormals();bodyG.add(new THREE.Mesh(gg,pm))}}
   /* ---- seats (two, side by side, the passenger's a little further back): one-piece leather backrest with the head part, cloth centre, bolsters, cushion, black runners ---- */
   const LM=C.leather||(C.leather=(()=>{const m=new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:.48});try{m.emissiveNode=TSL.attribute('color','vec3').mul(.14)}catch(e){}return m})());
   const FM=C.cloth||(C.cloth=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g2=c.getContext('2d');g2.fillStyle='#1d1e21';g2.fillRect(0,0,64,64);g2.fillStyle='#34363b';for(let y=0;y<64;y+=8)for(let x=(y/8%2)*4;x<64;x+=8){g2.beginPath();g2.arc(x+2,y+2,2.1,0,7);g2.fill()}

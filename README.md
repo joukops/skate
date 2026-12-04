@@ -1,6 +1,6 @@
 # Skate Helsinki
 
-A 3D inline-skating game of Helsinki from Kumpula through Kallio, Sörnäinen and Suvilahti to Kalasatama, Korkeasaari and over the Crown Bridges. The city is built in the browser from OpenStreetMap data.
+A 3D skating game of Helsinki from Kumpula through Kallio, Sörnäinen and Suvilahti to Kalasatama, Korkeasaari and over the Crown Bridges. The city is built in the browser from OpenStreetMap data.
 
 Play: https://joukops.github.io/skate/ (v0.231)
 

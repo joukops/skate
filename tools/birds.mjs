@@ -38,11 +38,12 @@ const secs=s=>{const p=String(s||'0').split(':').map(Number);return p.length===2
 const out=[];
 for(const[code,sci,fi,en,hab,lo]of SP){const cand=[];
   for(const[tier,tq]of TIERS){if(cand.length>=MAXRECS*2)break;
-    const rs=(await search(`sp:"${sci}" q:A ${tq}`)).filter(x=>!/-nd/.test(x.lic||'')&&!picked.some(p=>p.id===x.id)&&secs(x.length)>=3&&secs(x.length)<=600);
+    const rs=(await search(`sp:"${sci}" q:A ${tq}`)).filter(x=>!/-nd/.test(x.lic||'')&&!cand.some(p=>p.id===x.id)&&secs(x.length)>=3&&secs(x.length)<=600);
     rs.sort((a,b)=>(a.also||[]).filter(Boolean).length-(b.also||[]).filter(Boolean).length);   /* fewest other birds in the background first */
     for(const x of rs)if(!cand.some(c=>c.id===x.id))cand.push({...x,tier})}
   /* different recordists first, in tier order */
-  const picked=[],seenRec=new Set();for(const x of cand)if(!seenRec.has(x.rec)){picked.push(x);seenRec.add(x.rec)}for(const x of cand)if(!picked.includes(x))picked.push(x);
+  /* location order first (Helsinki, southern Finland, Finland, Nordic, Europe); within a tier, different recordists before a second take by the same one */
+  const picked=[];for(const tr of [...new Set(cand.map(c=>c.tier))]){const g=cand.filter(c=>c.tier===tr),seen=new Set(picked.map(p=>p.rec));for(const x of g)if(!seen.has(x.rec)){picked.push(x);seen.add(x.rec)}for(const x of g)if(!picked.includes(x))picked.push(x)}
   const clips=[];
   for(const x of picked){if(clips.length>=MINCLIPS||clips.length&&picked.indexOf(x)>=MAXRECS)break;const src=`${TMP}/${x.id}.mp3`,wav=`${TMP}/${x.id}.wav`;
     try{const r=await fetch(x.file.startsWith('http')?x.file:'https:'+x.file);if(!r.ok)throw new Error(r.status);fs.writeFileSync(src,Buffer.from(await r.arrayBuffer()))}catch(e){console.log('download failed',x.id,e.message);continue}

@@ -119,7 +119,7 @@ button.pri{background:var(--yel);border-color:var(--yel);color:var(--ink);font-s
 <div id="pops"></div>
 <div id="diag"></div>
 
-<div id="ver">v0.209 · 4.12. 02:46</div>
+<div id="ver">v0.210 · 4.12. 02:50</div>
 <div id="warm">Preparing the view…<br><small>the first moments can be slow</small></div>
 <div id="menu" class="ov" style="display:block"><div class="col">
   <div class="crest"><i style="background:#0000bf"></i><i style="background:#009246"></i><i style="background:#ffe977"></i><i style="background:#f5a3c7"></i></div>
@@ -1543,7 +1543,9 @@ function carMats(){if(CARMAT.ok)return CARMAT;CARMAT.ok=1;const C=CARMAT;
    Wheel wells, a hinged driver's door, glass, mirrors that work, twelve-spoke wheels, the cabin. Front is -z, driver on the left. */
 function smartModel(){const C=carMats(),g=new THREE.Group(),bodyG=new THREE.Group();g.add(bodyG);
   const PX=761,SX0=1338.5,SY0=1285;   /* side photo: pixels a metre, centre and ground line */
-  const lerpT=(pts,y)=>{if(y<=pts[0][0])return pts[0][1];for(let i=0;i<pts.length-1;i++)if(y<=pts[i+1][0]){const t=(y-pts[i][0])/(pts[i+1][0]-pts[i][0]);return pts[i][1]+(pts[i+1][1]-pts[i][1])*(t*t*(3-2*t)*.35+t*.65)}return pts[pts.length-1][1]};
+  const lerpT=(pts,y)=>{const n=pts.length;if(y<=pts[0][0])return pts[0][1];if(y>=pts[n-1][0])return pts[n-1][1];   /* smooth monotone spline through the traced points (no ripples between them) */
+    const sl=pts.slopes||(pts.slopes=pts.map((p,i)=>{if(i===0||i===n-1){const q=pts[i===0?1:n-2];return (q[1]-p[1])/(q[0]-p[0])}const a=(p[1]-pts[i-1][1])/(p[0]-pts[i-1][0]),b=(pts[i+1][1]-p[1])/(pts[i+1][0]-p[0]);return a*b<=0?0:2/(1/a+1/b)}));
+    let i=0;while(y>pts[i+1][0])i++;const h=pts[i+1][0]-pts[i][0],s=(y-pts[i][0])/h,s2=s*s,s3=s2*s;return (2*s3-3*s2+1)*pts[i][1]+(s3-2*s2+s)*h*sl[i]+(-2*s3+3*s2)*pts[i+1][1]+(s3-s2)*h*sl[i+1]};
   /* front and rear edge of the side outline at height y; half width at height y (front photo) */
   const FE=[[.19,-1.2],[.216,-1.29],[.3,-1.307],[.42,-1.31],[.5,-1.299],[.62,-1.257],[.7,-1.225],[.744,-1.218],[.785,-1.188],[.844,-1.112],[.909,-1.015],[.974,-.893],[1.039,-.814],[1.104,-.701],[1.2,-.571],[1.3,-.441],[1.396,-.3],[1.461,-.184],[1.494,-.081],[1.515,.0],[1.524,.1]];   /* front edge traced from a clean side photo: the long raked windscreen */
   const RE=[[.19,1.16],[.335,1.293],[.368,1.298],[.503,1.293],[.67,1.267],[.81,1.217],[.961,1.2],[1.028,1.175],[1.079,1.141],[1.197,1.107],[1.316,1.065],[1.435,1.014],[1.469,1.005],[1.477,.963],[1.499,.743],[1.519,.405],[1.524,.2]];
@@ -1578,16 +1580,16 @@ function smartModel(){const C=carMats(),g=new THREE.Group(),bodyG=new THREE.Grou
   const T={side:C.sT||(C.sT=tx('side.jpg')),front:C.fT||(C.fT=tx('front.jpg')),rear:C.rT||(C.rT=tx('rear.jpg'))};
   /* windows, per pixel: windscreen and rear glass by facing and height, the side windows inside the photo's window outline */
   /* the A-pillar: an even 8 cm wide band round the body's corner, the same edges outside and in (windscreen inside |x|<XF, side glass behind z>ZS) */
-  const PILT=[[1.0,.5344,-.7707],[1.08,.5056,-.6375],[1.16,.4768,-.5413],[1.24,.448,-.4524],[1.32,.4192,-.3616],[1.40,.3904,-.249],[1.47,.3652,-.1201]];
+  const PILT=[[1.0,.5344,-.7684],[1.04,.52,-.6959],[1.08,.5056,-.639],[1.12,.4912,-.5857],[1.16,.4768,-.5405],[1.2,.4624,-.4965],[1.24,.448,-.4522],[1.28,.4336,-.4072],[1.32,.4192,-.3585],[1.36,.4048,-.3064],[1.4,.3904,-.2493],[1.44,.376,-.1866],[1.48,.3616,-.0944]];
   const pilJ=(y,k)=>{if(y<=PILT[0][0])return PILT[0][k];for(let i=0;i<PILT.length-1;i++)if(y<=PILT[i+1][0])return PILT[i][k]+(PILT[i+1][k]-PILT[i][k])*(y-PILT[i][0])/(PILT[i+1][0]-PILT[i][0]);return PILT[PILT.length-1][k]};
   const pilT=(y,k)=>{const{float,clamp}=TSL;let f=float(PILT[0][k]);for(let i=0;i<PILT.length-1;i++)f=f.add(clamp(y.sub(PILT[i][0]).div(PILT[i+1][0]-PILT[i][0]),0,1).mul(PILT[i+1][k]-PILT[i][k]));return f};
   const polyM=(PL,z,y)=>{const{step,float}=TSL;const pc=PL.reduce((a,p)=>[a[0]+p[0]/PL.length,a[1]+p[1]/PL.length],[0,0]);let poly=float(1);   /* inside a convex outline in the side view */
     for(let i=0;i<PL.length;i++){const a=PL[i],b=PL[(i+1)%PL.length],sg=Math.sign((b[0]-a[0])*(pc[1]-a[1])-(b[1]-a[1])*(pc[0]-a[0]));poly=poly.mul(step(0,y.sub(a[1]).mul((b[0]-a[0])*sg).sub(z.sub(a[0]).mul((b[1]-a[1])*sg))))}return poly};
   const winMask=(x,y,z,nl)=>{const{step,abs,max,float}=TSL;const poly=polyM(WIN,z,y);
-    const ws=step(abs(nl.x),.62).mul(step(.98,y)).mul(step(y,1.492)).mul(step(abs(x),pilT(y,1))).mul(step(z,.02));
+    const ws=step(.98,y).mul(step(y,1.492)).mul(step(abs(x),pilT(y,1))).mul(step(z,pilT(y,2))).mul(step(nl.y,.9));   /* the windscreen: everything inside the pillar edges */
     const rg=step(abs(nl.x),.62).mul(step(1.09,y)).mul(step(y,1.47)).mul(step(abs(x),float(.49).sub(y.sub(1.04).mul(.36)))).mul(step(.9,z));
     const zp=max(float(-.7).add(y.sub(1.08).mul(.737)),float(-.526).add(y.sub(1.316).mul(1.24)));   /* the windscreen's edge in the side view: the side glass starts an A-pillar's width behind it */
-    return max(max(ws,rg),step(float(.66).sub(y.sub(1.04).mul(.36)).mul(.79),abs(x)).mul(poly).mul(step(pilT(y,2),z)))};
+    return max(max(ws,rg),step(.3,abs(x)).mul(poly).mul(step(pilT(y,2),z)))};
   /* the door's seams: dark lines along its outline */
   const seam=(x,z,y)=>{const{abs,min,max,float,smoothstep,step,clamp,vec2,length}=TSL;let d=float(1);for(let i=0;i<DOOR.length-1;i++){const a=DOOR[i],b=DOOR[i+1],ab=[b[0]-a[0],b[1]-a[1]],l2=ab[0]*ab[0]+ab[1]*ab[1];
       const t=clamp(z.sub(a[0]).mul(ab[0]).add(y.sub(a[1]).mul(ab[1])).div(l2),0,1),dz=z.sub(t.mul(ab[0]).add(a[0])),dy=y.sub(t.mul(ab[1]).add(a[1]));d=min(d,length(vec2(dz,dy)))}
@@ -1701,7 +1703,7 @@ function smartModel(){const C=carMats(),g=new THREE.Group(),bodyG=new THREE.Grou
    const cap=new THREE.Mesh(new THREE.CylinderGeometry(.08,.082,.008,32),C.fuelCap||(C.fuelCap=new THREE.MeshStandardMaterial({color:lin('#262729'),roughness:.35,metalness:.2})));cap.position.set(cx+.002,cy,cz);cap.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),n);bodyG.add(cap)}   /* fuel cap, right rear quarter, nearly black */
   shell.material.side=THREE.FrontSide;
   /* ---- cabin ---- */
-  const K=boxKit(),KD=boxKit(),pc=(m,c)=>({m,c:lin(c)});const iD=pc(C.int,'#26282b'),iG=pc(C.int,'#45484d'),iS=pc(C.int,'#b9bdc2');
+  const K=boxKit(),KD=boxKit(),pc=(m,c)=>({m,c:lin(c)});const iD=pc(C.int,'#4a4d52'),iG=pc(C.int,'#45484d'),iS=pc(C.int,'#b9bdc2');
   K.rbox(iD,fitW(1.3,.97,-.6,.16),.1,.3,.04,0,.97,-.6);K.rbox(iG,fitW(1.26,.84,-.47,.06),.22,.12,.04,0,.84,-.47);K.rbox(iD,fitW(1.2,.6,-.56,.05),.32,.1,.03,0,.6,-.56);
   K.rbox(iD,.18,.18,.5,.04,0,.42,-.15);K.rbox(iD,fitW(1.2,.27,.15,.75),.04,1.5,.02,0,.27,.15);K.rbox(iG,fitW(1.2,.45,.95,.18),.3,.35,.04,0,.45,.95);
   const gauge=(mat,r,x,y,z,rx,ry)=>{const grp=new THREE.Group();grp.position.set(x,y,z);grp.rotation.set(rx,ry,0,'YXZ');bodyG.add(grp);const f=new THREE.Mesh(new THREE.CircleGeometry(r,28),mat);grp.add(f);const rim=new THREE.Mesh(new THREE.TorusGeometry(r,.01,6,24),C.rim);grp.add(rim);
@@ -1740,7 +1742,9 @@ function smartModel(){const C=carMats(),g=new THREE.Group(),bodyG=new THREE.Grou
    const lip=new THREE.Mesh(new THREE.TorusGeometry(.077,.006,8,40),C.spTube);lip.position.z=.05;sp.grp.add(lip);const back=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,.04,32).rotateX(Math.PI/2),C.black);back.position.z=-.03;sp.grp.add(back)}   /* the round grey housing the dial sits in */
   /* ---- steering wheel (photo): thick black rim, silver trim cradling the round dark pad with the badge, silver spokes at quarter to three, a black lower spoke ---- */
   const swG=new THREE.Group();swG.position.set(-.3,.92,-.28);swG.rotation.x=-.46;bodyG.add(swG);const swR=new THREE.Group();swG.add(swR);
-  {const rimM=C.swRim||(C.swRim=new THREE.MeshStandardMaterial({color:lin('#151617'),roughness:.75}));const silM=C.swSil||(C.swSil=new THREE.MeshStandardMaterial({color:lin('#a3a8ad'),roughness:.42,metalness:.45}));
+  {const rimM=C.swRim||(C.swRim=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.7,map:(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g2=c.getContext('2d');g2.fillStyle='#1a1b1d';g2.fillRect(0,0,64,64);
+     g2.strokeStyle='#060607';g2.lineWidth=1.6;for(let k=-64;k<128;k+=8){g2.beginPath();g2.moveTo(k,0);g2.lineTo(k+64,64);g2.stroke();g2.beginPath();g2.moveTo(k,64);g2.lineTo(k+64,0);g2.stroke()}   /* the perforated diamond grain of the leather */
+     g2.fillStyle='#2a2b2e';for(let y=4;y<64;y+=8)for(let x=4;x<64;x+=8){g2.fillRect(x-1,y-1,2,2)}const t2=new THREE.CanvasTexture(c);t2.wrapS=t2.wrapT=THREE.RepeatWrapping;t2.repeat.set(40,3);t2.colorSpace=THREE.SRGBColorSpace;return t2})()}));const silM=C.swSil||(C.swSil=new THREE.MeshStandardMaterial({color:lin('#a3a8ad'),roughness:.42,metalness:.45}));
    swR.add(new THREE.Mesh(new THREE.TorusGeometry(.185,.025,12,56),rimM));
    const sh=new THREE.Shape();sh.moveTo(-.178,.008);sh.lineTo(.178,.008);sh.lineTo(.178,-.04);sh.bezierCurveTo(.13,-.05,.11,-.15,.04,-.152);sh.lineTo(-.04,-.152);sh.bezierCurveTo(-.11,-.15,-.13,-.05,-.178,-.04);sh.closePath();
    const ho=new THREE.Path();ho.absarc(0,-.04,.082,0,Math.PI*2,true);sh.holes.push(ho);
@@ -1792,7 +1796,7 @@ function smartModel(){const C=carMats(),g=new THREE.Group(),bodyG=new THREE.Grou
     SK.rbox(red,.025,.05,.02,.006,x-Math.sign(x)*.27,sy+.22,z+.2)}
   SK.build(bodyG,new Set([LM,FM,C.int]));
   /* ---- door cards, drawn from the photo of the open door: charcoal plastic, a sweep of cloth, the grey grab loop, the speaker, the painted rim ---- */
-  {const Z0=-.6,Z1=.72,Y0=.3,Y1=1.16,cvs=document.createElement('canvas');cvs.width=512;cvs.height=360;const g2=cvs.getContext('2d'),W=512,H=360;
+  {const Z0=-.55,Z1=.72,Y0=.3,Y1=1.16,cvs=document.createElement('canvas');cvs.width=512;cvs.height=360;const g2=cvs.getContext('2d'),W=512,H=360;
    const cu=(zz)=>(zz-Z0)/(Z1-Z0)*W,cvy=(yy)=>(1-(yy-Y0)/(Y1-Y0))*H;
    const WB=[[1362,372],[1235,378],[770,357],[655,322],[600,322]].map(([a,b])=>sz(a,b));   /* the window's lower edge */
    const dz0=Math.min(...DOOR.map(p=>p[0])),dz1=Math.max(...DOOR.map(p=>p[0])),U=(u)=>cu(dz0+(dz1-dz0)*u),V=(v)=>cvy(.38+(1.04-.38)*v);
@@ -1847,10 +1851,10 @@ function carPose(c,ax,ay,dt){const h=c.wheels.map(w=>{let m=-1e9;for(const[ox,oz
   c.y=(fr+rr)/2;const pitch=Math.atan2(fr-rr,SM.L),roll=Math.atan2(rt-lf,1.31);c.g.position.set(c.x,c.y,c.z);c.g.rotation.set(0,0,0);c.g.rotateY(c.yaw);c.g.rotateX(-pitch);c.g.rotateZ(roll);
   /* suspension: the body is sprung on the wheels. It lags when the wheels jump (bumps, kerbs), squats and dives with the throttle and brakes, leans out in turns */
   const S=c.sus||(c.sus={h:0,hv:0,p:0,pv:0,r:0,rv:0,gy:c.y,gp:pitch,gr:roll});
-  if(dt>0){const dy=c.y-S.gy,dp=pitch-S.gp,dr=roll-S.gr;if(Math.abs(dy)<.4){S.h-=dy*.6;S.p+=dp*.55;S.r-=dr*.55}
-    const tp=clamp(ax*.0065,-.055,.055),tr=clamp(-ay*.012,-.075,.075),th=-Math.min(.02,Math.abs(ay)*.0006),n=Math.ceil(dt/.01),h=dt/n,W=9.5,Z=.36;
-    for(let i=0;i<n;i++){S.hv+=(-W*W*(S.h-th)-2*Z*W*S.hv)*h;S.h+=S.hv*h;S.pv+=(-W*W*(S.p-tp)-2*Z*W*S.pv)*h;S.p+=S.pv*h;S.rv+=(-W*W*.8*(S.r-tr)-2*Z*W*S.rv)*h;S.r+=S.rv*h}
-    S.h=clamp(S.h,-.07,.06);S.p=clamp(S.p,-.08,.08);S.r=clamp(S.r,-.1,.1)}
+  if(dt>0){const dy=c.y-S.gy,dp=pitch-S.gp,dr=roll-S.gr;if(Math.abs(dy)<.4){S.h-=dy*.6;S.p+=dp*.55;S.r-=dr*.3}
+    const tp=clamp(ax*.0065,-.055,.055),tr=clamp(-ay*.0045,-.03,.03),th=-Math.min(.02,Math.abs(ay)*.0006),n=Math.ceil(dt/.01),h=dt/n,W=9.5,Z=.36;
+    for(let i=0;i<n;i++){S.hv+=(-W*W*(S.h-th)-2*Z*W*S.hv)*h;S.h+=S.hv*h;S.pv+=(-W*W*(S.p-tp)-2*Z*W*S.pv)*h;S.p+=S.pv*h;S.rv+=(-W*W*(S.r-tr)-2*.6*W*S.rv)*h;S.r+=S.rv*h}
+    S.h=clamp(S.h,-.07,.06);S.p=clamp(S.p,-.08,.08);S.r=clamp(S.r,-.045,.045)}
   S.gy=c.y;S.gp=pitch;S.gr=roll;c.bodyG.position.y=S.h;c.bodyG.rotation.x=S.p;c.bodyG.rotation.z=S.r}
 function carNear(){if(CAR.on||CAR.sw)return null;let b=null,bd=5;for(const c of CARS){const[dx,dz]=toCarW(c,-1.15,-.05),d=Math.hypot(Pl.x-dx,Pl.z-dz);if(d<bd){bd=d;b=c}}return b}
 /* driving: bicycle model with grip-limited steering, power/force-limited drive, the gearbox's shift pauses */
@@ -1883,7 +1887,7 @@ function carsAnimate(dt){const now=new Date();for(const c of CARS){const drive=C
     if(!drive&&!(CAR.sw&&CAR.sw.c===c)&&(c.reT=(c.reT||0)-dt)<=0&&Math.hypot(c.x-camera.position.x,c.z-camera.position.z)<60){c.reT=.5+Math.random()*.2;c.y=Math.max(c.y,G(c.x,c.z,c.y+2)-.3);carPose(c,0,0)}   /* parked cars settle on the ground as it loads in */
     for(const w of c.wheels){w.spin.rotation.x-=v*dt/w.r;if(w.front)w.st.rotation.y=drive?CAR.steer:w.st.rotation.y}
     c.doorG.rotation.y=-1.15*(c.doorT<.5?2*c.doorT*c.doorT:1-2*(1-c.doorT)**2);
-    if(c===CAR.cur||Math.hypot(c.x-camera.position.x,c.z-camera.position.z)<12){c.swR.rotation.z=(drive?CAR.steer:0)*-14;c.sp.n.rotation.z=Math.PI/2-Math.min(1,Math.abs(v)*3.6/160)*Math.PI;
+    if(c===CAR.cur||Math.hypot(c.x-camera.position.x,c.z-camera.position.z)<12){c.swR.rotation.z=(drive?CAR.steer:0)*14;c.sp.n.rotation.z=Math.PI/2-Math.min(1,Math.abs(v)*3.6/160)*Math.PI;
       c.pods.rev.n.rotation.z=-(Math.PI*.75+(drive?CAR.rpm:0)/7000*Math.PI*1.5)+Math.PI*1.25;c.pods.clk.n.rotation.z=-(now.getMinutes()/60)*Math.PI*2;c.pods.hr.rotation.z=-((now.getHours()%12)/12+now.getMinutes()/720)*Math.PI*2}}}
 /* seated and walking poses for the driver figure */
 function poseSit(J,k){for(const s2 of ['L','R']){const j=J[s2],sx=s2==='L'?-1:1;j.H.rotation.x=1.4*k;j.H.rotation.z=-sx*.06*k;j.K.rotation.x=-1.15*k;j.S.rotation.x=1.15*k;j.S.rotation.z=-sx*.12*k;j.E.rotation.x=.5*k}J.chest.rotation.x=.12*k;J.head.rotation.x=-.05*k}
@@ -1921,9 +1925,10 @@ function carCam(dt){if(!(CAR.on&&CAR.fp))return;const c=CAR.cur;c.g.updateMatrix
 const MIRR={rts:null,cam:null,i:0,mats:null};
 function mirrorsUpdate(){const c=CAR.on&&CAR.fp?CAR.cur:null;
   for(const k of CARS){const on=k===c&&quality!=='fast';if(!!k.mirOn===on||!k.mir)continue;k.mirOn=on;if(on&&!MIRR.rts){const sc=quality==='ultra'?2:1;MIRR.rts=k.mir.map(m=>new THREE.RenderTarget(Math.round(96*sc*m.asp),Math.round(96*sc)));
-      MIRR.mats=MIRR.rts.map(rt=>new THREE.MeshBasicMaterial({map:rt.texture}));MIRR.cam=new THREE.PerspectiveCamera(30,1,.15,260)}
+      MIRR.mats=MIRR.rts.map(rt=>new THREE.MeshBasicMaterial({map:rt.texture}));MIRR.cam=new THREE.PerspectiveCamera(30,1,.15,140)}
     k.mir.forEach((m,i)=>{m.gl.material=on?MIRR.mats[i]:CARMAT.mirror})}
-  if(!c||!c.mirOn)return;const i=MIRR.i=(MIRR.i+1)%c.mir.length,m=c.mir[i],cam=MIRR.cam,rt=MIRR.rts[i];
+  if(!c||!c.mirOn)return;const nm=quality==='ultra'?3:2;for(let k=0;k<nm;k++)mirrorOne(c);}   /* every mirror every frame on Ultra, two a frame otherwise (narrow views, short range: cheap) */
+function mirrorOne(c){const i=MIRR.i=(MIRR.i+1)%c.mir.length,m=c.mir[i],cam=MIRR.cam,rt=MIRR.rts[i];
   m.gl.updateWorldMatrix(true,false);const p=new THREE.Vector3().setFromMatrixPosition(m.gl.matrixWorld),q=new THREE.Quaternion().setFromRotationMatrix(m.gl.matrixWorld);
   /* a real reflection: the driver's line of sight to the glass, bounced off it */
   c.g.updateMatrixWorld(true);const bq=c.bodyG.getWorldQuaternion(new THREE.Quaternion()),r=(m.side?new THREE.Vector3(m.side*.27,-.035,1):new THREE.Vector3(0,-.045,1)).normalize().applyQuaternion(bq);   /* adjusted as drivers are taught: the side mirrors look back and out (the car's flank just in the inner edge, the horizon mid-glass), the centre mirror straight back through the rear window */

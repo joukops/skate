@@ -3676,7 +3676,7 @@ function updatePlayer(dt){
   const kMax=Math.min(1/SK.rmin,g*Math.tan(SK.maxLean)/Math.max(.01,av*av)),wMax=Math.max(av*kMax*(Pl.air?.0:1),av<1.6?SK.pivot*(1-av/1.6*.5):0)+(Pl.air?1.2:0);
   let wWant;
   if(hdgWant!==null){let d=hdgWant-Pl.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));wWant=d*4}
-  else wWant=-inp.turn*wMax;
+  else wWant=-inp.turn*wMax*(RIDE!=='walk'&&Pl.v<-.3?-1:1);   /* rolling backwards: steer like reversing a car */
   if(RIDE==='walk'){const tw=(locked&&hdgWant!==null)?wWant:-turn*3.3;wWant=clamp(tw,-3.3,3.3);Pl.w+=(wWant-Pl.w)*Math.min(1,dt*9)}   /* on foot you turn on the spot */
   else{wWant=clamp(wWant,-wMax,wMax);Pl.w+=(wWant-Pl.w)*Math.min(1,dt*(Pl.air?3:11))}
   Pl.yaw+=Pl.w*dt;

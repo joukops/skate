@@ -541,6 +541,66 @@
      "Fulica atra"
     ],
     "secs": 3.9
+   },
+   {
+    "file": "bhgul_8",
+    "xc": 795333,
+    "url": "https://xeno-canto.org/795333",
+    "rec": "Lars Edenius",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "call",
+    "loc": "Bådahällan, Umeå Municipality, Västerbotten County",
+    "cnt": "Sweden",
+    "date": "2023-04-21",
+    "rmk": "[SNR 56dB(ISO/ITU)](https://xeno-canto.org/article/275) ",
+    "tier": "Nordic",
+    "also": [],
+    "secs": 7.2
+   },
+   {
+    "file": "bhgul_9",
+    "xc": 426114,
+    "url": "https://xeno-canto.org/426114",
+    "rec": "Alan Dalton",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "begging call, call",
+    "loc": "Robertsfors Ö, Robertsfors Municipality, Västerbottens län",
+    "cnt": "Sweden",
+    "date": "2018-07-16",
+    "rmk": "Juvenile begging from an adult on the breeding grounds.",
+    "tier": "Nordic",
+    "also": [],
+    "secs": 3.5
+   },
+   {
+    "file": "bhgul_10",
+    "xc": 426114,
+    "url": "https://xeno-canto.org/426114",
+    "rec": "Alan Dalton",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "begging call, call",
+    "loc": "Robertsfors Ö, Robertsfors Municipality, Västerbottens län",
+    "cnt": "Sweden",
+    "date": "2018-07-16",
+    "rmk": "Juvenile begging from an adult on the breeding grounds.",
+    "tier": "Nordic",
+    "also": [],
+    "secs": 5.6
+   },
+   {
+    "file": "bhgul_11",
+    "xc": 426114,
+    "url": "https://xeno-canto.org/426114",
+    "rec": "Alan Dalton",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "begging call, call",
+    "loc": "Robertsfors Ö, Robertsfors Municipality, Västerbottens län",
+    "cnt": "Sweden",
+    "date": "2018-07-16",
+    "rmk": "Juvenile begging from an adult on the breeding grounds.",
+    "tier": "Nordic",
+    "also": [],
+    "secs": 2.2
    }
   ]
  },
@@ -892,6 +952,74 @@
      "Luscinia luscinia"
     ],
     "secs": 15
+   },
+   {
+    "file": "jackda_9",
+    "xc": 194264,
+    "url": "https://xeno-canto.org/194264",
+    "rec": "Jens Kirkeby",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "call, aggressive territorial calls",
+    "loc": "Tørring Mark, Ry, Skanderborg Municipality, Central Denmark Region",
+    "cnt": "Denmark",
+    "date": "2003-03-13",
+    "rmk": "3 pairs fighting for the room for 2 nests inside a wind-mill. One bird is giving calls of suppression when cornered inside the mill.",
+    "tier": "Nordic",
+    "also": [
+     "Parus major"
+    ],
+    "secs": 4.7
+   },
+   {
+    "file": "jackda_10",
+    "xc": 194264,
+    "url": "https://xeno-canto.org/194264",
+    "rec": "Jens Kirkeby",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "call, aggressive territorial calls",
+    "loc": "Tørring Mark, Ry, Skanderborg Municipality, Central Denmark Region",
+    "cnt": "Denmark",
+    "date": "2003-03-13",
+    "rmk": "3 pairs fighting for the room for 2 nests inside a wind-mill. One bird is giving calls of suppression when cornered inside the mill.",
+    "tier": "Nordic",
+    "also": [
+     "Parus major"
+    ],
+    "secs": 5.3
+   },
+   {
+    "file": "jackda_11",
+    "xc": 194264,
+    "url": "https://xeno-canto.org/194264",
+    "rec": "Jens Kirkeby",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "call, aggressive territorial calls",
+    "loc": "Tørring Mark, Ry, Skanderborg Municipality, Central Denmark Region",
+    "cnt": "Denmark",
+    "date": "2003-03-13",
+    "rmk": "3 pairs fighting for the room for 2 nests inside a wind-mill. One bird is giving calls of suppression when cornered inside the mill.",
+    "tier": "Nordic",
+    "also": [
+     "Parus major"
+    ],
+    "secs": 5.1
+   },
+   {
+    "file": "jackda_12",
+    "xc": 194264,
+    "url": "https://xeno-canto.org/194264",
+    "rec": "Jens Kirkeby",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "type": "call, aggressive territorial calls",
+    "loc": "Tørring Mark, Ry, Skanderborg Municipality, Central Denmark Region",
+    "cnt": "Denmark",
+    "date": "2003-03-13",
+    "rmk": "3 pairs fighting for the room for 2 nests inside a wind-mill. One bird is giving calls of suppression when cornered inside the mill.",
+    "tier": "Nordic",
+    "also": [
+     "Parus major"
+    ],
+    "secs": 3.8
    }
   ]
  },
@@ -993,6 +1121,36 @@
     "tier": "Europe",
     "also": [],
     "secs": 10.1
+   },
+   {
+    "file": "rocpig_7",
+    "xc": 121677,
+    "url": "https://xeno-canto.org/121677",
+    "rec": "Jarek Matusiak",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/3.0/",
+    "type": "alarm call, alarm clapping with wings",
+    "loc": "Warszawa (near  Warsaw), Warszawa, Masovian Voivodeship",
+    "cnt": "Poland",
+    "date": "2013-02-16",
+    "rmk": "On hunting Goshawk",
+    "tier": "Europe",
+    "also": [],
+    "secs": 4
+   },
+   {
+    "file": "rocpig_8",
+    "xc": 116226,
+    "url": "https://xeno-canto.org/116226",
+    "rec": "Jarek Matusiak",
+    "lic": "https://creativecommons.org/licenses/by-nc-sa/3.0/",
+    "type": "song",
+    "loc": "Warszawa (near  Warsaw), Warszawa, Mazowieckie",
+    "cnt": "Poland",
+    "date": "2013-01-01",
+    "rmk": "",
+    "tier": "Europe",
+    "also": [],
+    "secs": 5
    }
   ]
  },

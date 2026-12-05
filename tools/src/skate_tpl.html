@@ -2262,73 +2262,109 @@ function crowMats(){if(CROW.mats)return CROW.mats;const S=256;
   const flC=cv(128,512,(g,w,h)=>flight(g,w,h,false)),flH=cv(128,512,(g,w,h)=>flight(g,w,h,true));
   /* tarsus scutes */
   const legC=cv(64,128,(g,w,h)=>{g.fillStyle='#1b1b1d';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=9){g.fillStyle='#2b2b2e';g.fillRect(0,y,w,6);g.fillStyle='#0c0c0d';g.fillRect(0,y+6,w,2)}});
-  const feather=new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:true,map:tex(bodyC,[1,1],true),normalMap:tex(normalFrom(bodyH,3.2),[1,1]),normalScale:new THREE.Vector2(.55,.55),roughness:.6});
+  const feather=new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:true,map:tex(bodyC,[1,1],true),normalMap:tex(normalFrom(bodyH,3.2),[1,1]),normalScale:new THREE.Vector2(.55,.55),roughness:.6,envMapIntensity:.6});
   try{const{attribute,mix,float}=TSL;const b=attribute('blk','float');feather.roughnessNode=mix(float(.68),float(.36),b);feather.metalnessNode=mix(float(0),float(.08),b)}catch(e){}   /* black plumage has a gloss, grey is matt */
-  const flightM=new THREE.MeshStandardMaterial({color:0x17181c,map:tex(flC,[1,1],true),normalMap:tex(normalFrom(flH,2.5),[1,1]),roughness:.34,metalness:.08,side:THREE.DoubleSide});
+  const flightM=new THREE.MeshStandardMaterial({envMapIntensity:.45,color:0x15161e,map:tex(flC,[1,1],true),normalMap:tex(normalFrom(flH,2.5),[1,1]),roughness:.5,metalness:.05,side:THREE.DoubleSide});
   const beak=new THREE.MeshStandardMaterial({color:0x0b0b0c,roughness:.32,metalness:.05});
   const mouth=new THREE.MeshStandardMaterial({color:0x4a2a2e,roughness:.6});
   const eye=new THREE.MeshStandardMaterial({color:0x1a0f0a,roughness:.04,metalness:.1});
   const leg=new THREE.MeshStandardMaterial({color:0xffffff,map:tex(legC,[1,1],true),roughness:.45});
-  return CROW.mats={feather,flightM,beak,mouth,eye,leg}}
+  const tailM=new THREE.MeshStandardMaterial({envMapIntensity:.2,color:0x15161e,map:flightM.map,normalMap:flightM.normalMap,roughness:.95,metalness:0,side:THREE.DoubleSide});
+  const bristle=new THREE.MeshStandardMaterial({color:0x333333,vertexColors:true,roughness:.9,envMapIntensity:.3,side:THREE.DoubleSide});
+  const lid=new THREE.MeshStandardMaterial({color:0x07070a,roughness:.85});
+  return CROW.mats={feather,flightM,tailM,beak,mouth,eye,leg,bristle,lid}}
+/* hooded crow model, v2: standing posture (body ~25° up from horizontal, legs straight under it), built to measurements:
+   48 cm bill tip to tail tip, wing ~32 cm folded to 2/3 down the tail, tail 18-19 cm, tarsus 5.8 cm, bill 5.5 cm long and
+   1.8 cm deep at the base. The head is long with a flat crown sloping straight into the culmen; the bill is heavy, the culmen
+   arched all along and hooked at the tip, the lower mandible's edge (gonys) nearly straight; stiff black nasal bristles lie
+   forward over the base third of the upper mandible. The eye (dark brown) sits a little above the gape line, 2 cm behind the
+   bill base. Plumage: glossy black hood, smooth throat and a bib ending on the upper breast in a slightly ragged edge; ash-grey
+   hindneck, back, scapulars, breast, belly and flanks; black wings and tail with a blue-violet gloss, black thigh feathers. */
 function crowModel(){const M=crowMats(),root=new THREE.Group(),bodyG=new THREE.Group(),headG=new THREE.Group(),tailG=new THREE.Group(),jaw=new THREE.Group();root.add(bodyG);
-  const sm=(e0,e1,x)=>{const t=Math.min(1,Math.max(0,(x-e0)/(e1-e0)));return t*t*(3-2*t)};
-  /* spine: [x, y, half-width, height above the spine, depth below] — side view of a hunched, sitting crow (x forward, y up, feet at y=0) */
-  const SP=[[-.098,.118,.014,.013,.011],[-.090,.128,.036,.033,.028],[-.072,.150,.052,.048,.050],[-.048,.175,.060,.054,.064],[-.020,.200,.062,.053,.070],
-    [.006,.226,.059,.048,.068],[.025,.252,.052,.041,.057],[.036,.276,.042,.034,.041],[.044,.296,.034,.031,.032],[.056,.312,.030,.030,.027],
-    [.076,.321,.028,.028,.023],[.094,.322,.025,.025,.020],[.108,.320,.019,.019,.016],[.117,.318,.012,.013,.011],[.121,.317,.006,.006,.005]];
-  const cC=new THREE.CatmullRomCurve3(SP.map(p=>new THREE.Vector3(p[0],p[1],0))),sC=new THREE.CatmullRomCurve3(SP.map(p=>new THREE.Vector3(p[2],p[3],p[4])));
-  const fpow=(v,p)=>Math.sign(v)*Math.pow(Math.abs(v),2/p);
-  /* how black a point of the body is: black head and bib, grey elsewhere; ragged where they meet */
-  const blackAt=(i,ca,sa)=>{const front=-ca,back=ca;let k=0;k=Math.max(k,sm(8.4,9.0,i));   /* the head */
-    const bib=4.55+1.0*Math.abs(sa)+(Math.sin(i*9.1+sa*7)*.12);if(front>.05)k=Math.max(k,sm(bib-.25,bib+.25,i)*sm(.0,.35,front+.2*Math.abs(sa)));
-    if(back>0)k=Math.max(k,sm(8.0,8.6,i+back*.25));return k};
-  const loft=(t0,t1,N,NA,scale,col,ramp,cap0=true,cap1=true)=>{const P=[],U=[],C=[],B=[],I=[];let len=0,prev=null;
-    for(let r=0;r<=N;r++){const t=t0+(t1-t0)*r/N,c=cC.getPoint(t),s=sC.getPoint(t),tg=cC.getTangent(t),nx=-tg.y,ny=tg.x,i=t*(SP.length-1);if(prev)len+=c.distanceTo(prev);prev=c;
-      for(let a=0;a<=NA;a++){const an=a/NA*Math.PI*2,ca=Math.cos(an),sa=Math.sin(an),sc=scale*(ramp>0?lerp(.93,1,Math.min(1,(t-t0)/ramp)):ramp<0?lerp(1,.9,Math.max(0,(t-(t1+ramp))/-ramp)):1),off=(ca>=0?s.y:s.z)*fpow(ca,2.3)*sc,z=s.x*fpow(sa,2.3)*sc;
-        P.push(c.x+nx*off,c.y+ny*off,z);U.push(a/NA*9,len*27);const k=col?col(i,ca,sa):1;const gr=.40+(Math.random()-.5)*.02,bl=.026;C.push(lerp(gr,bl,k),lerp(gr*1.005,bl+.003,k),lerp(gr*.98,bl+.009,k));B.push(k)}}
-    for(let r=0;r<N;r++)for(let a=0;a<NA;a++){const q=r*(NA+1)+a;I.push(q,q+NA+1,q+1,q+1,q+NA+1,q+NA+2)}
-    const end=(r,flip)=>{const c=P.length/3,cx=cC.getPoint(t0+(t1-t0)*r/N);P.push(cx.x,cx.y,0);U.push(0,0);const q0=r*(NA+1);C.push(C[q0*3],C[q0*3+1],C[q0*3+2]);B.push(B[q0]);for(let a=0;a<NA;a++)flip?I.push(c,q0+a+1,q0+a):I.push(c,q0+a,q0+a+1)};if(cap0)end(0,true);if(cap1)end(N,false);
-    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.setAttribute('blk',new THREE.Float32BufferAttribute(B,1));g.setIndex(I);g.computeVertexNormals();
-    const n=g.attributes.normal;for(let r=0;r<=N;r++){const a=r*(NA+1),b=a+NA;const x=n.getX(a)+n.getX(b),y=n.getY(a)+n.getY(b),z=n.getZ(a)+n.getZ(b),l=Math.hypot(x,y,z)||1;n.setXYZ(a,x/l,y/l,z/l);n.setXYZ(b,x/l,y/l,z/l)}   /* no seam */
-    return g};
-  const NECK=new THREE.Vector3(.046,.300,0);   /* the head pivots here */
-  bodyG.position.y=-.052;const body=new THREE.Mesh(loft(0,.62,66,40,.998,blackAt,-.08,true,false),M.feather);bodyG.add(body);
-  headG.position.copy(NECK);bodyG.add(headG);const hg=loft(.53,1,46,40,1,blackAt,0,false);hg.translate(-NECK.x,-NECK.y,0);const head=new THREE.Mesh(hg,M.feather);headG.add(head);
-  /* the bill: deep at the base, the culmen curving down to the tip; upper and lower mandibles; nasal bristles over the base */
-  const bill=(upper)=>{const P=[],I=[],N=18,NA=14;for(let r=0;r<=N;r++){const t=r/N,x=.112+t*.056,w=.0098*Math.pow(1-t,.7)+.0006,ht=(upper?.0108*Math.pow(1-t,.65)*(1+.25*Math.sin(t*2.6)):.0072*Math.pow(1-t,.85))+.0005,cy=.3125-.005*t*t-(upper?.004*t*t*t:.0015*t*t);   /* deep, arched culmen */
-      for(let a=0;a<=NA;a++){const an=a/NA*Math.PI,ca=Math.cos(an),sa=Math.sin(an);P.push(x,cy+(upper?1:-1)*ht*Math.pow(sa,.8)*(t>.85?1:1),w*ca)}}
+  const sm=(e0,e1,x)=>{const t=Math.min(1,Math.max(0,(x-e0)/(e1-e0)));return t*t*(3-2*t)},fpow=(v,p)=>Math.sign(v)*Math.pow(Math.abs(v),2/p);
+  const GREY=[.335,.338,.334],BLK=[.022,.024,.032];
+  const geo=(P,I,U,C,B)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));if(U)g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));if(C)g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));if(B)g.setAttribute('blk',new THREE.Float32BufferAttribute(B,1));g.setIndex(I);g.computeVertexNormals();return g};
+  /* a lofted tube along a curve: sections [x,y,halfWidth,above,below]; col(t,ca,sa) gives how black (0..1) a point is */
+  const mkLoft=(S,ex)=>{const cC=new THREE.CatmullRomCurve3(S.map(p=>new THREE.Vector3(p[0],p[1],0))),sC=new THREE.CatmullRomCurve3(S.map(p=>new THREE.Vector3(p[2],p[3],p[4])));
+    const build=(t0,t1,N,NA,col,cap0,cap1)=>{const P=[],U=[],C=[],B=[],I=[];let len=0,prev=null;
+      for(let r=0;r<=N;r++){const t=t0+(t1-t0)*r/N,c=cC.getPoint(t),s=sC.getPoint(t),tg=cC.getTangent(t),nx=-tg.y,ny=tg.x;if(prev)len+=c.distanceTo(prev);prev=c;
+        for(let a=0;a<=NA;a++){const an=a/NA*Math.PI*2,ca=Math.cos(an),sa=Math.sin(an),off=(ca>=0?s.y:s.z)*fpow(ca,ex),z=s.x*fpow(sa,ex);
+          P.push(c.x+nx*off,c.y+ny*off,z);U.push(a/NA*9,len*27);const k=col(t,ca,sa),n=(Math.random()-.5)*.016;C.push(lerp(GREY[0]+n,BLK[0],k),lerp(GREY[1]+n,BLK[1],k),lerp(GREY[2]+n,BLK[2],k));B.push(k)}}
+      for(let r=0;r<N;r++)for(let a=0;a<NA;a++){const q=r*(NA+1)+a;I.push(q,q+NA+1,q+1,q+1,q+NA+1,q+NA+2)}
+      const end=(r,flip)=>{const c=P.length/3,q0=r*(NA+1);let cx=0,cy=0;for(let a=0;a<NA;a++){cx+=P[(q0+a)*3];cy+=P[(q0+a)*3+1]}P.push(cx/NA,cy/NA,0);U.push(0,0);C.push(C[q0*3],C[q0*3+1],C[q0*3+2]);B.push(B[q0]);for(let a=0;a<NA;a++)flip?I.push(c,q0+a+1,q0+a):I.push(c,q0+a,q0+a+1)};
+      if(cap0)end(0,true);if(cap1)end(N,false);const g=geo(P,I,U,C,B);
+      const n=g.attributes.normal;for(let r=0;r<=N;r++){const a=r*(NA+1),b=a+NA;const x=n.getX(a)+n.getX(b),y=n.getY(a)+n.getY(b),z=n.getZ(a)+n.getZ(b),l=Math.hypot(x,y,z)||1;n.setXYZ(a,x/l,y/l,z/l);n.setXYZ(b,x/l,y/l,z/l)}
+      return g};
+    /* half-width of the tube at a side-view point (0 outside it): used to lay wings and bristles on the surface */
+    const zAt=(x,y,t1=1)=>{let best=0,bd=1e9;for(let k=0;k<=80;k++){const t=k/80*t1,c=cC.getPoint(t),d=Math.hypot(c.x-x,c.y-y);if(d<bd){bd=d;best=t}}const c=cC.getPoint(best),s=sC.getPoint(best),tg=cC.getTangent(best),off=(x-c.x)*-tg.y+(y-c.y)*tg.x,h=off>=0?s.y:s.z,u=Math.min(1,Math.abs(off)/h);return u>=1?0:s.x*Math.pow(1-Math.pow(u,ex),1/ex)};
+    return{build,zAt,cC,sC}};
+  /* ---- body: vent to the top of the neck ---- */
+  const BODY=mkLoft([[-.116,.126,.011,.010,.010],[-.101,.130,.029,.024,.024],[-.076,.137,.046,.038,.044],[-.044,.146,.055,.046,.058],[-.012,.157,.057,.048,.065],
+    [.018,.170,.054,.046,.064],[.042,.188,.045,.040,.053],[.058,.207,.037,.034,.040],[.068,.226,.032,.030,.033],[.076,.243,.028,.026,.029]],2.25);
+  const bodyBlack=(t,ca,sa)=>{const f=Math.pow((1-ca)/2,1.4),rag=Math.sin(sa*9+t*40)*.016+Math.sin(sa*23+1.3)*.01,b=lerp(.9,.6,f)+rag;return Math.max(sm(b-.012,b+.012,t),sm(.86,.9,t))};   /* bib in front, hood only on top of the neck behind */
+  bodyG.add(new THREE.Mesh(BODY.build(0,1,70,44,bodyBlack,true,false),M.feather));
+  /* ---- head: from the back of the skull to the bill base, all black ---- */
+  const NECK=new THREE.Vector3(.066,.222,0);headG.position.copy(NECK);bodyG.add(headG);
+  const HEAD=mkLoft([[.044,.206,.012,.012,.012],[.052,.222,.021,.021,.023],[.062,.240,.026,.025,.031],[.072,.247,.0275,.025,.034],[.084,.249,.028,.025,.033],[.096,.248,.026,.022,.027],
+    [.106,.246,.0205,.017,.021],[.116,.2435,.0158,.0128,.0152],[.1235,.2415,.0108,.0108,.0098]],2.35);   /* the throat slopes from the gape down into the neck */
+  {const g=HEAD.build(0,1,48,40,()=>1,true,false);g.translate(-NECK.x,-NECK.y,0);headG.add(new THREE.Mesh(g,M.feather))}
+  /* ---- bill ---- */
+  const X0=.1215,BL=.0555,gapeY=t=>.2405-.0035*t*t,hu=t=>Math.max(0,.0114*Math.pow(1-t,.7)-.0014*sm(.8,1,t)),hl=t=>.0088*Math.pow(1-t,1.12),wb=(t,up)=>(up?.0079:.0072)*Math.pow(1-t,.86)+.0003;
+  const bill=(upper)=>{const P=[],I=[],N=26,NA=16;for(let r=0;r<=N;r++){const t=r/N,x=X0+t*BL,gy=gapeY(t),h=upper?hu(t):hl(t),w=wb(t,upper);
+      for(let a=0;a<=NA;a++){const an=a/NA*Math.PI,ca=Math.cos(an),sa=Math.sin(an);P.push(x,gy+(upper?1:-1)*h*Math.pow(sa,upper?.55:.65),w*Math.sign(ca)*Math.pow(Math.abs(ca),.85))}}
     for(let r=0;r<N;r++)for(let a=0;a<NA;a++){const q=r*(NA+1)+a;upper?I.push(q,q+1,q+NA+1,q+1,q+NA+2,q+NA+1):I.push(q,q+NA+1,q+1,q+1,q+NA+1,q+NA+2)}
-    const c=P.length/3;P.push(.168,.3125-.005-(upper?.004:.0015),0);for(let a=0;a<NA;a++){const q=N*(NA+1)+a;upper?I.push(q,q+1,c):I.push(q,c,q+1)}
-    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();return g};
+    /* the cutting edges: a flat strip closing each mandible along the gape */
+    const c0=P.length/3;for(let r=0;r<=N;r++){const t=r/N;P.push(X0+t*BL,gapeY(t),0)}for(let r=0;r<N;r++){const a=r*(NA+1),b=a+NA,a2=a+NA+1,b2=b+NA+1;if(upper){I.push(a,a2,c0+r,a2,c0+r+1,c0+r,b,c0+r,b2,b2,c0+r,c0+r+1)}else{I.push(a,c0+r,a2,a2,c0+r,c0+r+1,b,b2,c0+r,b2,c0+r+1,c0+r)}}
+    return geo(P,I)};
   const up=new THREE.Mesh(bill(true),M.beak);up.position.sub(NECK);headG.add(up);
-  jaw.position.set(.112-NECK.x,.3125-NECK.y,0);headG.add(jaw);const lo=new THREE.Mesh(bill(false),M.beak);lo.position.set(-.112,-.3125,0);jaw.add(lo);
-  {const g=new THREE.PlaneGeometry(.045,.01);g.rotateX(-Math.PI/2);g.translate(.022,.0004,0);const m=new THREE.Mesh(g,M.mouth);m.visible=false;jaw.add(m);jaw.userData.mouth=m}   /* inside of the mouth, seen when it calls */
-  for(const z of [-1,1]){const e=new THREE.Mesh(new THREE.SphereGeometry(.0052,16,12),M.eye);e.position.set(.094-NECK.x,.3262-NECK.y,z*.0205);headG.add(e)}
-  /* folded wings on the flanks: from the shoulder back over the rump, the primaries crossing over the tail */
-  const bodyZ=(x,y)=>{let best=0,bd=1e9;for(let k=0;k<=60;k++){const t=k/60*.66,c=cC.getPoint(t),d=Math.hypot(c.x-x,c.y-y);if(d<bd){bd=d;best=t}}const c=cC.getPoint(best),s=sC.getPoint(best),tg=cC.getTangent(best),off=(x-c.x)*-tg.y+(y-c.y)*tg.x,h=off>=0?s.y:s.z,u=Math.min(1,Math.abs(off)/h);return u>=1?0:s.x*Math.pow(1-Math.pow(u,2.3),1/2.3)};
-  const TOP=[[.028,.242],[.010,.230],[-.014,.215],[-.048,.180],[-.082,.142],[-.116,.104],[-.150,.070],[-.182,.042],[-.206,.020]],BOT=[[.036,.214],[.026,.186],[.006,.155],[-.024,.124],[-.060,.096],[-.097,.070],[-.136,.047],[-.173,.030],[-.206,.020]];
+  const RX=.1185;jaw.position.set(RX-NECK.x,gapeY(0)-NECK.y,0);headG.add(jaw);const lo=new THREE.Mesh(bill(false),M.beak);lo.position.set(-RX,-gapeY(0),0);jaw.add(lo);
+  {const g=new THREE.PlaneGeometry(.046,.011);g.rotateX(-Math.PI/2);g.translate(.025,.0004,0);const m=new THREE.Mesh(g,M.mouth);m.visible=false;jaw.add(m);jaw.userData.mouth=m}   /* inside of the mouth, seen when it calls */
+  /* nasal bristles: ~110 stiff black feather-bristles from the forehead and lores, lying forward over the base of the upper mandible, covering the nostrils */
+  {const P=[],I=[],C=[],B=[];const surf=(x,an)=>{const t=(x-X0)/BL,ca=Math.cos(an),sa=Math.sin(an);if(t>=0){const h=hu(t),w=wb(t,true);return[x,gapeY(t)+h*Math.pow(sa,.55),w*Math.sign(ca)*Math.pow(Math.abs(ca),.85)]}
+      const k=1+(-t)*3.5;return[x,gapeY(0)+hu(0)*k*.92*Math.pow(sa,.55),wb(0,true)*k*Math.sign(ca)*Math.pow(Math.abs(ca),.85)]};
+    for(let i=0;i<150;i++){const an=.12*Math.PI+Math.random()*.76*Math.PI,x0=.117+Math.random()*.0065,len=.017+Math.random()*.008,x1=Math.min(X0+BL*.42,x0+len);
+      const n=7;let prevI=-1;for(let s=0;s<=n;s++){const u=s/n,x=lerp(x0,x1,u),p=surf(x,an+(Math.random()-.5)*.02),o=.0007+.0011*(1-u),dir=[0,Math.sin(an),Math.cos(an)],w=.00055*(1-u*.85);
+        const px=p[0],py=p[1]+dir[1]*o,pz=p[2]+dir[2]*o,tz=-Math.sin(an),ty=Math.cos(an);const vi=P.length/3;P.push(px,py+ty*w,pz+tz*w,px,py-ty*w,pz-tz*w);for(let q=0;q<2;q++){C.push(.008,.0085,.011);B.push(1)}
+        if(s>0)I.push(vi-2,vi,vi-1,vi-1,vi,vi+1)}}
+    const g=geo(P,I,null,C,B);g.translate(-NECK.x,-NECK.y,0);const m=new THREE.Mesh(g,M.bristle);headG.add(m)}
+  /* eyes: dark brown iris under a clear cornea, a thin black lid ring */
+  for(const z of [-1,1]){const ex=.0995,ey=.2522,hz=HEAD.zAt(ex,ey);const e=new THREE.Mesh(new THREE.SphereGeometry(.0043,18,14),M.eye);e.position.set(ex-NECK.x,ey-NECK.y,z*(hz-.0021));headG.add(e);
+    const lid=new THREE.Mesh(new THREE.TorusGeometry(.0042,.0008,8,24),M.lid);lid.position.set(ex-NECK.x,ey-NECK.y,z*(hz-.0009));headG.add(lid)}
+  /* ---- folded wings: coverts and secondaries as one layered panel on the flank, the primaries as separate feathers past it; the right wing over the left at the crossing ---- */
+  const TOP=[[.032,.188],[.012,.182],[-.020,.170],[-.050,.159],[-.080,.148],[-.110,.137],[-.140,.124],[-.168,.110],[-.196,.097]],BOT=[[.042,.168],[.032,.150],[.010,.130],[-.020,.114],[-.054,.106],[-.088,.104],[-.122,.101],[-.160,.099],[-.196,.097]];
   const tC=new THREE.CatmullRomCurve3(TOP.map(p=>new THREE.Vector3(p[0],p[1],0))),bC=new THREE.CatmullRomCurve3(BOT.map(p=>new THREE.Vector3(p[0],p[1],0)));
-  for(const sd of [-1,1]){const P=[],U=[],I=[],NU=40,NV=10;for(let a=0;a<=NU;a++){const u=a/NU,T=tC.getPoint(u),Bp=bC.getPoint(u);for(let b=0;b<=NV;b++){const v=b/NV,x=lerp(T.x,Bp.x,v),y=lerp(T.y,Bp.y,v);
-      let z=bodyZ(x,y);const over=sm(.6,.9,u);z=Math.max(z+.0045,.007+over*.004*(sd>0?1:0))+.006*Math.sin(Math.PI*v)*(1-u*.6);   /* on the flank, then crossing over the tail */P.push(x,y,sd*z);U.push(v*1.4,u)}}
-    for(let a=0;a<NU;a++)for(let b=0;b<NV;b++){const q=a*(NV+1)+b;sd>0?I.push(q,q+1,q+NV+1,q+1,q+NV+2,q+NV+1):I.push(q,q+NV+1,q+1,q+1,q+NV+1,q+NV+2)}
-    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setIndex(I);g.computeVertexNormals();bodyG.add(new THREE.Mesh(g,M.flightM));
-    /* wing coverts: a softer black band of small feathers along the leading edge */
-    const P2=[],I2=[],C2=[],B2=[],U2=[];for(let a=0;a<=24;a++){const u=.06+a/24*.36,T=tC.getPoint(u),Bp=bC.getPoint(u);for(let b=0;b<=4;b++){const v=b/4*.55,x=lerp(T.x,Bp.x,v),y=lerp(T.y,Bp.y,v),z=bodyZ(x,y)+.0085+.006*Math.sin(Math.PI*v/.55*.5);P2.push(x,y,sd*z);C2.push(.06,.064,.074);B2.push(1);U2.push(v*4,u*6)}}
-    for(let a=0;a<24;a++)for(let b=0;b<4;b++){const q=a*5+b;sd>0?I2.push(q,q+1,q+5,q+1,q+6,q+5):I2.push(q,q+5,q+1,q+1,q+5,q+6)}
-    const g2=new THREE.BufferGeometry();g2.setAttribute('position',new THREE.Float32BufferAttribute(P2,3));g2.setAttribute('uv',new THREE.Float32BufferAttribute(U2,2));g2.setAttribute('color',new THREE.Float32BufferAttribute(C2,3));g2.setAttribute('blk',new THREE.Float32BufferAttribute(B2,1));g2.setIndex(I2);g2.computeVertexNormals();bodyG.add(new THREE.Mesh(g2,M.feather))}
-  /* the tail: twelve graduated feathers, the outer ones shorter, slightly fanned, hanging down behind the perch */
-  tailG.position.set(-.092,.118,0);tailG.rotation.z=2.5;bodyG.add(tailG);
-  const fth=(L,W)=>{const P=[],U=[],I=[],N=16;for(let r=0;r<=N;r++){const t=r/N,w=W*(t<.85?1-.15*t:Math.sqrt(Math.max(0,1-((t-.85)/.15)**2))*.87),y=t*L,dz=-.006*t*t;for(const s of [-1,0,1]){P.push(s*w/2,dz+(s===0?.0015:0),y);U.push((s+1)/2,t)}}
-    for(let r=0;r<N;r++)for(let s=0;s<2;s++){const q=r*3+s;I.push(q,q+3,q+1,q+1,q+3,q+4)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setIndex(I);g.computeVertexNormals();g.rotateX(-Math.PI/2);return g};
-  for(let k=0;k<12;k++){const c=(k-5.5)/5.5,L=.19-.022*c*c,f=new THREE.Mesh(fth(L,.03),M.flightM);f.rotation.set(0,0,0);f.position.set(0,0,c*.016);f.rotation.x=0;f.rotation.y=0;f.rotateX(0);f.rotation.z=0;
-    const pv=new THREE.Group();pv.rotation.x=c*.09;pv.position.y=Math.abs(c)*-.0015;pv.add(f);f.rotation.y=Math.PI/2;tailG.add(pv)}
-  /* legs: grey thigh feathers, black scaled tarsi, toes spread on the perch (three forward, one back), claws */
-  const legs=[];for(const sd of [-1,1]){const lg=new THREE.Group();lg.position.set(-.004,.0,sd*.021);root.add(lg);legs.push(lg);
-
-    const ts=new THREE.Mesh(new THREE.CylinderGeometry(.0029,.0037,.062,10),M.leg);ts.position.set(.002,.033,0);ts.rotation.z=-.08;lg.add(ts);
-    const toe=(a,len,fwd)=>{const pts=[];for(let i=0;i<=6;i++){const t=i/6;pts.push(new THREE.Vector3(Math.cos(a)*len*t*fwd,.004-.0035*t+(t>.8?-.002:0),Math.sin(a)*len*t))}const tb=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),12,.0021,6,false),M.leg);tb.position.y=.002;lg.add(tb);
-      const cl=new THREE.Mesh(new THREE.ConeGeometry(.0018,.009,6),M.beak);const e=pts[pts.length-1];cl.position.set(e.x,e.y,e.z);cl.rotation.z=-Math.PI/2*fwd-(fwd>0?.5:-.5);cl.rotation.y=-a;lg.add(cl)};
-    toe(sd*.32,.04,1);toe(0,.046,1);toe(-sd*.32,.038,1);toe(0,.032,-1)}
+  const wz=(x,y,u,v,sd,lift)=>{let z=BODY.zAt(x,y,.96);const over=sm(.55,.85,u);return Math.max(z+.0042+lift,.006+over*.0045*(sd>0?1:0)+lift)+.005*Math.sin(Math.PI*v)*(1-u*.7)};
+  for(const sd of [-1,1]){
+    {const P=[],U=[],I=[],NU=34,NV=10;for(let a=0;a<=NU;a++){const u=a/NU*.66,T=tC.getPoint(u),Bp=bC.getPoint(u);for(let b=0;b<=NV;b++){const v=b/NV,x=lerp(T.x,Bp.x,v),y=lerp(T.y,Bp.y,v);P.push(x,y,sd*wz(x,y,u,v,sd,0));U.push(v*1.4,u*1.5)}}
+      for(let a=0;a<NU;a++)for(let b=0;b<NV;b++){const q=a*(NV+1)+b;sd>0?I.push(q,q+1,q+NV+1,q+1,q+NV+2,q+NV+1):I.push(q,q+NV+1,q+1,q+1,q+NV+1,q+NV+2)}
+      bodyG.add(new THREE.Mesh(geo(P,I,U),M.flightM))}
+    /* primaries: six long feathers, staggered tips, each a little above the one below */
+    for(let k=0;k<6;k++){const vc=.18+k*.13,uE=1-k*.045,P=[],U=[],I=[],NU=22;for(let a=0;a<=NU;a++){const u=lerp(.42,uE,a/NU),f=a/NU,hw=.075*(f<.8?1:Math.sqrt(Math.max(0,1-((f-.8)/.2)**2)))+.004;
+        for(const s of [-1,1]){const v=clamp(vc+s*hw,0,1),T=tC.getPoint(u),Bp=bC.getPoint(u),x=lerp(T.x,Bp.x,v),y=lerp(T.y,Bp.y,v);P.push(x,y,sd*wz(x,y,u,v,sd,.0009*(6-k)));U.push((s+1)/2*.14+k*.14,f)}}
+      for(let a=0;a<NU;a++){const q=a*2;sd>0?I.push(q,q+1,q+2,q+1,q+3,q+2):I.push(q,q+2,q+1,q+1,q+2,q+3)}bodyG.add(new THREE.Mesh(geo(P,I,U),M.flightM))}
+    /* lesser and median coverts along the leading edge and the alula at the bend: small black body feathers */
+    const P2=[],I2=[],C2=[],B2=[],U2=[];for(let a=0;a<=20;a++){const u=.0+a/20*.3,T=tC.getPoint(u),Bp=bC.getPoint(u);for(let b=0;b<=4;b++){const v=b/4*.6,x=lerp(T.x,Bp.x,v),y=lerp(T.y,Bp.y,v);P2.push(x,y,sd*(wz(x,y,u,v,sd,.0028)+.002*Math.sin(Math.PI*v/.6)));C2.push(...BLK);B2.push(1);U2.push(v*4,u*7)}}
+    for(let a=0;a<20;a++)for(let b=0;b<4;b++){const q=a*5+b;sd>0?I2.push(q,q+1,q+5,q+1,q+6,q+5):I2.push(q,q+5,q+1,q+1,q+5,q+6)}bodyG.add(new THREE.Mesh(geo(P2,I2,U2,C2,B2),M.feather))
+    /* grey scapulars overlapping the top of the wing */
+    const P3=[],I3=[],C3=[],B3=[],U3=[];for(let a=0;a<=16;a++){const u=.02+a/16*.36,T=tC.getPoint(u),Bp=bC.getPoint(u);for(let b=0;b<=3;b++){const v=-.08+b/3*.22,x=lerp(T.x,Bp.x,v),y=lerp(T.y,Bp.y,v)+.002;P3.push(x,y,sd*(wz(x,y,u,Math.max(0,v),sd,.0034)));C3.push(GREY[0]*.96,GREY[1]*.96,GREY[2]*.96);B3.push(0);U3.push(b/3*2,u*6)}}
+    for(let a=0;a<16;a++)for(let b=0;b<3;b++){const q=a*4+b;sd>0?I3.push(q,q+1,q+4,q+1,q+5,q+4):I3.push(q,q+4,q+1,q+1,q+4,q+5)}bodyG.add(new THREE.Mesh(geo(P3,I3,U3,C3,B3),M.feather))}
+  /* ---- tail: twelve feathers, outer ones a little shorter (rounded end), held 25° down; uppertail coverts grey, undertail coverts grey ---- */
+  tailG.position.set(-.106,.128,0);tailG.rotation.z=2.5;bodyG.add(tailG);const tI=new THREE.Group();tI.rotation.z=-.44;tailG.add(tI);   /* 2.5 is the rest angle the animation works from; tI turns the fan to 25° below the horizontal */
+  const fth=(L,W)=>{const P=[],U=[],I=[],N=18;for(let r=0;r<=N;r++){const t=r/N,w=W*(t<.86?.82+.18*t:Math.sqrt(Math.max(0,1-((t-.86)/.14)**2))),y=t*L,bow=-.004*Math.sin(Math.PI*t);for(const s of [-1,0,1]){P.push(s*w/2,y,bow+(s===0?.0012:0)+Math.abs(s)*.0008*t);U.push((s+1)/2,t)}}
+    for(let r=0;r<N;r++)for(let s=0;s<2;s++){const q=r*3+s;I.push(q,q+3,q+1,q+1,q+3,q+4)}return geo(P,I,U)};
+  for(let k=0;k<12;k++){const c=(k-5.5)/5.5,L=.178-.016*c*c,f=new THREE.Mesh(fth(L,.034),M.tailM);const pv=new THREE.Group();pv.rotation.y=Math.PI/2;pv.position.z=c*.014;pv.position.x=-Math.abs(c)*.011;const p2=new THREE.Group();p2.rotation.z=c*.06;p2.add(f);f.position.z=(5.5-Math.abs(k-5.5))*.0006;pv.add(p2);tI.add(pv)}
+  /* ---- legs: black feathered thighs, scaled black tarsi, three toes forward and one back flat on the ground, curved claws ---- */
+  const legs=[];for(const sd of [-1,1]){const lg=new THREE.Group();lg.position.set(-.004,0,sd*.024);root.add(lg);legs.push(lg);
+    {const g=new THREE.CylinderGeometry(.0095,.005,.045,12,4);const pa=g.attributes.position;for(let i=0;i<pa.count;i++){const y=pa.getY(i);pa.setX(i,pa.getX(i)*(1+.15*Math.sin((y+.0225)/.045*Math.PI)))}g.computeVertexNormals();
+      const n=g.attributes.position.count,C=[],B=[];for(let i=0;i<n;i++){C.push(...BLK);B.push(1)}g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.setAttribute('blk',new THREE.Float32BufferAttribute(B,1));
+      const th=new THREE.Mesh(g,M.feather);th.position.set(-.004,.088,-sd*.003);th.rotation.z=.12;lg.add(th)}   /* the feathered tibia ("trousers"), black, down to the top of the tarsus */
+    const ts=new THREE.Mesh(new THREE.CylinderGeometry(.0029,.0036,.064,10),M.leg);ts.position.set(0,.034,0);ts.rotation.z=-.06;lg.add(ts);
+    const toe=(a,len,fwd)=>{const pts=[];for(let i=0;i<=7;i++){const t=i/7;pts.push(new THREE.Vector3(Math.cos(a)*len*t*fwd,.0034-.0012*t+.0006*Math.sin(Math.PI*t),Math.sin(a)*len*t))}
+      lg.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),14,.00215,7,false),M.leg));
+      const e=pts[pts.length-1],cg=new THREE.ConeGeometry(.0017,.0095,7);cg.translate(0,.0047,0);const cl=new THREE.Mesh(cg,M.beak);cl.position.set(e.x,e.y,e.z);cl.rotation.order='YZX';cl.rotation.y=-a*fwd+(fwd<0?Math.PI:0);cl.rotation.z=-Math.PI/2-.55;lg.add(cl)};
+    toe(sd*.36,.039,1);toe(0,.047,1);toe(-sd*.36,.035,1);toe(0,.033,-1)}
+  /* undertail coverts: grey, filling the gap under the tail base */
+  {const g=new THREE.SphereGeometry(1,14,10);g.scale(.032,.012,.022);const n=g.attributes.position.count,C=[],B=[];for(let i=0;i<n;i++){C.push(GREY[0]*.9,GREY[1]*.9,GREY[2]*.9);B.push(0)}g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.setAttribute('blk',new THREE.Float32BufferAttribute(B,1));const u=new THREE.Mesh(g,M.feather);u.position.set(-.118,.118,0);u.rotation.z=.45;bodyG.add(u)}
   root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
   return{g:root,bodyG,headG,jaw,tailG,legs}}
 /* life: the head moves in quick looks and holds still between them, the body breathes, the tail flicks; when it caws it leans
@@ -2338,16 +2374,24 @@ function crowAnim(c,dt,env){const A=c.anim||(c.anim={t:0,next:.5,hy:0,hp:0,ty:0,
   const k=1-Math.exp(-dt*22);A.hy+=(A.ty-A.hy)*k;A.hp+=(A.tp-A.hp)*k;A.tz+=(A.ttz-A.tz)*k;
   const call=clamp(env||0,0,1),lean=c.callK=(c.callK||0)+((env>0.02?1:0)-(c.callK||0))*Math.min(1,dt*6);
   c.m.headG.rotation.set(A.tz*(1-lean),A.hy*(1-lean*.7),A.hp*(1-lean)-lean*.25);c.m.jaw.rotation.z=-call*.55;c.m.jaw.userData.mouth.visible=call>.08;
-  c.m.bodyG.rotation.z=-lean*.32;c.m.bodyG.position.y=-.052-lean*.01;const br=1+Math.sin(A.t*5.2)*.012;c.m.bodyG.scale.set(1,br,1+(br-1)*1.5);
+  c.m.bodyG.rotation.z=-lean*.32;c.m.bodyG.position.y=-lean*.004;const br=1+Math.sin(A.t*5.2)*.012;c.m.bodyG.scale.set(1,br,1+(br-1)*1.5);
   A.flick=Math.max(0,A.flick-dt*5);c.m.tailG.rotation.z=2.5-Math.sin(A.flick*Math.PI)*.35-lean*.25-call*.1}
-
 /* ---------------- crows in the world: a few hooded crows around you, sitting on the ground or a railing, looking about,
    cawing now and then (the call comes from the bird and moves its bill), hopping aside if you come too close ---------------- */
 const CROWS={list:[],t:0};
 function crowEnv(b){if(b._env)return b._env;const d=b.getChannelData(0),w=Math.round(b.sampleRate*.03),n=Math.ceil(d.length/w),e=new Float32Array(n);let mx=1e-6;for(let i=0;i<n;i++){let s=0;const a=i*w,z=Math.min(d.length,a+w);for(let j=a;j<z;j++)s+=d[j]*d[j];e[i]=Math.sqrt(s/Math.max(1,z-a));mx=Math.max(mx,e[i])}
   for(let i=0;i<n;i++)e[i]=Math.max(0,(e[i]/mx-.18)/.82);return b._env=e}   /* loudness every 30 ms, for the bill */
 function crowSpot(){for(let k=0;k<30;k++){const a=Math.random()*Math.PI*2,d=14+Math.random()*50,x=Pl.x+Math.cos(a)*d,z=Pl.z+Math.sin(a)*d;if(isWater(x,z))continue;const s=surf(x,z);if(s!==0&&s!==4)continue;if(blocked(x,z)||nearTram&&nearTram(x,z,2.5))continue;const y0=Pl.y+3;if(Math.abs(G(x+.15,z,y0)-G(x-.15,z,y0))>.12||Math.abs(G(x,z+.15,y0)-G(x,z-.15,y0))>.12)continue;return[x,z]}return null}   /* not on steps or steep banks */
-function crowPlace(c){c.perch=null;if(Math.random()<.45){const P=CROWPERCH.filter(q=>{const d=Math.hypot(q[0]-Pl.x,q[2]-Pl.z);return d>12&&d<80&&!CROWS.list.some(o=>o!==c&&o.perch===q)});if(P.length){const q=P[(Math.random()*P.length)|0];c.perch=q;c.x=q[0];c.z=q[2];c.yaw=q[3]+Math.PI/2+(Math.random()-.5)*.6;c.m.g.visible=true;c.hop=null;c.callT=3+Math.random()*20;return}}   /* on a tram stop roof */
+/* a perch in a tree: a side branch at about half the trunk's height, 1-2 m out from the trunk, with the branch itself drawn under the bird */
+const BRANCHM=new THREE.MeshStandardMaterial({color:lin('#4a4038'),roughness:.95});
+function treePerch(c){const C=[];for(const t of RD){const d=Math.hypot(t[0]-Pl.x,t[1]-Pl.z);if(d>14&&d<75)C.push(t);if(C.length>60)break}if(!C.length)return false;
+  const t=C[(Math.random()*C.length)|0],S=TREEDEF[t[3]]||TREEDEF[0];if(!S||S.spruce||!S.trunk)return false;const H=S.trunk.h*t[2],a=Math.random()*Math.PI*2,R=1.1+Math.random()*.9,gy=T(t[0],t[1]),y0=gy+H*(.42+Math.random()*.18),y1=y0+.25+Math.random()*.25;
+  const x0=t[0]+Math.cos(a)*.12,z0=t[1]+Math.sin(a)*.12,x1=t[0]+Math.cos(a)*R,z1=t[1]+Math.sin(a)*R,x2=t[0]+Math.cos(a)*(R+.5),z2=t[1]+Math.sin(a)*(R+.5),y2=y1+.12;
+  if(!c.branch){c.branch=new THREE.Group();scene.add(c.branch)}c.branch.clear();c.branch.visible=true;
+  const limb=(ax,ay,az,bx,by,bz,r0,r1)=>{const A=new THREE.Vector3(ax,ay,az),B=new THREE.Vector3(bx,by,bz),d=B.clone().sub(A),g=new THREE.CylinderGeometry(r1,r0,d.length(),7,1);g.translate(0,d.length()/2,0);g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize()));g.translate(ax,ay,az);const m=new THREE.Mesh(g,BRANCHM);m.castShadow=true;c.branch.add(m)};
+  limb(x0,y0,z0,x1,y1,z1,.05,.024);limb(x1,y1,z1,x2,y2,z2,.024,.008);limb(x1,y1,z1,x1+Math.cos(a+1.2)*.35,y1+.18,z1+Math.sin(a+1.2)*.35,.014,.005);
+  const yaw=-a+(Math.random()<.5?0:Math.PI);c.perch=[x1,y1+.022,z1,yaw-Math.PI/2+Math.PI/2];c.perch.tree=true;c.x=x1;c.z=z1;c.yaw=-a+Math.PI/2*(Math.random()<.5?1:-1);c.m.g.visible=true;c.hop=null;c.callT=3+Math.random()*20;return true}
+function crowPlace(c){c.perch=null;if(c.branch)c.branch.visible=false;if(Math.random()<.3&&treePerch(c))return;if(Math.random()<.45){const P=CROWPERCH.filter(q=>{const d=Math.hypot(q[0]-Pl.x,q[2]-Pl.z);return d>12&&d<80&&!CROWS.list.some(o=>o!==c&&o.perch===q)});if(P.length){const q=P[(Math.random()*P.length)|0];c.perch=q;c.x=q[0];c.z=q[2];c.yaw=q[3]+Math.PI/2+(Math.random()-.5)*.6;c.m.g.visible=true;c.hop=null;c.callT=3+Math.random()*20;return}}   /* on a tram stop roof */
   const p=crowSpot();if(!p){c.m.g.visible=false;return}c.x=p[0];c.z=p[1];c.yaw=Math.random()*Math.PI*2;c.m.g.visible=true;c.hop=null;c.callT=3+Math.random()*20}
 function crowsUpdate(dt){if(state!=='play'&&state!=='pause')return;const want=quality==='ultra'?4:quality==='fast'?2:3;
   while(CROWS.list.length<want){const m=crowModel();scene.add(m.g);const c={m};crowPlace(c);CROWS.list.push(c)}
@@ -2359,11 +2403,11 @@ function crowsUpdate(dt){if(state!=='play'&&state!=='pause')return;const want=qu
     let hy=0;if(c.hop){const H=c.hop;H.t+=dt/.55;const u=Math.min(1,H.t),n=3,ph=(u*n)%1;c.x=lerp(H.x0,H.x1,u);c.z=lerp(H.z0,H.z1,u);hy=Math.sin(ph*Math.PI)*.09;if(u>=1)c.hop=null}
     if(c.perch){c.m.g.rotation.order='YXZ';c.m.g.position.set(c.x,c.perch[1],c.z);c.m.g.rotation.set(0,c.yaw,0)}else{/* feet on the ground: the ground under both feet and ahead and behind; across the slope the bird stands with both feet down, along it it leans a little into the slope */
       const fx=Math.cos(c.yaw),fz=-Math.sin(c.yaw),lx=Math.sin(c.yaw),lz=Math.cos(c.yaw),y0=Pl.y+3,gF=G(c.x+fx*.07,c.z+fz*.07,y0),gB=G(c.x-fx*.07,c.z-fz*.07,y0),gL=G(c.x+lx*.05,c.z+lz*.05,y0),gR=G(c.x-lx*.05,c.z-lz*.05,y0);
-      const pS=clamp(Math.atan2(gF-gB,.14),-.6,.6),rS=clamp(Math.atan2(gL-gR,.1),-.6,.6);c.m.g.rotation.order='YXZ';c.m.g.position.set(c.x,Math.max((gF+gB+gL+gR)/4,Math.min(gL,gR))+hy,c.z);c.m.g.rotation.set(-rS,c.yaw,-.42+pS*.45)}   /* on the ground the body leans forward, tail clear of it */
+      const pS=clamp(Math.atan2(gF-gB,.14),-.6,.6),rS=clamp(Math.atan2(gL-gR,.1),-.6,.6);c.m.g.rotation.order='YXZ';c.m.g.position.set(c.x,Math.max((gF+gB+gL+gR)/4,Math.min(gL,gR))+hy,c.z);c.m.g.rotation.set(-rS,c.yaw,pS*.45)}   /* on the ground the body leans forward, tail clear of it */
     /* calls */
     let env=0;if(c.voice){const v=c.voice,i=((AC.currentTime-v.t0)/.03)|0;if(i>=v.env.length)c.voice=null;else env=v.env[i]}
     else if(sp&&AC&&SND&&SNDON&&(c.callT-=dt)<=0){c.callT=6+Math.random()*24;const cl=birdNext(sp),b=ambBuf('birds/'+cl.file);c.clip=cl.file;
-      if(b){const hp=()=>{if(!c.m.g.visible)return null;const v=new THREE.Vector3(.13,.27,0);c.m.headG.localToWorld(v);return[v.x,v.y,v.z]};if(s3Play(b,{pos:hp,vol:1,ref:9}))c.voice={t0:AC.currentTime,env:crowEnv(b)}}}
+      if(b){const hp=()=>{if(!c.m.g.visible)return null;const v=new THREE.Vector3(.055,.02,0);c.m.headG.localToWorld(v);return[v.x,v.y,v.z]};if(s3Play(b,{pos:hp,vol:1,ref:9}))c.voice={t0:AC.currentTime,env:crowEnv(b)}}}
     /* spotted through the binoculars: held near the middle of the view for a moment, it calls, and the quiz asks which bird it is */
     if(BINO.on&&sp){const v=new THREE.Vector3(c.x,c.m.g.position.y+.2,c.z).sub(camera.position),L=v.length(),f=camera.getWorldDirection(new THREE.Vector3());
       if(L<220&&v.dot(f)/L>Math.cos(.06)){c.spot=(c.spot||0)+dt;if(c.spot>.3&&!c.called&&c.callT>1.2&&!c.voice){c.callT=.2;c.called=true}if(c.spot>.4)binoSaw(sp,c.clip)}else c.spot=0}else{c.spot=0;c.called=false}

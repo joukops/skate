@@ -2570,21 +2570,21 @@ const BSPEC={};
    blue-grey with an iridescent green and purple neck, pale grey wings crossed by two black bars, dark primaries, a black band at the tail tip, coral-red legs */
 {const sm=(e0,e1,x)=>{const t=Math.min(1,Math.max(0,(x-e0)/(e1-e0)));return t*t*(3-2*t)},mixc=(a,b,k)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k];
  const HD=[.27,.30,.35],PG=[.42,.45,.50],UN=[.33,.36,.41],GR=[.10,.24,.17],PU=[.24,.10,.24],BLK=[.03,.03,.035];
- BSPEC.rocpig=()=>({k:.68,uvK:40,neck:[.054,.155],ex:2.2,hex:2.15,
-  body:[[-.085,.085,.008,.008,.008],[-.072,.088,.022,.018,.019],[-.052,.093,.036,.030,.034],[-.028,.099,.044,.036,.044],[-.004,.105,.047,.038,.050],[.020,.114,.045,.037,.050],[.038,.126,.037,.032,.040],[.050,.141,.027,.025,.028],[.056,.156,.020,.019,.020],[.059,.166,.016,.015,.015]],
+ BSPEC.rocpig=()=>({k:.68,uvK:40,neck:[.054,.1620],ex:2.2,hex:2.15,
+  body:[[-.085,.0920,.008,.008,.008],[-.072,.0950,.022,.018,.019],[-.052,.1000,.036,.030,.034],[-.028,.1060,.044,.036,.044],[-.004,.1120,.047,.038,.050],[.020,.1210,.045,.037,.050],[.038,.1330,.037,.032,.040],[.050,.1480,.027,.025,.028],[.056,.1630,.020,.019,.020],[.059,.1730,.016,.015,.015]],
   bodyCol:(t,ca,sa)=>{let c=mixc(UN,PG,sm(-.1,.5,ca));const neck=sm(.66,.76,t);const ir=mixc(GR,PU,.5+.5*Math.sin(sa*3+t*12));c=mixc(c,ir,neck*.85);c=mixc(c,HD,sm(.9,.97,t));return c},
-  head:[[.045,.150,.009,.009,.009],[.050,.161,.015,.015,.016],[.058,.170,.0175,.0175,.017],[.068,.173,.0175,.0165,.016],[.077,.172,.015,.0145,.013],[.084,.169,.010,.0095,.008],[.088,.167,.0055,.006,.0045]],
+  head:[[.045,.1570,.009,.009,.009],[.050,.1680,.015,.015,.016],[.058,.1770,.0175,.0175,.017],[.068,.1800,.0175,.0165,.016],[.077,.1790,.015,.0145,.013],[.084,.1760,.010,.0095,.008],[.088,.1740,.0055,.006,.0045]],
   headCol:()=>HD,
-  bill:{x0:.0872,len:.0165,rictus:.0855,pu:.6,pl:.7,gape:t=>.1665-.0009*t*t,hu:t=>.0026*Math.pow(1-t,.5)+.0011*Math.exp(-(((t-.18)/.13)**2))+.0002,hl:t=>.0019*(1-t)+.0002,
-    wu:t=>.0029*Math.pow(1-t,.7)+.0003+.0008*Math.exp(-(((t-.18)/.13)**2)),wl:t=>.0026*Math.pow(1-t,.7)+.0003,col:(t,up)=>up&&t<.34?[.82,.82,.80]:[.10,.09,.09]},
-  eye:{x:.0745,y:.1735,r:.0032,iris:0xd0480f,ring:[.36,.34,.34],ringW:.0004,sink:.7},
-  wing:{top:[[.030,.128],[.012,.126],[-.012,.120],[-.035,.112],[-.058,.104],[-.080,.097],[-.098,.090],[-.114,.085]],bot:[[.036,.112],[.028,.098],[.008,.085],[-.016,.076],[-.042,.073],[-.068,.075],[-.092,.078],[-.111,.079]],
+  bill:{x0:.0872,len:.0165,rictus:.0855,pu:.6,pl:.7,gape:t=>.1735-.0009*t*t,hu:t=>.0026*Math.pow(1-t,.5)+.0011*Math.exp(-(((t-.18)/.13)**2))+.0002,hl:t=>.0019*(1-t)+.0002,
+    wu:t=>.0029*Math.pow(1-t,.7)+.0003+.0008*Math.exp(-(((t-.18)/.13)**2)),wl:t=>.0026*Math.pow(1-t,.7)+.0003,col:(t,up)=>up&&t<.34?[.82,.8270,.80]:[.10,.0970,.09]},
+  eye:{x:.0745,y:.1805,r:.0032,iris:0xd0480f,ring:[.36,.3470,.34],ringW:.0004,sink:.7},
+  wing:{top:[[.030,.1350],[.012,.1330],[-.012,.1270],[-.035,.1190],[-.058,.1110],[-.080,.1040],[-.098,.0970],[-.114,.0920]],bot:[[.036,.1190],[.028,.1050],[.008,.0920],[-.016,.0830],[-.042,.0800],[-.068,.0820],[-.092,.0850],[-.111,.0860]],
     gap:.003,bulge:.0035,panel:.64,p0:.42,stag:.05,np:5,pw:.085,cross:.6,
-    col:(u,v,i,f)=>{if(i<0){const bar=(sm(.5,.54,v)-sm(.6,.64,v))+(sm(.72,.76,v)-sm(.82,.86,v));return mixc(PG,BLK,Math.max(0,bar)*sm(.22,.3,u))}   /* the two black bars run along the folded wing */return f<.5?PG:mixc(PG,[.08,.08,.09],sm(.5,.62,f))},
+    col:(u,v,i,f)=>{if(i<0){const bar=(sm(.5,.54,v)-sm(.6,.64,v))+(sm(.72,.76,v)-sm(.82,.86,v));return mixc(PG,BLK,Math.max(0,bar)*sm(.22,.3,u))}   /* the two black bars run along the folded wing */return f<.5?PG:mixc(PG,[.08,.0870,.09],sm(.5,.62,f))},
     covCol:()=>PG,scapCol:()=>PG},
-  tail:{at:[-.078,.087],rest:1.71,n:12,len:.105,w:.03,round:.03,spread:.01,stack:.0012,col:(k,t)=>mixc(UN,BLK,sm(.76,.82,t))},
-  under:{col:UN,s:[.022,.009,.016],p:[-.08,.08,0],r:.3},
-  legs:{x:-.004,z:.012,tars:.026,r0:.0021,r1:.0025,col:[.62,.12,.12],tr:.0016,claw:.004,clawCol:[.08,.07,.07],toes:[[.4,.026],[0,.032],[.4,.025],[0,.02]],
+  tail:{at:[-.078,.0940],rest:1.71,n:12,len:.105,w:.03,round:.03,spread:.01,stack:.0012,col:(k,t)=>mixc(UN,BLK,sm(.76,.82,t))},
+  under:{col:UN,s:[.022,.009,.016],p:[-.08,.0870,0],r:.3},
+  legs:{x:-.004,z:.012,tars:.031,r0:.0021,r1:.0025,col:[.62,.1270,.12],tr:.0016,claw:.004,clawCol:[.08,.0770,.07],toes:[[.4,.026],[0,.032],[.4,.025],[0,.02]],
     thigh:{r0:.0075,r1:.0038,h:.032,col:UN,tilt:.1}}});}
 /* small songbirds from the robin's shape, scaled and re-coloured: talitiainen (great tit), varpunen (house sparrow), mustarastas (blackbird) */
 {const sm=(e0,e1,x)=>{const t=Math.min(1,Math.max(0,(x-e0)/(e1-e0)));return t*t*(3-2*t)},mixc=(a,b,k)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k];
@@ -2675,10 +2675,21 @@ function gullPlace(c){c.perch=null;c.float=false;if(c.branch)c.branch.visible=fa
       const y0=Pl.y+3;if(Math.abs(G(x+.15,z,y0)-G(x-.15,z,y0))>.12)continue;c.x=x;c.z=z;c.yaw=Math.random()*6.28;ok=true;break}
     const P=CROWPERCH.filter(q=>{const dd=Math.hypot(q[0]-Pl.x,q[2]-Pl.z);return dd>12&&dd<80&&!CROWS.list.some(o=>o!==c&&o.perch===q)});if(!P.length)continue;const q=P[(Math.random()*P.length)|0];c.perch=q;c.x=q[0];c.z=q[2];c.yaw=q[3]+Math.PI/2+(Math.random()-.5)*.6;ok=true;break}
   if(!ok){c.m.g.visible=false;return}c.m.g.visible=true;c.hop=null;c.callT=4+Math.random()*25;for(const l of c.m.legs)l.visible=!c.float}
+/* the visible ground top: the height function G follows the terrain data, but the drawn surfaces (paving, paths, the coarse terrain mesh) can lie a few
+   centimetres above it. A short ray straight down onto the drawn surfaces finds the real top, so feet never go into it. Flat drawn meshes are listed
+   every few seconds (no instanced trees or props, no birds or people). */
+const GTOP={list:[],t:-1e9,rc:new THREE.Raycaster(),dn:new THREE.Vector3(0,-1,0),o:new THREE.Vector3()};
+function groundTop(x,z){const g=G(x,z,Pl.y+3),now=performance.now();
+  if(now-GTOP.t>8000){GTOP.t=now;const L=[];scene.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&!o.isSkinnedMesh&&!o.userData.noGround&&o.geometry&&o.geometry.attributes.position){let p=o.parent,ok=true;while(p){if(p.userData.noGround){ok=false;break}p=p.parent}if(!ok)return;const g=o.geometry;if(!g.boundingBox)g.computeBoundingBox();const bb=g.boundingBox;if(bb.max.y-bb.min.y>8&&g.attributes.position.count>3000)return;L.push(o)}});GTOP.list=L}   /* flat things only: ground, paving, decks, quays (not buildings) */
+  GTOP.o.set(x,g+.9,z);GTOP.rc.set(GTOP.o,GTOP.dn);GTOP.rc.far=1.6;let top=g;try{const H=GTOP.rc.intersectObjects(GTOP.list,false);for(const h of H){if(!h.object.visible)continue;const n=h.face?h.face.normal.clone().transformDirection(h.object.matrixWorld):null;if(n&&n.y<.55)continue;top=Math.max(top,h.point.y);break}}catch(e){}
+  return top}
 function crowsUpdate(dt){if(state!=='play'&&state!=='pause')return;const qi=quality==='ultra'?2:quality==='fast'?0:1;
-  for(const code in BTYPES){const B=BTYPES[code];let n=CROWS.list.filter(c=>c.type===code).length;while(n<B.want[qi]){const m=B.make();scene.add(m.g);const c={m,type:code};B.place(c);CROWS.list.push(c);n++}}
+  for(const code in BTYPES){const B=BTYPES[code];let n=CROWS.list.filter(c=>c.type===code).length;while(n<B.want[qi]){const m=B.make();m.g.userData.noGround=true;scene.add(m.g);const c={m,type:code};B.place(c);CROWS.list.push(c);n++}}
   for(const c of CROWS.list){const B=BTYPES[c.type],sp=BIRD.list&&BIRD.list.find(s=>s.code===c.type);if(!c.m.g.visible){if((c.retry=(c.retry||0)-dt)<=0){c.retry=3;B.place(c)}continue}
     const dx=c.x-Pl.x,dz=c.z-Pl.z,d=Math.hypot(dx,dz);if(d>110){B.place(c);continue}
+    /* level of detail: far birds are drawn only through the binoculars, and only near ones cast shadows */
+    {const show=d<70||BINO.on,sh=d<25;if(c.lodS!==show){c.lodS=show;c.m.bodyG.visible=show;for(const l of c.m.legs)l.visible=show&&!c.float}
+     if(c.lodH!==sh){c.lodH=sh;c.m.g.traverse(o=>{if(o.isMesh)o.castShadow=sh})}}
     /* too close: a couple of quick hops away */
     if(!c.perch&&!c.float&&!c.hop&&d<(B.shy||3.5)&&Math.abs(Pl.v)>.3){const a=Math.atan2(dz,dx)+(Math.random()-.5)*.8,L=1.6+Math.random()*1.4,nx=c.x+Math.cos(a)*L,nz=c.z+Math.sin(a)*L;if(!isWater(nx,nz)&&!blocked(nx,nz)){c.hop={x0:c.x,z0:c.z,x1:nx,z1:nz,t:0};c.yaw=-a}}
     let hy=0;if(c.hop){const H=c.hop;H.t+=dt/.55;const u=Math.min(1,H.t),n=3,ph=(u*n)%1;c.x=lerp(H.x0,H.x1,u);c.z=lerp(H.z0,H.z1,u);hy=Math.sin(ph*Math.PI)*.09*(c.m.spec?c.m.spec.k*1.5:1);if(u>=1)c.hop=null}
@@ -2686,14 +2697,15 @@ function crowsUpdate(dt){if(state!=='play'&&state!=='pause')return;const qi=qual
       c.m.g.rotation.order='YXZ';c.m.g.position.set(c.x,SEA-.112*k+Math.sin(tt*1.3+c.x)*.02*Math.min(3,w/3),c.z);c.m.g.rotation.set(Math.sin(tt*1.1+c.z)*.05,c.yaw,Math.sin(tt*1.3+c.x+1)*.06);c.yaw+=Math.sin(tt*.2+c.x)*dt*.05}
     else if(c.perch){c.m.g.rotation.order='YXZ';c.m.g.position.set(c.x,c.perch[1],c.z);c.m.g.rotation.set(0,c.yaw,0)}else{/* feet on the ground: the ground under both feet and ahead and behind; across the slope the bird stands with both feet down, along it it leans a little into the slope */
       const fx=Math.cos(c.yaw),fz=-Math.sin(c.yaw),lx=Math.sin(c.yaw),lz=Math.cos(c.yaw),y0=Pl.y+3,gF=G(c.x+fx*.07,c.z+fz*.07,y0),gB=G(c.x-fx*.07,c.z-fz*.07,y0),gL=G(c.x+lx*.05,c.z+lz*.05,y0),gR=G(c.x-lx*.05,c.z-lz*.05,y0);
-      const pS=clamp(Math.atan2(gF-gB,.14),-.6,.6),rS=clamp(Math.atan2(gL-gR,.1),-.6,.6);c.m.g.rotation.order='YXZ';c.m.g.position.set(c.x,Math.max((gF+gB+gL+gR)/4,Math.min(gL,gR))+hy,c.z);c.m.g.rotation.set(-rS,c.yaw,pS*.45)}   /* on the ground the body leans forward, tail clear of it */
+      const pS=clamp(Math.atan2(gF-gB,.14),-.6,.6),rS=clamp(Math.atan2(gL-gR,.1),-.6,.6);const gc=(gF+gB+gL+gR)/4;if(!c.hop&&(c.gk!==c.x+','+c.z)){c.gk=c.x+','+c.z;c.goff=Math.max(0,groundTop(c.x,c.z)-G(c.x,c.z,y0))}   /* the drawn ground top, found once per spot */
+      c.m.g.rotation.order='YXZ';c.m.g.position.set(c.x,Math.max(gc,Math.min(gL,gR),gF,gB)+(c.goff||0)+.004+hy,c.z);c.m.g.rotation.set(-rS,c.yaw,pS*.45)}   /* on the ground the body leans forward, tail clear of it */
     /* calls */
     let env=0;if(c.voice){const v=c.voice,i=((AC.currentTime-v.t0)/.03)|0;if(i>=v.env.length)c.voice=null;else env=v.env[i]}
     else if(sp&&AC&&SND&&SNDON&&(c.callT-=dt)<=0){c.callT=6+Math.random()*24;const cl=birdNext(sp),b=ambBuf('birds/'+cl.file);c.clip=cl.file;
       if(b){const hp=()=>{if(!c.m.g.visible)return null;const v=new THREE.Vector3(...B.voice);c.m.headG.localToWorld(v);return[v.x,v.y,v.z]};if(s3Play(b,{pos:hp,vol:1,ref:9}))c.voice={t0:AC.currentTime,env:crowEnv(b)}}}
     /* spotted through the binoculars: held near the middle of the view for a moment, it calls, and the quiz asks which bird it is */
     if(BINO.on&&sp){const v=new THREE.Vector3(c.x,c.m.g.position.y+.2,c.z).sub(camera.position),L=v.length(),f=camera.getWorldDirection(new THREE.Vector3());
-      if(L<220&&v.dot(f)/L>Math.cos(.06)){c.spot=(c.spot||0)+dt;if(c.spot>.3&&!c.called&&c.callT>1.2&&!c.voice){c.callT=.2;c.called=true}if(c.spot>.4)binoSaw(sp,c.clip)}else c.spot=0}else{c.spot=0;c.called=false}
+      const ca=v.dot(f)/L,half=camera.fov*Math.PI/360*.9;if(L<260&&ca>Math.cos(half)){binoSaw(sp,c.clip,L);if(ca>Math.cos(.06)){c.spot=(c.spot||0)+dt;if(c.spot>.3&&!c.called&&c.callT>1.2&&!c.voice){c.callT=.2;c.called=true}}else c.spot=0}else c.spot=0}else{c.spot=0;c.called=false}
     crowAnim(c,dt,env)}binoSeenUi()}
 /* ---------------- binoculars: 8×42, eight times magnified, a round field of view of about 7.5°, held a little unsteadily ---------------- */
 const BINO={on:false,yaw:0,pitch:0,f0:60,t:0};
@@ -2724,7 +2736,9 @@ function bqMatch(ans,s){const a=bqNorm(ans);if(!a)return false;for(const n of bq
 function bqPick(){const L=BIRD.list,st=BQ.st;const w=L.map(s=>{const r=st.sp[s.code]||{ok:0,miss:0};return 1/(1+r.ok*1.5-r.miss*.5)});let t=w.reduce((a,b)=>a+Math.max(.05,b),0)*Math.random(),k=0;while(k<L.length-1&&(t-=Math.max(.05,w[k]))>0)k++;
   const s=L[k];const c=birdNext(s);st.cur={code:s.code,file:c.file,done:false};bqSave()}
 function bqCur(){const st=BQ.st;if(!st.cur)return null;const s=BIRD.list.find(x=>x.code===st.cur.code);if(!s)return null;const c=s.clips.find(x=>x.file===st.cur.file)||s.clips[0];return{s,c}}
-function bqPlay(){const q=bqCur();if(!q)return;try{if(BQ.audio)BQ.audio.pause();BQ.audio=new Audio('data/birds/'+q.c.file+'.ogg');BQ.audio.play().catch(()=>{})}catch(e){}}
+function bqPlay(){const q=bqCur();if(!q)return;let file=q.c.file;const st=BQ.st;
+  if(st.cur.spot&&!st.cur.done&&BSEEN.size){const L=[...BSEEN.values()].filter(o=>(st.cur.codes||[st.cur.code]).includes(o.s.code)).sort((a,b)=>a.d-b.d);if(L.length&&L[0].clip)file=L[0].clip}   /* listen: the call of the nearest bird in view */
+  try{if(BQ.audio)BQ.audio.pause();BQ.audio=new Audio('data/birds/'+file+'.ogg');BQ.audio.play().catch(()=>{})}catch(e){}}
 function bqRender(msg,cls){const st=BQ.st,box=$('bqBox');if(!box)return;const L=BIRD.list||[],known=L.filter(s=>(st.sp[s.code]||{}).ok>0).length;
   $('bqProg').textContent=L.length?`Identified ${known}/${L.length} species · ${st.ok} right of ${st.tries}`:'Bird sounds are not in the game yet.';
   const q=bqCur(),info=$('bqInfo');$('bqMsg').textContent=msg||'';$('bqMsg').className=cls||'';
@@ -2732,6 +2746,8 @@ function bqRender(msg,cls){const st=BQ.st,box=$('bqBox');if(!box)return;const L=
     info.innerHTML=`<b>${q.s.fi}</b> · ${q.s.en} · <i>${q.s.sci}</i><br>`+[c.type&&`Sound: ${c.type}`,c.loc&&`Recorded: ${c.loc}${c.cnt?', '+c.cnt:''}`,c.date&&`Date: ${c.date}`,c.rmk&&`Recordist's notes: ${c.rmk}`,`Recording: <a href="${c.url}" target="_blank" rel="noopener">XC${c.xc}</a> by ${c.rec} (${lic})`].filter(Boolean).join('<br>');info.style.display='block'}
   else info.style.display='none';$('bqNext').style.display=q&&st.cur.done?'inline-block':'none';$('bqTell').style.display=q&&!st.cur.done?'inline-block':'none'}
 function bqCheck(){const q=bqCur();if(!q||BQ.st.cur.done)return;const a=$('bqIn').value,st=BQ.st,r=st.sp[q.s.code]||(st.sp[q.s.code]={ok:0,miss:0});if(!bqNorm(a))return;st.tries++;
+  const alt=(st.cur.codes||[]).map(c=>BIRD.list.find(x=>x.code===c)).filter(Boolean).find(s=>s.code!==q.s.code&&bqMatch(a,s));
+  if(alt){const r2=st.sp[alt.code]||(st.sp[alt.code]={ok:0,miss:0});st.ok++;r2.ok++;const o=BSEEN.get(alt.code);st.cur.code=alt.code;st.cur.file=o&&o.clip||alt.clips[0].file;st.cur.done=true;bqSave();bqRender('Right! 🎉','ok');return}
   if(bqMatch(a,q.s)){st.ok++;r.ok++;st.cur.done=true;bqSave();bqRender('Right! 🎉','ok')}else{if(!st.cur.missed){r.miss++;st.cur.missed=true}bqSave();bqRender('Not quite — listen again, or try another name.','no')}}
 function bqTell(){const q=bqCur();if(!q)return;const r=BQ.st.sp[q.s.code]||(BQ.st.sp[q.s.code]={ok:0,miss:0});if(!BQ.st.cur.missed)r.miss++;BQ.st.cur.done=true;bqSave();bqRender('The answer:','tell')}
 function bqNext(){bqPick();$('bqIn').value='';bqRender();bqPlay()}
@@ -2743,15 +2759,15 @@ function bqPlace(){const box=$('bqBox');if(!box)return;if(BQ.css0===undefined)BQ
   else{s.left='8px';s.top='8px';s.width=Math.min(260,W*.4)+'px';s.maxHeight=(H*.45)+'px';s.background='rgba(255,255,255,.82)'}}
 addEventListener('resize',()=>{try{bqPlace()}catch(e){}});
 /* birds seen through the binoculars: a ? button appears above the binoculars; it opens the quiz for the bird (or birds) in view */
-const BSEEN=new Map();function binoSaw(s,clip){const o=BSEEN.get(s.code)||{};o.s=s;if(clip)o.clip=clip;o.t=performance.now();BSEEN.set(s.code,o)}
-function binoSeenUi(){const b=$('bseenBtn');if(!b)return;const now=performance.now();for(const[k,o]of BSEEN)if(now-o.t>2500)BSEEN.delete(k);const show=BINO.on&&BSEEN.size>0;b.style.display=show?'flex':'none';
+const BSEEN=new Map();function binoSaw(s,clip,d){const now=performance.now(),o=BSEEN.get(s.code)||{d:1e9};o.s=s;if(now-(o.t||0)>300||d<=o.d){o.d=d;if(clip)o.clip=clip}o.t=now;BSEEN.set(s.code,o)}   /* per species: the nearest one in view */
+function binoSeenUi(){const b=$('bseenBtn');if(!b)return;const now=performance.now();for(const[k,o]of BSEEN)if(now-o.t>1500)BSEEN.delete(k);const show=BINO.on&&BSEEN.size>0;b.style.display=show?'flex':'none';
   const n=BSEEN.size>1?String(BSEEN.size):'';if(b.dataset.n!==n){b.dataset.n=n;b.innerHTML='?'+(n?`<sup style="font-size:11px;margin-left:1px">${n}</sup>`:'')}}
 {const b=document.createElement('button');b.id='bseenBtn';b.title='Which bird is it?';b.setAttribute('aria-label','Which bird is in view?');
   b.style.cssText='display:none;align-items:center;justify-content:center;position:fixed;left:max(12px,env(safe-area-inset-left));bottom:calc(max(12px,env(safe-area-inset-bottom)) + '+(innerWidth<=600?258:318)+'px);z-index:100;width:40px;height:40px;min-height:0;padding:0;border-radius:20px;border:0;font:800 22px "Inter Tight",system-ui,sans-serif;color:#fff;background:#f59e0b;box-shadow:0 2px 6px rgba(0,0,0,.35);cursor:pointer';
   b.textContent='?';document.body.appendChild(b);b.addEventListener('pointerdown',e=>e.stopPropagation());
-  b.onclick=e=>{e.stopPropagation();const L=[...BSEEN.values()];if(!L.length)return;const st=bqLoad(),i=L.findIndex(o=>st.cur&&st.cur.code===o.s.code&&!st.cur.done),o=L[(i+1)%L.length];if(st.cur)st.cur.spot=false;bqSpot(o.s,o.clip)}}
-function bqSpot(s,file){bqLoad();const st=BQ.st;st.cur={code:s.code,file:file||birdNext(s).file,done:false,spot:true};bqSave();$('bqIn').value='';
-  $('bqBox').style.display='block';bqPlace();bqRender('👀 The bird in your binoculars: which one is it?')}
+  b.onclick=e=>{e.stopPropagation();const L=[...BSEEN.values()].sort((a,b)=>a.d-b.d);if(!L.length)return;bqSpot(L[0].s,L[0].clip,L.map(o=>o.s.code))}}   /* the quiz for the birds in view: any of their species is a right answer */
+function bqSpot(s,file,codes){bqLoad();const st=BQ.st;st.cur={code:s.code,codes:codes&&codes.length?codes:[s.code],file:file||birdNext(s).file,done:false,spot:true};bqSave();$('bqIn').value='';
+  $('bqBox').style.display='block';bqPlace();bqRender(st.cur.codes.length>1?`👀 ${st.cur.codes.length} kinds of bird in your binoculars: name one of them.`:'👀 The bird in your binoculars: which one is it?')}
 window.__BQ={BIRD,BQ,bqSpot};   /* for tests */
 async function bqOpen(on){const box=$('bqBox');box.style.display=on?'block':'none';if(!on){if(BQ.audio)BQ.audio.pause();return}bqLoad();await birdInit();if(BIRD.list.length&&!bqCur())bqPick();bqRender()}
 {const b=document.createElement('button');b.id='bqBtn';b.textContent='🐦';b.title='Bird sound quiz';b.setAttribute('aria-label','Bird sound quiz');
@@ -3732,7 +3748,9 @@ function buildTreeMeshes(){const leafT=tex(leafCanvas()),needT=tex(needleCanvas(
   treeMeshes=true}
 function placeTrees(px,pz){if(!treeMeshes)return;treeC=[px,pz];const near=[];const cd=new THREE.Vector3();camera.getWorldDirection(cd);const cl=Math.hypot(cd.x,cd.z)||1,cx=cd.x/cl,cz=cd.z/cl;treeC.yaw=Math.atan2(cx,cz);
   /* ranking: distance, but trees behind you count as 2.5 times further, so the full-detail budget goes to the nearest trees you are looking at */
-  for(const t of RD){const dx=t[0]-px,dz=t[1]-pz,d=dx*dx+dz*dz;if(d<760*760){const dl=Math.sqrt(d)||1,fr=(dx*cx+dz*cz)/dl;near.push([d,t,d*(fr>.2||d<400?1:6.25)])}}near.sort((a,b)=>a[2]-b[2]);
+  for(const t of RD){const dx=t[0]-px,dz=t[1]-pz,d=dx*dx+dz*dz;if(d<(BINO.on?2400:760)**2){const dl=Math.sqrt(d)||1,fr=(dx*cx+dz*cz)/dl;
+    if(BINO.on){const e=viewD(t[0],t[1],dl);if(e<dl){near.push([e*e,t,e*e*.5]);continue}if(dl>760)continue}   /* through the binoculars the trees in view rank by their magnified distance: full detail for them first */
+    near.push([d,t,d*(fr>.2||d<400?1:6.25)])}}near.sort((a,b)=>a[2]-b[2]);
   const D=new THREE.Object3D(),nN=TSP.map(()=>0),nT=TSP.map(()=>0),nF=TSP.map(()=>0),tint=new THREE.Color(),LN=LODN*LODN,LT=LODT*LODT;let full=0;
   for(const[d2,t]of near){const vi=(t[3]||0)*TNV+Math.floor(hash2(t[0]*1.7,t[1]*.9)*TNV),sp=TSP[vi]||TSP[0];const nearT=full<NEARN&&d2<350*350;   /* the nearest NEARN trees (in view first) are always fully detailed, however far they stand */
     if(!nearT&&nF[vi]>=TFAR/TSP.length*2)continue;
@@ -4486,7 +4504,7 @@ function updateCamera(dt,orbit){
   clouds.position.copy(camera.position);sky.position.copy(camera.position)}
 function whereName(){if(Pl.deck&&Pl.deck.name)return Pl.deck.name;return placeAt(Pl.x,Pl.z,null)}
 function placeAt(x,z,y){if(y!=null){const du=deckUnder(x,z,y);if(du&&du.d&&du.d.name)return du.d.name}const[lat,lon]=[LAT0-z/KZ,LON0+x/KX];
-  const A=[['Vallila',60.1985,60.1900,24.940,24.965],['Hermanni',60.1985,60.1880,24.965,24.985],['Kallio',60.1900,60.1800,24.937,24.957],['Suvilahti',60.1895,60.1830,24.965,24.980],['Sörnäinen',60.1900,60.1820,24.957,24.965],['Kalasatama',60.1925,60.1795,24.976,24.992],['Hakaniemi',60.1800,60.1760,24.937,24.955],['Merihaka',60.1800,60.1750,24.955,24.966],['Hanasaari',60.1840,60.1780,24.964,24.976],['Sompasaari',60.1810,60.1750,24.976,24.990],['Korkeasaari',60.1795,60.1715,24.978,24.995],['Mustikkamaa',60.1880,60.1795,24.990,25.010],['Kruunuvuorenselkä',60.1790,60.1680,24.995,25.017]];
+  /* most specific first: the island before the shore across from it */const A=[['Vallila',60.1985,60.1900,24.940,24.965],['Hermanni',60.1985,60.1880,24.965,24.985],['Kallio',60.1900,60.1800,24.937,24.957],['Suvilahti',60.1895,60.1830,24.965,24.980],['Sörnäinen',60.1900,60.1820,24.957,24.965],['Kalasatama',60.1925,60.1795,24.976,24.992],['Hakaniemi',60.1800,60.1760,24.937,24.955],['Merihaka',60.1800,60.1750,24.955,24.966],['Hanasaari',60.1840,60.1780,24.964,24.976],['Korkeasaari',60.1784,60.1715,24.976,24.996],['Sompasaari',60.1830,60.1784,24.968,24.986],['Mustikkamaa',60.1880,60.1795,24.990,25.010],['Kruunuvuorenselkä',60.1790,60.1680,24.995,25.017]];
   for(const a of A)if(lat<=a[1]&&lat>=a[2]&&lon>=a[3]&&lon<=a[4])return a[0];return'Helsinki'}
 let last=performance.now(),hudT=0;
 const NORENDER=/[#&]norender\b/.test(location.hash);   /* tools: build the world without drawing it */
@@ -4511,7 +4529,7 @@ function frame(now){
     if(window.__CAM){const c=window.__CAM;camera.position.set(c[0],c[1],c[2]);camera.lookAt(c[3],c[4],c[5]);camera.fov=c[6]||50;camera.updateProjectionMatrix()}
     /* shadows are redrawn every second frame (every frame when moving fast): the shadow pass draws every caster again, so this saves a good share of the frame */
     /* (redrawing shadows only every other frame made WebGPU free the shadow map while still in use: the 'destroyed texture' error) */
-    try{crowsUpdate(dt)}catch(e){}try{const cp=camera.position;if(Math.hypot(cp.x-treeC[0],cp.z-treeC[1])>40)placeTrees(cp.x,cp.z)}catch(e){}   /* on the ferry or a tram (and through binoculars) the trees follow the view, not the skater's last spot */try{buoysUpdate(dt)}catch(e){}binoCam(dt);
+    try{crowsUpdate(dt)}catch(e){}try{const cp=camera.position;if(Math.hypot(cp.x-treeC[0],cp.z-treeC[1])>40||BINO.on&&(Math.abs(Math.atan2(Math.sin(BINO.yaw-(treeC.by||0)),Math.cos(BINO.yaw-(treeC.by||0))))>.08||!treeC.bo)||!BINO.on&&treeC.bo){placeTrees(cp.x,cp.z);treeC.by=BINO.yaw;treeC.bo=BINO.on}}catch(e){}   /* on the ferry or a tram (and through binoculars) the trees follow the view, not the skater's last spot */try{buoysUpdate(dt)}catch(e){}binoCam(dt);
     resize();renderer.render(scene,camera);binoAfter();{const I=renderer.info.render;window.__DC=[I.drawCalls??I.calls,I.triangles,I.frameCalls]}try{mirrorsUpdate()}catch(e){}   /* after the main frame, so its shadow map is fresh */
   }catch(e){report(e.message)}
 }

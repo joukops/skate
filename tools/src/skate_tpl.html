@@ -2417,6 +2417,8 @@ function birdModel(S){const M=birdMats(),root=new THREE.Group(),bodyG=new THREE.
     const c0=P.length/3;for(let r=0;r<=N;r++){const t=r/N;P.push(X0+t*BL,B.gape(t),0);C.push(...B.col(t,upper))}for(let r=0;r<N;r++){const a=r*(NA+1),b=a+NA,a2=a+NA+1,b2=b+NA+1;if(upper){I.push(a,a2,c0+r,a2,c0+r+1,c0+r,b,c0+r,b2,b2,c0+r,c0+r+1)}else{I.push(a,c0+r,a2,a2,c0+r,c0+r+1,b,b2,c0+r,b2,c0+r+1,c0+r)}}
     return geo(P,I,null,C)};
   const up=new THREE.Mesh(bill(true),M.bill);up.position.sub(NECK);headG.add(up);
+  /* the gape flange: closes the corner of the mouth where the bill meets the face */
+  {const g=solid(new THREE.SphereGeometry(1,12,8),B.col(0,false));g.scale(BL*.16,(B.hu(0)+B.hl(0))*.62,B.wu(0)*1.04);const fl=new THREE.Mesh(g,M.bill);fl.position.set(X0+BL*.02-NECK.x,B.gape(0)-NECK.y,0);headG.add(fl)}
   const RX=B.rictus;jaw.position.set(RX-NECK.x,B.gape(0)-NECK.y,0);headG.add(jaw);const lo=new THREE.Mesh(bill(false),M.bill);lo.position.set(-RX,-B.gape(0),0);jaw.add(lo);
   {const g=new THREE.PlaneGeometry(BL*.8,B.wu(0)*1.4);g.rotateX(-Math.PI/2);g.translate(BL*.45,.0003,0);const m=new THREE.Mesh(g,M.mouth);m.visible=false;jaw.add(m);jaw.userData.mouth=m}
   /* eyes, with the orbital ring */
@@ -2442,7 +2444,9 @@ function birdModel(S){const M=birdMats(),root=new THREE.Group(),bodyG=new THREE.
   if(S.under){const u=S.under,g=solid(new THREE.SphereGeometry(1,14,10),u.col);g.scale(...u.s);const m=new THREE.Mesh(g,M.feather);m.position.set(...u.p);m.rotation.z=u.r||0;bodyG.add(m)}
   /* legs and feet */
   const LG=S.legs,legs=[];for(const sd of [-1,1]){const lg=new THREE.Group();lg.position.set(LG.x,0,sd*LG.z);root.add(lg);legs.push(lg);
-    if(LG.thigh){const t=LG.thigh,g=new THREE.CylinderGeometry(t.r0,t.r1,t.h,12,3);solid(g,t.col);const th=new THREE.Mesh(g,M.feather);th.position.set(0,LG.tars+t.h/2-.002,-sd*.002);th.rotation.z=t.tilt||.1;lg.add(th)}
+    if(LG.thigh){/* the feathered thigh reaches from the top of the tarsus up into the belly feathers, so no gap shows */
+      const t=LG.thigh;let yb=LG.tars+t.h;for(let y=LG.tars;y<LG.tars+.3*(S.k||1);y+=.001*(S.k||1)){if(BODY.zAt(LG.x,y,.96)>LG.z*.6){yb=y;break}}const h=Math.max(t.h,yb-LG.tars+.006*(S.k||1));
+      const g=new THREE.CylinderGeometry(t.r0,t.r1,h,12,3);solid(g,t.col);const th=new THREE.Mesh(g,M.feather);th.position.set(0,LG.tars+h/2-.002*(S.k||1),-sd*.002*(S.k||1));th.rotation.z=t.tilt||.1;lg.add(th)}
     const ts=new THREE.Mesh(solid(new THREE.CylinderGeometry(LG.r0,LG.r1,LG.tars,10),LG.col),M.leg);ts.position.set(0,LG.tars/2+.001,0);ts.rotation.z=-.05;lg.add(ts);
     const tipOf=[];const toe=(a,len,fwd)=>{const pts=[];for(let i=0;i<=7;i++){const t=i/7;pts.push(new THREE.Vector3(Math.cos(a)*len*t*fwd,LG.tr*1.5-LG.tr*.5*t+LG.tr*.3*Math.sin(Math.PI*t),Math.sin(a)*len*t))}
       lg.add(new THREE.Mesh(solid(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),12,LG.tr,7,false),LG.col),M.leg));
@@ -2574,7 +2578,7 @@ const BSPEC={};
   eye:{x:.0745,y:.1735,r:.0032,iris:0xd0480f,ring:[.36,.34,.34],ringW:.0004,sink:.7},
   wing:{top:[[.030,.128],[.012,.126],[-.012,.120],[-.035,.112],[-.058,.104],[-.080,.097],[-.098,.090],[-.114,.084]],bot:[[.036,.112],[.028,.098],[.008,.085],[-.016,.076],[-.042,.073],[-.068,.075],[-.092,.079],[-.114,.084]],
     gap:.003,bulge:.0035,panel:.64,p0:.42,stag:.05,np:5,pw:.085,cross:.6,
-    col:(u,v,i,f)=>{if(i<0){const bar=(sm(.33,.36,u)-sm(.41,.44,u))+(sm(.48,.51,u)-sm(.56,.59,u));return mixc(PG,BLK,Math.max(0,bar)*sm(.15,.3,v))}return f<.5?PG:mixc(PG,[.08,.08,.09],sm(.5,.62,f))},
+    col:(u,v,i,f)=>{if(i<0){const bar=(sm(.5,.54,v)-sm(.6,.64,v))+(sm(.72,.76,v)-sm(.82,.86,v));return mixc(PG,BLK,Math.max(0,bar)*sm(.22,.3,u))}   /* the two black bars run along the folded wing */return f<.5?PG:mixc(PG,[.08,.08,.09],sm(.5,.62,f))},
     covCol:()=>PG,scapCol:()=>PG},
   tail:{at:[-.078,.087],rest:1.71,n:12,len:.105,w:.03,round:.03,spread:.01,stack:.0012,col:(k,t)=>mixc(UN,BLK,sm(.76,.82,t))},
   under:{col:UN,s:[.022,.009,.016],p:[-.08,.08,0],r:.3},
@@ -2597,20 +2601,20 @@ const BSPEC={};
  /* talitiainen, great tit: black head and throat, big white cheeks, a black stripe down the yellow breast, olive-green back, blue-grey wings with a white bar, white outer tail feathers */
  const BK=[.015,.015,.018],WH=[.86,.86,.84],YE=[.72,.58,.06],OL=[.20,.27,.08],BG=[.20,.26,.32];
  BSPEC.gretit=()=>pass({k:.95,slim:.9,tl:1.15,bill:{len:.0085,d:.0048,w:.0024,p:.75,col:()=>[.03,.03,.035]},legCol:[.24,.28,.33],thigh:[.4,.42,.38],under:WH,
-   headCol:(h)=>{let c=BK;c=mixc(c,WH,h.cheek*(1-h.throat));const ns=sm(.75,.95,(1-h.nape)*0)+0;return c},
-   bodyCol:(t,ca,sa)=>{let c=mixc(YE,OL,sm(.0,.45,ca));c=mixc(c,BK,sm(.86,.92,t)*sm(.3,-.2,ca));const stripe=sm(.3,.18,Math.abs(sa))*sm(-.3,-.6,ca)*sm(.15,.3,t)*sm(.92,.6,t)*(1+.4*(1-t));c=mixc(c,BK,Math.min(1,stripe));c=mixc(c,WH,sm(.25,.1,t)*sm(0,-.5,ca)*.6);return c},
+   headCol:(h,t,ca,sa,x)=>{let c=BK;c=mixc(c,WH,h.cheek*(1-h.throat)*sm(.043,.039,x)*sm(.42,.22,ca));return c},   /* black lores and crown to the bill; the white cheek below the eye */
+   bodyCol:(t,ca,sa)=>{let c=mixc(YE,OL,sm(.0,.45,ca));c=mixc(c,BK,sm(.86,.92,t)*sm(.3,-.2,ca));const sw=.14+.12*(1-t),stripe=sm(sw+.06,sw,Math.abs(sa))*sm(-.2,-.5,ca)*sm(.12,.25,t);c=mixc(c,BK,Math.min(1,stripe));c=mixc(c,WH,sm(.25,.1,t)*sm(0,-.5,ca)*.6);return c},
    wingCol:(u,v,i,f)=>{if(i<0){let c=BG;if(u>.3&&u<.36)c=WH;if(v<.12&&u>.35)c=mixc(c,WH,.6);return c}return mixc(BG,[.1,.11,.13],sm(.4,.7,f))},covCol:()=>BG,scapCol:()=>OL,
    tailCol:(k2,t)=>k2===0||k2===11?WH:BG});
  /* varpunen, house sparrow: male with grey crown, chestnut from the eye to the nape, pale cheeks, black bib, streaked brown back; female plain brown with a buff eyebrow */
  const CH=[.33,.12,.04],GC=[.30,.31,.32],PC=[.58,.57,.52],BRN=[.30,.18,.08],GU=[.46,.46,.44],FB=[.34,.26,.17],BU=[.58,.48,.34];
  BSPEC.houspa=()=>{const male=Math.random()<.55;return pass({k:1.02,slim:1.05,tl:.95,bill:{len:.0105,d:.0068,w:.0034,p:.7,col:()=>male?[.04,.04,.045]:[.42,.36,.28]},legCol:[.40,.28,.22],thigh:GU,under:GU,
-   headCol:(h,t,ca,sa,x)=>{if(!male){let c=mixc(FB,BU,h.eyeline*sm(.03,.024,x)*.9);return mixc(c,[.55,.5,.42],h.throat)}let c=GC;c=mixc(c,CH,Math.max(h.nape*(1-h.throat),h.eyeline*sm(.034,.028,x)));c=mixc(c,PC,h.cheek*.9);c=mixc(c,BK,h.throat);return c},
+   headCol:(h,t,ca,sa,x)=>{if(!male){let c=mixc(FB,BU,h.eyeline*sm(.03,.024,x)*.9);return mixc(c,[.55,.5,.42],h.throat)}let c=GC;c=mixc(c,CH,Math.max(h.nape*(1-h.throat)*(1-h.crown*.85),h.eyeline*sm(.034,.028,x)));c=mixc(c,PC,h.cheek*.9);c=mixc(c,BK,h.throat);return c},
    bodyCol:(t,ca,sa)=>{if(!male){let c=mixc([.55,.5,.42],FB,sm(-.1,.4,ca));const st=sm(.4,.8,ca)*(Math.sin(sa*40+t*30)>.4?1:0);return mixc(c,[.12,.08,.05],st*.6)}
      let c=mixc(GU,BRN,sm(-.1,.4,ca));c=mixc(c,BK,sm(.62,.7,t)*sm(.0,-.4,ca)*sm(.55,.25,Math.abs(sa)));const st=sm(.4,.8,ca)*(Math.sin(sa*40+t*30)>.4?1:0);c=mixc(c,[.06,.04,.03],st*.7);return mixc(c,CH,sm(.88,.95,t)*sm(.2,.6,ca)*.6)},
-   wingCol:(u,v,i,f)=>{if(i<0){let c=male?[.32,.18,.08]:FB;if(u>.3&&u<.35&&v<.6)c=WH;if(v>.2&&v<.5&&u<.3)c=[.12,.07,.04];return c}return mixc([.24,.16,.09],[.10,.07,.05],sm(.3,.6,f))},covCol:()=>male?CH:FB,scapCol:()=>male?BRN:FB,
+   wingCol:(u,v,i,f)=>{if(i<0){let c=male?[.32,.18,.08]:FB;if(u>.3&&u<.325&&v<.55)c=WH;if(v>.2&&v<.5&&u<.3)c=[.12,.07,.04];return c}return mixc([.24,.16,.09],[.10,.07,.05],sm(.3,.6,f))},covCol:()=>male?CH:FB,scapCol:()=>male?BRN:FB,
    tailCol:()=>[.16,.11,.07]})};
  /* mustarastas, blackbird: 25 cm; male all black with an orange-yellow bill and eye-ring, female dark brown with a dull bill */
- BSPEC.blackb=()=>{const male=Math.random()<.6,P=male?[.018,.018,.021]:[.14,.095,.06];return pass({k:1.72,slim:.95,tl:1.35,tailLift:-.1,bill:{len:.0128,d:.0052,w:.0028,p:.8,col:()=>male?[.85,.46,.03]:[.36,.27,.15]},legCol:[.10,.07,.05],thigh:P,under:P,
+ BSPEC.blackb=()=>{const male=Math.random()<.6,P=male?[.018,.018,.021]:[.14,.095,.06];return pass({k:1.72,slim:.95,tl:1.1,tailLift:.3,bill:{len:.0128,d:.0052,w:.0028,p:.8,col:()=>male?[.85,.46,.03]:[.36,.27,.15]},legCol:[.10,.07,.05],thigh:P,under:P,
    ring:male?[.85,.6,.05]:[.2,.15,.1],ringK:male?2.4:1,
    headCol:(h)=>male?P:mixc(P,[.32,.25,.17],h.throat*.6),bodyCol:(t,ca,sa)=>male?P:mixc(P,[.22,.15,.09],sm(-.2,-.6,ca)*.6*(Math.sin(sa*30+t*20)>0?1:.6)),
    wingCol:()=>male?[.015,.015,.019]:[.12,.08,.05],covCol:()=>P,scapCol:()=>P,tailCol:()=>male?[.012,.012,.015]:[.10,.07,.045]})};
@@ -2641,8 +2645,8 @@ const BTYPES={hoocro:{make:()=>crowModel(),want:[2,3,4],place:c=>crowPlace(c),vo
   jackda:{make:()=>birdModel(BSPEC.jackda()),want:[1,2,2],place:c=>crowPlace(c),voice:[.035,.012,0]},
   rocpig:{make:()=>birdModel(BSPEC.rocpig()),want:[2,4,6],place:c=>pigeonPlace(c),voice:[.03,.01,0],shy:2.2},
   gretit:{make:()=>birdModel(BSPEC.gretit()),want:[1,1,2],place:c=>robinPlace(c),voice:[.026,.01,0],shy:2.5},
-  //S1 houspa:{make:()=>birdModel(BSPEC.houspa()),want:[2,3,4],place:c=>pigeonPlace(c),voice:[.028,.01,0],shy:2.5},
-  //S2 blackb:{make:()=>birdModel(BSPEC.blackb()),want:[1,1,1],place:c=>robinPlace(c),voice:[.045,.017,0],shy:3},
+  houspa:{make:()=>birdModel(BSPEC.houspa()),want:[2,3,4],place:c=>pigeonPlace(c),voice:[.028,.01,0],shy:2.5},
+  blackb:{make:()=>birdModel(BSPEC.blackb()),want:[1,1,1],place:c=>robinPlace(c),voice:[.045,.017,0],shy:3},
   robin:{make:()=>birdModel(BSPEC.robin()),want:[1,1,2],place:c=>robinPlace(c),voice:[.026,.01,0],shy:2.5}};
 /* feral pigeons: in small flocks on paved squares, streets and quays, or on shelter roofs */
 function pigeonPlace(c){c.perch=null;c.float=false;if(c.branch)c.branch.visible=false;for(const l of c.m.legs)l.visible=true;

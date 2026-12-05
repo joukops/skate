@@ -2572,6 +2572,7 @@ const BTYPES={hoocro:{make:()=>crowModel(),want:[2,3,4],place:c=>crowPlace(c),vo
   bhgul:{make:()=>birdModel(BSPEC.bhgul()),want:[1,2,3],place:c=>gullPlace(c),voice:[.045,.007,0]},
   hergul:{make:()=>birdModel(BSPEC.hergul()),want:[1,1,2],place:c=>gullPlace(c),voice:[.065,.01,0]},
   magpie:{make:()=>birdModel(BSPEC.magpie()),want:[1,1,2],place:c=>crowPlace(c),voice:[.045,.015,0]},
+  jackda:{make:()=>birdModel(BSPEC.jackda()),want:[1,2,2],place:c=>crowPlace(c),voice:[.035,.012,0]},
   robin:{make:()=>birdModel(BSPEC.robin()),want:[1,1,2],place:c=>robinPlace(c),voice:[.026,.01,0],shy:2.5}};
 /* robins: on a low branch in a tree, where they sing, or on the ground in parks and woods */
 function robinPlace(c){c.perch=null;c.float=false;if(c.branch)c.branch.visible=false;for(const l of c.m.legs)l.visible=true;

@@ -2,7 +2,12 @@
    RENDERER, SKY, CLOUDS, WEATHER
    ===================================================================== */
 const renderer=new THREE.WebGPURenderer({canvas:$('c'),antialias:true,logarithmicDepthBuffer:true,powerPreference:'high-performance',forceWebGL:/[#&?]gl=webgl/.test(location.href)});
-await renderer.init();
+/* if the graphics cannot start: after an automatic switch to WebGL 2 (a lost WebGPU device) go back to WebGPU once; otherwise say what to do */
+try{await renderer.init();if(renderer.backend.isWebGLBackend&&!renderer.backend.gl)throw new Error('no WebGL context')}
+catch(e){let back=false;try{back=sessionStorage.getItem('skh-glfb')==='1'&&sessionStorage.getItem('skh-glback')!=='1';if(back)sessionStorage.setItem('skh-glback','1')}catch(_){}
+  if(back&&/gl=webgl/.test(location.hash)){location.hash=location.hash.replace(/[#&]?gl=webgl/,'');location.reload();await new Promise(()=>{})}
+  $('status').textContent='The graphics could not start (the browser’s GPU may have crashed). Close other heavy tabs or restart Chrome, then reload. Fast graphics uses less memory.';throw e}
+try{sessionStorage.removeItem('skh-glback')}catch(_){}
 const BACKEND=renderer.backend.isWebGPUBackend?'WebGPU':'WebGL 2';
 /* WebGPU: one invalid draw (or a lost GPU device) empties the whole frame to the clear colour. Show what the GPU says, and
    if the device is lost, reload once on WebGL 2 instead of leaving an empty light-blue screen */
@@ -52,7 +57,7 @@ function paintEnvSky(){const p=envSkyG.attributes.position,c=envSkyG.attributes.
 const hemi=new THREE.HemisphereLight(lin('#cfe2ff'),lin('#6b7a45'),.3);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xffffff,3);
 sun.shadow.mapSize.set(2048,2048);
-Object.assign(sun.shadow.camera,{left:-55,right:55,top:55,bottom:-55,near:1,far:500});
+Object.assign(sun.shadow.camera,{left:-42,right:42,top:42,bottom:-42,near:1,far:500});   /* a smaller shadow area: less to draw into it, and sharper shadows from the same map */
 sun.shadow.bias=-.0004;sun.shadow.normalBias=.04;scene.add(sun,sun.target);
 const pmrem=new THREE.PMREMGenerator(renderer);let envRT=null;
 scene.environmentIntensity=2.2;   /* the old engine scaled sky light by pi internally; physical lighting does not */

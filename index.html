@@ -38,6 +38,13 @@ html,body{background:linear-gradient(180deg,#1b2a52 0%,#3b4a7a 45%,#c98f6a 82%,#
 #tele{position:absolute;left:50%;transform:translateX(-50%);top:calc(max(14px,env(safe-area-inset-top)) + 88px);display:flex;gap:6px;max-width:min(92vw,900px);overflow-x:auto;pointer-events:auto;padding:2px;scrollbar-width:none}
 #tele button{min-height:34px;padding:0 10px;font:700 13px 'Inter Tight';border-radius:17px;border:0;background:rgba(255,255,255,.88);color:var(--ink);white-space:nowrap;flex:none}
 #tele button.seen{background:rgba(127,209,143,.95)}
+/* wide screens: one top row — speed, the four controls, the place chips (scroll sideways), spots visited */
+@media (min-width:760px){
+ .tb{top:calc(max(12px,env(safe-area-inset-top)) + 4px)}
+ #pauseBtn{left:calc(max(12px,env(safe-area-inset-left)) + 172px)}#wxBtn{left:calc(max(12px,env(safe-area-inset-left)) + 228px)}#resetBtn{left:calc(max(12px,env(safe-area-inset-left)) + 284px)}#backBtn{left:calc(max(12px,env(safe-area-inset-left)) + 340px)}
+ #where{left:calc(max(12px,env(safe-area-inset-left)) + 172px);transform:none;top:calc(max(12px,env(safe-area-inset-top)) + 60px)}
+ #tele{left:calc(max(12px,env(safe-area-inset-left)) + 402px);right:calc(max(12px,env(safe-area-inset-right)) + 172px);transform:none;max-width:none;top:calc(max(12px,env(safe-area-inset-top)) + 11px);-webkit-mask-image:linear-gradient(90deg,#000 92%,transparent);mask-image:linear-gradient(90deg,#000 92%,transparent)}
+}
 #mapHelp{display:none;position:absolute;left:50%;transform:translateX(-50%);bottom:max(14px,env(safe-area-inset-bottom));font:700 14px 'Inter Tight';background:rgba(11,20,64,.7);padding:4px 12px;border-radius:12px;z-index:6;white-space:nowrap}
 #mapPlus,#mapMinus{display:none;position:absolute;right:max(16px,env(safe-area-inset-right));width:52px;height:52px;min-height:0;padding:0;border-radius:50%;border:0;background:#fff;color:var(--ink);font:800 28px/1 'Inter Tight';z-index:6;pointer-events:auto;place-items:center}#mapPlus{top:calc(max(16px,env(safe-area-inset-top)) + 64px)}#mapMinus{top:calc(max(16px,env(safe-area-inset-top)) + 124px)}
 #mapClose{display:none;place-items:center;position:absolute;right:max(16px,env(safe-area-inset-right));top:max(16px,env(safe-area-inset-top));width:56px;height:56px;box-shadow:0 4px 14px rgba(0,0,0,.3);min-height:0;padding:0;border-radius:50%;border:0;background:#fff;color:var(--ink);font:800 20px 'Inter Tight';z-index:6;pointer-events:auto}
@@ -119,7 +126,7 @@ button.pri{background:var(--yel);border-color:var(--yel);color:var(--ink);font-s
 <div id="pops"></div>
 <div id="diag"></div>
 
-<div id="ver">v0.267 · 5.12. 20:47</div>
+<div id="ver">v0.268 · 5.12. 23:27</div>
 <div id="warm">Preparing the view…<br><small>the first moments can be slow</small></div>
 <div id="menu" class="ov" style="display:block"><div class="col">
   <div class="crest"><i style="background:#0000bf"></i><i style="background:#009246"></i><i style="background:#ffe977"></i><i style="background:#f5a3c7"></i></div>
@@ -239,7 +246,12 @@ const BRIDGES={Kruunuvuorensilta:{peak:22,s:'1,191 m — Finland\'s longest and 
    RENDERER, SKY, CLOUDS, WEATHER
    ===================================================================== */
 const renderer=new THREE.WebGPURenderer({canvas:$('c'),antialias:true,logarithmicDepthBuffer:true,powerPreference:'high-performance',forceWebGL:/[#&?]gl=webgl/.test(location.href)});
-await renderer.init();
+/* if the graphics cannot start: after an automatic switch to WebGL 2 (a lost WebGPU device) go back to WebGPU once; otherwise say what to do */
+try{await renderer.init();if(renderer.backend.isWebGLBackend&&!renderer.backend.gl)throw new Error('no WebGL context')}
+catch(e){let back=false;try{back=sessionStorage.getItem('skh-glfb')==='1'&&sessionStorage.getItem('skh-glback')!=='1';if(back)sessionStorage.setItem('skh-glback','1')}catch(_){}
+  if(back&&/gl=webgl/.test(location.hash)){location.hash=location.hash.replace(/[#&]?gl=webgl/,'');location.reload();await new Promise(()=>{})}
+  $('status').textContent='The graphics could not start (the browser’s GPU may have crashed). Close other heavy tabs or restart Chrome, then reload. Fast graphics uses less memory.';throw e}
+try{sessionStorage.removeItem('skh-glback')}catch(_){}
 const BACKEND=renderer.backend.isWebGPUBackend?'WebGPU':'WebGL 2';
 /* WebGPU: one invalid draw (or a lost GPU device) empties the whole frame to the clear colour. Show what the GPU says, and
    if the device is lost, reload once on WebGL 2 instead of leaving an empty light-blue screen */
@@ -289,7 +301,7 @@ function paintEnvSky(){const p=envSkyG.attributes.position,c=envSkyG.attributes.
 const hemi=new THREE.HemisphereLight(lin('#cfe2ff'),lin('#6b7a45'),.3);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xffffff,3);
 sun.shadow.mapSize.set(2048,2048);
-Object.assign(sun.shadow.camera,{left:-55,right:55,top:55,bottom:-55,near:1,far:500});
+Object.assign(sun.shadow.camera,{left:-42,right:42,top:42,bottom:-42,near:1,far:500});   /* a smaller shadow area: less to draw into it, and sharper shadows from the same map */
 sun.shadow.bias=-.0004;sun.shadow.normalBias=.04;scene.add(sun,sun.target);
 const pmrem=new THREE.PMREMGenerator(renderer);let envRT=null;
 scene.environmentIntensity=2.2;   /* the old engine scaled sky light by pi internally; physical lighting does not */
@@ -517,7 +529,7 @@ function buildTiles(geo,opt={}){const TL=new THREE.TextureLoader();let tris=0;co
   for(const{F,I:I0,UF,p,dir}of geo){let I=I0;
     if(opt.hideMeshZones&&MESHZ.length){const keep=[];for(let t=0;t<I0.length;t+=3){const cx=(F[I0[t]*3]+F[I0[t+1]*3]+F[I0[t+2]*3])/3,cz=(F[I0[t]*3+2]+F[I0[t+1]*3+2]+F[I0[t+2]*3+2])/3;if(!inMeshZone(cx,cz))keep.push(I0[t],I0[t+1],I0[t+2])}if(!keep.length)continue;I=I0 instanceof Uint32Array?new Uint32Array(keep):new Uint16Array(keep)}
     if(opt.unlit){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(F,3));g.setIndex(new THREE.BufferAttribute(I,1));if(!UF)continue;g.setAttribute('uv',new THREE.BufferAttribute(UF,2));
-      const tx=TL.load('data/'+dir+'/'+p.tex);tx.flipY=false;tx.colorSpace=THREE.SRGBColorSpace;tx.anisotropy=maxAniso;const m=new THREE.Mesh(g,MESHMAT(tx));m.receiveShadow=false;m.castShadow=true;scene.add(m);TILEM.push({m,tx});tris+=I.length/3;continue}   /* photo mesh: the lighting is in the photos */
+      const tx=TL.load('data/'+dir+'/'+p.tex);tx.flipY=false;tx.colorSpace=THREE.SRGBColorSpace;tx.anisotropy=maxAniso;const m=new THREE.Mesh(g,MESHMAT(tx));m.userData.photo=true;m.receiveShadow=false;m.castShadow=true;scene.add(m);TILEM.push({m,tx});tris+=I.length/3;continue}   /* photo mesh: the lighting is in the photos */
     if(!UF&&!opt.unlit&&!/[#&]mesh\b/.test(location.hash)&&p.color){   /* plain-coloured parts: gathered per 1.2 km square into one mesh with the colour in its vertices */
       let x=0,z=0;for(let i=0;i<F.length;i+=3){x+=F[i];z+=F[i+2]}const n=F.length/3,k=Math.floor(x/n/1200)+'_'+Math.floor(z/n/1200);let b=PB.get(k);if(!b)PB.set(k,b={P:[],I:[],C:[],B:[],cx:0,cz:0,n:0});
       const o=b.P.length/3,col=new THREE.Color(`rgb(${p.color.join(',')})`).convertSRGBToLinear();for(let i=0;i<F.length;i++)b.P.push(F[i]);for(let i=0;i<n;i++){b.C.push(col.r,col.g,col.b);b.B.push(T(F[i*3],F[i*3+2]))}for(let i=0;i<I.length;i++)b.I.push(I[i]+o);b.cx+=x;b.cz+=z;b.n+=n;tris+=I.length/3;continue}
@@ -2103,7 +2115,7 @@ const RADV=new THREE.Vector3();
 function radioUi(){const b=$('radBtn'),w=$('radBox');if(!b)return;const inCar=CAR.on&&!CAR.sw&&state==='play';b.style.display=inCar?'flex':'none';if(!inCar&&w.style.display!=='none')w.style.display='none';
   const R=RADIO,lt=R.cur?(R.cur.freq!=null?R.cur.freq.toFixed(1)+' · ':'')+R.cur.name:'Radio',lb=$('radLbl');if(lb.textContent!=='📻 '+lt)lb.textContent='📻 '+lt;
   const sw=$('radSw');sw.setAttribute('aria-checked',R.on?'true':'false');sw.firstChild.style.transform=R.on?'translateX(18px)':'none';sw.style.background=R.on?'#16a34a':'#b8bec7';
-  const k=$('radKnob');if(k){k.firstChild.style.transform=`rotate(${-135+270*R.vol}deg)`;$('radVolT').textContent=Math.round(R.vol*100)+' %'}
+  const k=$('radVol');if(k){if(document.activeElement!==k)k.value=Math.round(R.vol*100);$('radVolT').textContent=Math.round(R.vol*100)+' %'}
   const L=$('radList'),key=(R.list?R.list.length:-1)+'|'+(R.cur?R.cur.id:'')+'|'+R.on;if(L&&R.list&&L.dataset.k!==key){L.dataset.k=key;L.innerHTML=R.list.map((s,i)=>{const sel=R.cur&&R.cur.id===s.id;return`<button data-i="${i}" style="display:flex;gap:10px;width:100%;text-align:left;border:0;border-radius:10px;padding:8px 10px;margin:2px 0;min-height:0;background:${sel?'#1d4ed8;color:#fff':'#f1f3f6;color:#14181f'};font:600 14px 'Inter Tight',sans-serif"><span style="flex:none;width:46px;font-variant-numeric:tabular-nums;opacity:.8">${s.freq!=null?s.freq.toFixed(1):'web'}</span><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${s.name.replace(/</g,'&lt;')}</span></button>`}).join('')||'<div style="color:#5a6270">No stations found right now.</div>'}}
 function radioTick(){const inCar=CAR.on&&!CAR.sw&&state==='play',R=RADIO;
   if(R.a){if(!inCar){radioStop();R.tried=false}else if(R.on&&R.a.paused&&!R.a.error)R.a.play().catch(()=>{})}
@@ -2114,21 +2126,15 @@ function radioTick(){const inCar=CAR.on&&!CAR.sw&&state==='play',R=RADIO;
   b.innerHTML='<span id="radLbl" role="button" tabindex="0" style="cursor:pointer;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0;max-width:180px">📻 Radio</span><button id="radSw" role="switch" aria-label="Radio on or off" style="flex:none;position:relative;width:44px;height:26px;min-height:0;padding:0;border:0;border-radius:13px;background:#16a34a;cursor:pointer;transition:background .2s"><span style="position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:10px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s"></span></button>';
   const w=document.createElement('div');w.id='radBox';w.style.cssText="display:none;position:fixed;right:max(16px,env(safe-area-inset-right));top:calc(max(16px,env(safe-area-inset-top)) + 262px);z-index:120;width:min(300px,80vw);max-height:55vh;overflow:auto;background:#fff;color:#14181f;border-radius:16px;padding:12px;box-shadow:0 8px 28px rgba(0,0,0,.35);font:14px/1.4 'Inter Tight',system-ui,sans-serif";
   w.innerHTML='<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><b style="flex:1;font-size:16px">📻 Live radio</b><button id="radX" aria-label="Close" style="border:0;background:#eef0f3;color:#14181f;border-radius:14px;width:30px;height:30px;min-height:0;padding:0">✕</button></div>'+
-   '<div style="display:flex;align-items:center;gap:12px;margin-bottom:8px"><div id="radKnob" role="slider" aria-label="Radio volume" tabindex="0" style="flex:none;width:52px;height:52px;border-radius:26px;background:radial-gradient(circle at 40% 35%,#5b5f66,#25272b 70%);box-shadow:0 2px 5px rgba(0,0,0,.4),inset 0 0 0 3px #9da2a7;position:relative;touch-action:none;cursor:grab"><span style="position:absolute;left:24px;top:5px;width:4px;height:42px;transform-origin:2px 21px;display:block"><span style="display:block;width:4px;height:12px;border-radius:2px;background:#f3f4f6"></span></span></div>'+
-   '<div><div style="font-weight:700">Volume</div><div id="radVolT" style="color:#5a6270;font-variant-numeric:tabular-nums">60 %</div></div></div>'+
+   '<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><b style="flex:none">🔈</b><input id="radVol" type="range" min="0" max="100" step="1" aria-label="Radio volume" style="flex:1;min-width:0;accent-color:#1d4ed8;touch-action:none"><b style="flex:none">🔊</b><span id="radVolT" style="flex:none;width:44px;text-align:right;color:#5a6270;font-variant-numeric:tabular-nums">60 %</span></div>'+
    '<div id="radMsg" style="color:#b42318;font-size:13px"></div><div id="radList">Loading stations…</div><div style="margin-top:6px;font-size:11px;color:#8a919c">Stations: radio-browser.info, tested · FM frequencies in Helsinki</div>';
   document.body.appendChild(b);document.body.appendChild(w);for(const el of [b,w])el.addEventListener('pointerdown',e=>e.stopPropagation());
   const open=async()=>{const on=w.style.display==='none';w.style.display=on?'block':'none';if(on){await radioList();radioUi()}};
   $('radLbl').onclick=e=>{e.stopPropagation();open()};$('radSw').onclick=e=>{e.stopPropagation();radioSwitch(!RADIO.on)};
   $('radX').onclick=e=>{e.stopPropagation();w.style.display='none'};
   $('radList').onclick=e=>{const t=e.target.closest('button[data-i]');if(!t)return;e.stopPropagation();RADIO.on=true;radioPlay(RADIO.list[+t.dataset.i])};
-  /* the knob: turn it by dragging round it (or up and down), 270° from silent to full */
-  const k=$('radKnob');let kd=null;const ang=e=>{const r=k.getBoundingClientRect();return Math.atan2(e.clientX-(r.left+r.width/2),-(e.clientY-(r.top+r.height/2)))};
-  k.addEventListener('pointerdown',e=>{e.stopPropagation();k.setPointerCapture(e.pointerId);kd={a:ang(e),y:e.clientY,v:RADIO.vol}});
-  k.addEventListener('pointermove',e=>{if(!kd)return;const a=ang(e);let da=Math.atan2(Math.sin(a-kd.a),Math.cos(a-kd.a));kd.a=a;const dy=(kd.y-e.clientY)/160;kd.y=e.clientY;radioVol(RADIO.vol+da/(Math.PI*1.5)+dy)});
-  k.addEventListener('pointerup',()=>kd=null);k.addEventListener('pointercancel',()=>kd=null);
-  k.addEventListener('wheel',e=>{e.preventDefault();radioVol(RADIO.vol-Math.sign(e.deltaY)*.05)},{passive:false});
-  k.addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='ArrowRight'){radioVol(RADIO.vol+.05);e.preventDefault()}else if(e.key==='ArrowDown'||e.key==='ArrowLeft'){radioVol(RADIO.vol-.05);e.preventDefault()}e.stopPropagation()})}
+  /* the volume slider */
+  {const k=$('radVol');k.addEventListener('input',()=>radioVol(+k.value/100));k.addEventListener('pointerdown',e=>e.stopPropagation());k.addEventListener('keydown',e=>e.stopPropagation())}}
 let PFP=false;try{PFP=localStorage.getItem('skh-pfp')==='1'}catch(e){}   /* first person on foot and on the board */
 function carUi(){radioTick();const b=$('carBtn'),f=$('fpBtn');if(!b)return;let show=false;
   if(state==='play'&&!CAR.sw&&!TRAM.on&&FERRY.state!=='helm'&&!SWITCH){if(CAR.on){show=Math.abs(Pl.v)<1;b.textContent='🚪 Get out'}else{const n=carNear();if(n){show=true;b.textContent='🚗 Get in the smart'}}}
@@ -2464,7 +2470,7 @@ function crowModel(){const M=crowMats(),root=new THREE.Group(),bodyG=new THREE.G
           P.push(c.x+nx*off,c.y+ny*off,z);U.push(a/NA*9,len*27);const k=col(t,ca,sa),n=(Math.random()-.5)*.016;C.push(lerp(GREY[0]+n,BLK[0],k),lerp(GREY[1]+n,BLK[1],k),lerp(GREY[2]+n,BLK[2],k));B.push(k)}}
       for(let r=0;r<N;r++)for(let a=0;a<NA;a++){const q=r*(NA+1)+a;I.push(q,q+1,q+NA+1,q+1,q+NA+2,q+NA+1)}   /* outward-facing */
       const end=(r,flip)=>{const c=P.length/3,q0=r*(NA+1);let cx=0,cy=0;for(let a=0;a<NA;a++){cx+=P[(q0+a)*3];cy+=P[(q0+a)*3+1]}P.push(cx/NA,cy/NA,0);U.push(0,0);C.push(C[q0*3],C[q0*3+1],C[q0*3+2]);B.push(B[q0]);for(let a=0;a<NA;a++)flip?I.push(c,q0+a,q0+a+1):I.push(c,q0+a+1,q0+a)};
-      if(cap0)end(0,true);if(cap1)end(N,false);const g=geo(P,I,U,C,B);
+      if(cap0)end(0,true);if(cap1){end(N,false);end(N,true)}   /* the front end closed from both sides: no gap shows round the bill */const g=geo(P,I,U,C,B);
       const n=g.attributes.normal;for(let r=0;r<=N;r++){const a=r*(NA+1),b=a+NA;const x=n.getX(a)+n.getX(b),y=n.getY(a)+n.getY(b),z=n.getZ(a)+n.getZ(b),l=Math.hypot(x,y,z)||1;n.setXYZ(a,x/l,y/l,z/l);n.setXYZ(b,x/l,y/l,z/l)}
       return g};
     /* half-width of the tube at a side-view point (0 outside it): used to lay wings and bristles on the surface */
@@ -2479,9 +2485,9 @@ function crowModel(){const M=crowMats(),root=new THREE.Group(),bodyG=new THREE.G
   const NECK=new THREE.Vector3(.066,.222,0);headG.position.copy(NECK);bodyG.add(headG);
   const HEAD=mkLoft([[.044,.206,.012,.012,.012],[.052,.222,.021,.021,.023],[.062,.240,.026,.025,.031],[.072,.247,.0275,.025,.034],[.084,.249,.028,.025,.033],[.096,.248,.026,.022,.027],
     [.106,.246,.0205,.017,.021],[.116,.2435,.0158,.0128,.0152],[.1235,.2415,.0108,.0108,.0098]],2.35);   /* the throat slopes from the gape down into the neck */
-  {const g=HEAD.build(0,1,48,40,()=>1,true,false);g.translate(-NECK.x,-NECK.y,0);headG.add(new THREE.Mesh(g,M.feather))}
+  {const g=HEAD.build(0,1,48,40,()=>1,true,true);g.translate(-NECK.x,-NECK.y,0);headG.add(new THREE.Mesh(g,M.feather))}
   /* ---- bill ---- */
-  const X0=.1215,BL=.0555,gapeY=t=>.2405-.0035*t*t,hu=t=>Math.max(0,.0114*Math.pow(1-t,.7)-.0014*sm(.8,1,t)),hl=t=>.0088*Math.pow(1-t,1.12),wb=(t,up)=>(up?.0079:.0072)*Math.pow(1-t,.86)+.0003;
+  const X0=.1205,BL=.052,gapeY=t=>.2405-.0032*t*t,hu=t=>.0114*Math.pow(1-t,.55)*(1-.55*sm(.88,1,t))+.0005,hl=t=>.0088*Math.pow(1-t,.9)+.0002,wb=(t,up)=>(up?.0081:.0074)*Math.pow(1-t,.62)+.0009;   /* stout: deep and blunt-ended, the culmen arched, a slight hook */
   const bill=(upper)=>{const P=[],I=[],N=26,NA=16;for(let r=0;r<=N;r++){const t=r/N,x=X0+t*BL,gy=gapeY(t),h=upper?hu(t):hl(t),w=wb(t,upper);
       for(let a=0;a<=NA;a++){const an=a/NA*Math.PI,ca=Math.cos(an),sa=Math.sin(an);P.push(x,gy+(upper?1:-1)*h*Math.pow(sa,upper?.55:.65),w*Math.sign(ca)*Math.pow(Math.abs(ca),.85))}}
     for(let r=0;r<N;r++)for(let a=0;a<NA;a++){const q=r*(NA+1)+a;upper?I.push(q,q+1,q+NA+1,q+1,q+NA+2,q+NA+1):I.push(q,q+NA+1,q+1,q+1,q+NA+1,q+NA+2)}
@@ -2489,6 +2495,8 @@ function crowModel(){const M=crowMats(),root=new THREE.Group(),bodyG=new THREE.G
     const c0=P.length/3;for(let r=0;r<=N;r++){const t=r/N;P.push(X0+t*BL,gapeY(t),0)}for(let r=0;r<N;r++){const a=r*(NA+1),b=a+NA,a2=a+NA+1,b2=b+NA+1;if(upper){I.push(a,a2,c0+r,a2,c0+r+1,c0+r,b,c0+r,b2,b2,c0+r,c0+r+1)}else{I.push(a,c0+r,a2,a2,c0+r,c0+r+1,b,b2,c0+r,b2,c0+r+1,c0+r)}}
     return geo(P,I)};
   const up=new THREE.Mesh(bill(true),M.beak);up.position.sub(NECK);headG.add(up);
+  /* the gape flange closes the corner of the mouth into the face */
+  {const g=new THREE.SphereGeometry(1,12,8);g.scale(BL*.1,(hu(0)+hl(0))*.42,wb(0,true)*1.0);const fl=new THREE.Mesh(g,M.beak);fl.position.set(X0+BL*.02-NECK.x,gapeY(0)+(hu(0)-hl(0))*.4-NECK.y,0);headG.add(fl)}
   const RX=.1185;jaw.position.set(RX-NECK.x,gapeY(0)-NECK.y,0);headG.add(jaw);const lo=new THREE.Mesh(bill(false),M.beak);lo.position.set(-RX,-gapeY(0),0);jaw.add(lo);
   {const g=new THREE.PlaneGeometry(.046,.011);g.rotateX(-Math.PI/2);g.translate(.025,.0004,0);const m=new THREE.Mesh(g,M.mouth);m.visible=false;jaw.add(m);jaw.userData.mouth=m}   /* inside of the mouth, seen when it calls */
   /* nasal bristles: ~110 stiff black feather-bristles from the forehead and lores, lying forward over the base of the upper mandible, covering the nostrils */
@@ -2800,14 +2808,17 @@ function crowEnv(b){if(b._env)return b._env;const d=b.getChannelData(0),w=Math.r
   for(let i=0;i<n;i++)e[i]=Math.max(0,(e[i]/mx-.18)/.82);return b._env=e}   /* loudness every 30 ms, for the bill */
 function crowSpot(){for(let k=0;k<30;k++){const a=Math.random()*Math.PI*2,d=14+Math.random()*50,x=Pl.x+Math.cos(a)*d,z=Pl.z+Math.sin(a)*d;if(isWater(x,z))continue;const s=surf(x,z);if(s!==0&&s!==4)continue;if(blocked(x,z)||nearTram&&nearTram(x,z,2.5))continue;const y0=Pl.y+3;if(Math.abs(G(x+.15,z,y0)-G(x-.15,z,y0))>.12||Math.abs(G(x,z+.15,y0)-G(x,z-.15,y0))>.12)continue;return[x,z]}return null}   /* not on steps or steep banks */
 /* a perch in a tree: a side branch at about half the trunk's height, 1-2 m out from the trunk, with the branch itself drawn under the bird */
-const BRANCHM=new THREE.MeshStandardMaterial({color:lin('#4a4038'),roughness:.95});
-function treePerch(c,h0=.42,hr=.18,reach=1.1){const C=[];for(const t of RD){const d=Math.hypot(t[0]-Pl.x,t[1]-Pl.z);if(d>14&&d<75)C.push(t);if(C.length>60)break}if(!C.length)return false;
-  const t=C[(Math.random()*C.length)|0],S=TREEDEF[t[3]]||TREEDEF[0];if(!S||S.spruce||!S.trunk)return false;const H=S.trunk.h*t[2],a=Math.random()*Math.PI*2,R=reach+Math.random()*.9,gy=T(t[0],t[1]),y0=gy+H*(h0+Math.random()*hr),y1=y0+.25+Math.random()*.25;
-  const x0=t[0]+Math.cos(a)*.12,z0=t[1]+Math.sin(a)*.12,x1=t[0]+Math.cos(a)*R,z1=t[1]+Math.sin(a)*R,x2=t[0]+Math.cos(a)*(R+.5),z2=t[1]+Math.sin(a)*(R+.5),y2=y1+.12;
-  if(!c.branch){c.branch=new THREE.Group();scene.add(c.branch)}c.branch.clear();c.branch.visible=true;
-  const limb=(ax,ay,az,bx,by,bz,r0,r1)=>{const A=new THREE.Vector3(ax,ay,az),B=new THREE.Vector3(bx,by,bz),d=B.clone().sub(A),g=new THREE.CylinderGeometry(r1,r0,d.length(),7,1);g.translate(0,d.length()/2,0);g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize()));g.translate(ax,ay,az);const m=new THREE.Mesh(g,BRANCHM);m.castShadow=true;c.branch.add(m)};
-  limb(x0,y0,z0,x1,y1,z1,.05,.024);limb(x1,y1,z1,x2,y2,z2,.024,.008);limb(x1,y1,z1,x1+Math.cos(a+1.2)*.35,y1+.18,z1+Math.sin(a+1.2)*.35,.014,.005);
-  const yaw=-a+(Math.random()<.5?0:Math.PI);c.perch=[x1,y1+.024,z1,yaw];c.perch.tree=true;c.x=x1;c.z=z1;c.yaw=-a+Math.PI/2*(Math.random()<.5?1:-1);c.m.g.visible=true;c.hop=null;c.float=false;for(const l of c.m.legs)l.visible=true;c.callT=3+Math.random()*20;return true}
+const BRANCHM=new THREE.MeshStandardMaterial({color:lin('#5a5048'),roughness:.95});
+function treePerch(c,h0=.42,hr=.18,reach=1.1){const C=[];for(const t of RD){const d=Math.hypot(t[0]-Pl.x,t[1]-Pl.z);if(d>14&&d<75)C.push(t);if(C.length>60)break}if(!C.length||!TSP.length)return false;
+  const t=C[(Math.random()*C.length)|0],X=treeXf(t),sp=X.sp,S=sp.S;if(!S||S.spruce||!S.trunk||!sp.trc)return false;
+  /* a side branch out of the trunk itself (its bend and lean included), tapering and rising a little, forking at the end; the bird sits across it */
+  const yl=sp.h*(h0+Math.random()*hr),c0=sp.trc(yl),P0=new THREE.Vector3(c0[0],yl,c0[1]).applyMatrix4(X.M),a=Math.random()*Math.PI*2,R=reach+Math.random()*.8,dir=new THREE.Vector3(Math.cos(a),0,Math.sin(a));
+  const P1=P0.clone().addScaledVector(dir,R*.55).add(new THREE.Vector3(0,R*.22,0)),P2=P0.clone().addScaledVector(dir,R).add(new THREE.Vector3(0,R*.3,0)),P3=P2.clone().addScaledVector(dir,.6).add(new THREE.Vector3(0,.2,0));
+  if(!c.branch){c.branch=new THREE.Group();c.branch.userData.noGround=true;scene.add(c.branch)}c.branch.clear();c.branch.visible=true;
+  const limb=(A,B,r0,r1)=>{const d=B.clone().sub(A),L=d.length(),g=new THREE.CylinderGeometry(r1,r0,L,8,1);g.translate(0,L/2,0);g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize()));g.translate(A.x,A.y,A.z);const m=new THREE.Mesh(g,BRANCHM);m.castShadow=true;c.branch.add(m)};
+  const IN=P0.clone().addScaledVector(dir,-.15).add(new THREE.Vector3(0,-.12,0));limb(IN,P1,.075,.045);limb(P1,P2,.045,.028);limb(P2,P3,.028,.008);
+  const side=new THREE.Vector3(-dir.z,0,dir.x);limb(P1,P1.clone().addScaledVector(side,.45).addScaledVector(dir,.25).add(new THREE.Vector3(0,.3,0)),.02,.006);
+  const yP=P2.y+.028;c.perch=[P2.x,yP,P2.z,0];c.perch.tree=true;c.x=P2.x;c.z=P2.z;c.yaw=-a+Math.PI/2*(Math.random()<.5?1:-1);c.m.g.visible=true;c.hop=null;c.float=false;for(const l of c.m.legs)l.visible=true;c.callT=3+Math.random()*20;return true}
 function crowPlace(c){c.perch=null;if(c.branch)c.branch.visible=false;if(Math.random()<.3&&treePerch(c))return;if(Math.random()<.45){const P=CROWPERCH.filter(q=>{const d=Math.hypot(q[0]-Pl.x,q[2]-Pl.z);return d>12&&d<80&&!CROWS.list.some(o=>o!==c&&o.perch===q)});if(P.length){const q=P[(Math.random()*P.length)|0];c.perch=q;c.x=q[0];c.z=q[2];c.yaw=q[3]+Math.PI/2+(Math.random()-.5)*.6;c.m.g.visible=true;c.hop=null;c.callT=3+Math.random()*20;return}}   /* on a tram stop roof */
   const p=crowSpot();if(!p){c.m.g.visible=false;return}c.x=p[0];c.z=p[1];c.yaw=Math.random()*Math.PI*2;c.m.g.visible=true;c.hop=null;c.callT=3+Math.random()*20}
 /* the 3D birds by species: how to build one, how many around you, where they go */
@@ -2852,7 +2863,7 @@ function gullPlace(c){c.perch=null;c.float=false;if(c.branch)c.branch.visible=fa
    every few seconds (no instanced trees or props, no birds or people). */
 const GTOP={list:[],t:-1e9,rc:new THREE.Raycaster(),dn:new THREE.Vector3(0,-1,0),o:new THREE.Vector3()};
 function groundTop(x,z){const g=G(x,z,Pl.y+3),now=performance.now();
-  if(now-GTOP.t>8000){GTOP.t=now;const L=[];scene.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&!o.isSkinnedMesh&&!o.userData.noGround&&o.geometry&&o.geometry.attributes.position){let p=o.parent,ok=true;while(p){if(p.userData.noGround){ok=false;break}p=p.parent}if(!ok)return;const g=o.geometry;if(!g.boundingBox)g.computeBoundingBox();const bb=g.boundingBox;if(bb.max.y-bb.min.y>8&&g.attributes.position.count>3000)return;L.push(o)}});GTOP.list=L}   /* flat things only: ground, paving, decks, quays (not buildings) */
+  if(now-GTOP.t>8000){GTOP.t=now;const L=[];scene.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&!o.isSkinnedMesh&&!o.userData.noGround&&o.geometry&&o.geometry.attributes.position){let p=o.parent,ok=true;while(p){if(p.userData.noGround){ok=false;break}p=p.parent}if(!ok)return;const g=o.geometry;if(!g.boundingBox)g.computeBoundingBox();const bb=g.boundingBox;if(bb.max.y-bb.min.y>8&&g.attributes.position.count>3000&&!o.userData.photo)return;L.push(o)}});GTOP.list=L}   /* flat things only: ground, paving, decks, quays (not buildings) */
   GTOP.o.set(x,g+.9,z);GTOP.rc.set(GTOP.o,GTOP.dn);GTOP.rc.far=1.6;let top=g;try{const H=GTOP.rc.intersectObjects(GTOP.list,false);for(const h of H){if(!h.object.visible)continue;const n=h.face?h.face.normal.clone().transformDirection(h.object.matrixWorld):null;if(n&&n.y<.55)continue;top=Math.max(top,h.point.y);break}}catch(e){}
   return top}
 function crowsUpdate(dt){if(state!=='play'&&state!=='pause')return;const qi=quality==='ultra'?2:quality==='fast'?0:1;
@@ -2877,9 +2888,9 @@ function crowsUpdate(dt){if(state!=='play'&&state!=='pause')return;const qi=qual
       if(b){const hp=()=>{if(!c.m.g.visible)return null;const v=new THREE.Vector3(...B.voice);c.m.headG.localToWorld(v);return[v.x,v.y,v.z]};if(s3Play(b,{pos:hp,vol:1,ref:9}))c.voice={t0:AC.currentTime,env:crowEnv(b)}}}
     /* spotted through the binoculars: held near the middle of the view for a moment, it calls, and the quiz asks which bird it is */
     if(BINO.on&&sp){const v=new THREE.Vector3(c.x,c.m.g.position.y+.2,c.z).sub(camera.position),L=v.length(),f=camera.getWorldDirection(new THREE.Vector3());
-      const ca=v.dot(f)/L,half=camera.fov*Math.PI/360*.9;if(L<260&&ca>Math.cos(half)){binoSaw(sp,c.clip,L);if(ca>Math.cos(.06)){c.spot=(c.spot||0)+dt;if(c.spot>.3&&!c.called&&c.callT>1.2&&!c.voice){c.callT=.2;c.called=true}}else c.spot=0}else c.spot=0}else{c.spot=0;c.called=false}
+      const ca=v.dot(f)/L,half=camera.fov*Math.PI/360*.9;if(L<260&&ca>Math.cos(half)&&c.lodS!==false&&binoClear(c,v,L)){binoSaw(sp,c.clip,L);if(ca>Math.cos(.06)){c.spot=(c.spot||0)+dt;if(c.spot>.3&&!c.called&&c.callT>1.2&&!c.voice){c.callT=.2;c.called=true}}else c.spot=0}else c.spot=0}else{c.spot=0;c.called=false}
     crowAnim(c,dt,env)}binoSeenUi()}
-/* ---------------- binoculars: 8×42, eight times magnified, a round field of view of about 7.5°, held a little unsteadily ---------------- */
+/* ---------------- binoculars: 10×42, ten times magnified, a round field of view of about 6°, held a little unsteadily ---------------- */
 const BINO={on:false,yaw:0,pitch:0,f0:60,t:0};
 function binoToggle(on){BINO.on=on;const o=$('binoOv');if(o)o.style.display=on?'block':'none';$('binoBtn').style.background=on?'#1d4ed8':'rgba(255,255,255,.92)';
   if(on){const d=camera.getWorldDirection(new THREE.Vector3());BINO.yaw=Math.atan2(-d.x,-d.z);BINO.pitch=Math.asin(clamp(d.y,-1,1))}else sk.visible=!(CAR.on||RIDE_T)&&!PFP;try{bqPlace()}catch(e){}const te=$('tele');if(te)te.style.visibility=on?'hidden':'';cullT=0}
@@ -2888,12 +2899,12 @@ function binoCam(dt){if(!BINO.on)return;BINO.t+=dt;let e;
   else{const vy=Pl.visY===null?Pl.y:Pl.visY;e=new THREE.Vector3(Pl.x,vy+(RIDE==='walk'?1.62:1.7),Pl.z);sk.visible=false}
   const sh=.0009,y=BINO.yaw+Math.sin(BINO.t*1.3)*sh+Math.sin(BINO.t*3.7)*sh*.5,p=BINO.pitch+Math.sin(BINO.t*1.7+1)*sh+Math.sin(BINO.t*4.3)*sh*.4;   /* hands are never quite still */
   camera.position.copy(e);camera.lookAt(e.x-Math.sin(y)*Math.cos(p)*10,e.y+Math.sin(p)*10,e.z-Math.cos(y)*Math.cos(p)*10);
-  BINO.f0=camera.fov;camera.fov=2*Math.atan(Math.tan(THREE.MathUtils.degToRad(62)/2)/8)*180/Math.PI;camera.updateProjectionMatrix()}
+  BINO.f0=camera.fov;camera.fov=2*Math.atan(Math.tan(THREE.MathUtils.degToRad(62)/2)/10)*180/Math.PI;camera.updateProjectionMatrix()}
 function binoAfter(){if(BINO.on){camera.fov=BINO.f0;camera.updateProjectionMatrix()}}
-/* what the binoculars look at is drawn as if eight times closer */
-function viewD(x,z,d){if(!BINO.on)return d;const fx=-Math.sin(BINO.yaw),fz=-Math.cos(BINO.yaw),dx=x-camera.position.x,dz=z-camera.position.z,l=Math.hypot(dx,dz)||1;return (dx*fx+dz*fz)/l>Math.cos(.16)||l<60?d/8:d}
-{const b=document.createElement('button');b.id='binoBtn';b.innerHTML='<svg width="27" height="27" aria-hidden="true" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><g fill="#1f2937"><rect x="4.6" y="2.6" width="4.2" height="4.4" rx="1"/><rect x="15.2" y="2.6" width="4.2" height="4.4" rx="1"/><path d="M4 6.4h5.4l.9 10.8a4.2 4.2 0 0 1-8.4.4z"/><path d="M14.6 6.4H20l1.1 11.2a4.2 4.2 0 0 1-8.4-.4z"/><rect x="9" y="8.2" width="6" height="3.6" rx="1.2"/><circle cx="12" cy="10" r="2.1"/></g><g fill="#9fb4d4"><circle cx="6.1" cy="17.4" r="2.5"/><circle cx="17.9" cy="17.4" r="2.5"/></g><circle cx="12" cy="10" r=".8" fill="#9aa3ad"/></svg>';b.title='Binoculars (8×42)';b.setAttribute('aria-label','Binoculars');
-  b.style.cssText='position:fixed;left:max(12px,env(safe-area-inset-left));bottom:calc(max(12px,env(safe-area-inset-bottom)) + '+(innerWidth<=600?212:272)+'px);z-index:100;display:flex;align-items:center;justify-content:center;width:40px;height:40px;min-height:0;padding:0;border-radius:20px;border:0;font-size:20px;background:rgba(255,255,255,.92);box-shadow:0 2px 6px rgba(0,0,0,.3);cursor:pointer';
+/* what the binoculars look at is drawn as if ten times closer */
+function viewD(x,z,d){if(!BINO.on)return d;const fx=-Math.sin(BINO.yaw),fz=-Math.cos(BINO.yaw),dx=x-camera.position.x,dz=z-camera.position.z,l=Math.hypot(dx,dz)||1;return (dx*fx+dz*fz)/l>Math.cos(.14)||l<60?d/10:d}
+{const b=document.createElement('button');b.id='binoBtn';b.innerHTML='<svg width="34" height="34" aria-hidden="true" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><g fill="#1f2937"><rect x="4.6" y="2.6" width="4.2" height="4.4" rx="1"/><rect x="15.2" y="2.6" width="4.2" height="4.4" rx="1"/><path d="M4 6.4h5.4l.9 10.8a4.2 4.2 0 0 1-8.4.4z"/><path d="M14.6 6.4H20l1.1 11.2a4.2 4.2 0 0 1-8.4-.4z"/><rect x="9" y="8.2" width="6" height="3.6" rx="1.2"/><circle cx="12" cy="10" r="2.1"/></g><g fill="#9fb4d4"><circle cx="6.1" cy="17.4" r="2.5"/><circle cx="17.9" cy="17.4" r="2.5"/></g><circle cx="12" cy="10" r=".8" fill="#9aa3ad"/></svg>';b.title='Binoculars (10×42) · R';b.setAttribute('aria-label','Binoculars');
+  b.style.cssText='position:fixed;left:max(12px,env(safe-area-inset-left));bottom:calc(max(12px,env(safe-area-inset-bottom)) + '+(innerWidth<=600?226:286)+'px);z-index:100;display:flex;align-items:center;justify-content:center;width:52px;height:52px;min-height:0;padding:0;border-radius:26px;border:0;font-size:26px;background:rgba(255,255,255,.92);box-shadow:0 2px 6px rgba(0,0,0,.3);cursor:pointer';
   const o=document.createElement('div');o.id='binoOv';o.style.cssText='display:none;position:fixed;inset:0;z-index:5;pointer-events:none;background:radial-gradient(circle at 50% 50%,rgba(0,0,0,0) 0,rgba(0,0,0,0) calc(min(46vw,46vh) - 14px),rgba(0,0,0,.55) calc(min(46vw,46vh) - 4px),#000 min(46vw,46vh))';
   document.body.appendChild(o);document.body.appendChild(b);b.addEventListener('pointerdown',e=>e.stopPropagation());b.onclick=e=>{e.stopPropagation();binoToggle(!BINO.on)}}
 /* ---------------- the bird quiz: listen, name it in Finnish or English, progress kept on this device ---------------- */
@@ -2926,16 +2937,21 @@ function bqNext(){bqPick();$('bqIn').value='';bqRender();bqPlay()}
 /* while looking through the binoculars the quiz sits outside the round field of view: beside it on a wide screen, above it on a tall one */
 function bqPlace(){const box=$('bqBox');if(!box)return;if(BQ.css0===undefined)BQ.css0=box.style.cssText;const disp=box.style.display;box.style.cssText=BQ.css0;box.style.display=disp;if(!BINO.on)return;
   const W=innerWidth,H=innerHeight,D=Math.min(W,H)*.92,gx=(W-D)/2,gy=(H-D)/2,s=box.style;s.bottom='auto';s.fontSize='14px';
-  if(gx>=230){s.left='calc(max(12px,env(safe-area-inset-left)) + 50px)';s.top='50%';s.transform='translateY(-50%)';s.width=Math.min(320,gx-70)+'px';s.maxHeight=(H-24)+'px'}
+  if(gx>=242){s.left='calc(max(12px,env(safe-area-inset-left)) + 62px)';s.top='50%';s.transform='translateY(-50%)';s.width=Math.min(320,gx-82)+'px';s.maxHeight=(H-24)+'px'}
   else if(gy>=150){s.top='8px';s.left='50%';s.transform='translateX(-50%)';s.width=Math.min(420,W-16)+'px';s.maxHeight=(gy-12)+'px'}
   else{s.left='8px';s.top='8px';s.width=Math.min(260,W*.4)+'px';s.maxHeight=(H*.45)+'px';s.background='rgba(255,255,255,.82)'}}
 addEventListener('resize',()=>{try{bqPlace()}catch(e){}});
 /* birds seen through the binoculars: a ? button appears above the binoculars; it opens the quiz for the bird (or birds) in view */
 const BSEEN=new Map();function binoSaw(s,clip,d){const now=performance.now(),o=BSEEN.get(s.code)||{d:1e9};o.s=s;if(now-(o.t||0)>300||d<=o.d){o.d=d;if(clip)o.clip=clip}o.t=now;BSEEN.set(s.code,o)}   /* per species: the nearest one in view */
-function binoSeenUi(){const b=$('bseenBtn');if(!b)return;const now=performance.now();for(const[k,o]of BSEEN)if(now-o.t>1500)BSEEN.delete(k);const show=BINO.on&&BSEEN.size>0;b.style.display=show?'flex':'none';
+/* is the bird really in sight: nothing solid (a building, a wall, a hill) between the eye and the bird; checked a few times a second */
+const OCC={list:[],t:-1e9,rc:new THREE.Raycaster(),budget:0};
+function binoClear(c,v,L){const now=performance.now();if(c.occT&&now-c.occT<600)return c.occOk;if(OCC.budget>=2)return c.occOk!==false;OCC.budget++;c.occT=now;
+  if(now-OCC.t>8000){OCC.t=now;const Lst=[];scene.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&!o.isSkinnedMesh&&o.visible){let p=o.parent;while(p){if(p.userData.noGround)return;p=p.parent}Lst.push(o)}});OCC.list=Lst}
+  OCC.rc.set(camera.position,v.clone().normalize());OCC.rc.near=.3;OCC.rc.far=L-.4;let ok=true;try{const H=OCC.rc.intersectObjects(OCC.list,false);ok=!H.some(h=>h.object.visible)}catch(e){}c.occOk=ok;return ok}
+function binoSeenUi(){OCC.budget=0;const b=$('bseenBtn');if(!b)return;const now=performance.now();for(const[k,o]of BSEEN)if(now-o.t>1500)BSEEN.delete(k);const show=BINO.on&&BSEEN.size>0;b.style.display=show?'flex':'none';
   const n=BSEEN.size>1?String(BSEEN.size):'';if(b.dataset.n!==n){b.dataset.n=n;b.innerHTML='?'+(n?`<sup style="font-size:11px;margin-left:1px">${n}</sup>`:'')}}
 {const b=document.createElement('button');b.id='bseenBtn';b.title='Which bird is it?';b.setAttribute('aria-label','Which bird is in view?');
-  b.style.cssText='display:none;align-items:center;justify-content:center;position:fixed;left:max(12px,env(safe-area-inset-left));bottom:calc(max(12px,env(safe-area-inset-bottom)) + '+(innerWidth<=600?258:318)+'px);z-index:100;width:40px;height:40px;min-height:0;padding:0;border-radius:20px;border:0;font:800 22px "Inter Tight",system-ui,sans-serif;color:#fff;background:#f59e0b;box-shadow:0 2px 6px rgba(0,0,0,.35);cursor:pointer';
+  b.style.cssText='display:none;align-items:center;justify-content:center;position:fixed;left:max(12px,env(safe-area-inset-left));bottom:calc(max(12px,env(safe-area-inset-bottom)) + '+(innerWidth<=600?286:346)+'px);z-index:100;width:52px;height:52px;min-height:0;padding:0;border-radius:26px;border:0;font:800 28px "Inter Tight",system-ui,sans-serif;color:#fff;background:#f59e0b;box-shadow:0 2px 6px rgba(0,0,0,.35);cursor:pointer';
   b.textContent='?';document.body.appendChild(b);b.addEventListener('pointerdown',e=>e.stopPropagation());
   b.onclick=e=>{e.stopPropagation();const L=[...BSEEN.values()].sort((a,b)=>a.d-b.d);if(!L.length)return;bqSpot(L[0].s,L[0].clip,L.map(o=>o.s.code))}}   /* the quiz for the birds in view: any of their species is a right answer */
 function bqSpot(s,file,codes){bqLoad();const st=BQ.st;st.cur={code:s.code,codes:codes&&codes.length?codes:[s.code],file:file||birdNext(s).file,done:false,spot:true};bqSave();$('bqIn').value='';
@@ -2943,8 +2959,8 @@ function bqSpot(s,file,codes){bqLoad();const st=BQ.st;st.cur={code:s.code,codes:
 window.__BQ={BIRD,BQ,bqSpot};   /* for tests */
 async function bqOpen(on){const box=$('bqBox');box.style.display=on?'block':'none';if(!on){if(BQ.audio)BQ.audio.pause();return}bqLoad();await birdInit();if(BIRD.list.length&&!bqCur())bqPick();bqRender()}
 {const b=document.createElement('button');b.id='bqBtn';b.textContent='🐦';b.title='Bird sound quiz';b.setAttribute('aria-label','Bird sound quiz');
-  b.style.cssText='position:fixed;left:max(12px,env(safe-area-inset-left));bottom:calc(max(12px,env(safe-area-inset-bottom)) + '+(innerWidth<=600?166:226)+'px);z-index:100;width:40px;height:40px;min-height:0;padding:0;border-radius:20px;border:0;font-size:20px;background:rgba(255,255,255,.92);box-shadow:0 2px 6px rgba(0,0,0,.3);cursor:pointer';
-  const w=document.createElement('div');w.id='bqBox';w.style.cssText='display:none;position:fixed;left:max(12px,env(safe-area-inset-left));bottom:calc(max(12px,env(safe-area-inset-bottom)) + '+(innerWidth<=600?260:320)+'px);z-index:120;width:min(360px,88vw);max-height:60vh;overflow:auto;background:#fff;color:#14181f;border-radius:16px;padding:14px 14px 12px;box-shadow:0 8px 28px rgba(0,0,0,.35);font:15px/1.4 "Inter Tight",system-ui,sans-serif';
+  b.style.cssText='position:fixed;left:max(12px,env(safe-area-inset-left));bottom:calc(max(12px,env(safe-area-inset-bottom)) + '+(innerWidth<=600?166:226)+'px);z-index:100;width:52px;height:52px;min-height:0;padding:0;border-radius:26px;border:0;font-size:26px;background:rgba(255,255,255,.92);box-shadow:0 2px 6px rgba(0,0,0,.3);cursor:pointer';
+  const w=document.createElement('div');w.id='bqBox';w.style.cssText='display:none;position:fixed;left:max(12px,env(safe-area-inset-left));bottom:calc(max(12px,env(safe-area-inset-bottom)) + '+(innerWidth<=600?346:406)+'px);z-index:120;width:min(360px,88vw);max-height:60vh;overflow:auto;background:#fff;color:#14181f;border-radius:16px;padding:14px 14px 12px;box-shadow:0 8px 28px rgba(0,0,0,.35);font:15px/1.4 "Inter Tight",system-ui,sans-serif';
   w.innerHTML='<div style="display:flex;align-items:center;gap:8px"><b style="font-size:17px;flex:1">🐦 Which bird is it?</b><button id="bqX" aria-label="Close" style="border:0;background:#eef0f3;border-radius:14px;width:32px;height:32px;min-height:0;padding:0;font-size:16px">✕</button></div>'+
    '<div id="bqProg" style="color:#5a6270;font-size:13px;margin:4px 0 10px"></div>'+
    '<div style="display:flex;gap:8px;margin-bottom:8px"><button id="bqPlay" style="flex:none;border:0;background:#1d4ed8;color:#fff;border-radius:12px;padding:8px 14px;min-height:0;font-weight:700">▶ Listen</button>'+
@@ -3288,23 +3304,24 @@ async function buildWorld(D){
       for(let i=0;i<40;i++){g.globalAlpha=.35;g.fillStyle=['#c9c7a0','#a3a27a','#d8d0a0','#6f7a4a'][(Math.random()*4)|0];const x=Math.random()*256,y=Math.random()*256,r=4+Math.random()*16;for(let k=0;k<r*3;k++){g.beginPath();g.arc(x+(Math.random()-.5)*r*2,y+(Math.random()-.5)*r*2,1+Math.random()*2.5,0,7);g.fill()}}
       g.globalAlpha=1;const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;return t})();
     const rockMat=new THREE.MeshStandardMaterial({map:gran,roughness:.88,vertexColors:true});mulColor(rockMat,mix(float(.42),float(1),TSL.smoothstep(SEA-.1,SEA+.25,positionWorld.y)));   /* wet and dark below the waterline */
-    const rockGeo=k=>{const g=new THREE.IcosahedronGeometry(1,2),P=g.attributes.position,C=[];const f=[Math.random()*9,Math.random()*9,Math.random()*9],sq=.45+Math.random()*.35;
+    const RSEED=[0,1,2,3].map(()=>({f:[Math.random()*9,Math.random()*9,Math.random()*9],sq:.45+Math.random()*.35}));   /* the same shapes near and far */
+    const rockGeo=(k,det=2)=>{const g=new THREE.IcosahedronGeometry(1,det),P=g.attributes.position,C=[];const f=RSEED[k].f,sq=RSEED[k].sq;
       for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i),z=P.getZ(i);let r=1+.22*Math.sin(x*2.1+f[0])*Math.sin(z*1.7+f[1])+.12*Math.sin(y*3.3+x*2.7+f[2])+.05*Math.sin(x*7+z*6);   /* lumpy, with flatter facets: granite is cracked into planes */
         r=Math.min(r,1.08);P.setXYZ(i,x*r*(1+k*.2),y*r*sq,z*r*(1-k*.1));const v=.85+Math.random()*.15;C.push(v,v,v)}g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.computeVertexNormals();return g};
     const V=4,lists=Array.from({length:V},()=>[]),dm=new THREE.Object3D(),N=Math.min(cells.length,7000);
     for(let n=0;n<N;n++){const[x0,z0]=cells[(Math.random()*cells.length)|0];if(Math.random()>.55)continue;const x=x0+(Math.random()-.5)*3,z=z0+(Math.random()-.5)*3,s=.18+Math.pow(Math.random(),3.2)*1.7,w=isWater(x,z);
       const y=w?SEA-.25-Math.min(2,(D[Math.floor(RZ(z))*RW+Math.floor(RX(x))]||0)*.15):T(x,z);dm.position.set(x,y-s*.25,z);dm.rotation.set((Math.random()-.5)*.3,Math.random()*6.3,(Math.random()-.5)*.3);dm.scale.set(s*(.8+Math.random()*.5),s,s*(.8+Math.random()*.5));dm.updateMatrix();lists[n%V].push(dm.matrix.clone())}
     /* in 250 m blocks, so the ones out of sight or far away are not drawn */
-    const chunked=(g,mat,L,id,maxD,cast)=>{const B=new Map();for(const M4 of L){const k=Math.floor(M4.elements[12]/250)+','+Math.floor(M4.elements[14]/250);(B.get(k)||B.set(k,[]).get(k)).push(M4)}let n=0;
-      for(const arr of B.values()){const m=mat.clone();{const key=id+(n++),base=m.customProgramCacheKey.bind(m);m.customProgramCacheKey=()=>base()+'|'+key}const im=new THREE.InstancedMesh(g,m,arr.length);arr.forEach((M4,i)=>im.setMatrixAt(i,M4));im.computeBoundingSphere();im.castShadow=!!cast;im.receiveShadow=true;im.userData.maxD=maxD;scene.add(im)}};
-    for(let v=0;v<V;v++)if(lists[v].length)chunked(rockGeo(v),rockMat,lists[v],'rock'+v,520,true);
+    const chunked=(g,mat,L,id,maxD,cast,minD)=>{const B=new Map();for(const M4 of L){const k=Math.floor(M4.elements[12]/250)+','+Math.floor(M4.elements[14]/250);(B.get(k)||B.set(k,[]).get(k)).push(M4)}let n=0;
+      for(const arr of B.values()){const m=mat.clone();{const key=id+(n++),base=m.customProgramCacheKey.bind(m);m.customProgramCacheKey=()=>base()+'|'+key}const im=new THREE.InstancedMesh(g,m,arr.length);arr.forEach((M4,i)=>im.setMatrixAt(i,M4));im.computeBoundingSphere();im.castShadow=!!cast;im.receiveShadow=true;im.userData.maxD=maxD;if(minD)im.userData.minD=minD;scene.add(im)}};
+    for(let v=0;v<V;v++)if(lists[v].length){chunked(rockGeo(v,2),rockMat,lists[v],'rock'+v,60,true);chunked(rockGeo(v,1),rockMat,lists[v],'rockL'+v,520,false,60)}   /* full stones within 60 m, 80-triangle ones beyond */
     /* club-rush: leafless round stems 1-2.5 m, grey-green, slightly leaning, the brown spikelet clusters near the tip; dense in the middle of a stand, thinning out */
     const stem=new THREE.CylinderGeometry(.004,.009,1,4,2);stem.translate(0,.5,0);const spk=new THREE.SphereGeometry(1,5,4);spk.scale(.012,.035,.012);
-    const sm=[],kl=[];for(const[i,j,dd]of coves){if(Math.random()>.12)continue;const cx=X0+(i+.5)*RS,cz=Z0+(j+.5)*RS,R=2+Math.random()*4,n=(R*R*6)|0;
+    const sm=[],kl=[];for(const[i,j,dd]of coves){if(Math.random()>.12)continue;const cx=X0+(i+.5)*RS,cz=Z0+(j+.5)*RS,R=2+Math.random()*4,n=(R*R*3.6)|0;   /* club-rush: 40% fewer stems, the stands keep their outline */
       for(let k=0;k<n;k++){const a=Math.random()*6.283,r=R*Math.sqrt(Math.random()),x=cx+Math.cos(a)*r,z=cz+Math.sin(a)*r;if(!isWater(x,z)||Math.random()<r/R*.6)continue;
         const H=1+Math.random()*1.6+.6,la=(Math.random()-.5)*.22,lb=(Math.random()-.5)*.22;dm.position.set(x,SEA-.6,z);dm.rotation.set(la,Math.random()*6.3,lb);dm.scale.set(1,H,1);dm.updateMatrix();sm.push(dm.matrix.clone());
         if(Math.random()<.45){const tip=new THREE.Vector3(0,H*.88,0).applyEuler(new THREE.Euler(la,0,lb));dm.position.set(x+tip.x+.01,SEA-.6+tip.y,z+tip.z);dm.scale.set(1,1,1);dm.rotation.set(0,Math.random()*6.3,.5);dm.updateMatrix();kl.push(dm.matrix.clone())}}}
-    const mkR=(g,mat,L,id)=>chunked(g,mat,L,id,420,false);
+    const mkR=(g,mat,L,id)=>chunked(g,mat,L,id,300,false);
     const stemMat=new THREE.MeshStandardMaterial({color:lin('#7d9156'),roughness:.7});mulColor(stemMat,mix(float(.55),float(1.05),TSL.smoothstep(SEA-.2,SEA+1.2,positionWorld.y)));
     mkR(stem,stemMat,sm.slice(0,24000),'reed');mkR(spk,new THREE.MeshStandardMaterial({color:lin('#6b4a2a'),roughness:.9}),kl.slice(0,11000),'reedtop');
     console.log('shore stones',lists.reduce((a,l)=>a+l.length,0),'club-rush stems',sm.length)}catch(e){console.warn('shore props',e)}
@@ -3391,7 +3408,12 @@ async function buildWorld(D){
       const mirror=TSL.reflector();mirror.resolution=.5;water.add(mirror.target);const uv0=mirror.uvNode;
       water.material.fragmentNode=seaFrag((N,dist,sky)=>{mirror.uvNode=uv0.add(N.xz.mul(float(.012).add(float(.8).div(dist.add(8)))));return mix(sky,mirror.rgb,.85)});
       water.material.fog=false;water.rotation.x=-Math.PI/2;water.position.set((X0+X1)/2,SEA,(Z0+Z1)/2);scene.add(water)}catch(e){water=null;report('water: '+e.message)}}
-   {const swm=new THREE.MeshBasicMaterial();swm.fragmentNode=seaFrag(null);swm.fog=false;simpleWater=new THREE.Mesh(wg.clone(),swm)}simpleWater.rotation.x=-Math.PI/2;simpleWater.position.set((X0+X1)/2,SEA,(Z0+Z1)/2);scene.add(simpleWater)}
+   {const swm=new THREE.MeshBasicMaterial();swm.fragmentNode=seaFrag(null);swm.fog=false;simpleWater=new THREE.Mesh(wg.clone(),swm)}simpleWater.rotation.x=-Math.PI/2;simpleWater.position.set((X0+X1)/2,SEA,(Z0+Z1)/2);scene.add(simpleWater);
+   /* the sea out to the horizon: a ring round you beyond the sea plane, rising imperceptibly to your eye height at its far edge, so no thin strip of
+      bright sky can show between the end of the water and the horizon */
+   {const g=new THREE.RingGeometry(3800,15600,160,6),P=g.attributes.position;for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i),r=Math.hypot(x,y),k=Math.pow((r-3800)/(15600-3800),6);P.setXYZ(i,x,-y,k)}
+     g.rotateX(0);const sw2=simpleWater.material.clone();sw2.fragmentNode=simpleWater.material.fragmentNode;sw2.side=THREE.DoubleSide;const H=new THREE.Mesh(g,sw2);H.rotation.x=-Math.PI/2;H.frustumCulled=false;H.userData.keep=true;H.renderOrder=-1;
+     H.onBeforeRender=()=>{};scene.add(H);window.HORIZ=H}}
 
   /* inland ponds sit at their own level, not at sea level */
   if(TER){const pm=M({color:lin('#2c4b52'),roughness:.08,metalness:.25});for(const P of waterPolys){if(P.length<4)continue;let mn=1e9,sm=0;for(const q of P){const h=T(q[0],q[1]);mn=Math.min(mn,h);sm+=h}if(sm/P.length<SEA+1.2)continue;
@@ -3836,9 +3858,13 @@ function stemGeo(h,r0,r1,bend,seed){const g=new THREE.CylinderGeometry(r1,r0,h,8
   for(let i=0;i<p.count;i++){const y=p.getY(i)+h/2,t=y/h;p.setX(i,p.getX(i)+bend*Math.sin(t*Math.PI*1.2+ph)*t);p.setZ(i,p.getZ(i)+bend*.6*Math.cos(t*Math.PI*.9+ph)*t);p.setY(i,y)}g.computeVertexNormals();return g}
 function tlimb(from,to,r0,r1){const d=new THREE.Vector3().subVectors(to,from),g=new THREE.CylinderGeometry(r1,r0,d.length(),6,1,true);g.translate(0,d.length()/2,0);const q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),d.clone().normalize());g.applyQuaternion(q);g.translate(from.x,from.y,from.z);return g}
 let TVO=0;const TNV=mobile?4:5;   /* variants per species: trunk bend, limb layout and crown clumps differ */
+/* where the trunk's centre is at a height (it bends): limbs start there, so they grow out of the wood and not out of the air beside it */
+let TRC=y=>[0,0];
 function trunkFor(S){const V=(x,y,z)=>new THREE.Vector3(x,y,z),gs=[];const t=S.trunk;
+  if(t.multi){const a=.4+TVO,l=t.lean;TRC=y=>[Math.sin(Math.cos(a)*l)*-y,Math.sin(Math.sin(a)*l)*y]}   /* several stems: the first one carries the limbs */
+  else{const h=t.h*(1+TVO*.03),bend=(t.bend||0)*(.6+TVO*.35),ph=(.3+TVO*.21)*6.28;TRC=y=>{const q=Math.min(1,Math.max(0,y/h));return[bend*Math.sin(q*Math.PI*1.2+ph)*q,bend*.6*Math.cos(q*Math.PI*.9+ph)*q]}}
   if(t.multi){for(let k=0;k<t.multi;k++){const a=k/t.multi*6.28+.4+TVO,l=t.lean;const s=stemGeo(t.h,t.r0,t.r1,.15,k*.37);s.rotateZ(Math.cos(a)*l);s.rotateX(Math.sin(a)*l);gs.push(s)}}
-  else{gs.push(stemGeo(t.h*(1+TVO*.03),t.r0,t.r1,(t.bend||0)*(.6+TVO*.35),.3+TVO*.21));for(let k=0;k<(S.crown?0:(t.limbs||0));k++){const a=k/t.limbs*6.28+.7+TVO,y=t.h*(.72+.2*(k%2)),o=V(0,y,0),e=V(Math.cos(a)*t.reach,y+t.reach*.8,Math.sin(a)*t.reach);gs.push(tlimb(o,e,t.r1*1.1,t.r1*.45))}}
+  else{gs.push(stemGeo(t.h*(1+TVO*.03),t.r0,t.r1,(t.bend||0)*(.6+TVO*.35),.3+TVO*.21));for(let k=0;k<(S.crown?0:(t.limbs||0));k++){const a=k/t.limbs*6.28+.7+TVO,y=t.h*(.72+.2*(k%2)),c0=TRC(y),o=V(c0[0],y,c0[1]),e=V(c0[0]+Math.cos(a)*t.reach,y+t.reach*.8,c0[1]+Math.sin(a)*t.reach);gs.push(tlimb(o,e,t.r1*1.1,t.r1*.45))}}
   return mergeGs(gs)}
 /* crowns */
 /* crowns that grow: each clump of the crown is reached by a limb from the trunk, which splits into branches and then twigs;
@@ -3849,8 +3875,8 @@ function clumps(list,n,airy){const cards=[],core=[],wood=[],V=(x,y,z)=>new THREE
     const nn=V(cx-c.x,(cy-c.y)*.7+.5*c.ry,cz-c.z).normalize(),ao=.5+.5*clamp((cy-(c.y-c.ry))/(2*c.ry)),UV=[[0,0],[1,0],[1,1],[0,1]];for(const t of [0,1,2,0,2,3,0,2,1,0,3,2]){c.P.push(...pts[t]);c.N.push(nn.x,nn.y,nn.z);c.U.push(...UV[t]);c.C.push(ao,ao,ao)}};
   for(const[x,y,z,rx,ry]of list){const c={x,y,z,rx,ry,P:[],N:[],U:[],C:[]};const nc=Math.max(8,Math.round(n*rx*ry/6));
     /* the limb: from the trunk up into the clump's lower centre */
-    const ay=clamp(y-ry*.9,TRH*.45,TRH*.97),base=V(x*.08,ay,z*.08),hub=V(x*.75,y-ry*.25,z*.75),far=Math.hypot(x,z)>.6;
-    if(far||ay<y-ry*.2)cyl(base,hub,.11*Math.min(1.4,rx/2),.06,5);
+    const ay=clamp(y-ry*.9,TRH*.45,TRH*.97),tc=TRC(ay),base=V(tc[0]+x*.04,ay,tc[1]+z*.04),hub=V(x*.75,y-ry*.25,z*.75),far=Math.hypot(x,z)>.6;
+    if(far||ay<y-ry*.2){const b0=V(tc[0],ay-.25,tc[1]);cyl(b0,hub,.12*Math.min(1.4,rx/2),.06,6)}   /* from inside the trunk */
     const nb=Math.max(3,Math.round(rx*ry*.9)),ends=[];
     for(let b=0;b<nb;b++){const a=b/nb*6.28+rnd(-.4,.4),el=rnd(-.25,.75),k=rnd(.55,.95),tip=V(x+Math.cos(a)*rx*k*Math.cos(el*.6),y+ry*k*el*.8,z+Math.sin(a)*rx*k*Math.cos(el*.6));
       const mid=V().lerpVectors(hub,tip,.5).add(V(rnd(-.3,.3),rnd(-.1,.3),rnd(-.3,.3)));cyl(hub,mid,.055,.035,4);cyl(mid,tip,.035,.016,3);
@@ -3930,9 +3956,12 @@ function buildTreeMeshes(){const leafT=tex(leafCanvas()),needT=tex(needleCanvas(
     /* far version (beyond the near band): a whole tree in ~100 triangles, a 6-sided trunk that runs up into a low-poly crown of the real crown's
        size and colour, so no crown ever floats; one instanced mesh per species, no shadow (the sun's shadow box only covers the near band) */
     const far=mkI(farTree(S,core.geometry,lc),M({vertexColors:true,roughness:1}),Math.ceil(TFAR/(TREEDEF.length*TNV)*2)+10);far.castShadow=false;
-    TSP.push({S,tr,tr2,cards,core,far,wood})}
+    TSP.push({S,tr,tr2,cards,core,far,wood,trc:TRC,h:S.trunk.h*(1+TVO*.03)})}
   TSP.bush=BUSHDEF.map(b=>{const bc=lin(b.c);const c={cards:crownCards(b.rx,b.ry,b.cy,mobile?12:18),core:coreBlob(b.rx*.75,b.ry*.7,b.cy*.92)};return{cards:mkI(c.cards,M({map:leafT,alphaTest:.5,vertexColors:true,roughness:.9,color:bc.clone().multiplyScalar(1.5)}),BH),core:mkI(c.core,M({vertexColors:true,roughness:1,color:bc}),BH)}});for(const B of TSP.bush){B.cards.castShadow=B.core.castShadow=false}   /* bushes: lighter, and no shadow pass (their shadows were barely visible) */
   treeMeshes=true}
+function treeXf(t){const D=new THREE.Object3D(),wk=.8+hash2(t[0]+11,t[1]-7)*.42,hk=.88+hash2(t[1]+13,t[0])*.26,ln=(hash2(t[0]-3,t[1]+17)-.5)*.09;D.position.set(t[0],T(t[0],t[1])-.05,t[1]);
+  D.rotation.set(ln,hash2(t[0],t[1])*6.3,(hash2(t[1]-9,t[0]+2)-.5)*.09,'YXZ');D.scale.set(t[2]*wk*(.94+hash2(t[1],t[0]+3)*.12),t[2]*hk,t[2]*wk*(.94+hash2(t[0]+5,t[1])*.12));D.updateMatrix();
+  const vi=(t[3]||0)*TNV+Math.floor(hash2(t[0]*1.7,t[1]*.9)*TNV);return{M:D.matrix,sp:TSP[vi]||TSP[0]}}
 function placeTrees(px,pz){if(!treeMeshes)return;treeC=[px,pz];const near=[];const cd=new THREE.Vector3();camera.getWorldDirection(cd);const cl=Math.hypot(cd.x,cd.z)||1,cx=cd.x/cl,cz=cd.z/cl;treeC.yaw=Math.atan2(cx,cz);
   /* ranking: distance, but trees behind you count as 2.5 times further, so the full-detail budget goes to the nearest trees you are looking at */
   for(const t of RD){const dx=t[0]-px,dz=t[1]-pz,d=dx*dx+dz*dz;if(d<(BINO.on?2400:760)**2){const dl=Math.sqrt(d)||1,fr=(dx*cx+dz*cz)/dl;
@@ -4317,10 +4346,10 @@ document.addEventListener('mousemove',e=>{if(!locked)return;const dx=e.movementX
   if(FERRY.state==='helm'){FERRY.lookY=clamp((FERRY.lookY||0)-dx*.003,-2.6,2.6);FERRY.lookP=clamp((FERRY.lookP||0)-dy*.003,-.7,.6);return}
   if(CAR.on&&CAR.fp){CAR.ly-=dx*.003;CAR.lp=clamp(CAR.lp-dy*.003,-.8,.6);return}
   if(RIDE_T){RIDE_T.lookY-=dx*.003;RIDE_T.lookP=clamp(RIDE_T.lookP-dy*.003,-1.2,1.2);return}
-  Pl.mYaw=(Pl.mYaw??Pl.yaw)-clamp(dx,-80,80)*.0028;Pl.camPitch=clamp(Pl.camPitch+clamp(dy,-80,80)*.0018,-.25,1.05)});
+  Pl.mYaw=(Pl.mYaw??Pl.yaw)-clamp(dx,-80,80)*.0028;Pl.camPitch=clamp(Pl.camPitch+clamp(dy,-80,80)*.0018,-.75,1.25)});
 /* touch: drag anywhere outside the joystick and buttons to look around; the camera swings back behind after a moment */
 let drag=null;cv0.addEventListener('pointerdown',e=>{if(state!=='play'||locked||e.pointerType==='mouse'&&FERRY.state!=='helm'&&!RIDE_T&&!(CAR.on&&CAR.fp))return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,m:0}});
-addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;drag.m+=Math.abs(dx)+Math.abs(dy);if(BINO.on){BINO.yaw-=dx*.0008;BINO.pitch=clamp(BINO.pitch-dy*.0008,-1.2,1.2);return}if(CAR.on&&CAR.fp){CAR.ly-=dx*.005;CAR.lp=clamp(CAR.lp-dy*.004,-.8,.6);return}if(RIDE_T){RIDE_T.lookY-=dx*.005;RIDE_T.lookP=clamp(RIDE_T.lookP-dy*.004,-1.2,1.2);return}if(FERRY.state==='helm'){FERRY.lookY=clamp((FERRY.lookY||0)-dx*.005,-2.6,2.6);FERRY.lookP=clamp((FERRY.lookP||0)-dy*.004,-.7,.6);return}Pl.camYaw-=dx*.006;Pl.camPitch=clamp(Pl.camPitch+dy*.004,-.25,1.05);Pl.lookT=0});
+addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;drag.m+=Math.abs(dx)+Math.abs(dy);if(BINO.on){BINO.yaw-=dx*.00064;BINO.pitch=clamp(BINO.pitch-dy*.00064,-1.2,1.2);return}if(CAR.on&&CAR.fp){CAR.ly-=dx*.005;CAR.lp=clamp(CAR.lp-dy*.004,-.8,.6);return}if(RIDE_T){RIDE_T.lookY-=dx*.005;RIDE_T.lookP=clamp(RIDE_T.lookP-dy*.004,-1.2,1.2);return}if(FERRY.state==='helm'){FERRY.lookY=clamp((FERRY.lookY||0)-dx*.005,-2.6,2.6);FERRY.lookP=clamp((FERRY.lookP||0)-dy*.004,-.7,.6);return}Pl.camYaw-=dx*.006;Pl.camPitch=clamp(Pl.camPitch+dy*.004,-.75,1.25);Pl.lookT=0});
 addEventListener('pointerup',e=>{if(drag&&e.pointerId===drag.id){if(RIDE_T&&drag.m<8)tramPick(e.clientX,e.clientY);drag=null}});addEventListener('pointercancel',e=>{if(drag&&e.pointerId===drag.id)drag=null});
 const joy=$('joy'),knob=$('knob');let jp=null,lastTap=0;
 function moveJoy(e){const r=joy.getBoundingClientRect(),R=r.width/2;let dx=(e.clientX-r.left-R)/R,dy=(e.clientY-r.top-R)/R;const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m}
@@ -4405,7 +4434,7 @@ mapC.addEventListener('pointermove',e=>{if(!mapBig||!MP.has(e.pointerId))return;
 const mapUp=e=>{MP.delete(e.pointerId);if(MP.size<2)mapPinch=null};mapC.addEventListener('pointerup',mapUp);mapC.addEventListener('pointercancel',mapUp);
 mapC.addEventListener('wheel',e=>{if(!mapBig)return;e.preventDefault();const[px,py]=mapPt(e);mapZoomAt(e.deltaY<0?1.25:.8,px,py)},{passive:false});
 $('mapPlus').onclick=e=>{e.stopPropagation();mapZoomAt(1.5,mapC.width/2,mapC.width/2)};$('mapMinus').onclick=e=>{e.stopPropagation();mapZoomAt(1/1.5,mapC.width/2,mapC.width/2)};
-function buildTele(){const el=$('tele');el.textContent='';for(const s2 of SPOTS){const b=document.createElement('button');b.textContent=s2.n.replace(' plaza','').replace('Suvilahti ','');b.title='Teleport to '+s2.n;if(seen.has(s2.id))b.className='seen';
+function buildTele(){const el=$('tele');el.textContent='';for(const s2 of SPOTS){const b=document.createElement('button');b.textContent=s2.n==='Suvilahti parkkis'?'Suvilahti':s2.n.replace(' plaza','').replace('Suvilahti ','');b.title='Teleport to '+s2.n;if(seen.has(s2.id))b.className='seen';
   b.onclick=e=>{e.stopPropagation();if(state!=='play')return;if(s2.id==='diy'){spawn('diy')}else if(s2.tram){const st=tramCall(s2.tram);teleport(st.x+st.nx*((st.off&&st.off[1])||3.2),st.z+st.nz*((st.off&&st.off[1])||3.2))}else if(s2.pier&&FERRY.ready){const D=FERRY[s2.pier==='A'?'DA':'DB'];teleport(D.x,D.z)}else teleport(s2.x,s2.z);pop(s2.n)};el.append(b)}}
 const mapView=()=>mapBig?{cx:MV.cx,cz:MV.cz,ppm:mapBase()*MV.z}:{cx:Pl.x,cz:Pl.z,ppm:1};
 function drawMap(){if(!mapBg)return;const W=mapC.width,H2=W/2,V=mapView(),s=V.ppm*RS;mctx.save();mctx.fillStyle='#c4c8ba';mctx.fillRect(0,0,W,W);mctx.translate(H2,H2);mctx.scale(s,s);mctx.translate(-RX(V.cx),-RZ(V.cz));mctx.fillStyle='rgb(110,170,215)';mctx.fillRect(RX(-6000),RZ(Z1-5),RX(9000)-RX(-6000),RZ(9000)-RZ(Z1-5));mctx.drawImage(mapBg,0,0);{const IM=window.ISLMAP;if(IM)mctx.drawImage(IM.c,RX(IM.x0),RZ(IM.z0),IM.c.width*IM.cs/RS,IM.c.height*IM.cs/RS)}mctx.restore();
@@ -4653,11 +4682,24 @@ function splitBig(){const TS=600,key=(x,z)=>Math.floor(x/TS)*1000+Math.floor(z/T
   console.log('split into '+made)}
 /* distant textured buildings: each 450 m cell is also merged into one mesh coloured by the average of each building's photo.
    Beyond a few hundred metres the cell's one mesh is drawn instead of its dozens of textured pieces (and casts no shadow). */
-const TILEM=[],TPX={cells:null,todo:[]},AVGC=new Map();
+const TILEM=[],TPX={cells:null,todo:[]},AVGC=new Map();window.__TILEM=TILEM;
 function texAvg(tx){if(AVGC.has(tx.uuid))return AVGC.get(tx.uuid);const im=tx.image;if(!im||!(im.width>0))return null;let c=[.6,.58,.55];
   try{const cv=document.createElement('canvas');cv.width=cv.height=4;const g=cv.getContext('2d');g.drawImage(im,0,0,4,4);const d=g.getImageData(0,0,4,4).data;let r=0,gg=0,b=0;for(let i=0;i<64;i+=4){r+=d[i];gg+=d[i+1];b+=d[i+2]}const L=v=>{v/=16*255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)};c=[L(r),L(gg),L(b)]}catch(e){}
   AVGC.set(tx.uuid,c);return c}
-function tileProxyStep(){if(!TILEM.length)return;const CS=450;
+/* far version of a detailed mesh: vertices within one cell (and with nearly the same texture position, so photo patches don't smear) become one,
+   and the triangles that collapse are dropped. Beyond ~150 m it looks the same at a fraction of the triangles. */
+function clusterGeo(g,cell){const P=g.attributes.position,UV=g.attributes.uv,n=P.count,map=new Map(),rep=new Int32Array(n),acc=[],first=[];
+  for(let i=0;i<n;i++){const x=P.getX(i),y=P.getY(i),z=P.getZ(i);let k=Math.floor(x/cell)+','+Math.floor(y/cell)+','+Math.floor(z/cell);if(UV)k+='|'+Math.round(UV.getX(i)*24)+','+Math.round(UV.getY(i)*24);
+    let r=map.get(k);if(r===undefined){r=acc.length/4;map.set(k,r);acc.push(0,0,0,0);first.push(i)}rep[i]=r;acc[r*4]+=x;acc[r*4+1]+=y;acc[r*4+2]+=z;acc[r*4+3]++}
+  const m=acc.length/4,out=new THREE.BufferGeometry(),pos=new Float32Array(m*3);for(let r=0;r<m;r++){const c=acc[r*4+3];pos[r*3]=acc[r*4]/c;pos[r*3+1]=acc[r*4+1]/c;pos[r*3+2]=acc[r*4+2]/c}
+  out.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  for(const nm in g.attributes){if(nm==='position'||nm==='normal')continue;const A=g.attributes[nm],s=A.itemSize,a=new Float32Array(m*s);for(let r=0;r<m;r++)for(let q=0;q<s;q++)a[r*s+q]=A.array[first[r]*s+q];out.setAttribute(nm,new THREE.BufferAttribute(a,s))}
+  const I=g.index?g.index.array:null,nt=I?I.length:n,J=[];for(let k=0;k<nt;k+=3){const a=rep[I?I[k]:k],b=rep[I?I[k+1]:k+1],c=rep[I?I[k+2]:k+2];if(a!==b&&b!==c&&a!==c)J.push(a,b,c)}
+  out.setIndex(m>65535?new THREE.Uint32BufferAttribute(J,1):new THREE.Uint16BufferAttribute(J,1));if(g.attributes.normal)out.computeVertexNormals();out.computeBoundingSphere();return out}
+const TLO={i:0};
+function tileLoStep(){for(let n=0;n<3&&TLO.i<TILEM.length;n++){const t=TILEM[TLO.i++],o=t.m;if(!o.parent||o.userData.lo)continue;const g=o.geometry,nt=(g.index?g.index.count:g.attributes.position.count)/3;if(nt<400)continue;
+    const lg=clusterGeo(g,1.6),lt=lg.index.count/3;if(lt>nt*.7){lg.dispose();continue}const lo=new THREE.Mesh(lg,o.material);lo.castShadow=false;lo.receiveShadow=o.receiveShadow;lo.visible=false;lo.userData.keep=true;o.parent.add(lo);o.userData.lo=lo}}
+function tileProxyStep(){if(!TILEM.length)return;try{tileLoStep()}catch(e){}const CS=450;
   if(!TPX.cells){TPX.cells=new Map();for(const t of TILEM){const g=t.m.geometry;if(!g.boundingSphere)g.computeBoundingSphere();const c=g.boundingSphere.center,k=Math.floor(c.x/CS)+','+Math.floor(c.z/CS);let C=TPX.cells.get(k);if(!C)TPX.cells.set(k,C={ms:[],px:null,far:false,x:(Math.floor(c.x/CS)+.5)*CS,z:(Math.floor(c.z/CS)+.5)*CS});C.ms.push(t)}TPX.todo=[...TPX.cells.values()].filter(C=>C.ms.length>2)}
   for(let n=0;n<2&&TPX.todo.length;n++){const i=TPX.todo.findIndex(C=>C.ms.every(t=>texAvg(t.tx)));if(i<0)return;const C=TPX.todo.splice(i,1)[0];
     let nv=0,ni=0;for(const t of C.ms){const g=t.m.geometry;nv+=g.attributes.position.count;ni+=g.index?g.index.count:g.attributes.position.count}
@@ -4669,13 +4711,15 @@ function tileProxyStep(){if(!TILEM.length)return;const CS=450;
     const m=new THREE.Mesh(g,M({vertexColors:true,roughness:.92,side:THREE.DoubleSide}));m.castShadow=m.receiveShadow=false;m.visible=false;m.userData.keep=true;scene.add(m);C.px=m}}
 function distCull(dt){if((cullT-=dt)>0)return;cullT=BINO.on?.2:.4;try{lodUpdate();groundLod();tileProxyStep()}catch(e){}const VIS=(quality==='ultra'?3200:quality==='high'?2000:1300)*(window.VIEWK||1),cx=camera.position.x,cz=camera.position.z;
   if((cullScan-=1)<=0){cullScan=10;for(const o of scene.children){if(CULLSEEN.has(o))continue;CULLSEEN.add(o);if(!(o.isMesh||o.userData.cull)||o===clouds||o===sky||o===water||o===groundMesh||o===rain||o.isInstancedMesh&&!o.frustumCulled||o.userData.moves)continue;
-      const b=new THREE.Box3().setFromObject(o);if(b.isEmpty())continue;const c=b.getCenter(new THREE.Vector3()),r=b.getSize(new THREE.Vector3()).length()/2;if(r>350)continue;CULL.push({o,x:c.x,z:c.z,r,h:b.max.y})}}
+      const b=new THREE.Box3().setFromObject(o);if(b.isEmpty())continue;const c=b.getCenter(new THREE.Vector3()),r=b.getSize(new THREE.Vector3()).length()/2;if(r>350)continue;CULL.push({o,x:c.x,z:c.z,r,h:b.max.y,y0:b.min.y})}}
   const PXD=(quality==='ultra'?650:quality==='high'?450:320)*(window.VIEWK>.7?1:.8);
   if(TPX.cells)for(const C of TPX.cells.values()){if(!C.px)continue;const d=viewD(C.x,C.z,Math.hypot(C.x-cx,C.z-cz))-320;C.far=d>PXD;C.px.visible=C.far&&d<VIS}
   for(const q of CULL){const U=q.o.userData;if(U.keep)continue;const d=viewD(q.x,q.z,Math.hypot(q.x-cx,q.z-cz))-q.r;
-    if(U.cs0===undefined)U.cs0=q.o.castShadow;q.o.castShadow=U.cs0&&d<80;   /* only things within 80 m cast shadows */
-    if(U.px&&U.px.far){q.o.visible=false;continue}
-    q.o.visible=d<Math.min(VIS+q.h*6,U.maxD||1e9)||U.forceVis}}
+    if(U.cs0===undefined)U.cs0=q.o.castShadow;q.o.castShadow=U.cs0&&d<42&&!(q.h-q.y0<1.2&&q.r>8);   /* still things cast shadows only within 42 m, and flat ground pieces never (their shadow falls on themselves); moving things always */
+    if(U.px&&U.px.far){q.o.visible=false;if(U.lo)U.lo.visible=false;continue}
+    const vis=d<Math.min(VIS+q.h*6,U.maxD||1e9)&&d>=(U.minD||-1e9)||U.forceVis;
+    if(U.lo){const far=d>150&&!window.NOLO;q.o.visible=vis&&!far;U.lo.visible=vis&&far;continue}   /* the simplified copy from 150 m on (through binoculars by the magnified distance) */
+    q.o.visible=vis}}
 
 /* ---------------- far versions of detailed vehicles: up close every part is its own object (doors slide, gauges turn, wheels steer);
    further away the whole thing is drawn from a copy merged by material, a few draw calls instead of a hundred. Same look, same place. */
@@ -4824,6 +4868,7 @@ function stepMove(dx,dz,fx,fz){const nx=Pl.x+dx,nz=Pl.z+dz;if(inPoly(Pl.x,Pl.z,S
    - heel brake 3.5 m/s^2; backwards C-cuts at lower power, max ~5.5 m/s
    - inline skates roll only along their heading: turning curvature is limited by grip/lean
      (lateral accel <= g*tan(50°)) and by geometry (radius >= 3 m, pivoting allowed at walking pace); lean = atan(v*omega/g) */
+addEventListener('keydown',e=>{if((e.key==='r'||e.key==='R')&&!e.repeat&&state==='play'&&!(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName))){binoToggle(!BINO.on);e.preventDefault()}});   /* R: binoculars */
 const RUNK={shift:false,fwdKey:false};addEventListener('keydown',e=>{if(e.key==='Shift')RUNK.shift=true;if(/^(w|arrowup)$/i.test(e.key))RUNK.fwdKey=true});addEventListener('keyup',e=>{if(e.key==='Shift')RUNK.shift=false;if(/^(w|arrowup)$/i.test(e.key))RUNK.fwdKey=false});addEventListener('blur',()=>{RUNK.shift=RUNK.fwdKey=false});
 const SK={m:83,P:4200,F:520,vmax:20.8,brake:8.5,cda:.45,rho:1.2,maxLean:.78,rmin:1.5,pivot:2.4,vback:9};   /* rider + powered board: 3.8 kW belt drive, 75 km/h, regenerative brake, slow reverse */
 function updatePlayer(dt){
@@ -4955,10 +5000,10 @@ function updateCamera(dt,orbit){
     let lim=want;for(let d=.6;d<=want;d+=.25){const x=camPiv.x+bx*d,z=camPiv.z+bz*d,y=camPiv.y+by*d;if(surf(x,z)===2&&!inDIY(x,z)||G(x,z,y)>y-.35){lim=Math.max(.7,d-.35);break}}
     Pl.camD=lim<Pl.camD?lim:Pl.camD+(lim-Pl.camD)*Math.min(1,dt*2.5);
     camera.position.set(camPiv.x+bx*Pl.camD,camPiv.y+by*Pl.camD,camPiv.z+bz*Pl.camD);
-    look.set(camPiv.x+fx*8,camPiv.y-Math.sin(pit)*2.5+.2,camPiv.z+fz*8);camera.lookAt(look);
+    look.set(camPiv.x+fx*8,camPiv.y-Math.sin(pit)*(pit<0?9:2.5)+.2,camPiv.z+fz*8);   /* dragging down past level tilts the view up */camera.lookAt(look);
     /* first person on foot, on the board or the scooter: from your eyes, looking where you look; a little sway with each step */
     if(PFP&&!CAR.on&&!CAR.sw&&!RIDE_T&&FERRY.state!=='helm'){const walk=RIDE==='walk',eh=walk?1.62:RIDE==='wolt'?1.5:1.72,bob=walk?Math.abs(Math.sin(tAll*Math.PI*2*1.8*clamp(Math.abs(Pl.v)/1.4,0,1.6)))*.035*clamp(Math.abs(Pl.v),0,1):0;
-      camera.position.set(Pl.x-fx*.05,vy+eh+bob,Pl.z-fz*.05);const lp=-pit*.75+.12;camera.lookAt(Pl.x+fx*10*Math.cos(lp),vy+eh+Math.sin(lp)*10-.6,Pl.z+fz*10*Math.cos(lp));sk.visible=false}}
+      camera.position.set(Pl.x-fx*.05,vy+eh+bob,Pl.z-fz*.05);const lp=clamp(-(pit-.18)*1.35,-1.45,1.4);   /* look well up into the trees and down at your feet */camera.lookAt(Pl.x+fx*10*Math.cos(lp),vy+eh+Math.sin(lp)*10,Pl.z+fz*10*Math.cos(lp));sk.visible=false}}
   const k=1-Math.exp(-dt*3);
   const fov=60+Math.min(Math.abs(Pl.v),20)*.8;if(Math.abs(camera.fov-fov)>.05){camera.fov+=(fov-camera.fov)*k;camera.updateProjectionMatrix()}
   sun.position.set(Pl.x+SUNV.x*300,Pl.y+SUNV.y*300,Pl.z+SUNV.z*300);sun.target.position.set(Pl.x,Pl.y,Pl.z);sun.target.updateMatrixWorld();
@@ -4990,7 +5035,7 @@ function frame(now){
     if(window.__CAM){const c=window.__CAM;camera.position.set(c[0],c[1],c[2]);camera.lookAt(c[3],c[4],c[5]);camera.fov=c[6]||50;camera.updateProjectionMatrix()}
     /* shadows are redrawn every second frame (every frame when moving fast): the shadow pass draws every caster again, so this saves a good share of the frame */
     /* (redrawing shadows only every other frame made WebGPU free the shadow map while still in use: the 'destroyed texture' error) */
-    try{crowsUpdate(dt)}catch(e){}try{const cp=camera.position;if(Math.hypot(cp.x-treeC[0],cp.z-treeC[1])>40||BINO.on&&(Math.abs(Math.atan2(Math.sin(BINO.yaw-(treeC.by||0)),Math.cos(BINO.yaw-(treeC.by||0))))>.08||!treeC.bo)||!BINO.on&&treeC.bo){placeTrees(cp.x,cp.z);treeC.by=BINO.yaw;treeC.bo=BINO.on}}catch(e){}   /* on the ferry or a tram (and through binoculars) the trees follow the view, not the skater's last spot */try{buoysUpdate(dt)}catch(e){}binoCam(dt);
+    try{crowsUpdate(dt)}catch(e){}if(window.HORIZ){const H=window.HORIZ,cp=camera.position;H.position.set(cp.x,SEA-.35,cp.z);H.scale.set(1,1,Math.max(.3,cp.y-SEA+.15))}try{const cp=camera.position;if(Math.hypot(cp.x-treeC[0],cp.z-treeC[1])>40||BINO.on&&(Math.abs(Math.atan2(Math.sin(BINO.yaw-(treeC.by||0)),Math.cos(BINO.yaw-(treeC.by||0))))>.08||!treeC.bo)||!BINO.on&&treeC.bo){placeTrees(cp.x,cp.z);treeC.by=BINO.yaw;treeC.bo=BINO.on}}catch(e){}   /* on the ferry or a tram (and through binoculars) the trees follow the view, not the skater's last spot */try{buoysUpdate(dt)}catch(e){}binoCam(dt);
     resize();renderer.render(scene,camera);binoAfter();{const I=renderer.info.render;window.__DC=[I.drawCalls??I.calls,I.triangles,I.frameCalls]}try{mirrorsUpdate()}catch(e){}   /* after the main frame, so its shadow map is fresh */
   }catch(e){report(e.message)}
 }

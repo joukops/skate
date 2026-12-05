@@ -26,7 +26,7 @@ async function probe(url){const ac=new AbortController(),to=setTimeout(()=>ac.ab
     if(n<24000)return{ok:false,why:'only '+n+' bytes'};return{ok:true,ct,cors:aco==='*'||aco===ORIGIN,url:r.url}}
   catch(e){return{ok:false,why:e.name==='AbortError'?'timeout':String(e.message||e).slice(0,60)}}finally{clearTimeout(to)}}
 /* asked for by name: Radio France's FIP theme streams and France Musique's Piano Zen (Radio France's own icecast, AAC) */
-const WANT=[['FIP Cultes','fipcultes'],['FIP Groove','fipgroove'],['FIP Pop','fippop'],['FIP Jazz','fipjazz'],['FIP Reggae','fipreggae'],['FIP Electro','fipelectro'],['FIP Hip-Hop','fiphiphop'],['FIP Sacré Français','fipsacrefrancais'],['France Musique Piano Zen','francemusiquepianozen']];
+const WANT=[['FIP Cultes','fipcultes'],['FIP Groove','fipgroove'],['FIP Pop','fippop'],['FIP Jazz','fipjazz'],['FIP Reggae','fipreggae'],['FIP Electro','fipelectro'],['FIP Hip-Hop','fiphiphop'],['FIP Sacré Français','fipsacrefrancais'],['FIP Nouveautés','fipnouveautes'],['France Musique Piano Zen','francemusiquepianozen']];
 const extraOut=[];for(const[name,slug]of WANT){let got=null;for(const u of [`https://icecast.radiofrance.fr/${slug}-hifi.aac`,`https://icecast.radiofrance.fr/${slug}-midfi.mp3`,`https://stream.radiofrance.fr/${slug}/${slug}_hifi.m3u8`]){const p=await probe(u);console.log(p.ok?'OK ':'NO ',name,'|',u,'|',p.ok?(p.cors?'cors':''):p.why);if(p.ok){got={id:'rf-'+slug,name,url:p.url||u,freq:null,cors:p.cors,hls:!!p.hls,codec:'',kbps:0,tags:'Radio France',fr:true};break}}
   if(!got){const j=await api(`stations/search?name=${encodeURIComponent(name)}&limit=10`);for(const s of j){for(const u of [s.url_resolved,s.url].filter(Boolean).map(u=>u.replace(/^http:/,'https:'))){const p=await probe(u);if(p.ok){got={id:s.stationuuid,name,url:p.url||u,freq:null,cors:p.cors,hls:!!p.hls,codec:s.codec||'',kbps:s.bitrate||0,tags:'Radio France',fr:true};break}}if(got)break}}
   if(got)extraOut.push(got);else console.log('MISSING',name)}
@@ -48,6 +48,18 @@ const fm=L.filter(s=>s.freq!=null),web=L.filter(s=>s.freq==null).slice(0,Math.ma
 /* one entry per frequency: the most listened-to stream of it */
 const seen=new Map();for(const s of fm){const o=seen.get(s.freq);if(!o||(o.hls&&!s.hls)||(s.hls===o.hls&&((s.cors&&!o.cors)||(s.cors===o.cors&&s.clicks>o.clicks))))seen.set(s.freq,s)}
 L=[...[...seen.values()].sort((a,b)=>a.freq-b.freq),...extraOut,...web];
+/* what is playing: a source the game can read from the page (CORS allowed): Radio France's live API for its webradios, or the stream
+   server's Icecast status page (title per mount). The method found is stored with the station; the game asks every 20 s. */
+async function getJ(u){try{const r=await fetch(u,{headers:{Origin:ORIGIN,'User-Agent':'Mozilla/5.0 (Linux; Android 14) Chrome/131 Mobile'},signal:AbortSignal.timeout(8000)});const aco=r.headers.get('access-control-allow-origin');const tx=await r.text();let j=null;try{j=JSON.parse(tx)}catch(e){}return{ok:r.ok,cors:aco==='*'||aco===ORIGIN,j,tx:tx.slice(0,300)}}catch(e){return{ok:false}}}
+const pick=(o,ks)=>{for(const k of ks){let v=o;for(const p of k.split('.')){v=v&&v[p]}if(typeof v==='string'&&v.trim())return v.trim()}return null};
+async function metaFor(st){
+  if(st.fr){const slug=st.id.replace(/^rf-/,''),sta=slug.startsWith('fip')?'fip':'francemusique',wr=slug.replace(/^(fip|francemusique)/,(m)=>m+'_');
+    for(const u of [`https://www.radiofrance.fr/${sta}/api/live/webradios/${wr}`,`https://www.radiofrance.fr/api/v2.1/stations/${sta}/webradios/${wr}`,`https://www.radiofrance.fr/${sta}/api/live?webradio=${wr}`]){const r=await getJ(u);console.log('META',st.name,u,r.ok,r.cors,(r.tx||'').replace(/\s+/g,' ').slice(0,160));if(r.ok&&r.cors&&r.j)return{type:'rf',url:u}}}
+  try{const U=new URL(st.url),mount=U.pathname;for(const u of [`${U.origin}/status-json.xsl`]){const r=await getJ(u);if(!r.ok||!r.j||!r.j.icestats)continue;let src=r.j.icestats.source;src=Array.isArray(src)?src:src?[src]:[];const s=src.find(x=>(x.listenurl||'').endsWith(mount));
+      console.log('META',st.name,u,'cors',r.cors,s?('title: '+(s.title||s.yp_currently_playing||'')):'no mount');if(r.cors&&s&&(s.title||s.yp_currently_playing))return{type:'ice',url:u,mount}}}catch(e){}
+  return null}
+for(const s of L){const m=await metaFor(s);if(m)s.meta=m}
+console.log('with now-playing:',L.filter(s=>s.meta).map(s=>s.name).join(', '));
 fs.writeFileSync('data/radio.json',JSON.stringify({made:new Date().toISOString().slice(0,10),source:'radio-browser.info; Helsinki FM frequencies: radioasemat.fi',list:L.map(({clicks,...s})=>s)}));
 console.log('kept',L.length,'of which FM',seen.size,'with CORS',L.filter(s=>s.cors).length);
 console.log('FM stations without a working stream:',FREQ.filter(([k,f])=>!seen.has(f)).map(x=>x[0]).join(', '));

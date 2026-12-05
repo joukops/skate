@@ -25,6 +25,11 @@ async function probe(url){const ac=new AbortController(),to=setTimeout(()=>ac.ab
     let n=0;const rd=r.body.getReader();while(n<24000){const{done,value}=await rd.read();if(done)break;n+=value.length}ac.abort();
     if(n<24000)return{ok:false,why:'only '+n+' bytes'};return{ok:true,ct,cors:aco==='*'||aco===ORIGIN,url:r.url}}
   catch(e){return{ok:false,why:e.name==='AbortError'?'timeout':String(e.message||e).slice(0,60)}}finally{clearTimeout(to)}}
+/* asked for by name: Radio France's FIP theme streams and France Musique's Piano Zen (Radio France's own icecast, AAC) */
+const WANT=[['FIP Cultes','fipcultes'],['FIP Groove','fipgroove'],['FIP Pop','fippop'],['FIP Jazz','fipjazz'],['FIP Reggae','fipreggae'],['FIP Electro','fipelectro'],['FIP Hip-Hop','fiphiphop'],['France Musique Piano Zen','francemusiquepianozen']];
+const extraOut=[];for(const[name,slug]of WANT){let got=null;for(const u of [`https://icecast.radiofrance.fr/${slug}-hifi.aac`,`https://icecast.radiofrance.fr/${slug}-midfi.mp3`,`https://stream.radiofrance.fr/${slug}/${slug}_hifi.m3u8`]){const p=await probe(u);console.log(p.ok?'OK ':'NO ',name,'|',u,'|',p.ok?(p.cors?'cors':''):p.why);if(p.ok){got={id:'rf-'+slug,name,url:p.url||u,freq:null,cors:p.cors,hls:!!p.hls,codec:'',kbps:0,tags:'Radio France',fr:true};break}}
+  if(!got){const j=await api(`stations/search?name=${encodeURIComponent(name)}&limit=10`);for(const s of j){for(const u of [s.url_resolved,s.url].filter(Boolean).map(u=>u.replace(/^http:/,'https:'))){const p=await probe(u);if(p.ok){got={id:s.stationuuid,name,url:p.url||u,freq:null,cors:p.cors,hls:!!p.hls,codec:s.codec||'',kbps:s.bitrate||0,tags:'Radio France',fr:true};break}}if(got)break}}
+  if(got)extraOut.push(got);else console.log('MISSING',name)}
 const byCount=await api('stations/bycountrycodeexact/FI?order=clickcount&reverse=true&hidebroken=false&limit=220');
 /* every station in the Helsinki table is searched for by name too, so a station with a little-clicked or http-only entry is not missed */
 const extra=[];for(const[k]of FREQ){const j=await api(`stations/search?name=${encodeURIComponent(k)}&countrycode=FI&limit=25`);extra.push(...j)}
@@ -42,7 +47,7 @@ L.sort((a,b)=>(a.freq==null)-(b.freq==null)||(a.freq!=null?a.freq-b.freq:b.click
 const fm=L.filter(s=>s.freq!=null),web=L.filter(s=>s.freq==null).slice(0,Math.max(0,60-fm.length));
 /* one entry per frequency: the most listened-to stream of it */
 const seen=new Map();for(const s of fm){const o=seen.get(s.freq);if(!o||(o.hls&&!s.hls)||(s.hls===o.hls&&((s.cors&&!o.cors)||(s.cors===o.cors&&s.clicks>o.clicks))))seen.set(s.freq,s)}
-L=[...[...seen.values()].sort((a,b)=>a.freq-b.freq),...web];
+L=[...[...seen.values()].sort((a,b)=>a.freq-b.freq),...extraOut,...web];
 fs.writeFileSync('data/radio.json',JSON.stringify({made:new Date().toISOString().slice(0,10),source:'radio-browser.info; Helsinki FM frequencies: radioasemat.fi',list:L.map(({clicks,...s})=>s)}));
 console.log('kept',L.length,'of which FM',seen.size,'with CORS',L.filter(s=>s.cors).length);
 console.log('FM stations without a working stream:',FREQ.filter(([k,f])=>!seen.has(f)).map(x=>x[0]).join(', '));

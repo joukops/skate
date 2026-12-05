@@ -145,7 +145,7 @@ button.pri{background:var(--yel);border-color:var(--yel);color:var(--ink);font-s
     <div><b>A D / ← → · Space</b><span>Steer as well · jump. Esc frees the mouse.</span></div>
   </div>
   <div class="row seg" role="group" aria-label="Start at" id="startSeg"><span class="lbl">Start at</span></div>
-  <div class="row seg" role="group" aria-label="Rider"><span class="lbl">Rider</span><button data-look="guy">Guy</button><button data-look="girl">Girl</button></div>
+  <div class="row seg" role="group" aria-label="Rider"><span class="lbl">Rider</span><button data-look="girl">Girl</button><button data-look="guy">Guy</button></div>
   <div class="row seg" role="group" aria-label="Weather"><span class="lbl">Weather</span>
     <button data-w="sunny">Sunny</button><button data-w="partly">Partly cloudy</button><button data-w="golden">Golden hour</button><button data-w="sunset">Sunset</button><button data-w="cloudy">Cloudy</button><button data-w="rain">Rain</button><button data-w="storm">Storm</button></div>
   <div class="row seg" role="group" aria-label="Graphics"><span class="lbl">Graphics</span>
@@ -159,7 +159,7 @@ button.pri{background:var(--yel);border-color:var(--yel);color:var(--ink);font-s
   <div style="font:800 34px/1 'Inter Tight'">Pause</div>
   <div class="stats"><div>Time<b id="pT">0:00</b></div><div>Distance<b id="pD">0 m</b></div><div>Spots<b id="pB">0</b></div><div>Top speed<b id="pV">0</b></div></div>
   <div class="row seg" style="justify-content:center"><button data-w="sunny">Sunny</button><button data-w="partly">Partly cloudy</button><button data-w="golden">Golden</button><button data-w="sunset">Sunset</button><button data-w="cloudy">Cloudy</button><button data-w="rain">Rain</button><button data-w="storm">Storm</button></div>
-  <div class="row seg" id="lookSeg" style="justify-content:center"><span class="lbl">Rider</span><button data-look="guy">Guy</button><button data-look="girl">Girl</button></div>
+  <div class="row seg" id="lookSeg" style="justify-content:center"><span class="lbl">Rider</span><button data-look="girl">Girl</button><button data-look="guy">Guy</button></div>
   <div class="row seg" id="rideSeg" style="justify-content:center"><button data-r="board">Skateboard</button><button data-r="wolt">Wolt scooter</button><button data-r="walk">On foot</button><button data-r="smart">smart car</button></div>
   <label style="display:flex;align-items:center;gap:12px;justify-content:center;font:600 16px 'Inter Tight'">Camera<input type="range" id="camSl" min="1.8" max="8" step="0.1" style="width:220px"><span id="camV"></span></label>
   <div id="posInfo" style="text-align:center;font:500 13px Inter;opacity:.7"></div>
@@ -2781,6 +2781,8 @@ const OCC={list:[],t:-1e9,rc:new THREE.Raycaster(),budget:0};
 function binoClear(c,v,L){const now=performance.now();if(c.occT&&now-c.occT<600)return c.occOk;if(OCC.budget>=2)return c.occOk!==false;OCC.budget++;c.occT=now;
   if(now-OCC.t>8000){OCC.t=now;const Lst=[];scene.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&!o.isSkinnedMesh&&o.visible){let p=o.parent;while(p){if(p.userData.noGround)return;p=p.parent}Lst.push(o)}});OCC.list=Lst}
   OCC.rc.set(camera.position,v.clone().normalize());OCC.rc.near=.3;OCC.rc.far=L-.4;let ok=true;try{const H=OCC.rc.intersectObjects(OCC.list,false);ok=!H.some(h=>h.object.visible)}catch(e){}c.occOk=ok;return ok}
+/* the binoculars and bird buttons belong to the game, not the start screen */
+setInterval(()=>{const on=state==='play'||state==='pause';for(const id of ['binoBtn','bqBtn']){const e=$(id);if(e){const d=on?(id==='binoBtn'?'flex':''):'none';if(e.style.display!==d)e.style.display=d}}if(!on){const q=$('bqBox');if(q&&q.style.display!=='none')q.style.display='none'}},250);
 function binoSeenUi(){OCC.budget=0;const b=$('bseenBtn');if(!b)return;const now=performance.now();for(const[k,o]of BSEEN)if(now-o.t>1500)BSEEN.delete(k);const show=BINO.on&&BSEEN.size>0;b.style.display=show?'flex':'none';
   const n=BSEEN.size>1?String(BSEEN.size):'';if(b.dataset.n!==n){b.dataset.n=n;b.innerHTML='?'+(n?`<sup style="font-size:11px;margin-left:1px">${n}</sup>`:'')}}
 {const b=document.createElement('button');b.id='bseenBtn';b.title='Which bird is it?';b.setAttribute('aria-label','Which bird is in view?');

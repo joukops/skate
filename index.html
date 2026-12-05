@@ -126,7 +126,7 @@ button.pri{background:var(--yel);border-color:var(--yel);color:var(--ink);font-s
 <div id="pops"></div>
 <div id="diag"></div>
 
-<div id="ver">v0.282 · 6.12. 01:02</div>
+<div id="ver">v0.284 · 6.12. 01:18</div>
 <div id="warm">Preparing the view…<br><small>the first moments can be slow</small></div>
 <div id="menu" class="ov" style="display:block"><div class="col">
   <div class="crest"><i style="background:#0000bf"></i><i style="background:#009246"></i><i style="background:#ffe977"></i><i style="background:#f5a3c7"></i></div>
@@ -3418,7 +3418,13 @@ async function buildWorld(D){
    if(THREE.Water&&UL){try{water=new THREE.Mesh(wg,new THREE.MeshBasicMaterial());   /* the mirror re-renders the whole scene: ultra only */
       water.isWater=true;
       const mirror=TSL.reflector();mirror.resolution=.5;water.add(mirror.target);const uv0=mirror.uvNode;
-      water.material.fragmentNode=seaFrag((N,dist,sky)=>{mirror.uvNode=uv0.add(N.xz.mul(float(.012).add(float(.8).div(dist.add(8)))));return mix(sky,mirror.rgb,.85)});
+      water.material.fragmentNode=seaFrag((N,dist,sky)=>{mirror.uvNode=uv0.add(N.xz.mul(float(.012).add(float(.8).div(dist.add(8)))));return mix(sky,mirror.rgb,mirror.a.mul(.85))});
+      /* the reflection is a second drawing of the scene: normally at a quarter of the screen's resolution, every other frame, and only what is
+         within 420 m (the sky colour fills in where nothing was drawn); within 3 m of the water it is drawn sharp every frame */
+      {const RB=mirror.reflector,ub=RB.updateBefore.bind(RB);let fc=0;
+       RB.updateBefore=frame=>{const cp=camera.position;let near=cp.y-SEA<3.2;if(near){near=isWater(cp.x,cp.z);for(let k=0;k<8&&!near;k++)near=isWater(cp.x+Math.cos(k*.785)*3,cp.z+Math.sin(k*.785)*3)}
+         RB.resolution=near?.5:.25;if(!near&&(fc++%2))return;const f0=camera.far,ca=renderer.getClearAlpha();if(!near){camera.far=420;camera.updateProjectionMatrix()}renderer.setClearAlpha(0);
+         try{ub(frame)}finally{renderer.setClearAlpha(ca);if(!near){camera.far=f0;camera.updateProjectionMatrix()}}}}
       water.material.fog=false;water.rotation.x=-Math.PI/2;water.position.set((X0+X1)/2,SEA,(Z0+Z1)/2);scene.add(water)}catch(e){water=null;report('water: '+e.message)}}
    {const swm=new THREE.MeshBasicMaterial();swm.fragmentNode=seaFrag(null);swm.fog=false;simpleWater=new THREE.Mesh(wg.clone(),swm)}simpleWater.rotation.x=-Math.PI/2;simpleWater.position.set((X0+X1)/2,SEA,(Z0+Z1)/2);scene.add(simpleWater);
    /* the sea out to the horizon: a ring round you beyond the sea plane, rising imperceptibly to your eye height at its far edge, so no thin strip of
@@ -4731,13 +4737,15 @@ function tileProxyStep(){try{tileLoStep()}catch(e){}if(!TILEM.length)return;cons
     const m=new THREE.Mesh(g,M({vertexColors:true,roughness:.92,side:THREE.DoubleSide}));m.castShadow=m.receiveShadow=false;m.visible=false;m.userData.keep=true;scene.add(m);C.px=m}}
 function distCull(dt){if((cullT-=dt)>0)return;cullT=BINO.on?.2:.4;try{lodUpdate();groundLod();tileProxyStep();bigLoSwitch()}catch(e){}const VIS=(quality==='ultra'?3200:quality==='high'?2000:1300)*(window.VIEWK||1),cx=camera.position.x,cz=camera.position.z;
   if((cullScan-=1)<=0){cullScan=10;for(const o of scene.children){if(CULLSEEN.has(o))continue;CULLSEEN.add(o);if(!(o.isMesh||o.userData.cull)||o===clouds||o===sky||o===water||o===groundMesh||o===rain||o.isInstancedMesh&&!o.frustumCulled||o.userData.moves)continue;
-      const b=new THREE.Box3().setFromObject(o);if(b.isEmpty())continue;const c=b.getCenter(new THREE.Vector3()),r=b.getSize(new THREE.Vector3()).length()/2;if(r>350)continue;CULL.push({o,x:c.x,z:c.z,r,h:b.max.y,y0:b.min.y})}}
+      const b=new THREE.Box3().setFromObject(o);if(b.isEmpty())continue;const c=b.getCenter(new THREE.Vector3()),r=b.getSize(new THREE.Vector3()).length()/2;if(r>350)continue;CULL.push({o,x:c.x,z:c.z,r,h:b.max.y,y0:b.min.y});if(r<12&&!o.userData.maxD)o.userData.maxD=600   /* small pieces: not beyond 600 m */}}
   const PXD=(quality==='ultra'?650:quality==='high'?450:320)*(window.VIEWK>.7?1:.8);
   if(TPX.cells)for(const C of TPX.cells.values()){if(!C.px)continue;const d=viewD(C.x,C.z,Math.hypot(C.x-cx,C.z-cz))-320;C.far=d>PXD;C.px.visible=C.far&&d<VIS}
   for(const q of CULL){const U=q.o.userData;if(U.keep)continue;const d=viewD(q.x,q.z,Math.hypot(q.x-cx,q.z-cz))-q.r;
     if(U.cs0===undefined)U.cs0=q.o.castShadow;q.o.castShadow=U.cs0&&d<42&&!(q.h-q.y0<1.2&&q.r>8);   /* still things cast shadows only within 42 m, and flat ground pieces never (their shadow falls on themselves); moving things always */
     if(U.px&&U.px.far){q.o.visible=false;if(U.lo)U.lo.visible=false;continue}
-    const vis=d<Math.min(VIS+q.h*6,U.maxD||1e9)&&d>=(U.minD||-1e9)||U.forceVis;
+    let vis=d<Math.min(VIS+q.h*6,U.maxD||1e9)&&d>=(U.minD||-1e9)||U.forceVis;
+    /* behind a hill: the line from the eye to the object's top passes under the ground somewhere on the way */
+    if(vis&&!U.forceVis&&d>90&&TER){const L=Math.hypot(q.x-cx,q.z-cz),cy=camera.position.y;let hid=false;for(let s=1;s<8&&!hid;s++){const f=s/8,x=cx+(q.x-cx)*f,z=cz+(q.z-cz)*f,ly=cy+(q.h-cy)*f;if(T(x,z)>ly+1.5)hid=true}if(hid)vis=false}
     if(U.lo){const far=d>Math.max(150,q.r*.6)&&!window.NOLO;q.o.visible=vis&&!far;U.lo.visible=vis&&far;continue}   /* the simplified copy from 150 m on (through binoculars by the magnified distance) */
     q.o.visible=vis}}
 

@@ -1929,7 +1929,7 @@ function radioPlay(st,flat){const R=RADIO;R.cur=st;radioSave();radioStop();if(!s
 const NOWP={t:0,id:null,txt:''};
 async function radioNow(){const R=RADIO,s=R.cur;if(!s||!s.meta||!R.a||!R.on){if(NOWP.txt){NOWP.txt='';radioNowUi()}return}const now=performance.now();if(NOWP.id===s.id&&now-NOWP.t<20000)return;NOWP.t=now;NOWP.id=s.id;
   try{const r=await fetch(s.meta.url,{cache:'no-store'});const j=await r.json();let a=null,b=null;const g=(o,k)=>k.split('.').reduce((v,p)=>v&&v[p],o);
-    if(s.meta.type==='rf'){const n=j.now||j;a=g(n,'firstLine.title')||g(n,'song.interpreters.0')||g(n,'firstLine');b=g(n,'secondLine.title')||g(n,'song.title')||g(n,'secondLine');if(typeof a!=='string')a=null;if(typeof b!=='string')b=null}
+    if(s.meta.type==='rf'){const L=j.levels&&j.levels[0],id=L&&L.items&&L.items[L.position],st=id&&j.steps&&j.steps[id];if(st){a=st.authors||st.performers||null;b=st.title||null}}   /* Radio France live: the current step of the music level */
     else{let src=j.icestats&&j.icestats.source;src=Array.isArray(src)?src:src?[src]:[];const x=src.find(q=>(q.listenurl||'').endsWith(s.meta.mount));const tt=x&&(x.title||x.yp_currently_playing)||'';const m=tt.split(' - ');if(m.length>1){a=m[0];b=m.slice(1).join(' - ')}else b=tt||null}
     NOWP.txt=a&&b?a+' — '+b:(b||a||'')}catch(e){NOWP.txt=''}radioNowUi()}
 function radioNowUi(){const t=NOWP.txt,p=$('radNow'),b=$('radTick');if(p){p.textContent=t?'♪ '+t:'';p.style.display=t?'block':'none'}if(b){const show=!!t&&CAR.on&&!CAR.sw&&RADIO.on;b.style.display=show?'block':'none';if(show&&b.textContent!=='♪ '+t+' · '+(RADIO.cur?RADIO.cur.name:''))b.textContent='♪ '+t+' · '+(RADIO.cur?RADIO.cur.name:'')}}
@@ -4226,7 +4226,7 @@ function splitBig(){const TS=600,key=(x,z)=>Math.floor(x/TS)*1000+Math.floor(z/T
   console.log('split into '+made)}
 /* distant textured buildings: each 450 m cell is also merged into one mesh coloured by the average of each building's photo.
    Beyond a few hundred metres the cell's one mesh is drawn instead of its dozens of textured pieces (and casts no shadow). */
-const TILEM=[],TPX={cells:null,todo:[]},AVGC=new Map();window.__TILEM=TILEM;
+const TILEM=[],TPX={cells:null,todo:[]},AVGC=new Map();window.__TILEM=TILEM;window.__TLO=TLO;
 function texAvg(tx){if(AVGC.has(tx.uuid))return AVGC.get(tx.uuid);const im=tx.image;if(!im||!(im.width>0))return null;let c=[.6,.58,.55];
   try{const cv=document.createElement('canvas');cv.width=cv.height=4;const g=cv.getContext('2d');g.drawImage(im,0,0,4,4);const d=g.getImageData(0,0,4,4).data;let r=0,gg=0,b=0;for(let i=0;i<64;i+=4){r+=d[i];gg+=d[i+1];b+=d[i+2]}const L=v=>{v/=16*255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)};c=[L(r),L(gg),L(b)]}catch(e){}
   AVGC.set(tx.uuid,c);return c}
@@ -4246,10 +4246,10 @@ const TLO={list:null,i:0,t:0,GLO:[]};
 function tileLoStep(){const now=performance.now();if(!TLO.list||now-TLO.t>20000&&TLO.i>=TLO.list.length){TLO.t=now;const L=[];
     scene.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||o.userData.lo||o.userData.isLo||o.userData.keep&&!o.userData.photo)return;for(let p=o.parent;p;p=p.parent)if(p.userData.moves||p.userData.lodProxy||p.userData.noGround)return;
       const g=o.geometry;if(!g||!g.attributes.position)return;const nt=(g.index?g.index.count:g.attributes.position.count)/3;if(nt>=15000)L.push(o)});TLO.list=L;TLO.i=0}
-  for(let n=0;n<2&&TLO.i<TLO.list.length;n++){const o=TLO.list[TLO.i++];if(!o.parent||o.userData.lo)continue;const g=o.geometry,nt=(g.index?g.index.count:g.attributes.position.count)/3;if(!g.boundingSphere)g.computeBoundingSphere();
+  for(let n=0;n<2&&TLO.i<TLO.list.length;n++){const o=TLO.list[TLO.i++];if(!o.parent||o.userData.lo)continue;try{const g=o.geometry,nt=(g.index?g.index.count:g.attributes.position.count)/3;if(!g.boundingSphere)g.computeBoundingSphere();
     const r=g.boundingSphere.radius*Math.max(o.scale.x,o.scale.y,o.scale.z),lg=clusterGeo(g,clamp(r/300,.3,2.2),!!o.userData.photo),lt=lg.index.count/3;if(lt>nt*.7){lg.dispose();o.userData.lo=null;continue}
     const lo=new THREE.Mesh(lg,o.material);lo.position.copy(o.position);lo.quaternion.copy(o.quaternion);lo.scale.copy(o.scale);lo.castShadow=false;lo.receiveShadow=o.receiveShadow;lo.visible=false;lo.userData.keep=true;lo.userData.isLo=true;lo.renderOrder=o.renderOrder;
-    o.parent.add(lo);o.userData.lo=lo;if(o.parent!==scene){const c=g.boundingSphere.center.clone().applyMatrix4(o.matrixWorld);TLO.GLO.push({o,lo,x:c.x,z:c.z,r,far:false})}}}
+    o.parent.add(lo);o.userData.lo=lo;if(o.parent!==scene){const c=g.boundingSphere.center.clone().applyMatrix4(o.matrixWorld);TLO.GLO.push({o,lo,x:c.x,z:c.z,r,far:false})}}catch(e){(window.__LOERR=window.__LOERR||[]).push(String(e&&e.message||e).slice(0,80))}}}
 function bigLoSwitch(){const cx=camera.position.x,cz=camera.position.z;for(const e of TLO.GLO){if(!e.o.parent)continue;const far=!window.NOLO&&viewD(e.x,e.z,Math.hypot(e.x-cx,e.z-cz))-e.r>Math.max(150,e.r*.6);if(far===e.far)continue;e.far=far;e.o.visible=!far;e.lo.visible=far}}
 function tileProxyStep(){try{tileLoStep()}catch(e){}if(!TILEM.length)return;const CS=450;
   if(!TPX.cells){TPX.cells=new Map();for(const t of TILEM){const g=t.m.geometry;if(!g.boundingSphere)g.computeBoundingSphere();const c=g.boundingSphere.center,k=Math.floor(c.x/CS)+','+Math.floor(c.z/CS);let C=TPX.cells.get(k);if(!C)TPX.cells.set(k,C={ms:[],px:null,far:false,x:(Math.floor(c.x/CS)+.5)*CS,z:(Math.floor(c.z/CS)+.5)*CS});C.ms.push(t)}TPX.todo=[...TPX.cells.values()].filter(C=>C.ms.length>2)}

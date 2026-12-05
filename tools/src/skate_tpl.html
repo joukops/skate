@@ -4226,7 +4226,7 @@ function splitBig(){const TS=600,key=(x,z)=>Math.floor(x/TS)*1000+Math.floor(z/T
   console.log('split into '+made)}
 /* distant textured buildings: each 450 m cell is also merged into one mesh coloured by the average of each building's photo.
    Beyond a few hundred metres the cell's one mesh is drawn instead of its dozens of textured pieces (and casts no shadow). */
-const TILEM=[],TPX={cells:null,todo:[]},AVGC=new Map();window.__TILEM=TILEM;window.__TLO=TLO;
+const TILEM=[],TPX={cells:null,todo:[]},AVGC=new Map();window.__TILEM=TILEM;
 function texAvg(tx){if(AVGC.has(tx.uuid))return AVGC.get(tx.uuid);const im=tx.image;if(!im||!(im.width>0))return null;let c=[.6,.58,.55];
   try{const cv=document.createElement('canvas');cv.width=cv.height=4;const g=cv.getContext('2d');g.drawImage(im,0,0,4,4);const d=g.getImageData(0,0,4,4).data;let r=0,gg=0,b=0;for(let i=0;i<64;i+=4){r+=d[i];gg+=d[i+1];b+=d[i+2]}const L=v=>{v/=16*255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)};c=[L(r),L(gg),L(b)]}catch(e){}
   AVGC.set(tx.uuid,c);return c}
@@ -4242,7 +4242,7 @@ function clusterGeo(g,cell,uvKey){const P=g.attributes.position,UV=g.attributes.
   out.setIndex(m>65535?new THREE.Uint32BufferAttribute(J,1):new THREE.Uint16BufferAttribute(J,1));if(g.attributes.normal)out.computeVertexNormals();out.computeBoundingSphere();return out}
 /* every big still mesh (over 15 000 triangles: building pieces, roads, the oil tank...) gets a simplified copy, made a few at a time;
    the copy is shown from about 150 m (or three times the object's size) on, by the magnified distance through binoculars */
-const TLO={list:null,i:0,t:0,GLO:[]};
+const TLO={list:null,i:0,t:0,GLO:[]};window.__TLO=TLO;
 function tileLoStep(){const now=performance.now();if(!TLO.list||now-TLO.t>20000&&TLO.i>=TLO.list.length){TLO.t=now;const L=[];
     scene.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||o.userData.lo||o.userData.isLo||o.userData.keep&&!o.userData.photo)return;for(let p=o.parent;p;p=p.parent)if(p.userData.moves||p.userData.lodProxy||p.userData.noGround)return;
       const g=o.geometry;if(!g||!g.attributes.position)return;const nt=(g.index?g.index.count:g.attributes.position.count)/3;if(nt>=15000)L.push(o)});TLO.list=L;TLO.i=0}

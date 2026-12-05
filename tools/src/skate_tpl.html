@@ -2420,8 +2420,8 @@ function birdModel(S){const M=birdMats(),root=new THREE.Group(),bodyG=new THREE.
   const RX=B.rictus;jaw.position.set(RX-NECK.x,B.gape(0)-NECK.y,0);headG.add(jaw);const lo=new THREE.Mesh(bill(false),M.bill);lo.position.set(-RX,-B.gape(0),0);jaw.add(lo);
   {const g=new THREE.PlaneGeometry(BL*.8,B.wu(0)*1.4);g.rotateX(-Math.PI/2);g.translate(BL*.45,.0003,0);const m=new THREE.Mesh(g,M.mouth);m.visible=false;jaw.add(m);jaw.userData.mouth=m}
   /* eyes, with the orbital ring */
-  const E=S.eye;for(const z of [-1,1]){const hz=HEAD.zAt(E.x,E.y);const e=new THREE.Mesh(new THREE.SphereGeometry(E.r,16,12),new THREE.MeshStandardMaterial({color:E.iris,roughness:.05}));e.position.set(E.x-NECK.x,E.y-NECK.y,z*(hz-E.r*.68));headG.add(e);
-    if(E.ring){const g=solid(new THREE.TorusGeometry(E.r*1.02,E.ringW||E.r*.2,8,22),E.ring);const l=new THREE.Mesh(g,M.bill);l.position.set(E.x-NECK.x,E.y-NECK.y,z*(hz-E.r*.3));headG.add(l)}}
+  const E=S.eye;for(const z of [-1,1]){const hz=HEAD.zAt(E.x,E.y);const e=new THREE.Mesh(new THREE.SphereGeometry(E.r,16,12),new THREE.MeshStandardMaterial({color:E.iris,roughness:.05}));e.position.set(E.x-NECK.x,E.y-NECK.y,z*(hz-E.r*(E.sink||.68)));headG.add(e);
+    if(E.ring){const g=solid(new THREE.TorusGeometry(E.r*.88,E.ringW||E.r*.2,8,22),E.ring);const l=new THREE.Mesh(g,M.ring||(M.ring=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.9})));l.position.set(E.x-NECK.x,E.y-NECK.y,z*(hz-E.r*(E.sink||.68)+E.r*.47));headG.add(l)}   /* the lid ring hugs the eyeball where it meets the feathers */}
   /* folded wings */
   const W=S.wing,tC=new THREE.CatmullRomCurve3(W.top.map(p=>new THREE.Vector3(p[0],p[1],0))),bC=new THREE.CatmullRomCurve3(W.bot.map(p=>new THREE.Vector3(p[0],p[1],0)));
   const wz=(x,y,u,v,sd,lift)=>{let z=BODY.zAt(x,y,.96);const over=sm(W.cross||.55,(W.cross||.55)+.3,u);return Math.max(z+W.gap+lift,W.gap*1.4+over*W.gap*(sd>0?1:0)+lift)+W.bulge*Math.sin(Math.PI*v)*(1-u*.7)};
@@ -2496,6 +2496,24 @@ const BSPEC={};
  BSPEC.bhgul=()=>gull({k:.86,mantle:[.47,.50,.55],billL:.044,billD:.78,billCol:(t)=>t>.8?[.05,.02,.02]:[.42,.03,.03],legCol:[.55,.04,.04],ring:[.35,.03,.03],
    blackFrom:.55,earSpot:true,hood:[.08,.045,.03]});
 }
+/* punarinta, European robin (Erithacus rubecula): 14 cm, plump and upright on long thin legs, big dark eye with a faint buff ring, fine dark bill;
+   orange-red face and breast edged with a blue-grey band, olive-brown crown, back, wings and tail, whitish belly, buff flanks */
+{const sm=(e0,e1,x)=>{const t=Math.min(1,Math.max(0,(x-e0)/(e1-e0)));return t*t*(3-2*t)},mixc=(a,b,k)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k];
+ const OR=[.70,.19,.045],GB=[.30,.33,.36],BR=[.17,.125,.065],BE=[.80,.76,.66],FL=[.48,.38,.25];
+ BSPEC.robin=()=>({k:.3,uvK:80,neck:[.022,.086],ex:2.1,hex:2.15,
+  body:[[-.031,.043,.004,.004,.004],[-.027,.045,.010,.009,.009],[-.019,.049,.017,.015,.017],[-.009,.055,.021,.018,.023],[.002,.062,.022,.019,.025],[.011,.071,.0205,.018,.0235],[.018,.079,.017,.0155,.018],[.022,.087,.0135,.0125,.0135],[.024,.093,.011,.010,.010]],
+  bodyCol:(t,ca,sa)=>{const front=sm(.1,-.45,ca),side=Math.abs(sa);let c=mixc(BE,FL,sm(.4,.9,side)*sm(-.6,.1,ca));c=mixc(c,BR,sm(-.05,.35,ca));
+    const ob=lerp(.62,.42,front);c=mixc(c,OR,sm(ob-.03,ob+.03,t)*sm(.25,-.2,ca));const band=sm(.08,.0,Math.abs(ca-.12))*sm(.5,.62,t)*sm(.5,.8,side);c=mixc(c,GB,band*.9);return c},
+  head:[[.014,.080,.006,.006,.006],[.018,.088,.011,.011,.012],[.024,.095,.0132,.0132,.0135],[.031,.098,.0135,.0128,.0128],[.038,.098,.0115,.011,.0105],[.043,.0965,.0078,.0078,.0072],[.0465,.0955,.0042,.0042,.0038]],
+  headCol:(t,ca,sa,x,y)=>{const face=sm(.026,.031,x)*sm(.62,.4,ca)+sm(.04,.043,x)*sm(.9,.6,ca);let c=BR;c=mixc(c,GB,sm(.024,.029,x)*sm(.75,.45,ca)*sm(.4,.8,Math.abs(sa))*.85);return mixc(c,OR,Math.min(1,face))},
+  bill:{x0:.0458,len:.0118,rictus:.0442,pu:.6,pl:.7,gape:t=>.0951-.0009*t*t,hu:t=>.0024*Math.pow(1-t,.85)+.0001,hl:t=>.0019*(1-t)+.0001,wu:t=>.0027*Math.pow(1-t,.9)+.0002,wl:t=>.0025*Math.pow(1-t,.9)+.0002,col:()=>[.045,.035,.028]},
+  eye:{x:.0375,y:.0992,r:.003,iris:0x0b0806,ring:[.26,.2,.12],ringW:.00022,sink:.85},
+  wing:{top:[[.012,.078],[.004,.077],[-.006,.072],[-.016,.064],[-.024,.057],[-.032,.050],[-.040,.044]],bot:[[.016,.068],[.012,.060],[.003,.052],[-.008,.046],[-.018,.043],[-.030,.043],[-.040,.044]],
+    gap:.0014,bulge:.0013,panel:.62,p0:.42,stag:.04,np:5,pw:.08,cross:.7,col:(u,v,i,f)=>i<0?mixc(BR,[.36,.27,.15],v>.8?.4:0):mixc([.10,.075,.045],[.2,.15,.08],sm(.2,.0,f)),covCol:()=>BR,scapCol:()=>BR},
+  tail:{at:[-.028,.045],rest:2.18,n:12,len:.058,w:.016,round:.02,spread:.0055,stack:.0014,col:()=>[.15,.105,.055]},
+  under:{col:BE,s:[.010,.005,.007],p:[-.031,.040,0],r:.6},
+  legs:{x:.0,z:.0085,tars:.026,r0:.0011,r1:.0013,col:[.30,.18,.13],tr:.0007,claw:.003,clawCol:[.12,.08,.06],toes:[[.42,.013],[0,.016],[.42,.012],[0,.011]],
+    thigh:{r0:.0042,r1:.0022,h:.011,col:[.36,.30,.24],tilt:.15}}});}
 /* ---------------- crows in the world: a few hooded crows around you, sitting on the ground or a railing, looking about,
    cawing now and then (the call comes from the bird and moves its bill), hopping aside if you come too close ---------------- */
 const CROWS={list:[],t:0};window.__BIRDS=CROWS;
@@ -2504,19 +2522,27 @@ function crowEnv(b){if(b._env)return b._env;const d=b.getChannelData(0),w=Math.r
 function crowSpot(){for(let k=0;k<30;k++){const a=Math.random()*Math.PI*2,d=14+Math.random()*50,x=Pl.x+Math.cos(a)*d,z=Pl.z+Math.sin(a)*d;if(isWater(x,z))continue;const s=surf(x,z);if(s!==0&&s!==4)continue;if(blocked(x,z)||nearTram&&nearTram(x,z,2.5))continue;const y0=Pl.y+3;if(Math.abs(G(x+.15,z,y0)-G(x-.15,z,y0))>.12||Math.abs(G(x,z+.15,y0)-G(x,z-.15,y0))>.12)continue;return[x,z]}return null}   /* not on steps or steep banks */
 /* a perch in a tree: a side branch at about half the trunk's height, 1-2 m out from the trunk, with the branch itself drawn under the bird */
 const BRANCHM=new THREE.MeshStandardMaterial({color:lin('#4a4038'),roughness:.95});
-function treePerch(c){const C=[];for(const t of RD){const d=Math.hypot(t[0]-Pl.x,t[1]-Pl.z);if(d>14&&d<75)C.push(t);if(C.length>60)break}if(!C.length)return false;
-  const t=C[(Math.random()*C.length)|0],S=TREEDEF[t[3]]||TREEDEF[0];if(!S||S.spruce||!S.trunk)return false;const H=S.trunk.h*t[2],a=Math.random()*Math.PI*2,R=1.1+Math.random()*.9,gy=T(t[0],t[1]),y0=gy+H*(.42+Math.random()*.18),y1=y0+.25+Math.random()*.25;
+function treePerch(c,h0=.42,hr=.18,reach=1.1){const C=[];for(const t of RD){const d=Math.hypot(t[0]-Pl.x,t[1]-Pl.z);if(d>14&&d<75)C.push(t);if(C.length>60)break}if(!C.length)return false;
+  const t=C[(Math.random()*C.length)|0],S=TREEDEF[t[3]]||TREEDEF[0];if(!S||S.spruce||!S.trunk)return false;const H=S.trunk.h*t[2],a=Math.random()*Math.PI*2,R=reach+Math.random()*.9,gy=T(t[0],t[1]),y0=gy+H*(h0+Math.random()*hr),y1=y0+.25+Math.random()*.25;
   const x0=t[0]+Math.cos(a)*.12,z0=t[1]+Math.sin(a)*.12,x1=t[0]+Math.cos(a)*R,z1=t[1]+Math.sin(a)*R,x2=t[0]+Math.cos(a)*(R+.5),z2=t[1]+Math.sin(a)*(R+.5),y2=y1+.12;
   if(!c.branch){c.branch=new THREE.Group();scene.add(c.branch)}c.branch.clear();c.branch.visible=true;
   const limb=(ax,ay,az,bx,by,bz,r0,r1)=>{const A=new THREE.Vector3(ax,ay,az),B=new THREE.Vector3(bx,by,bz),d=B.clone().sub(A),g=new THREE.CylinderGeometry(r1,r0,d.length(),7,1);g.translate(0,d.length()/2,0);g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize()));g.translate(ax,ay,az);const m=new THREE.Mesh(g,BRANCHM);m.castShadow=true;c.branch.add(m)};
   limb(x0,y0,z0,x1,y1,z1,.05,.024);limb(x1,y1,z1,x2,y2,z2,.024,.008);limb(x1,y1,z1,x1+Math.cos(a+1.2)*.35,y1+.18,z1+Math.sin(a+1.2)*.35,.014,.005);
-  const yaw=-a+(Math.random()<.5?0:Math.PI);c.perch=[x1,y1+.022,z1,yaw-Math.PI/2+Math.PI/2];c.perch.tree=true;c.x=x1;c.z=z1;c.yaw=-a+Math.PI/2*(Math.random()<.5?1:-1);c.m.g.visible=true;c.hop=null;c.callT=3+Math.random()*20;return true}
+  const yaw=-a+(Math.random()<.5?0:Math.PI);c.perch=[x1,y1+.024,z1,yaw];c.perch.tree=true;c.x=x1;c.z=z1;c.yaw=-a+Math.PI/2*(Math.random()<.5?1:-1);c.m.g.visible=true;c.hop=null;c.float=false;for(const l of c.m.legs)l.visible=true;c.callT=3+Math.random()*20;return true}
 function crowPlace(c){c.perch=null;if(c.branch)c.branch.visible=false;if(Math.random()<.3&&treePerch(c))return;if(Math.random()<.45){const P=CROWPERCH.filter(q=>{const d=Math.hypot(q[0]-Pl.x,q[2]-Pl.z);return d>12&&d<80&&!CROWS.list.some(o=>o!==c&&o.perch===q)});if(P.length){const q=P[(Math.random()*P.length)|0];c.perch=q;c.x=q[0];c.z=q[2];c.yaw=q[3]+Math.PI/2+(Math.random()-.5)*.6;c.m.g.visible=true;c.hop=null;c.callT=3+Math.random()*20;return}}   /* on a tram stop roof */
   const p=crowSpot();if(!p){c.m.g.visible=false;return}c.x=p[0];c.z=p[1];c.yaw=Math.random()*Math.PI*2;c.m.g.visible=true;c.hop=null;c.callT=3+Math.random()*20}
 /* the 3D birds by species: how to build one, how many around you, where they go */
 const BTYPES={hoocro:{make:()=>crowModel(),want:[2,3,4],place:c=>crowPlace(c),voice:[.055,.02,0]},
   comgul:{make:()=>birdModel(BSPEC.comgul()),want:[1,2,3],place:c=>gullPlace(c),voice:[.05,.008,0]},
-  bhgul:{make:()=>birdModel(BSPEC.bhgul()),want:[1,2,3],place:c=>gullPlace(c),voice:[.045,.007,0]}};
+  bhgul:{make:()=>birdModel(BSPEC.bhgul()),want:[1,2,3],place:c=>gullPlace(c),voice:[.045,.007,0]},
+  robin:{make:()=>birdModel(BSPEC.robin()),want:[1,1,2],place:c=>robinPlace(c),voice:[.026,.01,0],shy:2.5}};
+/* robins: on a low branch in a tree, where they sing, or on the ground in parks and woods */
+function robinPlace(c){c.perch=null;c.float=false;if(c.branch)c.branch.visible=false;for(const l of c.m.legs)l.visible=true;
+  if(Math.random()<.5&&treePerch(c,.18,.3,.65))return;
+  for(let n=0;n<40;n++){const a=Math.random()*Math.PI*2,d=10+Math.random()*55,x=Pl.x+Math.cos(a)*d,z=Pl.z+Math.sin(a)*d;if(isWater(x,z)||blocked(x,z)||surf(x,z)!==0)continue;
+    const i=Math.floor(RX(x)),j=Math.floor(RZ(z)),v=typeof VEG!=='undefined'&&VEG?VEG[j*RW+i]:1;if(!v)continue;const y0=Pl.y+3;if(Math.abs(G(x+.1,z,y0)-G(x-.1,z,y0))>.08)continue;
+    c.x=x;c.z=z;c.yaw=Math.random()*6.28;c.m.g.visible=true;c.hop=null;c.callT=3+Math.random()*15;return}
+  c.m.g.visible=false}
 /* gulls: floating on the water off the shore, standing at the water's edge, or on a shelter roof */
 function gullPlace(c){c.perch=null;c.float=false;if(c.branch)c.branch.visible=false;let ok=false;
   for(let n=0;n<40;n++){const a=Math.random()*Math.PI*2,d=15+Math.random()*80,x=Pl.x+Math.cos(a)*d,z=Pl.z+Math.sin(a)*d,r=Math.random();
@@ -2531,8 +2557,8 @@ function crowsUpdate(dt){if(state!=='play'&&state!=='pause')return;const qi=qual
   for(const c of CROWS.list){const B=BTYPES[c.type],sp=BIRD.list&&BIRD.list.find(s=>s.code===c.type);if(!c.m.g.visible){if((c.retry=(c.retry||0)-dt)<=0){c.retry=3;B.place(c)}continue}
     const dx=c.x-Pl.x,dz=c.z-Pl.z,d=Math.hypot(dx,dz);if(d>110){B.place(c);continue}
     /* too close: a couple of quick hops away */
-    if(!c.perch&&!c.float&&!c.hop&&d<3.5&&Math.abs(Pl.v)>.3){const a=Math.atan2(dz,dx)+(Math.random()-.5)*.8,L=1.6+Math.random()*1.4,nx=c.x+Math.cos(a)*L,nz=c.z+Math.sin(a)*L;if(!isWater(nx,nz)&&!blocked(nx,nz)){c.hop={x0:c.x,z0:c.z,x1:nx,z1:nz,t:0};c.yaw=-a}}
-    let hy=0;if(c.hop){const H=c.hop;H.t+=dt/.55;const u=Math.min(1,H.t),n=3,ph=(u*n)%1;c.x=lerp(H.x0,H.x1,u);c.z=lerp(H.z0,H.z1,u);hy=Math.sin(ph*Math.PI)*.09;if(u>=1)c.hop=null}
+    if(!c.perch&&!c.float&&!c.hop&&d<(B.shy||3.5)&&Math.abs(Pl.v)>.3){const a=Math.atan2(dz,dx)+(Math.random()-.5)*.8,L=1.6+Math.random()*1.4,nx=c.x+Math.cos(a)*L,nz=c.z+Math.sin(a)*L;if(!isWater(nx,nz)&&!blocked(nx,nz)){c.hop={x0:c.x,z0:c.z,x1:nx,z1:nz,t:0};c.yaw=-a}}
+    let hy=0;if(c.hop){const H=c.hop;H.t+=dt/.55;const u=Math.min(1,H.t),n=3,ph=(u*n)%1;c.x=lerp(H.x0,H.x1,u);c.z=lerp(H.z0,H.z1,u);hy=Math.sin(ph*Math.PI)*.09*(c.m.spec?c.m.spec.k*1.5:1);if(u>=1)c.hop=null}
     if(c.float){/* afloat: riding low, bobbing on the swell, drifting slowly, turning into the wind */const k=c.m.spec?c.m.spec.k:1,tt=performance.now()/1000,w=cur&&cur.wind||3;c.x+=Math.cos(tt*.05+c.z)*dt*.05;c.z+=Math.sin(tt*.04+c.x)*dt*.05;
       c.m.g.rotation.order='YXZ';c.m.g.position.set(c.x,SEA-.112*k+Math.sin(tt*1.3+c.x)*.02*Math.min(3,w/3),c.z);c.m.g.rotation.set(Math.sin(tt*1.1+c.z)*.05,c.yaw,Math.sin(tt*1.3+c.x+1)*.06);c.yaw+=Math.sin(tt*.2+c.x)*dt*.05}
     else if(c.perch){c.m.g.rotation.order='YXZ';c.m.g.position.set(c.x,c.perch[1],c.z);c.m.g.rotation.set(0,c.yaw,0)}else{/* feet on the ground: the ground under both feet and ahead and behind; across the slope the bird stands with both feet down, along it it leans a little into the slope */

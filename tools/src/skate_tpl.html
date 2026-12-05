@@ -417,7 +417,12 @@ function T(x,z){if(!TER)return 0;const c=TER.cs*TK,ni=Math.floor((TER.nx-1)/TK),
 const dens=(P,st)=>{const Q=[P[0]];for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.floor(l/st);for(let k=1;k<=n;k++){const t=k/(n+1);Q.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t])}Q.push(b)}return Q};
 const T_MAIN=(x,z)=>T(x,z);let ITER=null;function TI(x,z){const E=ITER;if(!E)return SEA+1.6;let fi=(x-E.x0)/E.cs,fj=(z-E.z0)/E.cs;fi=Math.max(0,Math.min(E.nx-1.001,fi));fj=Math.max(0,Math.min(E.nz-1.001,fj));const i=fi|0,j=fj|0,a=fi-i,b=fj-j,H=E.h,n=E.nx;
   return (H[j*n+i]*(1-a)+H[j*n+i+1]*a)*(1-b)+(H[(j+1)*n+i]*(1-a)+H[(j+1)*n+i+1]*a)*b}   /* archipelago heights (data/isl-terrain.bin, 8 m grid) */
-function Hground(x,z){if(z>Z1&&onIsland(x,z))return ITER?Math.max(SEA+.25,TI(x,z)):SEA+1.6;return isWater(x,z)?SEA-.5:T(x,z)}
+/* the islands' ground exactly as drawn: the same grid step and the same triangles as the island mesh (vertex heights as the mesh has them),
+   so wheels, feet and birds stand on the slope you see, not on a smoother or coarser version of it */
+let ISTEP=1;const IVC=new Map();function IV(i,j){const E=ITER,k=j*100000+i;let r=IVC.get(k);if(r===undefined){const cs=E.cs*ISTEP,x=E.x0+i*cs,z=E.z0+j*cs;r=onIsland(x,z)?Math.max(SEA+.25,TI(x,z)):Math.min(SEA-1.2,TI(x,z));IVC.set(k,r)}return r}
+function TIM(x,z){const E=ITER;if(!E)return SEA+1.6;const cs=E.cs*ISTEP;let fi=(x-E.x0)/cs,fj=(z-E.z0)/cs;const i=Math.floor(fi),j=Math.floor(fj),a=fi-i,b=fj-j,h00=IV(i,j),h10=IV(i+1,j),h01=IV(i,j+1),h11=IV(i+1,j+1);
+  return a+b<1?h00+(h10-h00)*a+(h01-h00)*b:h11+(h01-h11)*(1-a)+(h10-h11)*(1-b)}
+function Hground(x,z){if(z>Z1&&onIsland(x,z))return ITER?Math.max(SEA+.25,TIM(x,z)):SEA+1.6;return isWater(x,z)?SEA-.5:T(x,z)}
 /* bridge decks: polylines with heights, in a spatial hash */
 const DECKS=[],DH=new Map(),DC=16;let DECKALL=null;
 function dkey(i,j){return i*100003+j}
@@ -1521,11 +1526,11 @@ function smartModel(){const C=carMats(),g=new THREE.Group(),bodyG=new THREE.Grou
   const bodyHW=(y,z)=>{const z0=lerpT(FE,y),z1=lerpT(RE,y),hw=lerpT(HWT,y),zc=(z0+z1)/2,zh=(z1-z0)/2,p=PEXP(y),u=Math.min(1,Math.abs((z-zc)/zh));return hw*Math.pow(Math.max(0,1-Math.pow(u,p)),1/p)};
   const fitW=(w,y,z,dz)=>Math.min(w,2*(Math.min(bodyHW(y,z-dz),bodyHW(y,z+dz),bodyHW(y+.05,z),bodyHW(y-.05,z))-.05));
   /* ---- tail lamps (rear and side photos): two red bullets on each rear corner, the round ends facing back, the noses running forward into the flank;
-     the upper one with a clear band at the top, the lower one with a grey centre ---- */
+     all red: a brighter red band at the top of the upper one, a deeper red centre on the lower ---- */
   {const lampTex=(upper)=>{const c=document.createElement('canvas');c.width=256;c.height=128;const g2=c.getContext('2d');   /* u round the lamp (0 = top), v from the round end to the nose */
      const gr=g2.createLinearGradient(0,0,0,128);gr.addColorStop(0,'#b0141c');gr.addColorStop(.3,'#8a0c12');gr.addColorStop(1,'#4a060a');g2.fillStyle=gr;g2.fillRect(0,0,256,128);
-     if(upper){g2.fillStyle='#e9e2d6';g2.fillRect(0,0,46,40);g2.fillRect(210,0,46,40);g2.strokeStyle='rgba(150,140,130,.7)';g2.lineWidth=2;for(let x=4;x<46;x+=7){g2.beginPath();g2.moveTo(x,0);g2.lineTo(x,40);g2.stroke();g2.beginPath();g2.moveTo(256-x,0);g2.lineTo(256-x,40);g2.stroke()}}
-     else{const cg=g2.createLinearGradient(0,0,0,18);cg.addColorStop(0,'#b9bbbe');cg.addColorStop(1,'#6e7176');g2.fillStyle=cg;g2.fillRect(0,0,256,10)}
+     if(upper){g2.fillStyle='#c42530';g2.fillRect(0,0,46,40);g2.fillRect(210,0,46,40);g2.strokeStyle='rgba(120,10,16,.7)';g2.lineWidth=2;for(let x=4;x<46;x+=7){g2.beginPath();g2.moveTo(x,0);g2.lineTo(x,40);g2.stroke();g2.beginPath();g2.moveTo(256-x,0);g2.lineTo(256-x,40);g2.stroke()}}
+     else{const cg=g2.createLinearGradient(0,0,0,18);cg.addColorStop(0,'#c0222c');cg.addColorStop(1,'#7a0a12');g2.fillStyle=cg;g2.fillRect(0,0,256,10)}
      g2.fillStyle='rgba(255,90,90,.18)';for(let v=6;v<44;v+=9)g2.fillRect(0,v,256,2);   /* the lens's inner rings */
      g2.fillStyle='rgba(20,0,0,.5)';g2.fillRect(0,44,256,3);
      const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=THREE.RepeatWrapping;return t};
@@ -1741,7 +1746,9 @@ function carPose(c,ax,ay,dt){const h=c.wheels.map(w=>{let m=-1e9;for(const[ox,oz
    onto its side or roof. Corners of the cross-section are its contact points. */
 const ROLLC=[[-.69,0],[.69,0],[-.79,.45],[.79,.45],[-.6,1.25],[.6,1.25],[-.5,1.52],[.5,1.52]],CGY=.55;
 function rollLow(ps){const c=Math.cos(ps),s=Math.sin(ps);let lo=1e9,k=-1,x0=0;for(let i=0;i<ROLLC.length;i++){const x=ROLLC[i][0],y=ROLLC[i][1]-CGY,yy=x*s+y*c;if(yy<lo-1e-4){lo=yy;k=i;x0=x*c-y*s}}return{lo,x:x0,k}}
-function carRoll(dt,ay){let ps=CAR.psi||0,w=CAR.psw||0;const g=9.81,Icg=CAR_M*.32;if(Math.abs(ps)<1e-4&&Math.abs(w)<1e-3&&Math.abs(ay)<12){CAR.psi=0;CAR.psw=0;return}
+function carRoll(dt,ay){let ps=CAR.psi||0,w=CAR.psw||0;const g=9.81,Icg=CAR_M*.32;
+  /* righting itself: after 3 s on its side or roof the car rolls back onto its wheels over about a second */
+  if(CAR.righting){const s=Math.sign(ps)||1;ps-=s*Math.min(Math.abs(ps),dt*Math.max(1.2,Math.abs(ps)*2.2));CAR.psi=ps;CAR.psw=0;if(Math.abs(ps)<.01){CAR.psi=0;CAR.righting=false;if(CAR.cur&&CAR.cur.sus)CAR.cur.sus.hv-=.5}return}if(Math.abs(ps)<1e-4&&Math.abs(w)<1e-3&&Math.abs(ay)<12){CAR.psi=0;CAR.psw=0;return}
   const n=Math.max(1,Math.ceil(dt/.004)),h=dt/n;
   for(let i=0;i<n;i++){const L=rollLow(ps),rx=-L.x,ry=-L.lo,wheels=L.k<2,Fx=wheels?CAR_M*ay:0;let tau=rx*(-CAR_M*g)-ry*Fx;
     if(Math.abs(ps)<1e-3&&Math.abs(w)<.05){const tr=(-.69)*(-CAR_M*g)-CGY*CAR_M*ay,tl=(.69)*(-CAR_M*g)-CGY*CAR_M*ay;   /* on all four: does either side lift? */
@@ -1749,7 +1756,7 @@ function carRoll(dt,ay){let ps=CAR.psi||0,w=CAR.psw||0;const g=9.81,Icg=CAR_M*.3
     w+=tau/(Icg+CAR_M*(rx*rx+ry*ry))*h;if(!wheels)w*=1-Math.min(1,h*1.5);const np=ps+w*h;
     if(wheels&&ps!==0&&Math.sign(np)!==Math.sign(ps)&&Math.abs(np)<.3){ps=0;w=Math.abs(w)>1.2?-w*.2:0;if(CAR.cur&&CAR.cur.sus)CAR.cur.sus.hv-=.4}else ps=np}
   ps=Math.atan2(Math.sin(ps),Math.cos(ps));CAR.psi=ps;CAR.psw=w;
-  if(Math.abs(ps)>.6&&Math.abs(w)<.25&&Math.abs(Pl.v)<.6){if((CAR.flipT=(CAR.flipT||0)+dt)>4){CAR.psi=0;CAR.psw=0;CAR.flipT=0;pop('Helpers turned the smart back on its wheels')}}else CAR.flipT=0}
+  if(Math.abs(ps)>.6&&Math.abs(w)<.8&&Math.abs(Pl.v)<2.5){if((CAR.flipT=(CAR.flipT||0)+dt)>3){CAR.righting=true;CAR.flipT=0;Pl.v=0}}else CAR.flipT=0}
 function carNear(){if(CAR.on||CAR.sw)return null;let b=null,bd=5;for(const c of CARS){const[dx,dz]=toCarW(c,-1.15,-.05),d=Math.hypot(Pl.x-dx,Pl.z-dz);if(d<bd){bd=d;b=c}}return b}
 /* driving: bicycle model with grip-limited steering, power/force-limited drive, the gearbox's shift pauses */
 function carUpdate(dt){const c=CAR.cur,k=inp.keys,up=k.arrowup||k.w,dn=k.arrowdown||k.s,lf=k.arrowleft||k.a,rt=k.arrowright||k.d;let fwd=inp.jy,turn=inp.jx;if(up)fwd=1;if(dn)fwd=-1;if(lf)turn=-1;if(rt)turn=1;
@@ -4119,7 +4126,7 @@ async function loadIslands(){try{const r=await fetch('data/islands.json.gz');if(
   ITER=await loadTerrain('isl-terrain.bin');
   const top=SEA+1.6,pos=[],idx=[];
   if(ITER){/* real ground: the elevation grid over the islands, sloping under water at the shore */
-    const st=mobile?2:1,E=ITER,cs=E.cs*st,i0=0,i1=Math.floor((E.nx-1)/st),j1=Math.floor((E.nz-1)/st),VI=new Map();
+    const st=mobile&&quality==='fast'?2:1,E=ITER,cs=E.cs*st;ISTEP=st;IVC.clear();const i0=0,i1=Math.floor((E.nx-1)/st),j1=Math.floor((E.nz-1)/st),VI=new Map();
     const near=(x,z)=>onIsland(x,z)||onIsland(x+cs,z)||onIsland(x-cs,z)||onIsland(x,z+cs)||onIsland(x,z-cs);
     const v=(i,j)=>{const k=j*100000+i;let r=VI.get(k);if(r===undefined){const x=E.x0+i*cs,z=E.z0+j*cs;r=pos.length/3;pos.push(x,onIsland(x,z)?Math.max(SEA+.25,TI(x,z)):Math.min(SEA-1.2,TI(x,z)),z);VI.set(k,r)}return r};
     for(let j=0;j<j1;j++){const z=E.z0+(j+.5)*cs;if(z<Z1-4)continue;for(let i=i0;i<i1;i++){const x=E.x0+(i+.5)*cs;if(!near(x,z))continue;const a=v(i,j),b=v(i+1,j),c=v(i,j+1),d=v(i+1,j+1);idx.push(a,c,b,b,c,d)}}}
@@ -4478,11 +4485,9 @@ function updatePlayer(dt){
   for(let i=0;i<ns;i++){YREF=Pl.y;let h=stepMove(mvx*sl,mvz*sl,mvx,mvz);
     if(h){let n=(h===7||h===2||h===5)&&ringNormal(Pl.x+mvx*.12,Pl.z+mvz*.12,(x,z)=>!!blocked(x,z))||wallNormal(Pl.x+mvx*.22,Pl.z+mvz*.22,mvx,mvz);if(h===1)n=waterNormal(Pl.x,Pl.z,mvx,mvz);const c=Math.max(0,mvx*n[0]+mvz*n[1]);worst=Math.max(worst,c);
       let tx=mvx-c*n[0],tz=mvz-c*n[1];const tl=Math.hypot(tx,tz);
-      if(tl<=.15&&h===1){tx=-n[1];tz=n[0];if(tx*mvx+tz*mvz<0){tx=-tx;tz=-tz}}   /* head-on into water: pick the nearer way along the edge */
-      if(tl>.15||h===1){const t0=Math.hypot(tx,tz)||1;tx/=t0;tz/=t0;
+      if(tl>.15){const t0=Math.hypot(tx,tz)||1;tx/=t0;tz/=t0;
         /* the edge is jagged: if straight along it is still blocked, veer 25 then 50 degrees away from it */
-        for(const k of [0,.45,.9]){const vx=tx-n[0]*k,vz=tz-n[1]*k,vl=Math.hypot(vx,vz);const cx=vx/vl,cz=vz/vl,s2=sl*Math.max(.3,tl);if(stepMove(cx*s2,cz*s2,cx,cz)===0){tx=cx;tz=cz;moved+=s2;h=0;break}}
-        if(!h&&Math.abs(inp.turn)<.1&&!locked&&Pl.v>0){const want=Math.atan2(-tx,-tz);let d=want-Pl.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));Pl.yaw+=d*Math.min(1,dt*3*tl)}}
+        for(const k of [0,.45,.9]){const vx=tx-n[0]*k,vz=tz-n[1]*k,vl=Math.hypot(vx,vz);const cx=vx/vl,cz=vz/vl,s2=sl*Math.max(.3,tl);if(stepMove(cx*s2,cz*s2,cx,cz)===0){tx=cx;tz=cz;moved+=s2;h=0;break}}}   /* slide along, but never turn the skater: they keep looking where they look */
       if(h){hit=h;break}continue}
     if(h){hit=h;break}moved+=sl}
   Pl.lastHit=hit;Pl.lastWorst=worst;

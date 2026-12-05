@@ -2580,6 +2580,41 @@ const BSPEC={};
   under:{col:UN,s:[.022,.009,.016],p:[-.08,.08,0],r:.3},
   legs:{x:-.004,z:.012,tars:.026,r0:.0021,r1:.0025,col:[.62,.12,.12],tr:.0016,claw:.004,clawCol:[.08,.07,.07],toes:[[.4,.026],[0,.032],[.4,.025],[0,.02]],
     thigh:{r0:.0075,r1:.0038,h:.032,col:UN,tilt:.1}}});}
+/* small songbirds from the robin's shape, scaled and re-coloured: talitiainen (great tit), varpunen (house sparrow), mustarastas (blackbird) */
+{const sm=(e0,e1,x)=>{const t=Math.min(1,Math.max(0,(x-e0)/(e1-e0)));return t*t*(3-2*t)},mixc=(a,b,k)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k];
+ /* head regions in the robin's head coordinates (eye at x .0375): crown on top, cheek on the sides below the eye line, throat underneath, nape behind */
+ const HR=(x,ca,sa)=>({crown:sm(.45,.7,ca),throat:sm(-.35,-.6,ca)*sm(.026,.032,x),cheek:sm(.4,.75,Math.abs(sa))*sm(.5,.2,ca)*sm(-.55,-.3,ca)*sm(.024,.03,x),nape:sm(.03,.024,x),eyeline:sm(.5,.75,Math.abs(sa))*sm(.15,.05,Math.abs(ca-.3))});
+ const pass=(o)=>{const R=BSPEC.robin(),k=o.k,K=a=>a.map(v=>v*k);const B=o.bill;
+  return{k:.3*k,uvK:80/k,neck:K(R.neck),ex:R.ex,hex:R.hex,body:R.body.map(s=>[s[0]*k,s[1]*k,s[2]*k*(o.slim||1),s[3]*k*(o.slim||1),s[4]*k*(o.slim||1)]),
+   bodyCol:(t,ca,sa,x,y,z)=>o.bodyCol(t,ca,sa,x/k,y/k,z/k),head:R.head.map(K),headCol:(t,ca,sa,x,y)=>o.headCol(HR(x/k,ca,sa),t,ca,sa,x/k,y/k),
+   bill:{x0:.0458*k,len:B.len*k,rictus:.0442*k,pu:.6,pl:.7,gape:t=>(.0951-.0006*t*t)*k,hu:t=>(B.d*.55*Math.pow(1-t,B.p||.85)+.0001)*k,hl:t=>(B.d*.45*Math.pow(1-t,1)+.0001)*k,
+     wu:t=>(B.w*Math.pow(1-t,.9)+.0002)*k,wl:t=>(B.w*.92*Math.pow(1-t,.9)+.0002)*k,col:B.col},
+   eye:{...R.eye,x:R.eye.x*k,y:R.eye.y*k,r:R.eye.r*k*(o.eyeK||1),ring:o.ring||R.eye.ring,ringW:R.eye.ringW*k*(o.ringK||1)},
+   wing:{...R.wing,top:R.wing.top.map(K),bot:R.wing.bot.map(K),gap:R.wing.gap*k,bulge:R.wing.bulge*k,col:o.wingCol,covCol:o.covCol,scapCol:o.scapCol},
+   tail:{...R.tail,at:K(R.tail.at),len:R.tail.len*k*(o.tl||1),w:R.tail.w*k,spread:R.tail.spread*k,stack:R.tail.stack*k,rest:R.tail.rest-(o.tailLift||0),col:o.tailCol},
+   under:{...R.under,col:o.under,s:K(R.under.s),p:K(R.under.p)},
+   legs:{...R.legs,x:0,z:R.legs.z*k,tars:R.legs.tars*k,r0:R.legs.r0*k,r1:R.legs.r1*k,col:o.legCol,tr:R.legs.tr*k,claw:R.legs.claw*k,toes:R.legs.toes.map(q=>[q[0],q[1]*k]),thigh:{...R.legs.thigh,r0:R.legs.thigh.r0*k,r1:R.legs.thigh.r1*k,h:R.legs.thigh.h*k,col:o.thigh}}}};
+ /* talitiainen, great tit: black head and throat, big white cheeks, a black stripe down the yellow breast, olive-green back, blue-grey wings with a white bar, white outer tail feathers */
+ const BK=[.015,.015,.018],WH=[.86,.86,.84],YE=[.72,.58,.06],OL=[.20,.27,.08],BG=[.20,.26,.32];
+ BSPEC.gretit=()=>pass({k:.95,slim:.9,tl:1.15,bill:{len:.0085,d:.0048,w:.0024,p:.75,col:()=>[.03,.03,.035]},legCol:[.24,.28,.33],thigh:[.4,.42,.38],under:WH,
+   headCol:(h)=>{let c=BK;c=mixc(c,WH,h.cheek*(1-h.throat));const ns=sm(.75,.95,(1-h.nape)*0)+0;return c},
+   bodyCol:(t,ca,sa)=>{let c=mixc(YE,OL,sm(.0,.45,ca));c=mixc(c,BK,sm(.86,.92,t)*sm(.3,-.2,ca));const stripe=sm(.3,.18,Math.abs(sa))*sm(-.3,-.6,ca)*sm(.15,.3,t)*sm(.92,.6,t)*(1+.4*(1-t));c=mixc(c,BK,Math.min(1,stripe));c=mixc(c,WH,sm(.25,.1,t)*sm(0,-.5,ca)*.6);return c},
+   wingCol:(u,v,i,f)=>{if(i<0){let c=BG;if(u>.3&&u<.36)c=WH;if(v<.12&&u>.35)c=mixc(c,WH,.6);return c}return mixc(BG,[.1,.11,.13],sm(.4,.7,f))},covCol:()=>BG,scapCol:()=>OL,
+   tailCol:(k2,t)=>k2===0||k2===11?WH:BG});
+ /* varpunen, house sparrow: male with grey crown, chestnut from the eye to the nape, pale cheeks, black bib, streaked brown back; female plain brown with a buff eyebrow */
+ const CH=[.33,.12,.04],GC=[.30,.31,.32],PC=[.58,.57,.52],BRN=[.30,.18,.08],GU=[.46,.46,.44],FB=[.34,.26,.17],BU=[.58,.48,.34];
+ BSPEC.houspa=()=>{const male=Math.random()<.55;return pass({k:1.02,slim:1.05,tl:.95,bill:{len:.0105,d:.0068,w:.0034,p:.7,col:()=>male?[.04,.04,.045]:[.42,.36,.28]},legCol:[.40,.28,.22],thigh:GU,under:GU,
+   headCol:(h,t,ca,sa,x)=>{if(!male){let c=mixc(FB,BU,h.eyeline*sm(.03,.024,x)*.9);return mixc(c,[.55,.5,.42],h.throat)}let c=GC;c=mixc(c,CH,Math.max(h.nape*(1-h.throat),h.eyeline*sm(.034,.028,x)));c=mixc(c,PC,h.cheek*.9);c=mixc(c,BK,h.throat);return c},
+   bodyCol:(t,ca,sa)=>{if(!male){let c=mixc([.55,.5,.42],FB,sm(-.1,.4,ca));const st=sm(.4,.8,ca)*(Math.sin(sa*40+t*30)>.4?1:0);return mixc(c,[.12,.08,.05],st*.6)}
+     let c=mixc(GU,BRN,sm(-.1,.4,ca));c=mixc(c,BK,sm(.62,.7,t)*sm(.0,-.4,ca)*sm(.55,.25,Math.abs(sa)));const st=sm(.4,.8,ca)*(Math.sin(sa*40+t*30)>.4?1:0);c=mixc(c,[.06,.04,.03],st*.7);return mixc(c,CH,sm(.88,.95,t)*sm(.2,.6,ca)*.6)},
+   wingCol:(u,v,i,f)=>{if(i<0){let c=male?[.32,.18,.08]:FB;if(u>.3&&u<.35&&v<.6)c=WH;if(v>.2&&v<.5&&u<.3)c=[.12,.07,.04];return c}return mixc([.24,.16,.09],[.10,.07,.05],sm(.3,.6,f))},covCol:()=>male?CH:FB,scapCol:()=>male?BRN:FB,
+   tailCol:()=>[.16,.11,.07]})};
+ /* mustarastas, blackbird: 25 cm; male all black with an orange-yellow bill and eye-ring, female dark brown with a dull bill */
+ BSPEC.blackb=()=>{const male=Math.random()<.6,P=male?[.018,.018,.021]:[.14,.095,.06];return pass({k:1.72,slim:.95,tl:1.35,tailLift:-.1,bill:{len:.0128,d:.0052,w:.0028,p:.8,col:()=>male?[.85,.46,.03]:[.36,.27,.15]},legCol:[.10,.07,.05],thigh:P,under:P,
+   ring:male?[.85,.6,.05]:[.2,.15,.1],ringK:male?2.4:1,
+   headCol:(h)=>male?P:mixc(P,[.32,.25,.17],h.throat*.6),bodyCol:(t,ca,sa)=>male?P:mixc(P,[.22,.15,.09],sm(-.2,-.6,ca)*.6*(Math.sin(sa*30+t*20)>0?1:.6)),
+   wingCol:()=>male?[.015,.015,.019]:[.12,.08,.05],covCol:()=>P,scapCol:()=>P,tailCol:()=>male?[.012,.012,.015]:[.10,.07,.045]})};
+}
 /* ---------------- crows in the world: a few hooded crows around you, sitting on the ground or a railing, looking about,
    cawing now and then (the call comes from the bird and moves its bill), hopping aside if you come too close ---------------- */
 const CROWS={list:[],t:0};window.__BIRDS=CROWS;
@@ -2605,10 +2640,13 @@ const BTYPES={hoocro:{make:()=>crowModel(),want:[2,3,4],place:c=>crowPlace(c),vo
   magpie:{make:()=>birdModel(BSPEC.magpie()),want:[1,1,2],place:c=>crowPlace(c),voice:[.045,.015,0]},
   jackda:{make:()=>birdModel(BSPEC.jackda()),want:[1,2,2],place:c=>crowPlace(c),voice:[.035,.012,0]},
   rocpig:{make:()=>birdModel(BSPEC.rocpig()),want:[2,4,6],place:c=>pigeonPlace(c),voice:[.03,.01,0],shy:2.2},
+  gretit:{make:()=>birdModel(BSPEC.gretit()),want:[1,1,2],place:c=>robinPlace(c),voice:[.026,.01,0],shy:2.5},
+  //S1 houspa:{make:()=>birdModel(BSPEC.houspa()),want:[2,3,4],place:c=>pigeonPlace(c),voice:[.028,.01,0],shy:2.5},
+  //S2 blackb:{make:()=>birdModel(BSPEC.blackb()),want:[1,1,1],place:c=>robinPlace(c),voice:[.045,.017,0],shy:3},
   robin:{make:()=>birdModel(BSPEC.robin()),want:[1,1,2],place:c=>robinPlace(c),voice:[.026,.01,0],shy:2.5}};
 /* feral pigeons: in small flocks on paved squares, streets and quays, or on shelter roofs */
 function pigeonPlace(c){c.perch=null;c.float=false;if(c.branch)c.branch.visible=false;for(const l of c.m.legs)l.visible=true;
-  const mates=CROWS.list.filter(o=>o!==c&&o.type==='rocpig'&&o.m.g.visible&&!o.perch&&Math.hypot(o.x-Pl.x,o.z-Pl.z)<90);
+  const mates=CROWS.list.filter(o=>o!==c&&o.type===c.type&&o.m.g.visible&&!o.perch&&Math.hypot(o.x-Pl.x,o.z-Pl.z)<90);
   for(let n=0;n<40;n++){let x,z;if(mates.length&&Math.random()<.75){const o=mates[(Math.random()*mates.length)|0],a=Math.random()*6.28,r=.4+Math.random()*2.6;x=o.x+Math.cos(a)*r;z=o.z+Math.sin(a)*r}
     else{if(Math.random()<.15){const P=CROWPERCH.filter(q=>{const d=Math.hypot(q[0]-Pl.x,q[2]-Pl.z);return d>10&&d<70&&!CROWS.list.some(o=>o!==c&&o.perch===q)});if(P.length){const q=P[(Math.random()*P.length)|0];c.perch=q;c.x=q[0];c.z=q[2];c.yaw=q[3]+Math.PI/2+(Math.random()-.5)*.6;c.m.g.visible=true;c.hop=null;c.callT=5+Math.random()*25;return}}
       const a=Math.random()*6.28,d=12+Math.random()*60;x=Pl.x+Math.cos(a)*d;z=Pl.z+Math.sin(a)*d}

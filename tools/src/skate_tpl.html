@@ -2290,8 +2290,8 @@ function crowModel(){const M=crowMats(),root=new THREE.Group(),bodyG=new THREE.G
       for(let r=0;r<=N;r++){const t=t0+(t1-t0)*r/N,c=cC.getPoint(t),s=sC.getPoint(t),tg=cC.getTangent(t),nx=-tg.y,ny=tg.x;if(prev)len+=c.distanceTo(prev);prev=c;
         for(let a=0;a<=NA;a++){const an=a/NA*Math.PI*2,ca=Math.cos(an),sa=Math.sin(an),off=(ca>=0?s.y:s.z)*fpow(ca,ex),z=s.x*fpow(sa,ex);
           P.push(c.x+nx*off,c.y+ny*off,z);U.push(a/NA*9,len*27);const k=col(t,ca,sa),n=(Math.random()-.5)*.016;C.push(lerp(GREY[0]+n,BLK[0],k),lerp(GREY[1]+n,BLK[1],k),lerp(GREY[2]+n,BLK[2],k));B.push(k)}}
-      for(let r=0;r<N;r++)for(let a=0;a<NA;a++){const q=r*(NA+1)+a;I.push(q,q+NA+1,q+1,q+1,q+NA+1,q+NA+2)}
-      const end=(r,flip)=>{const c=P.length/3,q0=r*(NA+1);let cx=0,cy=0;for(let a=0;a<NA;a++){cx+=P[(q0+a)*3];cy+=P[(q0+a)*3+1]}P.push(cx/NA,cy/NA,0);U.push(0,0);C.push(C[q0*3],C[q0*3+1],C[q0*3+2]);B.push(B[q0]);for(let a=0;a<NA;a++)flip?I.push(c,q0+a+1,q0+a):I.push(c,q0+a,q0+a+1)};
+      for(let r=0;r<N;r++)for(let a=0;a<NA;a++){const q=r*(NA+1)+a;I.push(q,q+1,q+NA+1,q+1,q+NA+2,q+NA+1)}   /* outward-facing */
+      const end=(r,flip)=>{const c=P.length/3,q0=r*(NA+1);let cx=0,cy=0;for(let a=0;a<NA;a++){cx+=P[(q0+a)*3];cy+=P[(q0+a)*3+1]}P.push(cx/NA,cy/NA,0);U.push(0,0);C.push(C[q0*3],C[q0*3+1],C[q0*3+2]);B.push(B[q0]);for(let a=0;a<NA;a++)flip?I.push(c,q0+a,q0+a+1):I.push(c,q0+a+1,q0+a)};
       if(cap0)end(0,true);if(cap1)end(N,false);const g=geo(P,I,U,C,B);
       const n=g.attributes.normal;for(let r=0;r<=N;r++){const a=r*(NA+1),b=a+NA;const x=n.getX(a)+n.getX(b),y=n.getY(a)+n.getY(b),z=n.getZ(a)+n.getZ(b),l=Math.hypot(x,y,z)||1;n.setXYZ(a,x/l,y/l,z/l);n.setXYZ(b,x/l,y/l,z/l)}
       return g};
@@ -2349,10 +2349,10 @@ function crowModel(){const M=crowMats(),root=new THREE.Group(),bodyG=new THREE.G
     const P3=[],I3=[],C3=[],B3=[],U3=[];for(let a=0;a<=16;a++){const u=.02+a/16*.36,T=tC.getPoint(u),Bp=bC.getPoint(u);for(let b=0;b<=3;b++){const v=-.08+b/3*.22,x=lerp(T.x,Bp.x,v),y=lerp(T.y,Bp.y,v)+.002;P3.push(x,y,sd*(wz(x,y,u,Math.max(0,v),sd,.0034)));C3.push(GREY[0]*.96,GREY[1]*.96,GREY[2]*.96);B3.push(0);U3.push(b/3*2,u*6)}}
     for(let a=0;a<16;a++)for(let b=0;b<3;b++){const q=a*4+b;sd>0?I3.push(q,q+1,q+4,q+1,q+5,q+4):I3.push(q,q+4,q+1,q+1,q+4,q+5)}bodyG.add(new THREE.Mesh(geo(P3,I3,U3,C3,B3),M.feather))}
   /* ---- tail: twelve feathers, outer ones a little shorter (rounded end), held 25° down; uppertail coverts grey, undertail coverts grey ---- */
-  tailG.position.set(-.106,.128,0);tailG.rotation.z=2.5;bodyG.add(tailG);const tI=new THREE.Group();tI.rotation.z=-.44;tailG.add(tI);   /* 2.5 is the rest angle the animation works from; tI turns the fan to 25° below the horizontal */
+  tailG.position.set(-.106,.128,0);tailG.rotation.z=2.5;bodyG.add(tailG);const tI=new THREE.Group();tI.rotation.z=-.70;tailG.add(tI);   /* 2.5 is the rest angle the animation works from; tI turns the fan to 25° below the horizontal */
   const fth=(L,W)=>{const P=[],U=[],I=[],N=18;for(let r=0;r<=N;r++){const t=r/N,w=W*(t<.86?.82+.18*t:Math.sqrt(Math.max(0,1-((t-.86)/.14)**2))),y=t*L,bow=-.004*Math.sin(Math.PI*t);for(const s of [-1,0,1]){P.push(s*w/2,y,bow+(s===0?.0012:0)+Math.abs(s)*.0008*t);U.push((s+1)/2,t)}}
     for(let r=0;r<N;r++)for(let s=0;s<2;s++){const q=r*3+s;I.push(q,q+3,q+1,q+1,q+3,q+4)}return geo(P,I,U)};
-  for(let k=0;k<12;k++){const c=(k-5.5)/5.5,L=.178-.016*c*c,f=new THREE.Mesh(fth(L,.034),M.tailM);const pv=new THREE.Group();pv.rotation.y=Math.PI/2;pv.position.z=c*.014;pv.position.x=-Math.abs(c)*.011;const p2=new THREE.Group();p2.rotation.z=c*.06;p2.add(f);f.position.z=(5.5-Math.abs(k-5.5))*.0006;pv.add(p2);tI.add(pv)}
+  for(let k=0;k<12;k++){const c=(k-5.5)/5.5,L=.178-.016*c*c,f=new THREE.Mesh(fth(L,.034),M.tailM);const pv=new THREE.Group();pv.rotation.y=Math.PI/2;pv.position.z=c*.014;pv.position.x=-Math.abs(c)*.0018;const p2=new THREE.Group();p2.rotation.z=c*.06;p2.add(f);f.position.z=(5.5-Math.abs(k-5.5))*.0006;pv.add(p2);tI.add(pv)}
   /* ---- legs: black feathered thighs, scaled black tarsi, three toes forward and one back flat on the ground, curved claws ---- */
   const legs=[];for(const sd of [-1,1]){const lg=new THREE.Group();lg.position.set(-.004,0,sd*.024);root.add(lg);legs.push(lg);
     {const g=new THREE.CylinderGeometry(.0095,.005,.045,12,4);const pa=g.attributes.position;for(let i=0;i<pa.count;i++){const y=pa.getY(i);pa.setX(i,pa.getX(i)*(1+.15*Math.sin((y+.0225)/.045*Math.PI)))}g.computeVertexNormals();
@@ -2399,8 +2399,8 @@ function birdModel(S){const M=birdMats(),root=new THREE.Group(),bodyG=new THREE.
       for(let r=0;r<=N;r++){const t=r/N,c=cC.getPoint(t),s=sC.getPoint(t),tg=cC.getTangent(t),nx=-tg.y,ny=tg.x;if(prev)len+=c.distanceTo(prev);prev=c;
         for(let a=0;a<=NA;a++){const an=a/NA*Math.PI*2,ca=Math.cos(an),sa=Math.sin(an),off=(ca>=0?s.y:s.z)*fpow(ca,ex),z=s.x*fpow(sa,ex),x=c.x+nx*off,y=c.y+ny*off;
           P.push(x,y,z);U.push(a/NA*9,len*U0);const k=col(t,ca,sa,x,y,z),n=1+(Math.random()-.5)*.04;C.push(k[0]*n,k[1]*n,k[2]*n)}}
-      for(let r=0;r<N;r++)for(let a=0;a<NA;a++){const q=r*(NA+1)+a;I.push(q,q+NA+1,q+1,q+1,q+NA+1,q+NA+2)}
-      const end=(r,flip)=>{const c=P.length/3,q0=r*(NA+1);let cx=0,cy=0;for(let a=0;a<NA;a++){cx+=P[(q0+a)*3];cy+=P[(q0+a)*3+1]}P.push(cx/NA,cy/NA,0);U.push(0,0);C.push(C[q0*3],C[q0*3+1],C[q0*3+2]);for(let a=0;a<NA;a++)flip?I.push(c,q0+a+1,q0+a):I.push(c,q0+a,q0+a+1)};
+      for(let r=0;r<N;r++)for(let a=0;a<NA;a++){const q=r*(NA+1)+a;I.push(q,q+1,q+NA+1,q+1,q+NA+2,q+NA+1)}   /* outward-facing */
+      const end=(r,flip)=>{const c=P.length/3,q0=r*(NA+1);let cx=0,cy=0;for(let a=0;a<NA;a++){cx+=P[(q0+a)*3];cy+=P[(q0+a)*3+1]}P.push(cx/NA,cy/NA,0);U.push(0,0);C.push(C[q0*3],C[q0*3+1],C[q0*3+2]);for(let a=0;a<NA;a++)flip?I.push(c,q0+a,q0+a+1):I.push(c,q0+a+1,q0+a)};
       if(cap0)end(0,true);if(cap1)end(N,false);const g=geo(P,I,U,C);
       const n=g.attributes.normal;for(let r=0;r<=N;r++){const a=r*(NA+1),b=a+NA;const x=n.getX(a)+n.getX(b),y=n.getY(a)+n.getY(b),z=n.getZ(a)+n.getZ(b),l=Math.hypot(x,y,z)||1;n.setXYZ(a,x/l,y/l,z/l);n.setXYZ(b,x/l,y/l,z/l)}return g};
     const zAt=(x,y,t1=1)=>{let best=0,bd=1e9;for(let k=0;k<=80;k++){const t=k/80*t1,c=cC.getPoint(t),d=Math.hypot(c.x-x,c.y-y);if(d<bd){bd=d;best=t}}const c=cC.getPoint(best),s=sC.getPoint(best),tg=cC.getTangent(best),off=(x-c.x)*-tg.y+(y-c.y)*tg.x,h=off>=0?s.y:s.z,u=Math.min(1,Math.abs(off)/h);return u>=1?0:s.x*Math.pow(1-Math.pow(u,ex),1/ex)};
@@ -2464,10 +2464,10 @@ const BSPEC={};
   const hood=o.hood;
   return{k,neck:K([.072,.205]),ex:2.2,hex:2.2,uvK:27/k,
    body:[[-.105,.125,.010,.010,.010],[-.090,.128,.028,.022,.024],[-.065,.133,.045,.036,.042],[-.035,.140,.054,.044,.052],[-.005,.146,.056,.046,.058],[.025,.152,.053,.044,.058],
-     [.050,.164,.044,.038,.048],[.066,.182,.034,.031,.035],[.074,.200,.029,.027,.029],[.079,.214,.026,.025,.026]].map(K),
-   bodyCol:(t,ca,sa,x,y,z)=>{let c=WHITE;if(ca>.25&&t>.18&&t<.86)c=mixc(WHITE,o.mantle,sm(.25,.45,ca)*sm(.18,.26,t)*(1-sm(.78,.86,t)));
+     [.050,.164,.044,.038,.048],[.066,.182,.034,.031,.035],[.074,.200,.030,.028,.030],[.080,.216,.027,.026,.027]].map(K),
+   bodyCol:(t,ca,sa,x,y,z)=>{let c=WHITE;if(ca>.25&&t>.18&&t<.86)c=mixc(WHITE,o.mantle,sm(.25,.45,ca)*sm(.18,.26,t)*(1-sm(.66,.74,t)));
      if(o.winterHead&&winter()&&t>.78&&ca>-.3)c=mixc(c,o.streakC,streak(x/k,y/k,z/k)*.5*sm(.78,.9,t));return c},
-   head:[[.062,.198,.012,.012,.012],[.068,.212,.021,.021,.023],[.078,.224,.025,.024,.027],[.092,.229,.025,.0245,.025],[.106,.229,.0215,.021,.020],[.118,.226,.0155,.016,.0135],[.1255,.2228,.0095,.0105,.0083]].map(K),
+   head:[[.054,.184,.013,.013,.013],[.063,.202,.022,.022,.025],[.075,.219,.025,.0245,.028],[.092,.229,.025,.0245,.025],[.106,.229,.0215,.021,.020],[.118,.226,.0155,.016,.0135],[.1255,.2228,.0095,.0105,.0083]].map(K),
    headCol:(t,ca,sa,x,y,z)=>{let c=WHITE;const X=x/k,Y=y/k,Z=z/k;
      if(o.winterHead&&winter())c=mixc(c,o.streakC,streak(X,Y,Z)*.38*sm(-.1,.5,ca)*(1-sm(.55,.8,t)));
      if(o.earSpot&&winter()){const d=Math.hypot(X-.091,Y-.229)/.0055;c=mixc(c,[.06,.06,.07],sm(1.4,.8,d)*sm(.3,.8,Math.abs(sa)));const d2=Math.hypot(X-.103,Y-.239)/.006;c=mixc(c,[.25,.25,.27],.5*sm(1.3,.6,d2)*sm(.2,.8,Math.abs(sa)))}
@@ -2484,7 +2484,7 @@ const BSPEC={};
      col:(u,v,i,f)=>{if(i<0){let c=o.mantle;if(v<.1&&u>.25&&u<.62)c=mixc(c,WHITE,sm(.1,.03,v));if(v>.86&&u>.2)c=mixc(c,WHITE,sm(.86,.95,v));return c}   /* grey wing, white tertial crescent and secondary tips */
        let c=f<o.blackFrom?o.mantle:BLACK;if(f>.93)c=WHITE;if(i>=4&&f>.78&&f<.87)c=WHITE;return c},   /* black wingtip, white tips, mirrors on the outermost */
      covCol:()=>o.mantle,scapCol:(u,v)=>mixc(o.mantle,WHITE,sm(.2,.34,u)*sm(.25,.38,u)*0)},
-   tail:{at:K([-.098,.128]),rest:1.746,n:12,len:.118*k,w:.036*k,round:.03,spread:.014*k,stack:.004*k,col:()=>WHITE},
+   tail:{at:K([-.098,.128]),rest:1.746,n:12,len:.118*k,w:.036*k,round:.03,spread:.014*k,stack:.0012*k,col:()=>WHITE},
    under:{col:WHITE,s:K([.03,.012,.02]),p:K([-.104,.118,0]),r:.2},
    legs:{x:-.002*k,z:.026*k,tars:.05*k,r0:.0026*k,r1:.0032*k,col:o.legCol,tr:.0021*k,claw:.006*k,clawCol:[.04,.035,.03],toes:[[.42,.042*k],[0,.047*k],[.42,.04*k],[0,.009*k]],web:o.legCol.map(v=>v*.85),
      thigh:{r0:.0042*k,r1:.0034*k,h:.026*k,col:o.legCol,tilt:.12}}}};
@@ -2493,6 +2493,10 @@ const BSPEC={};
    blackFrom:.38,winterHead:true,streakC:[.40,.37,.34]});
  /* naurulokki, black-headed gull (Chroicocephalus ridibundus): 37-44 cm, paler grey, dark red bill with a dark tip, red legs; in winter a white
     head with a dark ear spot, in summer a chocolate-brown hood */
+ /* harmaalokki, herring gull (Larus argentatus): 55-64 cm, heavy yellow bill with a red spot at the gonys, pale yellow eye with a yellow-orange
+    ring, flesh-pink legs, pale silver-grey mantle; winter head streaked brown */
+ BSPEC.hergul=()=>gull({k:1.3,mantle:[.42,.45,.50],billL:.043,billD:1.2,billCol:(t,up)=>!up&&t>.62&&t<.8?[.62,.05,.03]:[.78,.60,.08],legCol:[.64,.42,.40],ring:[.75,.45,.08],iris:0xd9cf86,
+   blackFrom:.5,winterHead:true,streakC:[.46,.40,.34]});
  BSPEC.bhgul=()=>gull({k:.86,mantle:[.47,.50,.55],billL:.044,billD:.78,billCol:(t)=>t>.8?[.05,.02,.02]:[.42,.03,.03],legCol:[.55,.04,.04],ring:[.35,.03,.03],
    blackFrom:.55,earSpot:true,hood:[.08,.045,.03]});
 }
@@ -2535,6 +2539,7 @@ function crowPlace(c){c.perch=null;if(c.branch)c.branch.visible=false;if(Math.ra
 const BTYPES={hoocro:{make:()=>crowModel(),want:[2,3,4],place:c=>crowPlace(c),voice:[.055,.02,0]},
   comgul:{make:()=>birdModel(BSPEC.comgul()),want:[1,2,3],place:c=>gullPlace(c),voice:[.05,.008,0]},
   bhgul:{make:()=>birdModel(BSPEC.bhgul()),want:[1,2,3],place:c=>gullPlace(c),voice:[.045,.007,0]},
+  hergul:{make:()=>birdModel(BSPEC.hergul()),want:[1,1,2],place:c=>gullPlace(c),voice:[.065,.01,0]},
   robin:{make:()=>birdModel(BSPEC.robin()),want:[1,1,2],place:c=>robinPlace(c),voice:[.026,.01,0],shy:2.5}};
 /* robins: on a low branch in a tree, where they sing, or on the ground in parks and woods */
 function robinPlace(c){c.perch=null;c.float=false;if(c.branch)c.branch.visible=false;for(const l of c.m.legs)l.visible=true;

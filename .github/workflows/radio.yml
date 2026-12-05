@@ -13,6 +13,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - run: node tools/rf_scan.mjs || true
       - run: node tools/radio.mjs
       - name: Commit result
         run: |

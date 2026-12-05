@@ -2438,7 +2438,7 @@ function birdModel(S){const M=birdMats(),root=new THREE.Group(),bodyG=new THREE.
   const TL=S.tail;tailG.position.set(TL.at[0],TL.at[1],0);tailG.rotation.z=2.5;bodyG.add(tailG);const tI=new THREE.Group();tI.rotation.z=TL.rest-2.5;tailG.add(tI);
   const fth=(L,Wd,k)=>{const P=[],U=[],C=[],I=[],N=16;for(let r=0;r<=N;r++){const t=r/N,w=Wd*(t<.86?.82+.18*t:Math.sqrt(Math.max(0,1-((t-.86)/.14)**2))),y=t*L,bow=-L*.02*Math.sin(Math.PI*t);for(const s of [-1,0,1]){P.push(s*w/2,y,bow+(s===0?L*.006:0));U.push((s+1)/2,t);C.push(...TL.col(k,t,s))}}
     for(let r=0;r<N;r++)for(let s=0;s<2;s++){const q=r*3+s;I.push(q,q+3,q+1,q+1,q+3,q+4)}return geo(P,I,U,C)};
-  for(let k=0;k<TL.n;k++){const h=(TL.n-1)/2,c=(k-h)/h,L=TL.len*(1-TL.round*c*c),f=new THREE.Mesh(fth(L,TL.w,k),M.flight);const pv=new THREE.Group();pv.rotation.y=Math.PI/2;pv.position.z=c*TL.spread;pv.position.x=-Math.abs(c)*TL.stack;const p2=new THREE.Group();p2.rotation.z=c*.06;p2.add(f);pv.add(p2);tI.add(pv)}
+  for(let k=0;k<TL.n;k++){const h=(TL.n-1)/2,c=(k-h)/h,L=TL.len*(1-TL.round*c*c),f=new THREE.Mesh(fth(L,TL.w,k),M.flight);const pv=new THREE.Group();pv.rotation.y=Math.PI/2;pv.position.z=c*TL.spread;pv.position.x=-Math.abs(c)*TL.stack;const p2=new THREE.Group();p2.rotation.z=c*.06;p2.add(f);f.rotation.y=c*(TL.keel||0);pv.add(p2);tI.add(pv)}   /* keel: the folded tail's V-shaped cross-section */
   if(S.under){const u=S.under,g=solid(new THREE.SphereGeometry(1,14,10),u.col);g.scale(...u.s);const m=new THREE.Mesh(g,M.feather);m.position.set(...u.p);m.rotation.z=u.r||0;bodyG.add(m)}
   /* legs and feet */
   const LG=S.legs,legs=[];for(const sd of [-1,1]){const lg=new THREE.Group();lg.position.set(LG.x,0,sd*LG.z);root.add(lg);legs.push(lg);
@@ -2518,6 +2518,37 @@ const BSPEC={};
   under:{col:BE,s:[.010,.005,.007],p:[-.031,.040,0],r:.6},
   legs:{x:.0,z:.0085,tars:.026,r0:.0011,r1:.0013,col:[.30,.18,.13],tr:.0007,claw:.003,clawCol:[.12,.08,.06],toes:[[.42,.013],[0,.016],[.42,.012],[0,.011]],
     thigh:{r0:.0042,r1:.0022,h:.011,col:[.36,.30,.24],tilt:.15}}});}
+/* corvids from the crow's measured shape, scaled: naakka (jackdaw) and harakka (magpie) */
+{const sm=(e0,e1,x)=>{const t=Math.min(1,Math.max(0,(x-e0)/(e1-e0)));return t*t*(3-2*t)},mixc=(a,b,k)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k];
+ const corvid=(o)=>{const k=o.k,K=a=>a.map(v=>v*k),bl=o.bl,bd=o.bd;
+  return{k,neck:K([.066,.222]),ex:2.25,hex:2.35,uvK:27/k,
+   body:[[-.116,.126,.011,.010,.010],[-.101,.130,.029,.024,.024],[-.076,.137,.046,.038,.044],[-.044,.146,.055,.046,.058],[-.012,.157,.057,.048,.065],[.018,.170,.054,.046,.064],[.042,.188,.045,.040,.053],[.058,.207,.037,.034,.040],[.068,.226,.032,.030,.033],[.076,.243,.028,.026,.029]].map(K),
+   bodyCol:(t,ca,sa,x,y,z)=>o.bodyCol(t,ca,sa),
+   head:[[.044,.206,.012,.012,.012],[.052,.222,.021,.021,.023],[.062,.240,.026,.025,.031],[.072,.247,.0275,.025,.034],[.084,.249,.028,.025,.033],[.096,.248,.026,.022,.027],[.106,.246,.0205,.017,.021],[.116,.2435,.0158,.0128,.0152],[.1235,.2415,.0108,.0108,.0098]].map(K),
+   headCol:(t,ca,sa,x,y,z)=>o.headCol(t,ca,sa,x/k,y/k),
+   bill:{x0:.1215*k,len:.0555*k*bl,rictus:.1185*k,gape:t=>(.2405-.0035*t*t*bl)*k,hu:t=>Math.max(0,.0114*Math.pow(1-t,.7)-.0014*sm(.8,1,t))*k*bd,hl:t=>.0088*Math.pow(1-t,1.12)*k*bd,
+     wu:t=>(.0079*Math.pow(1-t,.86)+.0003)*k,wl:t=>(.0072*Math.pow(1-t,.86)+.0003)*k,col:()=>[.03,.03,.035]},
+   eye:{x:.0995*k,y:.2522*k,r:.0043*k,iris:o.iris,ring:[.02,.02,.025],ringW:.0007*k,sink:.6},
+   wing:{top:[[.032,.188],[.012,.182],[-.020,.170],[-.050,.159],[-.080,.148],[-.110,.137],[-.140,.124],[-.168,.110],[-.196,.097]].map(K),bot:[[.042,.168],[.032,.150],[.010,.130],[-.020,.114],[-.054,.106],[-.088,.104],[-.122,.101],[-.160,.099],[-.196,.097]].map(K),
+     gap:.0042*k,bulge:.005*k,panel:.66,p0:.42,stag:.045,np:6,pw:.075,cross:.55,col:o.wingCol,covCol:o.covCol,scapCol:o.scapCol},
+   tail:{at:K([-.106,.128]),rest:1.746+(o.tailUp||0),n:12,len:.178*k*o.tl,w:.034*k*(o.tw||1),round:o.round||.03,spread:.014*k*(o.tsp||1),stack:(o.tstack||.0018)*k,keel:o.keel||0,col:o.tailCol},
+   under:{col:o.under,s:K([.03,.012,.022]),p:K([-.118,.118,0]),r:.45},
+   legs:{x:-.004*k,z:.024*k,tars:.062*k,r0:.0029*k,r1:.0036*k,col:[.025,.025,.03],tr:.00215*k,claw:.0095*k,toes:[[.36,.039*k],[0,.047*k],[.36,.035*k],[0,.033*k]],
+     thigh:{r0:.0095*k,r1:.005*k,h:.03*k,col:o.thigh,tilt:.12}}}};
+ /* naakka, jackdaw (Coloeus monedula): 33 cm, short stubby bill, pale silvery-white eye, black cap and face, silver-grey nape and neck sides, the rest dark slate grey */
+ const SL=[.045,.048,.058],BK=[.016,.017,.022],SG=[.30,.31,.33];
+ BSPEC.jackda=()=>corvid({k:.7,bl:.56,bd:.9,tl:1,iris:0xdfe3e6,
+   bodyCol:(t,ca,sa)=>mixc(SL,SG,sm(.8,.92,t)*sm(-.3,.4,ca)*.8),
+   headCol:(t,ca,sa,x,y)=>{const nape=sm(.078,.07,x)*sm(-.5,.2,ca);const cheek=sm(.09,.08,x)*sm(.2,.7,Math.abs(sa))*sm(.75,.3,ca);return mixc(BK,SG,Math.min(1,nape+cheek*.9))},
+   wingCol:()=>[.03,.032,.042],covCol:()=>[.04,.042,.052],scapCol:()=>SL,tailCol:()=>[.025,.026,.034],under:SL,thigh:SL});
+ /* harakka, magpie (Pica pica): 44-46 cm, half of it the long graduated tail; glossy black head, breast and back, white belly and flanks,
+    white scapulars, blue-glossed wings with white on the primaries, green-purple glossed tail */
+ const WH=[.88,.89,.90],GBK=[.014,.016,.026];
+ BSPEC.magpie=()=>corvid({k:.78,bl:.72,bd:.95,tl:1.6,tw:1.05,round:.42,tailUp:.12,keel:.55,tstack:.007,tsp:.75,iris:0x140c08,
+   bodyCol:(t,ca,sa)=>{const belly=sm(.66,.6,t)*sm(-.05,-.35,ca)*sm(.12,.2,t);return mixc(GBK,WH,belly)},
+   headCol:()=>GBK,wingCol:(u,v,i,f)=>{if(i<0)return u<.42&&v<.4?WH:[.015,.02,.045];return f>.3&&f<.78&&i>=2?WH:[.015,.02,.045]},covCol:()=>[.015,.02,.04],scapCol:()=>WH,
+   tailCol:(k2,t)=>[.012,.03+.01*t,.02],under:GBK,thigh:GBK});
+}
 /* ---------------- crows in the world: a few hooded crows around you, sitting on the ground or a railing, looking about,
    cawing now and then (the call comes from the bird and moves its bill), hopping aside if you come too close ---------------- */
 const CROWS={list:[],t:0};window.__BIRDS=CROWS;
@@ -2540,6 +2571,7 @@ const BTYPES={hoocro:{make:()=>crowModel(),want:[2,3,4],place:c=>crowPlace(c),vo
   comgul:{make:()=>birdModel(BSPEC.comgul()),want:[1,2,3],place:c=>gullPlace(c),voice:[.05,.008,0]},
   bhgul:{make:()=>birdModel(BSPEC.bhgul()),want:[1,2,3],place:c=>gullPlace(c),voice:[.045,.007,0]},
   hergul:{make:()=>birdModel(BSPEC.hergul()),want:[1,1,2],place:c=>gullPlace(c),voice:[.065,.01,0]},
+  magpie:{make:()=>birdModel(BSPEC.magpie()),want:[1,1,2],place:c=>crowPlace(c),voice:[.045,.015,0]},
   robin:{make:()=>birdModel(BSPEC.robin()),want:[1,1,2],place:c=>robinPlace(c),voice:[.026,.01,0],shy:2.5}};
 /* robins: on a low branch in a tree, where they sing, or on the ground in parks and woods */
 function robinPlace(c){c.perch=null;c.float=false;if(c.branch)c.branch.visible=false;for(const l of c.m.legs)l.visible=true;

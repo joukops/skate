@@ -63,6 +63,7 @@ html,body{background:linear-gradient(180deg,#1b2a52 0%,#3b4a7a 45%,#c98f6a 82%,#
 #menu{background:linear-gradient(90deg,rgba(11,20,64,.88) 0,rgba(11,20,64,.66) 50%,rgba(11,20,64,0) 78%)}
 @media(max-width:760px){#menu{background:rgba(11,20,64,.74)}}
 .col{max-width:580px;padding:max(28px,env(safe-area-inset-top)) max(5vw,20px) 32px}
+
 .crest{display:flex;gap:6px;margin-bottom:14px}.crest i{width:30px;height:10px;border-radius:2px}
 h1{font:800 clamp(38px,7vw,56px)/1 'Inter Tight';margin:0 0 6px;text-wrap:balance}
 .sub{font:600 18px 'Inter Tight';color:var(--yel);margin:0 0 16px}
@@ -88,6 +89,17 @@ button.pri{background:var(--yel);border-color:var(--yel);color:var(--ink);font-s
 #diag{display:none;position:fixed;left:12px;right:12px;top:100px;z-index:9;padding:10px 14px;border-radius:6px;background:#a8322a;color:#fff;font:14px/1.4 'Inter Tight';pointer-events:none}
 @media(max-width:600px){.ctrl{grid-template-columns:1fr}#map{width:120px;height:120px}#mapZoom{left:calc(max(12px,env(safe-area-inset-left)) + 88px);bottom:calc(max(12px,env(safe-area-inset-bottom)) + 88px)}#osm{left:140px}.hp b{font-size:24px}.hp{min-width:0;padding:6px 10px 8px}#joy{width:140px;height:140px}.lbl{min-width:0}}
 @media(prefers-reduced-motion:reduce){.pop,.land{animation-duration:.01s}}
+.mR .seg{margin-bottom:0;padding:14px 0;border-top:1px solid rgba(255,255,255,.16)}.mR .seg:first-child{border-top:0;padding-top:0}.mR .seg+.small{margin-top:0;padding-top:4px}.mR #gpuInfo+.row{margin-top:16px}
+/* wide screens: everything on one page, the story on the left, the choices on the right */
+@media(min-width:900px){.col{max-width:1280px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:0 44px;align-items:start;padding-top:max(22px,env(safe-area-inset-top));padding-bottom:18px}
+ #menu{background:linear-gradient(90deg,rgba(11,20,64,.9) 0,rgba(11,20,64,.8) 60%,rgba(11,20,64,.55) 100%)}
+ .mR{padding-top:6px}.mL .ctrl{grid-template-columns:1fr;gap:6px}.mL .ctrl div{padding:7px 12px}.mL .ctrl b{font-size:16px;display:inline;margin-right:8px}.mL .ctrl span{display:inline;font-size:13.5px}
+ .mL .small{margin-top:8px}}
+@media(min-width:900px) and (max-height:900px){h1{font-size:44px}.crest{margin-bottom:10px}.sub{font-size:16px;margin-bottom:10px}.lede{font-size:15px;margin-bottom:10px}.mR .seg{padding:10px 0}.seg button{min-height:40px}button{min-height:42px}.small{font-size:12px}}
+@media(min-width:900px) and (max-height:700px){.lede{display:none}.mR .seg{padding:7px 0}.seg button{min-height:36px;font-size:15px}}
+@media(max-width:899px){.mR{margin-top:6px}.lede{display:none}.crest{margin-bottom:8px}h1{font-size:36px}.sub{font-size:15px;margin-bottom:8px}
+ .ctrl{grid-template-columns:1fr;gap:4px;margin-bottom:8px}.ctrl div{padding:5px 10px}.ctrl b{display:inline;font-size:15px;margin-right:6px}.ctrl span{display:inline;font-size:13px}
+ .mR .seg{padding:8px 0}.seg button{min-height:38px;padding:0 10px;font-size:14px}.lbl{min-width:0;width:100%;font-size:13px;opacity:.85}button{min-height:42px}.small{font-size:11px}}
 </style>
 </head>
 <body>
@@ -126,9 +138,9 @@ button.pri{background:var(--yel);border-color:var(--yel);color:var(--ink);font-s
 <div id="pops"></div>
 <div id="diag"></div>
 
-<div id="ver">v0.285 · 6.12. 01:31</div>
+<div id="ver">v0.286 · 6.12. 03:11</div>
 <div id="warm">Preparing the view…<br><small>the first moments can be slow</small></div>
-<div id="menu" class="ov" style="display:block"><div class="col">
+<div id="menu" class="ov" style="display:block"><div class="col"><div class="mL">
   <div class="crest"><i style="background:#0000bf"></i><i style="background:#009246"></i><i style="background:#ffe977"></i><i style="background:#f5a3c7"></i></div>
   <h1>Skate Helsinki</h1>
   <p class="sub">Kalasatama → Korkeasaari → Kruunusillat → Kruunuvuorenranta</p>
@@ -143,7 +155,7 @@ button.pri{background:var(--yel);border-color:var(--yel);color:var(--ink);font-s
     <div><b>Mouse</b><span>Click the game, then move sideways to steer and up/down to tilt the view.</span></div>
     <div><b>W / ↑ · S / ↓</b><span>Throttle. Hold back to brake, then to reverse.</span></div>
     <div><b>A D / ← → · Space</b><span>Steer as well · jump. Esc frees the mouse.</span></div>
-  </div>
+  </div></div><div class="mR">
   <div class="row seg" role="group" aria-label="Start at" id="startSeg"><span class="lbl">Start at</span></div>
   <div class="row seg" role="group" aria-label="Rider"><span class="lbl">Rider</span><button data-look="girl">Girl</button><button data-look="guy">Guy</button></div>
   <div class="row seg" role="group" aria-label="Weather"><span class="lbl">Weather</span>
@@ -152,8 +164,8 @@ button.pri{background:var(--yel);border-color:var(--yel);color:var(--ink);font-s
     <button data-q="ultra">Ultra</button><button data-q="high">Realistic</button><button data-q="fast">Fast</button></div>
   <p class="small" id="gpuInfo" style="margin-top:-4px"></p>
   <div class="row"><button class="pri" id="goBtn" disabled>Start skating</button><button id="woltBtn">Ride: skateboard</button><button id="reloadBtn">Re-download map</button></div>
-  <p class="small">Buildings: <a href="https://hel.fi/3d">Helsinki 3D city model</a>, City of Helsinki, CC BY 4.0. Facade photos © Mapillary contributors, CC BY-SA 4.0. Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, ODbL (downloaded via the Overpass API and stored on this device). Bridge heights from published clearances; building heights from OSM height and floor tags. Keyboard: arrows/WASD, space jump, B rewind, R reset, P pause.</p>
-</div></div>
+  <p class="small">Buildings: <a href="https://hel.fi/3d">Helsinki 3D city model</a>, City of Helsinki, CC BY 4.0. Facade photos © Mapillary contributors, CC BY-SA 4.0. Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, ODbL (downloaded via the Overpass API and stored on this device). Bridge heights from published clearances; building heights from OSM height and floor tags. Keyboard: arrows/WASD, space jump, B rewind, R binoculars, P pause.</p>
+</div></div></div>
 
 <div id="pause" class="ov center"><div class="panel">
   <div style="font:800 34px/1 'Inter Tight'">Pause</div>
@@ -569,7 +581,7 @@ let SURF=null,VEG=null;                 /* Uint8: 0 soft ground, 1 water, 2 bloc
 const RX=x=>(x-X0)/RS,RZ=z=>(z-Z0)/RS;
 function surf(x,z){if(!SURF)return 4;const i=Math.floor(RX(x)),j=Math.floor(RZ(z));if(i<0||j<0||i>=RW||j>=RH)return 2;return SURF[j*RW+i]}
 function veg(x,z){if(!VEG)return 0;const i=Math.floor(RX(x)),j=Math.floor(RZ(z));if(i<0||j<0||i>=RW||j>=RH)return 0;return VEG[j*RW+i]}
-let WMASK=null;function isWater(x,z){if(!WMASK)return false;const i=Math.floor(RX(x)),j=Math.floor(RZ(z));if(i<0||j<0||i>=RW||j>=RH)return z>Z1-5&&z<9000&&x>-6000&&x<9000&&!onIsland(x,z);return WMASK[j*RW+i]===1}   /* beyond the map's south edge: the open sea of the archipelago, islands excepted */
+let WMASK=null,WTEST=null;function isWater(x,z){if(WTEST)return WTEST(x,z);if(!WMASK)return false;const i=Math.floor(RX(x)),j=Math.floor(RZ(z));if(i<0||j<0||i>=RW||j>=RH)return z>Z1-5&&z<9000&&x>-6000&&x<9000&&!onIsland(x,z);return WMASK[j*RW+i]===1}   /* beyond the map's south edge: the open sea of the archipelago, islands excepted */
 const SEA=-3;let BRGEO=null;
 /* zones covered by the photogrammetry mesh (from data/mesh/index.json): LOD2 buildings, the plant model and our trees are left out there */
 const HYZ=(()=>{const H=HYLKY,c=Math.cos(H.ang),s=Math.sin(H.ang);let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const[u,v]of [[-1,-1],[1,-1],[1,1],[-1,1]]){const x=H.x+u*H.L/2*c-v*H.D/2*s,z=H.z+u*H.L/2*s+v*H.D/2*c;x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z)}return[x0-.5,z0-.5,x1+.5,z1+.5]})();
@@ -612,7 +624,7 @@ function decksAt(x,z){const L=DH.get(dkey(Math.floor(x/DC),Math.floor(z/DC)));if
     const px=a[0]+dx*t,pz=a[1]+dz*t;if((x-px)**2+(z-pz)**2>(d.w/2)**2)continue;(out||(out=[])).push({h:lerp(d.hs[k],d.hs[k+1],t),d})}return out}
 /* the surface under the skater: the highest deck within step reach, else the ground (or the DIY park) */
 let YREF=0;
-function G(x,z,yr){const y=yr===undefined?YREF:yr;const dp=diyAt(x,z);if(dp!==null)return dp;let g=Hground(x,z);{const fg=ferryG(x,z,y);if(fg!==null)return fg+.05}const L=decksAt(x,z);if(L){const wk=RIDE==='walk'&&!Pl.air;let own=null;for(const c of L){if(c.h<=y+(c.d.step?.7:wk?.55:c.d===Pl.deck?.45:.1)&&c.h>g)g=c.h;if(c.d===Pl.deck&&!c.d.step&&Math.abs(c.h-y)<.5)own=c.h}if(own!==null&&g-own<.45)g=Math.max(own,Hground(x,z))}return g+.05}   /* a bump on the bridge you ride carries you up instead of dropping you through */   /* stay on the deck you ride; a parallel lane a kerb higher is not a wall */
+function G(x,z,yr){const y=yr===undefined?YREF:yr;const dp=diyAt(x,z);if(dp!==null)return dp;let g=(RIDE==='walk'&&!CAR.on&&isWater(x,z)&&!(z>Z1&&onIsland(x,z)))?Math.max(seabed(x,z).y,SWIMY)-.05:Hground(x,z);{const fg=ferryG(x,z,y);if(fg!==null)return fg+.05}const L=decksAt(x,z);if(L){const wk=RIDE==='walk'&&!Pl.air;let own=null;for(const c of L){if(c.h<=y+(c.d.step?.7:wk?.55:c.d===Pl.deck?.45:.1)&&c.h>g)g=c.h;if(c.d===Pl.deck&&!c.d.step&&Math.abs(c.h-y)<.5)own=c.h}if(own!==null&&g-own<.45)g=Math.max(own,Hground(x,z))}return g+.05}   /* a bump on the bridge you ride carries you up instead of dropping you through */   /* stay on the deck you ride; a parallel lane a kerb higher is not a wall */
 function deckUnder(x,z,y){const L=decksAt(x,z);if(!L)return null;let best=null;for(const c of L)if(Math.abs(c.h-y+.05)<.8&&(!best||c.h>best.h))best=c;return best}
 
 /* =====================================================================
@@ -2248,6 +2260,79 @@ function tankUpdate(dt){if(!TANK.ok)return;const[cx,cz]=tankC();const near=Math.
 
 /* ---------------- on foot: get off anywhere, leave the ride where you stood, walk (or jog) and come back for it ---------------- */
 const SK0={};let DITCH=null;
+/* breaststroke: glide with arms and legs long; the hands sweep out and round under the chest while the head lifts to breathe;
+   hands meet under the chin as the heels draw up towards the seat; the feet turn out and whip round and together (the kick)
+   as the arms shoot forward; then glide. One cycle about 1.6 s at full speed. Treading water: slow sculling, body upright */
+function swimAnim(dt){
+  if(Pl.stepUp){Pl.y=Pl.stepUp.to;Pl.stepUp=null}
+  if(Pl.visY===null||Math.abs(Pl.visY-Pl.y)>.6)Pl.visY=Pl.y;else Pl.visY=lerp(Pl.visY,Pl.y,Math.min(1,dt*10));
+  Pl.swB=(Pl.swB||0)+((Pl.swim?1:0)-(Pl.swB||0))*Math.min(1,dt*3);const B=Pl.swB;
+  const av=Math.abs(Pl.v),mv=clamp(av/.7,0,1);Pl.swM=(Pl.swM||0)+(mv-(Pl.swM||0))*Math.min(1,dt*3);if(window.SWPOSE)Pl.swM=SWPOSE.M;const M=Pl.swM;   /* M: 0 treading water, 1 swimming */
+  Pl.sph=((Pl.sph||0)+dt*lerp(.75,.62,M))%1;if(window.SWPOSE){Pl.sph=SWPOSE.p;Pl.swM=SWPOSE.M}const p=Pl.sph,sm=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)},bell=(a,b,c,x)=>sm(a,b,x)*(1-sm(b,c,x));
+  /* phase weights */
+  const pull=sm(0,.32,p)*(1-sm(.36,.5,p)),   /* hands out and round */
+        tuck=sm(.28,.48,p)*(1-sm(.5,.62,p)), /* hands together under the chin, heels up */
+        reach=sm(.46,.62,p),                  /* arms shooting forward, staying long through the glide */
+        kick=bell(.48,.56,.7,p),              /* legs whip out and round */
+        glide=1-sm(0,.3,p)*(1-sm(.6,.75,p));  /* long body */
+  const breath=bell(.12,.3,.5,p);
+  sk.position.set(Pl.x,Pl.visY+(B*(-.05+.07*breath-.03*glide)*M),Pl.z);qY.setFromAxisAngle(UPV,Pl.yaw);sk.quaternion.copy(qY);rollG.rotation.set(0,0,0);olG.rotation.set(0,0,0);
+  /* body: prone when swimming, a lean when treading water */
+  const pitch=-B*lerp(.35,Math.PI/2-.14-.1*breath+.04*glide,M);
+  pelvis.rotation.set(pitch,0,0);pelvis.position.set(0,lerp(.9,lerp(1.05,1.32,M),B),B*lerp(.05,.45,M));
+  const kk=Math.min(1,dt*14),T2=(o,x,y,z)=>{o.rotation.x+=(x-o.rotation.x)*kk;o.rotation.y+=(y-o.rotation.y)*kk;o.rotation.z+=(z-o.rotation.z)*kk};
+  torso.rotation.set(lerp(0,-.12*breath,M),0,0);
+  /* head: held up to look ahead, lifted further for the breath */
+  T2(head,lerp(.25,1.05+.35*breath-.2*glide,M)*B,0,0);
+  /* arms (out-sweep on z: left negative, right positive) */
+  const tw=Math.sin(Pl.sph*Math.PI*2)*(1-M);   /* sculling when treading */
+  const shX=lerp(lerp(.9,1.2,.5+.5*tw),2.95*(1-pull-tuck)+1.75*pull+2.3*tuck,M),shZ=lerp(.7+.25*tw,(.15+.95*pull+.25*tuck)*(1-reach*.85)+.05,M),elb=lerp(1.2,.05+1.25*pull*(.4+.6*sm(.15,.32,p))+2.05*tuck*(1-reach),M);
+  T2(shL,shX*B,lerp(0,-.35*pull,M)*B,-shZ*B);T2(shR,shX*B,lerp(0,.35*pull,M)*B,shZ*B);
+  elL.rotation.x+=(elb*B-elL.rotation.x)*kk;elR.rotation.x+=(elb*B-elR.rotation.x)*kk;
+  /* legs: heels to the seat (hip flexed, knees bent and apart), then the whip kick back to long, straight legs */
+  const tread=Math.sin((Pl.sph+.25)*Math.PI*2)*(1-M);
+  const hipX=lerp(.35+.25*tread,.55*tuck*(1-kick)-.05+.25*kick*.3,M),hipZ=lerp(.25,.42*tuck+.55*kick,M),kn=lerp(-1.1-.4*tread,-(2.15*tuck*(1-sm(.5,.66,p))+.05),M);
+  hipL.quaternion.setFromEuler(eE2.set(hipX*B,0,-hipZ*B));hipR.quaternion.setFromEuler(eE2.set(hipX*B,0,hipZ*B));
+  knL.rotation.set(kn*B,0,0);knR.rotation.set(kn*B,0,0);
+  /* feet: pointed in the glide, flexed and turned out for the kick */
+  sk.updateMatrixWorld(true);for(let i=0;i<2;i++){const f=ANK[i];f.rotation.set(lerp(.3,-.75*(tuck+kick)+.6*glide,M)*B,(i?1:-1)*.6*(tuck+kick)*M*B,0)}
+  for(const h of SPIN)h.rotation.x=0;
+  if(B<.02&&!Pl.swim){Pl.swB=0;walkAnim(dt)}}
+/* the water answers you: rings spread from each leg as you wade, a bow wave builds ahead of you with speed, stepping feet throw
+   droplets, and swimming sends rings off the head and shoulders, a swirl from each arm stroke and a boil of foam behind the kick */
+const RIP={m:[],d:[],i:0,j:0,t:0,ft:[0,0],fy:[0,0],ph:0};
+function ripInit(){const ring=(()=>{const c=mk(128,128),g=c.getContext('2d'),gr=g.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(.62,'rgba(255,255,255,0)');gr.addColorStop(.8,'rgba(255,255,255,.55)');gr.addColorStop(.86,'rgba(255,255,255,1)');gr.addColorStop(.9,'rgba(255,255,255,.35)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,128,128);return tex(c,1,1,false)})();
+  const foam=(()=>{const c=mk(128,128),g=c.getContext('2d');for(let k=0;k<160;k++){const a=Math.random()*6.28,r=Math.pow(Math.random(),.7)*50,s=2+Math.random()*7;g.fillStyle=`rgba(255,255,255,${.12+Math.random()*.35})`;g.beginPath();g.arc(64+Math.cos(a)*r,64+Math.sin(a)*r,s,0,7);g.fill()}
+    const d=g.getImageData(0,0,128,128);for(let y=0;y<128;y++)for(let x=0;x<128;x++){const r=Math.hypot(x-64,y-64)/64,o=(y*128+x)*4;d.data[o+3]*=Math.max(0,1-r*r)}g.putImageData(d,0,0);return tex(c,1,1,false)})();
+  const geo=new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2);
+  for(let k=0;k<56;k++){const foamy=k>=40,m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:foamy?foam:ring,transparent:true,depthWrite:false,opacity:0,color:lin('#e8f0f0'),fog:true}));m.visible=false;m.renderOrder=3;m.frustumCulled=false;m.userData={a:0,life:1,r0:.2,gr:1,op:.4,foamy};scene.add(m);RIP.m.push(m)}
+  const dg=new THREE.SphereGeometry(.012,5,4),dm=new THREE.MeshBasicMaterial({color:lin('#dfe9ec'),transparent:true,opacity:.75});
+  for(let k=0;k<48;k++){const m=new THREE.Mesh(dg,dm);m.visible=false;m.frustumCulled=false;m.userData={vx:0,vy:0,vz:0};scene.add(m);RIP.d.push(m)}}
+function ripAdd(x,z,r0,gr,life,op,foamy){const L=RIP.m;let m=null;for(let k=0;k<16&&!m;k++){const q=foamy?40+((RIP.j++)%16):(RIP.i++)%40;if(!L[q].visible||L[q].userData.a>L[q].userData.life*.6)m=L[q]}if(!m)m=foamy?L[40+(RIP.j++)%16]:L[(RIP.i++)%40];
+  Object.assign(m.userData,{a:0,life,r0,gr,op});m.position.set(x,SEA+.015+(foamy?.004:0),z);m.rotation.y=Math.random()*6.28;m.visible=true}
+function dropAdd(x,y,z,vx,vy,vz){const m=RIP.d.find(d=>!d.visible);if(!m)return;m.position.set(x,y,z);Object.assign(m.userData,{vx,vy,vz});m.visible=true}
+const RV=new THREE.Vector3();
+function ripUpdate(dt){if(!RIP.m.length){if(!Pl.wet)return;ripInit()}
+  for(const m of RIP.m){if(!m.visible)continue;const u=m.userData;u.a+=dt;const k=u.a/u.life;if(k>=1){m.visible=false;continue}const s=u.r0+u.gr*u.life*(1-Math.pow(1-k,2))*.6;m.scale.set(s*2,1,s*2);m.material.opacity=u.op*Math.pow(1-k,1.6)*(u.foamy?1:Math.min(1,k*8))}
+  for(const m of RIP.d){if(!m.visible)continue;const u=m.userData;u.vy-=9.81*dt;m.position.x+=u.vx*dt;m.position.y+=u.vy*dt;m.position.z+=u.vz*dt;if(m.position.y<SEA){m.visible=false;if(Math.random()<.5)ripAdd(m.position.x,m.position.z,.03,.5,.7,.35)}}
+  if(!Pl.wet||RIDE!=='walk'||!sk.visible)return;
+  const av=Math.abs(Pl.v),fx=-Math.sin(Pl.yaw),fz=-Math.cos(Pl.yaw),dep=SEA-Pl.y;RIP.t+=dt;sk.updateMatrixWorld(true);
+  if(!Pl.swim){
+    /* wading: each leg that stands in the water rings it; a lifted foot breaking the surface throws a few drops */
+    for(let i=0;i<2;i++){ANK[i].getWorldPosition(RV);const wet=RV.y<SEA+.02,was=RIP.fy[i]<SEA+.02;RIP.ft[i]-=dt;
+      if(wet&&RIP.ft[i]<=0){RIP.ft[i]=av>.2?clamp(.32-av*.1,.12,.3):.9+Math.random()*.6;ripAdd(RV.x,RV.z,.07,av>.2?.55+av*.25:.3,av>.2?1.3:1.8,av>.2?.42:.22)}
+      if(was!==wet&&av>.5&&dep<.75){ripAdd(RV.x,RV.z,.1,.9,1,.5);for(let q=0;q<(av>2?7:3);q++)dropAdd(RV.x,SEA+.03,RV.z,fx*av*.5+(Math.random()-.5)*.9,1+Math.random()*(1.4+av*.3),fz*av*.5+(Math.random()-.5)*.9);if(av>2.5)ripAdd(RV.x+fx*.2,RV.z+fz*.2,.2,.8,.9,.35,true)}
+      RIP.fy[i]=RV.y}
+    if(av>.6&&dep>.25&&(RIP.ph+=dt)>.22){RIP.ph=0;const w=clamp(dep/1.1,.3,1);ripAdd(Pl.x+fx*.32,Pl.z+fz*.32,.22*w,.6+av*.35,1.4,.3+.12*Math.min(av,2.5),false);if(av>1.6)ripAdd(Pl.x+fx*.28,Pl.z+fz*.28,.18,.4,.7,.25,true)}}   /* the bow wave and waist ring */
+  else{
+    /* swimming: rings from the head and shoulders each stroke, swirls off the hands as they sweep, foam where the kick finishes */
+    const p=Pl.sph||0,M=Pl.swM||0,cx=Pl.x+fx*.15,cz=Pl.z+fz*.15;
+    if((RIP.ph+=dt)>(M>.5?.3:.7)){RIP.ph=0;ripAdd(cx+(Math.random()-.5)*.2,cz+(Math.random()-.5)*.2,.25,.5+av*.4,1.8,.32)}
+    const prev=RIP.pp===undefined?p:RIP.pp;RIP.pp=p;const crossed=(a)=>prev<a&&p>=a||prev>p&&(a>prev||p>=a);
+    if(M>.3){if(crossed(.18)||crossed(.32))for(const h of [HANDS[0],HANDS[2]]){h.getWorldPosition(RV);ripAdd(RV.x,RV.z,.06,.7,1.2,.38)}
+      if(crossed(.6)){for(const h of [HANDS[0],HANDS[2]]){h.getWorldPosition(RV);for(let q=0;q<3;q++)dropAdd(RV.x,SEA+.02,RV.z,fx*1.2+(Math.random()-.5)*.6,.6+Math.random()*.8,fz*1.2+(Math.random()-.5)*.6)}}
+      if(crossed(.62)){const bx=Pl.x-fx*.55,bz=Pl.z-fz*.55;ripAdd(bx,bz,.25,.55,1.6,.55,true);ripAdd(bx,bz,.15,.8,1.4,.3)}}
+    else if(crossed(.5)){for(const h of [HANDS[0],HANDS[2]]){h.getWorldPosition(RV);ripAdd(RV.x,RV.z,.05,.4,1.4,.25)}}}}
 function walkAnim(dt){
   if(Pl.visY===null||Math.abs(Pl.visY-Pl.y)>.6)Pl.visY=Pl.y;else Pl.visY=lerp(Pl.visY,Pl.y,Math.min(1,dt*20));sk.position.set(Pl.x,Pl.visY,Pl.z);
   qY.setFromAxisAngle(UPV,Pl.yaw);sk.quaternion.copy(qY);rollG.rotation.set(0,0,0);olG.rotation.set(0,0,0);
@@ -2280,7 +2365,7 @@ function ditchModel(kind){const g=new THREE.Group();if(kind==='wolt'){const w=wo
 function goWalk(){if(SWITCH||RIDE==='walk'||CAR.on||CAR.sw)return;const from=RIDE,brand=KICK.brand;SWITCH={t:0,target:'walk',swapped:false,fn:()=>{
     const x=Pl.x+Math.cos(Pl.yaw)*.6,z=Pl.z-Math.sin(Pl.yaw)*.6;if(from==='kick'){parkScooter(brand,x,z,Pl.yaw+.3)}else{if(DITCH)scene.remove(DITCH.g);const g=ditchModel(from);g.position.set(x,G(x,z),z);g.rotation.y=Pl.yaw+(from==='board'?.4:0);scene.add(g);DITCH={kind:from,g,x,z}}
     setRide('walk')}};Pl.v=0}
-function backOnRide(){if(SWITCH||RIDE!=='walk'||!DITCH)return;const D2=DITCH;SWITCH={t:0,target:D2.kind,swapped:false,fn:()=>{scene.remove(D2.g);DITCH=null;setRide(D2.kind)}};Pl.v=0}
+function backOnRide(){if(SWITCH||RIDE!=='walk'||!DITCH)return;if(Pl.wet){pop('Get out of the water first');return}const D2=DITCH;SWITCH={t:0,target:D2.kind,swapped:false,fn:()=>{scene.remove(D2.g);DITCH=null;setRide(D2.kind)}};Pl.v=0}
 function walkUi(){const b=$('walkBtn');if(!b)return;let show=false;if(state==='play'&&!SWITCH&&!TRAM.on&&FERRY.state!=='helm'&&!CAR.on&&!CAR.sw){
     if(RIDE!=='walk'){show=Math.abs(Pl.v)<1.5&&!Pl.air;b.textContent='🚶 Get off and walk'}
     else if(DITCH&&Math.hypot(DITCH.x-Pl.x,DITCH.z-Pl.z)<3){show=true;b.textContent=DITCH.kind==='wolt'?'🛵 Back on the scooter':'🛹 Back on the board'}}
@@ -2397,7 +2482,7 @@ function ambUpdate(dt){if(!AC||!SND||!AMB.list||!AMB.list.length)return;AMB.t-=d
       if(ambPlay('tram_run',.9,()=>R.hidden?null:[R.secs[2].g.position.x,R.secs[2].g.position.y+1.2,R.secs[2].g.position.z],clamp(Math.abs(R.v)/11,.8,1.15),12))R._pbT=performance.now()}R._pd=d}   /* the pass-by rides along with the tram */
   /* the board, the scooter and walking feet */
   const ride=!inside&&!CAR.sw&&state==='play',sp=Math.abs(Pl.v);
-  for(const[k,on,vol,rate]of [['skate_roll',ride&&RIDE!=='walk'&&!Pl.air&&sp>.5,Math.min(.5,sp*.05),clamp(.75+sp*.04,.75,1.6)],['footsteps',ride&&RIDE==='walk'&&sp>.4,.35,clamp(sp/1.4,.6,1.8)]]){if(!ambFiles(k).length)continue;const L=ambLayer(k,SND.master);sset(L.g.gain,on?vol:0,.15);if(on||L.cur){ambTick(L,k);if(L.cur)L.cur.s.playbackRate.setTargetAtTime(rate,AC.currentTime,.2)}}
+  for(const[k,on,vol,rate]of [['skate_roll',ride&&RIDE!=='walk'&&!Pl.air&&sp>.5,Math.min(.5,sp*.05),clamp(.75+sp*.04,.75,1.6)],['footsteps',ride&&RIDE==='walk'&&!Pl.wet&&sp>.4,.35,clamp(sp/1.4,.6,1.8)]]){if(!ambFiles(k).length)continue;const L=ambLayer(k,SND.master);sset(L.g.gain,on?vol:0,.15);if(on||L.cur){ambTick(L,k);if(L.cur)L.cur.s.playbackRate.setTargetAtTime(rate,AC.currentTime,.2)}}
   if(ambFiles('skate_roll').length)sset(SND.roll.g.gain,0,.1)}   /* the recorded roll replaces the synthesised one */
 /* ---------------- occasional sounds placed in the world: ship horns and boats out on the water, church bells across the city, dogs,
    children in a playground, bicycle bells on the paths, an airliner crossing high overhead. Each kind has its own timer and its own
@@ -3430,7 +3515,9 @@ async function buildWorld(D){
          within 420 m (the sky colour fills in where nothing was drawn); within 3 m of the water it is drawn sharp every frame */
       {const RB=mirror.reflector,ub=RB.updateBefore.bind(RB);let fc=0;
        RB.updateBefore=frame=>{const cp=camera.position;let near=cp.y-SEA<3.2;if(near){near=isWater(cp.x,cp.z);for(let k=0;k<8&&!near;k++)near=isWater(cp.x+Math.cos(k*.785)*3,cp.z+Math.sin(k*.785)*3)}
-         RB.resolution=near?.5:.25;if(!near&&(fc++%2))return;const f0=camera.far,ca=renderer.getClearAlpha();if(!near){camera.far=420;camera.updateProjectionMatrix()}renderer.setClearAlpha(0);
+         if(BINO.on)near=true;   /* binoculars: the narrow view draws little, so the reflection is full quality, every frame, to the horizon */
+         RB.resolution=near?.5:.25;{const q=camera.quaternion,L=RB.__lq||(RB.__lq=new THREE.Quaternion()),LP=RB.__lp||(RB.__lp=new THREE.Vector3()),still=Math.abs(q.dot(L))>.99999&&cp.distanceToSquared(LP)<.0004;   /* a still view skips every other frame; turning or moving, it is drawn every frame so it never lags */
+         if(!near&&still&&(fc++%2))return;L.copy(q);LP.copy(cp)}const f0=camera.far,ca=renderer.getClearAlpha();if(!near){camera.far=420;camera.updateProjectionMatrix()}renderer.setClearAlpha(0);
          try{ub(frame)}finally{renderer.setClearAlpha(ca);if(!near){camera.far=f0;camera.updateProjectionMatrix()}}}}
       water.material.fog=false;water.rotation.x=-Math.PI/2;water.position.set((X0+X1)/2,SEA,(Z0+Z1)/2);scene.add(water)}catch(e){water=null;report('water: '+e.message)}}
    {const swm=new THREE.MeshBasicMaterial();swm.fragmentNode=seaFrag(null);swm.fog=false;simpleWater=new THREE.Mesh(wg.clone(),swm)}simpleWater.rotation.x=-Math.PI/2;simpleWater.position.set((X0+X1)/2,SEA,(Z0+Z1)/2);scene.add(simpleWater);
@@ -3794,8 +3881,8 @@ async function buildWorld(D){
     g3.strokeStyle='#6c6c6c';g3.lineWidth=3;for(const c of chains){if(c.peak<1||c.base.rail)continue;g3.beginPath();c.P.forEach((p,i)=>i?g3.lineTo(RX(p[0]),RZ(p[1])):g3.moveTo(RX(p[0]),RZ(p[1])));g3.stroke()}
     for(const s of SPOTS){g3.fillStyle='#0000bf';g3.beginPath();g3.arc(RX(s.x),RZ(s.z),6,0,7);g3.fill();g3.fillStyle='#ffe977';g3.beginPath();g3.arc(RX(s.x),RZ(s.z),3,0,7);g3.fill()}}
   status('Ready in '+((performance.now()-T_LOAD0)/1000).toFixed(0)+' s — '+BLD.length+' buildings, '+(groundWays.length+bridgeWays.length)+' streets and paths, '+chains.filter(c=>c.peak>=1).length+' bridges',1);
-    {loadMark('done');LOADT.done=1;const top=LOADT.steps.filter(s=>s.d>1500).sort((a,b)=>b.d-a.d).slice(0,6);if(top.length){const e=document.createElement('div');e.id='loadTimes';e.style.cssText='font:12px/1.4 monospace;opacity:.85;margin-top:6px;white-space:pre';
-      e.textContent='Slowest loading steps:\n'+top.map(s=>(s.d/1000).toFixed(0).padStart(4)+' s  '+s.k).join('\n');$('status').after(e);try{localStorage.setItem('skh-loadtimes',e.textContent)}catch(_){}}}
+    {loadMark('done');LOADT.done=1;const top=LOADT.steps.filter(s=>s.d>1500).sort((a,b)=>b.d-a.d).slice(0,6);if(top.length){const e=document.createElement('details');e.id='loadTimes';e.style.cssText='font:12px/1.4 monospace;opacity:.85;margin:-4px 0 8px';const txt='Slowest loading steps:\n'+top.map(s=>(s.d/1000).toFixed(0).padStart(4)+' s  '+s.k).join('\n');
+      e.innerHTML='<summary style="cursor:pointer">Loading times</summary><div style="white-space:pre"></div>';e.lastChild.textContent=txt;$('status').after(e);try{localStorage.setItem('skh-loadtimes',txt)}catch(_){}}}
 }
 
 /* facade tiles: one storey (3.2 m) by one window bay (3.6 m) */
@@ -3911,6 +3998,47 @@ function clumps(list,n,airy){const cards=[],core=[],wood=[],V=(x,y,z)=>new THREE
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(c.P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(c.N,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(c.U,2));g.setAttribute('color',new THREE.Float32BufferAttribute(c.C,3));cards.push(g);
     const b=coreBlob(rx*(airy?.36:.5),ry*(airy?.36:.48),0);b.translate(x*.85,y,z*.85);core.push(b)}
   return{cards:mergeGs(cards),core:mergeGs(core),wood:wood.length?mergeGs(wood):null}}
+/* Norway spruce, after photographs of Finnish spruces: a narrow, slightly convex cone on a straight stem; branches in whorls about half a metre
+   apart; the lower ones sweep down and turn up again at the tips, the upper ones rise; from each branch hang curtains of
+   side shoots (the 'comb' habit of northern spruces); a fresh light-green fringe on the shoot tips; a thin spire of a leader; under a forest-grown
+   crown the stem keeps short dead grey twigs. Each variant draws its own crown base, branch count, droop and comb depth. */
+let SPRT=null;function spruceTex(){if(SPRT)return SPRT;const W=512,H=512,c=mk(W,H),g=c.getContext('2d'),R=rnd;
+  const needle=(x,y,a,l,col,w)=>{g.strokeStyle=col;g.lineWidth=w||1.3;g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);g.stroke()};
+  const green=(k,tip)=>tip?`rgb(${R(84,108)|0},${R(124,150)|0},${R(70,88)|0})`:`rgb(${(R(34,52)+k*12)|0},${(R(62,86)+k*16)|0},${(R(46,62)+k*10)|0})`;
+  /* a shoot: a twig with needles all round it, seen as two fringes, the last 18% young and lighter; side shoots branch again */
+  const shoot=(x0,y0,a,L,w,dep)=>{needle(x0,y0,a,L,'rgba(84,60,40,.95)',w*1.5);const k0=Math.random()*.6;
+    for(let s=0;s<L;s+=1.5){const px=x0+Math.cos(a)*s,py=y0+Math.sin(a)*s,tip=s>L*.8,nl=(4+w*4)*(1-.3*s/L)*R(.8,1.15);
+      for(const sd of [-1,1])needle(px,py,a+sd*R(.6,1.2),nl,green(k0+Math.random()*.4,tip),1.25);if(Math.random()<.6)needle(px,py,a+R(-.35,.35),nl*.7,green(k0+.5,tip),1.1)}
+    if(dep>0)for(let s=L*.12;s<L*.9;s+=R(7,12)){const px=x0+Math.cos(a)*s,py=y0+Math.sin(a)*s,rem=(L-s)/L;for(const sd of [-1,1])if(Math.random()<.85)shoot(px,py,a+sd*R(.55,1),L*R(.22,.38)*(.5+.5*rem),w*.75,dep-1)}};
+  /* top half: a branch from above, the axis along u; side shoots angled forward on both sides, shorter towards the tip, irregular */
+  for(let i=0;i<46;i++){const u=i/46,x=8+u*480+R(-5,5),yc=128,L=(1-u*.65)*R(60,112);for(const sd of [-1,1])if(Math.random()<.92)shoot(x,yc+sd*R(0,8),-sd*R(.5,1.05),L,1.1,1)}
+  shoot(4,128,0,500,1.8,0);
+  /* bottom half: the curtain, side shoots hanging from the top edge, longest mid-branch, dense */
+  for(let i=0;i<58;i++){const u=i/58,x=6+u*500+R(-5,5),L=(.4+.6*Math.sin(Math.PI*Math.min(1,u*1.15+.05)))*R(140,235);shoot(x,262,Math.PI/2+R(-.22,.22),L,1.1,1)}
+  const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;tx.anisotropy=4;tx.generateMipmaps=true;return SPRT=tx}
+function spruceTree(H,R,vr){const V=(x,y,z)=>new THREE.Vector3(x,y,z),P=[],N=[],U=[],C=[],wood=[],rd=Math.random;
+  const comb=[.35,.75,.55,.9,.6][vr%5],yb=[3.4,.7,5.2,1.6,2.6][vr%5]*(H/21),wide=[1,.92,.88,1.06,.97][vr%5];   /* comb depth, crown base, crown width */
+  const cyl=(a,b,r0,r1,s)=>{const d=new THREE.Vector3().subVectors(b,a),L=d.length();if(L<.05)return;const g=new THREE.CylinderGeometry(r1,r0,L,s||3,1,true);g.translate(0,L/2,0);g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0,1,0),d.normalize()));g.translate(a.x,a.y,a.z);wood.push(g)};
+  const quad=(a,b,c2,d,ua,ub,va,vb,na,nb,ka,kb)=>{const pts=[[a,ua,va,na,ka],[b,ub,va,nb,kb],[c2,ub,vb,nb,kb],[d,ua,vb,na,ka]];for(const i of [0,1,2,0,2,3,0,2,1,0,3,2]){const q=pts[i];P.push(q[0].x,q[0].y,q[0].z);N.push(q[3].x,q[3].y,q[3].z);U.push(q[1],q[2]);C.push(q[4],q[4],q[4])}};
+  const th=TRH,tc=TRC(th);cyl(V(tc[0],th-.4,tc[1]),V(0,H*.62,0),.2,.11,5);cyl(V(0,H*.62,0),V(0,H+.5,0),.11,.015,4);   /* the stem up through the crown to the leader */
+  if(yb>1.2)for(let k=0;k<Math.round(yb*9);k++){const y=.9+rd()*(yb-.9),a=rd()*6.28,l=.35+rd()*.9*(1-y/(yb+3)),e=V(Math.cos(a)*l,y-.15-rd()*.2,Math.sin(a)*l);cyl(V(0,y,0),e,.025,.006,3)}   /* dead lower twigs */
+  let y=yb,wk=0;while(y<H-.35){const tt=(y-yb)/(H-yb),nb=4+(rd()<.45?1:0)-(tt>.85?1:0),ph=rd()*6.28;
+    for(let k=0;k<nb;k++){if(rd()<.06)continue;const az=ph+k/nb*6.28+(rd()-.5)*.5,L=Math.max(.25,R*1.22*wide*Math.pow(1-tt,.82)*(.82+rd()*.32)*(tt<.06?.8:1)),ca=Math.cos(az),sa=Math.sin(az);
+      const el0=-.42+1.05*Math.pow(tt,1.1),dro=(.35+.5*comb)*(1-tt)*(L/R),up=.55*(1-tt*.6);let p=V(ca*.12,y,sa*.12),ang=el0;const pts=[p.clone()];
+      for(let j=1;j<=4;j++){const s=j/4;ang=el0-dro*s+up*smooth((s-.55)/.45);const l=L/4;p=V(p.x+ca*Math.cos(ang)*l,p.y+Math.sin(ang)*l,p.z+sa*Math.cos(ang)*l);pts.push(p.clone())}
+      cyl(pts[0],pts[2],.045*Math.min(1.4,L/2.2)+.012,.02,3);
+      const side=V(-sa,0,ca),wd=Math.min(1.3,.38+L*.4),hang=(.2+.75*comb)*Math.min(1,L/1.6)*(1-tt*.5);
+      for(let j=0;j<4;j++){const a=pts[j],b=pts[j+1],s0=j/4,s1=(j+1)/4,w0=wd*(1-.55*s0)*(j?1:.6),w1=wd*(1-.55*s1),k0=.4+.6*s0*(.65+.35*tt),k1=.4+.6*s1*(.65+.35*tt);
+        const n0=V(ca,1.4,sa).normalize(),nT=V(ca*.6,1,sa*.6).normalize();
+        quad(a.clone().addScaledVector(side,-w0/2),b.clone().addScaledVector(side,-w1/2),b.clone().addScaledVector(side,w1/2),a.clone().addScaledVector(side,w0/2),s0,s1,.995,.505,nT,nT,k0,k1);   /* the branch from above */
+        if(hang>.08&&j<3){const h0=hang*Math.sin(Math.PI*Math.min(1,s0*1.15+.08)),h1=hang*Math.sin(Math.PI*Math.min(1,s1*1.15+.08));
+          quad(a,b,V(b.x,b.y-h1,b.z),V(a.x,a.y-h0,a.z),s0,s1,.49,.49-.47*Math.min(1,h1/.9+.15),n0,n0,k0*.92,k1*.92)}}}   /* the hanging comb */
+    wk++;y+=(.5-.22*tt)*(.85+rd()*.3)}
+  /* the leader: a slim spire of two crossed upright sprays */
+  for(const a of [0,Math.PI/2]){const s=V(Math.cos(a),0,Math.sin(a)),b0=V(0,H-1.3,0),b1=V(0,H+.5,0),w=.32,nU=V(0,1,0);quad(b0.clone().addScaledVector(s,-w),b0.clone().addScaledVector(s,w),b1.clone().addScaledVector(s,.04),b1.clone().addScaledVector(s,-.04),.15,.95,.62,.62,nU,nU,1,1)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));
+  const core=new THREE.ConeGeometry(R*wide*.24,H-yb*.8,7,1,true).toNonIndexed();core.translate(0,yb*.8+(H-yb*.8)/2,0);core.computeVertexNormals();{const n=core.attributes.position.count,c=new Float32Array(n*3).fill(1);core.setAttribute('color',new THREE.BufferAttribute(c,3))}
+  return{cards:g,core,wood:mergeGs(wood)}}
 function spruceCards(H,R,n){const gs=[];for(let i=0;i<n;i++){const t=Math.pow(Math.random(),.85),a=rnd(0,6.28),rr=(R*(1-t)+.2)*rnd(.75,1.05),y=H*.06+t*H*.92,s=1.5*(1-t*.55);const g=new THREE.PlaneGeometry(s,s*.75);g.rotateX(rnd(-.9,-.3));g.rotateY(-a+Math.PI/2+rnd(-.4,.4));g.translate(Math.cos(a)*rr,y,Math.sin(a)*rr);
     const c=[],p=g.attributes.position;for(let k=0;k<p.count;k++){const v=.5+.5*t;c.push(v,v,v)}g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));gs.push(g)}return mergeGs(gs)}
 function spruceGeo(H,R){const gs=[];const n=7;for(let i=0;i<n;i++){const t=i/n,r=R*(1-t)*1.05+.25,h=H/n*2.1,y=H*.08+t*H*.9;const g=new THREE.ConeGeometry(r,h,14,3).toNonIndexed(),p=g.attributes.position;for(let k=0;k<p.count;k++){const a=p.getX(k),z=p.getZ(k),j=1+.12*Math.sin(Math.atan2(z,a)*9+i);p.setX(k,a*j);p.setZ(k,z*j)}
@@ -3975,17 +4103,17 @@ function buildTreeMeshes(){const leafT=tex(leafCanvas()),needT=tex(needleCanvas(
         const sub=L=>{const g=new THREE.BufferGeometry();for(const nm of ['position','normal','uv','color']){const A=tg.attributes[nm],sz=A.itemSize,o=new Float32Array(L.length*3*sz);L.forEach((i,j)=>{for(let q=0;q<3;q++)for(let e=0;e<sz;e++)o[(j*3+q)*sz+e]=A.array[(i+q)*sz+e]});g.setAttribute(nm,new THREE.BufferAttribute(o,sz))}return g};
         tr2=mkI(sub(hi),M({map:ph(S.photoHi,8),vertexColors:true,roughness:.8}),NEARN);tg=sub(lo)}}   /* pine: grey plated bark below, thin orange bark above */
     else bm=S.dead?M({map:tex(bark('kuusi')),color:lin('#d8d3c8'),roughness:.85}):M({map:tex(bark(S.k)),roughness:.95});const tr=mkI(tg,bm,NEARN);const lc=lin(S.leaf);let cards=null,core=null;
-    if(S.spruce){core=mkI(spruceGeo(S.spruce[0],S.spruce[1]*.82),M({vertexColors:true,roughness:.95,color:lc.clone().multiplyScalar(1.15)}),NEARN);cards=mkI(spruceCards(...S.spruce,mobile?170:260),M({map:needT,alphaTest:.45,vertexColors:true,roughness:.85,side:THREE.DoubleSide,color:lc.clone().multiplyScalar(2.6),emissive:lc.clone().multiplyScalar(.25)}),NEARN)}
+    if(S.spruce){const st=spruceTree(S.spruce[0]*(.92+v*.045),S.spruce[1],v);core=mkI(st.core,M({vertexColors:true,roughness:.95,color:lc.clone().multiplyScalar(1.05)}),NEARN);cards=mkI(st.cards,M({map:spruceTex(),alphaTest:.42,vertexColors:true,roughness:.82,color:new THREE.Color(1.05,1.08,1.05),emissive:lc.clone().multiplyScalar(.14)}),NEARN);wood=mkI(st.wood,bm,NEARN);wood.castShadow=true}
     else{const c=S.crown();if(c.wood){wood=mkI(c.wood,bm,NEARN);wood.castShadow=true}cards=mkI(c.cards,M({map:S.needles?needT:leafT,alphaTest:.5,vertexColors:true,roughness:.9,color:lc.clone().multiplyScalar(1.5)}),NEARN);core=mkI(c.core,M({vertexColors:true,roughness:1,color:lc}),NEARN)}
     /* far version: the solid crown core swelled out to the crown's full size, no leaf cards; it stands in beyond the near band */
     /* far version (beyond the near band): a whole tree in ~100 triangles, a 6-sided trunk that runs up into a low-poly crown of the real crown's
        size and colour, so no crown ever floats; one instanced mesh per species, no shadow (the sun's shadow box only covers the near band) */
-    const far=mkI(farTree(S,core.geometry,lc),M({vertexColors:true,roughness:1}),Math.ceil(TFAR/(TREEDEF.length*TNV)*2)+10);far.castShadow=false;
+    const far=mkI(farTree(S,S.spruce?cards.geometry:core.geometry,lc),M({vertexColors:true,roughness:1}),Math.ceil(TFAR/(TREEDEF.length*TNV)*2)+10);far.castShadow=false;
     TSP.push({S,tr,tr2,cards,core,far,wood,trc:TRC,h:S.trunk.h*(1+TVO*.03)})}
   TSP.bush=BUSHDEF.map(b=>{const bc=lin(b.c);const c={cards:crownCards(b.rx,b.ry,b.cy,mobile?12:18),core:coreBlob(b.rx*.75,b.ry*.7,b.cy*.92)};return{cards:mkI(c.cards,M({map:leafT,alphaTest:.5,vertexColors:true,roughness:.9,color:bc.clone().multiplyScalar(1.5)}),BH),core:mkI(c.core,M({vertexColors:true,roughness:1,color:bc}),BH)}});for(const B of TSP.bush){B.cards.castShadow=B.core.castShadow=false}   /* bushes: lighter, and no shadow pass (their shadows were barely visible) */
   treeMeshes=true}
-function treeXf(t){const D=new THREE.Object3D(),wk=.8+hash2(t[0]+11,t[1]-7)*.42,hk=.88+hash2(t[1]+13,t[0])*.26,ln=(hash2(t[0]-3,t[1]+17)-.5)*.09;D.position.set(t[0],T(t[0],t[1])-.05,t[1]);
-  D.rotation.set(ln,hash2(t[0],t[1])*6.3,(hash2(t[1]-9,t[0]+2)-.5)*.09,'YXZ');D.scale.set(t[2]*wk*(.94+hash2(t[1],t[0]+3)*.12),t[2]*hk,t[2]*wk*(.94+hash2(t[0]+5,t[1])*.12));D.updateMatrix();
+function treeXf(t){const D=new THREE.Object3D(),wk=.74+hash2(t[0]+11,t[1]-7)*.56,hk=.82+hash2(t[1]+13,t[0])*.38,ln=(hash2(t[0]-3,t[1]+17)-.5)*.13;D.position.set(t[0],T(t[0],t[1])-.05,t[1]);
+  D.rotation.set(ln,hash2(t[0],t[1])*6.3,(hash2(t[1]-9,t[0]+2)-.5)*.13,'YXZ');D.scale.set(t[2]*wk*(.94+hash2(t[1],t[0]+3)*.12),t[2]*hk,t[2]*wk*(.94+hash2(t[0]+5,t[1])*.12));D.updateMatrix();
   const vi=(t[3]||0)*TNV+Math.floor(hash2(t[0]*1.7,t[1]*.9)*TNV);return{M:D.matrix,sp:TSP[vi]||TSP[0]}}
 function placeTrees(px,pz){if(!treeMeshes)return;treeC=[px,pz];const near=[];const cd=new THREE.Vector3();camera.getWorldDirection(cd);const cl=Math.hypot(cd.x,cd.z)||1,cx=cd.x/cl,cz=cd.z/cl;treeC.yaw=Math.atan2(cx,cz);
   /* ranking: distance, but trees behind you count as 2.5 times further, so the full-detail budget goes to the nearest trees you are looking at */
@@ -3995,9 +4123,9 @@ function placeTrees(px,pz){if(!treeMeshes)return;treeC=[px,pz];const near=[];con
   const D=new THREE.Object3D(),nN=TSP.map(()=>0),nT=TSP.map(()=>0),nF=TSP.map(()=>0),tint=new THREE.Color(),LN=LODN*LODN,LT=LODT*LODT;let full=0;
   for(const[d2,t]of near){const vi=(t[3]||0)*TNV+Math.floor(hash2(t[0]*1.7,t[1]*.9)*TNV),sp=TSP[vi]||TSP[0];const nearT=full<NEARN&&d2<350*350;   /* the nearest NEARN trees (in view first) are always fully detailed, however far they stand */
     if(!nearT&&nF[vi]>=TFAR/TSP.length*2)continue;
-    D.position.set(t[0],T(t[0],t[1])-.05,t[1]);{const wk=.8+hash2(t[0]+11,t[1]-7)*.42,hk=.88+hash2(t[1]+13,t[0])*.26,ln=(hash2(t[0]-3,t[1]+17)-.5)*.09;   /* every tree its own build: wider or slimmer, taller or squatter, a slight lean */
-    D.rotation.set(ln,hash2(t[0],t[1])*6.3,(hash2(t[1]-9,t[0]+2)-.5)*.09,'YXZ');D.scale.set(t[2]*wk*(.94+hash2(t[1],t[0]+3)*.12),t[2]*hk,t[2]*wk*(.94+hash2(t[0]+5,t[1])*.12))}D.updateMatrix();
-    tint.setRGB(.82+hash2(t[1],t[0])*.26,.86+hash2(t[0]+1,t[1])*.2,.8+hash2(t[0],t[1]+2)*.24);if(sp.S.berries&&hash2(t[0]+9,t[1])<.55)tint.setRGB(1.35,.78,.55);
+    D.position.set(t[0],T(t[0],t[1])-.05,t[1]);{const wk=.74+hash2(t[0]+11,t[1]-7)*.56,hk=.82+hash2(t[1]+13,t[0])*.38,ln=(hash2(t[0]-3,t[1]+17)-.5)*.13;   /* every tree its own build: wider or slimmer, taller or squatter, a slight lean */
+    D.rotation.set(ln,hash2(t[0],t[1])*6.3,(hash2(t[1]-9,t[0]+2)-.5)*.13,'YXZ');D.scale.set(t[2]*wk*(.94+hash2(t[1],t[0]+3)*.12),t[2]*hk,t[2]*wk*(.94+hash2(t[0]+5,t[1])*.12))}D.updateMatrix();
+    {const b=.78+hash2(t[1],t[0])*.36,h=hash2(t[0]+1,t[1])-.5;tint.setRGB(b*(1+h*.22),b*(1+h*.06),b*(1-h*.2+(hash2(t[0],t[1]+2)-.5)*.12))}   /* each tree its own shade: lighter or darker, yellower or bluer */if(sp.S.berries&&hash2(t[0]+9,t[1])<.55)tint.setRGB(1.35,.78,.55);
     if(nearT&&nT[vi]<TREEMAX){const k=nT[vi]++;sp.tr.setMatrixAt(k,D.matrix);if(sp.tr2)sp.tr2.setMatrixAt(k,D.matrix)}
     if(nearT){full++;const i=nN[vi]++;if(sp.wood)sp.wood.setMatrixAt(i,D.matrix);if(sp.cards){sp.cards.setMatrixAt(i,D.matrix);sp.cards.setColorAt(i,tint)}sp.core.setMatrixAt(i,D.matrix);sp.core.setColorAt(i,tint)}
     else if(nF[vi]<TFAR){const i=nF[vi]++;tint.multiplyScalar(.92);sp.far.setMatrixAt(i,D.matrix);sp.far.setColorAt(i,tint)}}
@@ -4806,7 +4934,7 @@ document.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{setWeather(b.dat
 
 const WXO=['sunny','partly','sunset','golden','cloudy','rain','storm'],WXN={sunny:'Sunny',partly:'Partly cloudy',sunset:'Sunset',golden:'Golden hour',cloudy:'Cloudy',rain:'Rain',storm:'Storm'};
 $('wxBtn').onclick=()=>{const w=WXO[(WXO.indexOf(weather)+1)%WXO.length];setWeather(w);CLOCKSPD=1;if(w==='golden')CLOCK=21.7;if(w==='sunset'){CLOCK=21.3;CLOCKSPD=30;CLOCKRUN=true}pop(WXN[w])};
-{const seg=$('startSeg');for(const s of SPOTS.filter(q=>q.start)){const b=document.createElement('button');b.textContent=s.n.replace(' plaza','');b.dataset.s=s.id;b.setAttribute('aria-pressed',s.id===lastStart);b.onclick=()=>{lastStart=s.id;try{localStorage.setItem('skh-start',s.id)}catch(e){}seg.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));};seg.append(b)}}
+{const seg=$('startSeg');for(const s of SPOTS.filter(q=>q.start)){const b=document.createElement('button');b.textContent=s.n.replace(' plaza','');b.dataset.s=s.id;b.setAttribute('aria-pressed',s.id===lastStart);b.onclick=()=>{lastStart=s.id;try{localStorage.setItem('skh-start',s.id)}catch(e){}if(state==='menu'){try{spawn(s.id)}catch(e){}PREW.n=Math.min(PREW.n,8)}seg.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));};seg.append(b)}}
 
 function show(id,on){$(id).style.display=on?(id==='pause'?'grid':'block'):'none'}
 function resetPos(){spawn(lastStart);inp.fwd=0;inp.turn=0;HIST.length=0;pop('Reset')}
@@ -4815,7 +4943,7 @@ function recordHist(dt){if((histT+=dt)<.2)return;histT=0;if(Pl.air)return;HIST.p
 function rewind(){if(!HIST.length){pop('Nothing to rewind');return}const k=Math.max(0,HIST.length-35),h=HIST[k];HIST.length=k;
   Object.assign(Pl,{x:h[0],z:h[1],y:h[2],yaw:h[3],camYaw:h[4],v:0,vy:0,air:false,gvy:0,visY:null,w:0,lean:0,hitT:0,wallT:0});YREF=h[2];inp.fwd=0;inp.turn=0;placeTrees(h[0],h[1]);placeTufts(h[0],h[1]);pop('Rewind')}
 function start(){try{sndInit();if(AC)AC.resume()}catch(e){}try{const r=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();if(r&&r.catch)r.catch(()=>{})}catch(e){}
-  spawn(lastStart);show('menu',false);show('hud',true);state='play';if(!frame.shown){$('warm').style.display='block';frame.hold=2;frame.warm=4}buildTele();try{applyRide(rideSel)}catch(e){}showCtrls();$('joyHint').style.display='block';$('joyHint').style.opacity=1}
+  spawn(lastStart);show('menu',false);show('hud',true);state='play';if(!frame.shown){if(PREW.n<14){$('warm').style.display='block';frame.hold=2;frame.warm=4}else{frame.hold=0;frame.warm=0}}buildTele();try{applyRide(rideSel)}catch(e){}showCtrls();$('joyHint').style.display='block';$('joyHint').style.opacity=1}
 $('goBtn').onclick=start;
 $('reloadBtn').onclick=async()=>{await cacheClear();location.reload()};
 function togglePause(){if(state==='play'){state='pause';$('posInfo').textContent='You are at '+(LAT0-Pl.z/KZ).toFixed(5)+', '+(LON0+Pl.x/KX).toFixed(5);$('pT').textContent=fmtT(St.t);$('pD').textContent=fmtD(St.dist);$('pB').textContent=seen.size+' / '+SPOTS.length;$('pV').textContent=Math.round(St.top*3.6)+' km/h';show('pause',true)}
@@ -4879,20 +5007,34 @@ function blocked(x,z){
     if(DECKALL&&L.every(c=>c.d.lod3||Math.abs(c.h-Pl.y)>=1.2)){const on=L.find(c=>Math.abs(c.h-Pl.y)<1.2);if(on&&deckLat(on.d,x,z)>1.3){const S=DECKALL(x,z);if(!S.some(h=>h>on.h-.8&&h<on.h+.6))return 7}}
     return 0}  /* railings keep you on bridges raised above what is below */
   const L=decksAt(x,z);if(L&&L.some(c=>c.h<=Pl.y+.7&&c.h>Pl.y-1.2))return 0;
-  if(inDIY(x,z))return treeHit(x,z)?5:0;if(diyWall(x,z))return 2;const s=surf(x,z);if(s===2)return 2;if(s===1)return 1;if(s===5)return 2;
+  if(inDIY(x,z))return treeHit(x,z)?5:0;if(diyWall(x,z))return 2;const s=surf(x,z);if(s===2)return 2;if(s===1)return wadeOK(x,z)?0:1;if(s===5)return 2;
   if(treeHit(x,z))return 5;return 0}
 /* direction toward the water at a shore: gradient of the smoothed water field, else the ground's downhill direction */
 function waterNormal(x,z,fx,fz){let hx=0,hz=0;if(WF){const f=(px,pz)=>{const i=clamp(Math.round((px-X0)/RS-.5),0,RW-1),j=clamp(Math.round((pz-Z0)/RS-.5),0,RH-1);return WF[j*RW+i]};hx=f(x+2,z)-f(x-2,z);hz=f(x,z+2)-f(x,z-2)}
   if(Math.hypot(hx,hz)<.02){hx=T(x-1,z)-T(x+1,z);hz=T(x,z-1)-T(x,z+1)}const l=Math.hypot(hx,hz);return l>1e-4?[hx/l,hz/l]:[fx,fz]}
+/* wading and swimming: the sea floor under the water. Off a low natural shore it slopes down gently (chest deep about 9 m out);
+   along quays and raised rock shores it is deep at once, so you can swim there but not walk in or climb out */
+const SBC=new Map(),landAt=(x,z)=>!isWater(x,z)||(z>Z1&&onIsland(x,z));
+function seabed(x,z){const fi=RX(x)-.5,fj=RZ(z)-.5,i0=Math.floor(fi),j0=Math.floor(fj),a=fi-i0,b=fj-j0;let low=false;const h=(i,j)=>{const r=sbCell(i,j);if(r.low)low=true;return r.y};
+  const y=(h(i0,j0)*(1-a)+h(i0+1,j0)*a)*(1-b)+(h(i0,j0+1)*(1-a)+h(i0+1,j0+1)*a)*b,c=sbCell(Math.floor(RX(x)),Math.floor(RZ(z)));
+  let m=y;if(c.low&&c.d<10){const w=clamp((c.d-4)/6,0,1),mm=Math.max(y,Math.min(T(x,z),SEA-.12));m=mm+(y-mm)*w}return{y:m,low:c.low}}
+function sbCell(i,j){const key=i*100003+j;let r=SBC.get(key);
+  if(!r){let d=1e9,lx=0,lz=0;const R=20;for(let b=-R;b<=R;b++)for(let a=-R;a<=R;a++){const q=a*a+b*b;if(q>=d||q>R*R)continue;const px=X0+(i+a+.5)*RS,pz=Z0+(j+b+.5)*RS;if(landAt(px,pz)){d=q;lx=px;lz=pz}}
+    if(d>1e8)r={d:40,low:false};else{const sh=(lz>Z1&&onIsland(lx,lz))?Hground(lx,lz):T(lx,lz);r={d:Math.sqrt(d)*RS,low:(WTEST&&WTEST.low)||sh<SEA+1.25&&!inQuayZone(lx,lz)}}
+    if(SBC.size>60000)SBC.clear();SBC.set(key,r)}
+  if(r.y===undefined){const dep=r.low?.12+.1*r.d+.004*r.d*r.d:6;r.y=SEA-Math.min(dep,8)}return r}
+const SWIMY=SEA-1.37;   /* the body floats with the eyes just above the surface */
+function wadeOK(x,z){if(RIDE!=='walk'||CAR.on||!isWater(x,z)||(z>Z1&&onIsland(x,z)))return false;if(isWater(Pl.x,Pl.z)&&!(Pl.z>Z1&&onIsland(Pl.x,Pl.z))&&Pl.wet)return true;return seabed(x,z).low}
 const nearWater=(x,z)=>{for(let a=0;a<8;a++)if(isWater(x+Math.cos(a*.785)*6,z+Math.sin(a*.785)*6))return true;return false};
 function stepMove(dx,dz,fx,fz){const nx=Pl.x+dx,nz=Pl.z+dz;if(inPoly(Pl.x,Pl.z,SITE)!==inPoly(nx,nz,SITE))return 6;   /* the site fence */const b=blocked(nx,nz);if(b&&!(b!==1&&blocked(Pl.x,Pl.z)))return b;   /* already inside an obstacle's edge: let the skater move out */if(inDIY(Pl.x,Pl.z)&&!inDIY(nx,nz)&&Pl.y>DIYB+.3)return 6;
   const g=G(nx,nz);
   const WK=RIDE==='walk';
   if(!Pl.air){if(g-Pl.y>(WK?.52:.19)||!WK&&wallAt(nx,nz,fx,fz,false)&&!wallAt(Pl.x,Pl.z,fx,fz,false))return 6}else if(wallAt(nx,nz,fx,fz,true))return 6;
-  if(TER&&Math.abs(g-T(nx,nz))<.3&&!decksAt(nx,nz)&&ferryG(nx,nz,Pl.y)===null&&(g<SEA+.3||T(nx,nz)-T(nx+fx*.6,nz+fz*.6)>.2&&nearWater(nx,nz)))return 1;   /* not on bridge decks */
+  if(TER&&!(WK&&(wadeOK(nx,nz)||Pl.wet||seabed(nx,nz).low))&&Math.abs(g-T(nx,nz))<.3&&!decksAt(nx,nz)&&ferryG(nx,nz,Pl.y)===null&&(g<SEA+.3||T(nx,nz)-T(nx+fx*.6,nz+fz*.6)>.2&&nearWater(nx,nz)))return 1;   /* not on bridge decks */
   Pl.x=nx;Pl.z=nz;
   if(!Pl.air){
-    if(WK&&Math.abs(g-(Pl.stepUp?Pl.stepUp.to:Pl.y))>.06&&g>Pl.y-.56){   /* on foot: a step up onto a kerb or platform, or down off one, is walked, not jumped or fallen */
+    if(WK&&Pl.wet&&isWater(nx,nz)&&g>Pl.y-.56){Pl.stepUp=null;Pl.y=g}   /* in the water the seabed is followed directly (the body's lerp smooths it) */
+    else if(WK&&Math.abs(g-(Pl.stepUp?Pl.stepUp.to:Pl.y))>.06&&g>Pl.y-.56){   /* on foot: a step up onto a kerb or platform, or down off one, is walked, not jumped or fallen */
       const from=Pl.stepUp?Pl.y:Pl.y,h=g-from;if(!Pl.stepUp||Math.abs(Pl.stepUp.to-g)>.04)Pl.stepUp={from,to:g,t:0,dur:clamp(.16+Math.abs(h)*.55,.18,.46),up:h>0}}
     else if(Pl.stepUp&&Math.abs(g-Pl.stepUp.to)<=.06){}   /* still finishing the step */
     else if(g<Pl.y-.16){Pl.air=true;Pl.vy=Math.min(Pl.gvy,0)}else if(g<Pl.y-.03&&Pl.gvy>.8){Pl.air=true;Pl.vy=Pl.gvy}   /* the ground falls away faster than you do: your own momentum carries you off it */else Pl.y=g}
@@ -4940,8 +5082,10 @@ function updatePlayer(dt){
     const nv=Pl.v+a*dt;if(Pl.mode==='brake'&&nv<0||Pl.mode==='brakeB'&&nv>0)Pl.v=0;else if(Pl.mode==='coast'&&Math.sign(nv)!==Math.sign(Pl.v)&&Math.abs(a)<.6)Pl.v=0;else Pl.v=nv}
   if(RIDE==='walk'&&Math.abs(inp.fwd)<.05)Pl.v*=Math.max(0,1-dt*9);
   Pl.v=clamp(Pl.v,-8,19);
-  if(RIDE==='walk'){const run=RUNK.shift||!RUNK.fwdKey&&inp.fwd>.92,vm=run?5.6:1.45;if(Pl.v>vm)Pl.v=Math.max(vm,Pl.v-dt*6);if(Pl.v<-1.1)Pl.v=-1.1}   /* on foot: walk; Shift (or the stick pushed to the edge) to run */
-  if(inp.jump&&!Pl.air){Pl.vy=4.2+Math.max(0,Pl.gvy)*.6;Pl.air=true;Pl.avx=fx*Pl.v;Pl.avz=fz*Pl.v}inp.jump=false;
+  if(RIDE==='walk'){const wd=Pl.wet?clamp((SEA-Pl.y)/1.3,0,1):0,run=!Pl.wet&&(RUNK.shift||!RUNK.fwdKey&&inp.fwd>.92),vm=Pl.swim?1.05:run?5.6:1.45*(1-.55*wd);if(Pl.v>vm)Pl.v=Math.max(vm,Pl.v-dt*6);if(Pl.v<-1.1)Pl.v=-1.1}   /* on foot: walk; Shift (or the stick pushed to the edge) to run */
+  if(inp.jump&&Pl.wet)inp.jump=false;if(inp.jump&&!Pl.air){Pl.vy=4.2+Math.max(0,Pl.gvy)*.6;Pl.air=true;Pl.avx=fx*Pl.v;Pl.avz=fz*Pl.v}inp.jump=false;
+  {const inW=RIDE==='walk'&&!CAR.on&&isWater(Pl.x,Pl.z)&&!(Pl.z>Z1&&onIsland(Pl.x,Pl.z))&&Pl.y<SEA+.1;Pl.wet=inW;
+   if(!inW)Pl.swim=false;else{const sb=seabed(Pl.x,Pl.z).y;if(sb<SWIMY+.02)Pl.swim=true;else if(sb>SWIMY+.16)Pl.swim=false}}
   const y0=Pl.y;
   if(Pl.air){Pl.vy-=9.81*dt;const ny=Pl.y+Pl.vy*dt;   /* real gravity: the same jump height as before, a longer, truer arc */const gH=G(Pl.x,Pl.z,Pl.y);if(ny<=gH){Pl.y=gH;Pl.air=false;Pl.vy=0;Pl.gvy=0;Pl.v=Pl.avx*fx+Pl.avz*fz}else Pl.y=ny}
   YREF=Pl.y;
@@ -4976,7 +5120,7 @@ function updatePlayer(dt){
    heel brake with the braking foot ahead, and a lean into curves that grows with speed */
 function animateSkater(dt){
   if(Pl.knock){knockAnim(dt);return}
-  if(RIDE==='walk'){walkAnim(dt);return}
+  if(RIDE==='walk'){if(Pl.swim||Pl.swB>.01)swimAnim(dt);else walkAnim(dt);return}
   YREF=Pl.y;
   const av=Math.abs(Pl.v),st=Math.min(1,av/8),md=Pl.air?'air':Pl.mode,stroking=md==='push'||md==='back';
   const freq=stroking?(.75+av*.05):.25;Pl.ph+=dt*Math.PI*2*freq*(stroking?1:.3);
@@ -5040,13 +5184,18 @@ function updateCamera(dt,orbit){
       camera.position.set(Pl.x-fx*.05,vy+eh+bob,Pl.z-fz*.05);const lp=clamp(-(pit-.18)*1.35,-1.45,1.4);   /* look well up into the trees and down at your feet */camera.lookAt(Pl.x+fx*10*Math.cos(lp),vy+eh+Math.sin(lp)*10,Pl.z+fz*10*Math.cos(lp));sk.visible=false}}
   const k=1-Math.exp(-dt*3);
   const fov=60+Math.min(Math.abs(Pl.v),20)*.8;if(Math.abs(camera.fov-fov)>.05){camera.fov+=(fov-camera.fov)*k;camera.updateProjectionMatrix()}
-  sun.position.set(Pl.x+SUNV.x*300,Pl.y+SUNV.y*300,Pl.z+SUNV.z*300);sun.target.position.set(Pl.x,Pl.y,Pl.z);sun.target.updateMatrixWorld();
+  /* the shadow box follows you in whole shadow-map texels and the sun's direction is updated in small steps: otherwise every shadow edge,
+     and above all the fine leaf shadows in the trees, crawls and flickers as the box slides by fractions of a texel */
+  {const SQ=SUNQ;if(SQ.lengthSq()===0||SQ.dot(SUNV)<.999994)SQ.copy(SUNV).normalize();const zA=SQ,xA=SHX.crossVectors(UPV,zA).normalize(),yA=SHY.crossVectors(zA,xA),tx=84/sun.shadow.mapSize.x;
+   const u=Math.round((Pl.x*xA.x+Pl.y*xA.y+Pl.z*xA.z)/tx)*tx,v=Math.round((Pl.x*yA.x+Pl.y*yA.y+Pl.z*yA.z)/tx)*tx,w=Pl.x*zA.x+Pl.y*zA.y+Pl.z*zA.z;
+   const cx=xA.x*u+yA.x*v+zA.x*w,cy=xA.y*u+yA.y*v+zA.y*w,cz=xA.z*u+yA.z*v+zA.z*w;
+   sun.position.set(cx+zA.x*300,cy+zA.y*300,cz+zA.z*300);sun.target.position.set(cx,cy,cz);sun.target.updateMatrixWorld()}
   clouds.position.copy(camera.position);sky.position.copy(camera.position)}
 function whereName(){if(Pl.deck&&Pl.deck.name)return Pl.deck.name;return placeAt(Pl.x,Pl.z,null)}
 function placeAt(x,z,y){if(y!=null){const du=deckUnder(x,z,y);if(du&&du.d&&du.d.name)return du.d.name}const[lat,lon]=[LAT0-z/KZ,LON0+x/KX];
   /* most specific first: the island before the shore across from it */const A=[['Vallila',60.1985,60.1900,24.940,24.965],['Hermanni',60.1985,60.1880,24.965,24.985],['Kallio',60.1900,60.1800,24.937,24.957],['Suvilahti',60.1895,60.1830,24.965,24.980],['Sörnäinen',60.1900,60.1820,24.957,24.965],['Kalasatama',60.1925,60.1795,24.976,24.992],['Hakaniemi',60.1800,60.1760,24.937,24.955],['Merihaka',60.1800,60.1750,24.955,24.966],['Hanasaari',60.1840,60.1780,24.964,24.976],['Korkeasaari',60.1784,60.1715,24.976,24.996],['Sompasaari',60.1830,60.1784,24.968,24.986],['Mustikkamaa',60.1880,60.1795,24.990,25.010],['Kruunuvuorenselkä',60.1790,60.1680,24.995,25.017]];
   for(const a of A)if(lat<=a[1]&&lat>=a[2]&&lon>=a[3]&&lon<=a[4])return a[0];return'Helsinki'}
-let last=performance.now(),hudT=0;
+const SUNQ=new THREE.Vector3(),SHX=new THREE.Vector3(),SHY=new THREE.Vector3();let last=performance.now(),hudT=0;const PREW={n:99,t:0};   /* menu prewarm: shaders, textures and geometry reach the GPU while the player picks options */
 const NORENDER=/[#&]norender\b/.test(location.hash);   /* tools: build the world without drawing it */
 function frame(now){
   requestAnimationFrame(frame);
@@ -5054,14 +5203,14 @@ function frame(now){
   /* while the world is being built nothing is drawn (no half-built or empty frames); once ready, a few frames render unseen and then fade in */
   if(state==='loading'||NORENDER)return;
   /* menus stay responsive: the 3D view is not drawn behind the start menu, and only once behind the pause menu */
-  if(state==='menu'&&!/test/.test(location.hash))return;if(state==='pause'){if(frame.paused)return;frame.paused=1}else frame.paused=0;
-  if(frame.hold>0){frame.hold--;return}if(frame.warm>0&&!--frame.warm)$('warm').style.display='none';
-  if(!frame.shown&&(frame.n=(frame.n||0)+1)>8){frame.shown=1;$('c').classList.add('shown')}
+  let pre=false;if(state==='menu'&&!/test/.test(location.hash)){if(PREW.n<14&&now-PREW.t>320&&!document.hidden){PREW.t=now;PREW.n++;pre=true}else return}if(state==='pause'){if(frame.paused)return;frame.paused=1}else frame.paused=0;
+  if(!pre){if(frame.hold>0){frame.hold--;return}if(frame.warm>0&&!--frame.warm)$('warm').style.display='none';
+  if(!frame.shown&&(frame.n=(frame.n||0)+(PREW.n>=14?4:1))>8){frame.shown=1;$('c').classList.add('shown')}}
   try{
     stepWeather(dt);CLOUDT+=dt*cur.wind;cloudMat.uniforms.uTime.value=CLOUDT;
     ferryUpdate(dt);tramUpdate(dt);if(TLIGHTS)TLIGHTS.update(dt);distCull(dt);orthoUpdate(dt);pedsUpdate(dt);try{paxUpdate(dt)}catch(e){if(!window.__paxE){window.__paxE=1;report('passengers: '+e.message)}}stopScreens(dt);adsUpdate(dt);switchUpdate(dt);carSwitchUpdate(dt);carsAnimate(dt);carUi();sndUpdate(dt);walkUi();tankUpdate(dt);if(state==='play'&&FERRY.state!=='helm'&&!TRAM.on){if(Pl.knock)knockStep(dt);else{updatePlayer(dt);recordHist(dt)}}
     if(!isFinite(Pl.x+Pl.z+Pl.y+Pl.v+Pl.yaw))spawn(lastStart);
-    animateSkater(state==='pause'?0:dt);updateCamera(dt,state!=='play'&&state!=='pause');ferryCam();tramCam();carCam(dt);if(CAR.on||CAR.sw&&!sk.visible)sk.visible=CAR.sw?sk.visible:false;updateRain(dt);
+    animateSkater(state==='pause'?0:dt);try{ripUpdate(state==='pause'?0:dt)}catch(e){if(!window.__ripE){window.__ripE=1;report('ripples: '+e.message)}}updateCamera(dt,state!=='play'&&state!=='pause');ferryCam();tramCam();carCam(dt);if(CAR.on||CAR.sw&&!sk.visible)sk.visible=CAR.sw?sk.visible:false;updateRain(dt);
     if(LAMPPOOL&&LAMPMAT)LAMPPOOL.opacity=clamp((LAMPMAT.emissiveIntensity-.3)/2.3,0,1)*.55*(1-dayK()*.85);
     if(LAMPMAT)LAMPMAT.emissiveIntensity=lerp(LAMPMAT.emissiveIntensity,cur.el<3?2.6:weather==='golden'?1.6:weather==='rain'?1.3:weather==='cloudy'?.4:0,Math.min(1,dt*2));
     for(const s of SPOTS)if(s.label){const d=Math.hypot(camera.position.x-s.x,camera.position.z-s.z);s.label.material.opacity=clamp((d-14)/16)}
@@ -5075,7 +5224,7 @@ function frame(now){
 }
 if(/test/.test(location.hash))window.__MAPBG=()=>mapBg;
 if(/test/.test(location.hash))window.__A={DECKS,decksAt,G,blocked,T,isWater,get DECKALL(){return DECKALL},get SEA(){return SEA},Pl,CAR,wallAt,BRIDGES,deckLat,camera,SPOTS,spawn:id=>spawn(id),makeFr:c=>{const f=new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse));return o=>{if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();return f.intersectsObject(o)}},distCull:()=>{cullScan=0;cullT=0;distCull(1)},scene,setRide:r=>setRide(r),get RIDE(){return RIDE}};
-if(/test/.test(location.hash))window.__T={scene,renderer,ORTHO,setLook:k=>setLook(k),setWeather:w=>setWeather(w),get CLOCK(){return CLOCK},set CLOCK(v){CLOCK=v},get sk(){return sk},get RIDE(){return RIDE},errs:()=>errs,TANK,tankLight,CARS,CAR,carEnter,carExit,carSwitchUpdate,tramSit,tramPick,tramSeatStep,PARKED,rideSwitch,setRide,TRAMS,TRAM,tramBoard,setWolt,ferryHelm,blocked,stepMove,wallAt,ferryGo,ferryUpdate,ferryLocal,FERRY,scene,renderer,hemi,sun,bridgeTop,T,blocked,decksAt,wallAt,isWater,Pl,camera,inp,G,surf,DECKS,SPOTS,spawn,toWorld,pxU,pxV,PJ,decksAt,updatePlayer,animateSkater,get state(){return state}};
+if(/test/.test(location.hash))window.__T={dbgW:()=>{const g=G(Pl.x,Pl.z),s=seabed(Pl.x,Pl.z);return {y:Pl.y,g,sb:s.y,low:s.low,air:Pl.air,wet:Pl.wet,iw:isWater(Pl.x,Pl.z),pr:pelvis.rotation.x,SWIMY}},ripUpdate:dt=>ripUpdate(dt),set WTEST(f){WTEST=f;SBC.clear()},TSP,seabed,wadeOK,goWalk,SWIMY,scene,renderer,ORTHO,setLook:k=>setLook(k),setWeather:w=>setWeather(w),get CLOCK(){return CLOCK},set CLOCK(v){CLOCK=v},get sk(){return sk},get RIDE(){return RIDE},errs:()=>errs,TANK,tankLight,CARS,CAR,carEnter,carExit,carSwitchUpdate,tramSit,tramPick,tramSeatStep,PARKED,rideSwitch,setRide,TRAMS,TRAM,tramBoard,setWolt,ferryHelm,blocked,stepMove,wallAt,ferryGo,ferryUpdate,ferryLocal,FERRY,scene,renderer,hemi,sun,bridgeTop,T,blocked,decksAt,wallAt,isWater,Pl,camera,inp,G,surf,DECKS,SPOTS,spawn,toWorld,pxU,pxV,PJ,decksAt,updatePlayer,animateSkater,get state(){return state}};
 setWeather(weather);applyQuality();applyWeather();updateEnv();
 resize();requestAnimationFrame(frame);
 let cityOK=false,cityMsg='';
@@ -5099,7 +5248,7 @@ let cityOK=false,cityMsg='';
     /* small static things (posts, signs, bins, kerb pieces) cast no shadow: the shadow pass would draw each of them once more for a shadow too small to see */
     {let n=0;const V=new THREE.Vector3();scene.traverse(o=>{if(!o.isMesh||!o.castShadow||o.isInstancedMesh)return;for(let p=o;p;p=p.parent)if(p===sk||p.userData.moves)return;const g=o.geometry;if(!g.boundingSphere)g.computeBoundingSphere();o.getWorldScale(V);if(g.boundingSphere.radius*Math.max(V.x,V.y,V.z)<.7){o.castShadow=false;n++}});console.log('shadow casters dropped',n)}
     clearInterval(LOADCLK);$('loadTick').classList.add('done');
-    state='menu';$('goBtn').disabled=false}
+    state='menu';$('goBtn').disabled=false;try{spawn(lastStart)}catch(e){}PREW.n=0}   /* get ready behind the menu: the start spot is drawn unseen a few times */
   catch(e){status(e.message,0);report(e.message)}
 })();
 }

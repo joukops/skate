@@ -79,6 +79,8 @@ Map bounding box (same in the template, osm.mjs, city.mjs, tiles.mjs, ortho.mjs)
 
 ---
 
+Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
+
 ## 2. Open (in priority order, as of v0.286, 2026-12-11)
 
 1. **Check v0.286 on the tablet** (none of it seen on the real map; headless real-map runs crash):

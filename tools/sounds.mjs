@@ -3,7 +3,11 @@
 // Edit the list below and re-run the workflow to swap a sound; a fixed "id" pins a specific recording.
 import fs from 'fs';import {execFileSync} from 'child_process';
 const KEY=process.env.FREESOUND_API_KEY;if(!KEY){console.error('FREESOUND_API_KEY secret missing');process.exit(1)}
-const OUT='data/sfx';fs.rmSync(OUT,{recursive:true,force:true});fs.mkdirSync(OUT,{recursive:true});fs.mkdirSync('/tmp/sfx',{recursive:true});
+const OUT='data/sfx';
+// ONLY=name1,name2 fetches just those sounds and keeps every other file as it is (no full refetch)
+const ONLY=(process.env.ONLY||'').split(',').map(x=>x.trim()).filter(Boolean);
+if(!ONLY.length)fs.rmSync(OUT,{recursive:true,force:true});else for(const f of fs.readdirSync(OUT))if(ONLY.some(n=>f.startsWith(n+'_')))fs.rmSync(OUT+'/'+f);
+fs.mkdirSync(OUT,{recursive:true});fs.mkdirSync('/tmp/sfx',{recursive:true});
 // name, search queries (Helsinki / Finnish / Nordic first, generic last), min/max length in s, seconds to keep, loop?, how many variants
 const LIST=[
  ['city_traffic',['Helsinki traffic','distant city traffic ambience'],20,900,60,true,3,null,null,[454995,776090,672063]],
@@ -34,12 +38,15 @@ const LIST=[
  ['car_crash',['car crash metal impact','car collision'],.5,10,4,false,2],
  ['skate_roll',['skateboard rolling','skateboard roll asphalt'],3,120,8,true,1],
  ['footsteps',['footsteps concrete walking','footsteps pavement','footsteps asphalt outdoor'],3,120,8,true,1,/step/i,/wood|floor|stairs|indoor|snow/i],
+ ['wade',['wading through water','walking in shallow water','wading lake'],3,120,10,true,1,/wad|shallow|water|splash/i,/rain|river flow|waterfall|boat/i],
+ ['swim',['breaststroke swimming','swimming strokes lake','swimming splashes'],3,120,10,true,1,/swim|stroke|splash/i,/pool party|crowd|indoor pool|children/i],
+ ['splash',['body jumps into water splash','splash into lake','person falls into water'],.4,6,2.5,false,2,/splash|jump|fall|water/i,/rain|drip|tap/i],
 ];
 const api=async(u)=>{for(let k=0;k<4;k++){const r=await fetch(u+(u.includes('?')?'&':'?')+'token='+KEY);if(r.ok)return r.json();console.log('retry',r.status,u.slice(0,90));await new Promise(s=>setTimeout(s,3000*(k+1)))}return{results:[]}};   /* a failed search is skipped, not fatal */
 const credits=[];
 const used=new Set();
 const SKIP={soundandmelodies:16,Villehardt:4,ilmari_freesound:3};   /* recordists who start with a spoken description: skip the opening */
-for(const[name,qs,dmin,dmax,keep,loop,count,need,avoid,pins]of LIST){const hits=[];
+for(const[name,qs,dmin,dmax,keep,loop,count,need,avoid,pins]of LIST){if(ONLY.length&&!ONLY.includes(name))continue;const hits=[];
   for(const id of pins||[]){const r=await api(`https://freesound.org/apiv2/sounds/${id}/?fields=id,name,username,license,duration,previews,url,tags`);if(r&&r.previews&&!used.has(r.id)){used.add(r.id);hits.push({...r,q:'pinned'})}}   /* chosen by hand */
   for(const q of qs){if(hits.length>=count)break;const f=`license:"Creative Commons 0" duration:[${dmin} TO ${dmax}]`;
     const j=await api(`https://freesound.org/apiv2/search/text/?query=${encodeURIComponent(q)}&filter=${encodeURIComponent(f)}&sort=rating_desc&page_size=15&fields=id,name,username,license,duration,previews,url,num_ratings,tags`);
@@ -51,4 +58,5 @@ for(const[name,qs,dmin,dmax,keep,loop,count,need,avoid,pins]of LIST){const hits=
     // mono, loudness-normalised, faded ends (loops get a longer fade; the game crossfades two copies)
     execFileSync('ffmpeg',['-y','-loglevel','error','-ss',String(st),'-i',src,'-t',String(len),'-ac','1','-ar','48000','-af',`loudnorm=I=-20:TP=-2,afade=t=in:d=${fd},afade=t=out:st=${Math.max(0,len-fd)}:d=${fd}`,'-c:a','libopus','-b:a',loop?'48k':'64k',`${OUT}/${fn}.ogg`]);
     credits.push({file:fn,id:hit.id,title:hit.name,author:hit.username,license:hit.license,url:hit.url,query:hit.q,seconds:+len.toFixed(1),loop});console.log(fn,'<-',hit.name,'by',hit.username,'('+hit.q+')')}}
-fs.writeFileSync(`${OUT}/credits.json`,JSON.stringify(credits,null,1));
+let all=credits;if(ONLY.length){let old=[];try{old=JSON.parse(fs.readFileSync(`${OUT}/credits.json`,'utf8'))}catch(e){}all=old.filter(c=>!ONLY.some(n=>c.file.startsWith(n+'_'))).concat(credits)}
+fs.writeFileSync(`${OUT}/credits.json`,JSON.stringify(all,null,1));

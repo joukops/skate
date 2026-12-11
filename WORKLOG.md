@@ -4,7 +4,7 @@ This file is the memory between work sessions. Anyone (or any new Claude session
 first, then `git log --oneline | head -40` for the latest changes. Keep it up to date: when an item is finished, move it
 to "Done recently"; when something new is asked, add it to "Open".
 
-Last updated: 2026-12-01.
+Last updated: 2026-12-11.
 
 ---
 
@@ -81,19 +81,23 @@ Map bounding box (same in the template, osm.mjs, city.mjs, tiles.mjs, ortho.mjs)
 
 Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
 
-## 2. Open (in priority order, as of v0.286, 2026-12-11)
+## 2. Open (in priority order, as of 2026-12-11 evening)
 
-1. **Check v0.286 on the tablet** (none of it seen on the real map; headless real-map runs crash):
-   swimming/wading at a real low shore (seabed(), wadeOK(), swimAnim(), SWIMY), the water rings/splashes (ripUpdate),
-   the rebuilt spruces (spruceTree, spruceTex), the one-page start menu, the menu prewarm (PREW), reflections every
-   frame while turning, and whether the tree flicker is gone (shadow texel snapping, SUNQ).
-2. **Frame rate** (last owner panel 7 to 11 fps, ~6.6k draws). Done: far copies of big tiles, shadows within 42 m,
-   reduced reflections, small objects capped at 600 m, terrain occlusion. Not done: building-behind-building occlusion,
-   merging city blocks. Shadow option 2 only after asking.
-3. Spruces still darker and less dense than real ones; owner may give feedback. Swim/splash sounds not added yet
-   (needs adding queries to tools/sounds.mjs and re-running the sounds workflow, which refetches all sounds).
+1. **Check on the tablet** (none of it seen on the real map; headless real-map runs lose the emulated GPU):
+   the frame-rate changes below (ask for a `#fps` screenshot and compare with 7 to 11 fps / ~6.6k draws), the lighter, denser
+   spruces, swimming/wading at a real low shore (seabed(), wadeOK(), swimAnim(), SWIMY) with the new swim/wade/splash sounds,
+   the one-page start menu, the menu prewarm (PREW), and whether the tree flicker is gone (shadow texel snapping, SUNQ).
+2. **Frame rate.** Done: far copies of big tiles, shadows within 42 m, reduced reflections, small objects capped at 600 m,
+   terrain occlusion; then (this round) passengers out, reflection reuses the frame's shadow map, small things beyond 30 m left
+   out of the reflection, empty instanced meshes hidden (emptyInst). Not done: building-behind-building occlusion, merging city
+   blocks. Shadow option 2 only after asking.
+   Profiling note: one headless real-map run (Korkeasaari, Ultra, v0.286) counted per frame ~2.5k draws in the main view,
+   ~0.8k in the shadow map, ~2.3k in the water reflection, plus ~9 more perspective-camera passes of 140-700 draws each whose
+   source was not identified yet (not the car mirrors, not Paanu's cube camera, which is off on WebGPU). Find them first:
+   hook `renderer.backend.draw` and log `new Error().stack` per new camera (/tmp/pf/stats.js pattern).
+3. Spruces: owner may give feedback on the lighter/denser version.
 4. Radio France now-playing IDs unknown for FIP Pop, Hip-Hop, Sacré Français, Cultes and Piano Zen.
-5. Older items still unverified: Korkeasaari plaza black tiles, Hanasaari small bridge fall-through, tram passengers.
+5. Older items still unverified: Korkeasaari plaza black tiles, Hanasaari small bridge fall-through.
 
 ### Deferred (owner said later)
 - Stream map areas on demand instead of loading everything.
@@ -104,6 +108,12 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
 ---
 
 ## 3. Done recently (newest first)
+- 2026-12-11: tram and platform passengers removed (frame rate; each person was ~30 meshes). Water reflection reuses the
+  frame's shadow map (every render() call redrew the whole shadow pass) and leaves out small still things beyond 30 m
+  (REFLSKIP from distCull). Instanced meshes with count 0 hidden (three r170 still draws one instance of them, in every pass).
+  Spruces lighter (needle texture, leaf colour) and denser (more shoots, 5 to 7 branches per whorl, closer whorls, wider and
+  deeper combs). Swim, wade and splash sounds (layers 'wade', 'swim', one-shot 'splash' on entering the water from a run or jump);
+  tools/sounds.mjs takes ONLY=name1,name2 (workflow input `only`) to fetch just those and keep every other sound as it is.
 - Loading: no 3D drawing while loading (no black/blue flashes), fade-in when ready, elapsed seconds on the loading line.
 - Aerial photos (Helsinki orthophotos 2026, CC BY 4.0) on ground and streets with CC0 grain close up; zebra stripes
   depth fixed; credits.

@@ -138,7 +138,7 @@ button.pri{background:var(--yel);border-color:var(--yel);color:var(--ink);font-s
 <div id="pops"></div>
 <div id="diag"></div>
 
-<div id="ver">v0.286 · 6.12. 03:11</div>
+<div id="ver">v0.289 · 11.12. 18:16</div>
 <div id="warm">Preparing the view…<br><small>the first moments can be slow</small></div>
 <div id="menu" class="ov" style="display:block"><div class="col"><div class="mL">
   <div class="crest"><i style="background:#0000bf"></i><i style="background:#009246"></i><i style="background:#ffe977"></i><i style="background:#f5a3c7"></i></div>
@@ -2482,7 +2482,9 @@ function ambUpdate(dt){if(!AC||!SND||!AMB.list||!AMB.list.length)return;AMB.t-=d
       if(ambPlay('tram_run',.9,()=>R.hidden?null:[R.secs[2].g.position.x,R.secs[2].g.position.y+1.2,R.secs[2].g.position.z],clamp(Math.abs(R.v)/11,.8,1.15),12))R._pbT=performance.now()}R._pd=d}   /* the pass-by rides along with the tram */
   /* the board, the scooter and walking feet */
   const ride=!inside&&!CAR.sw&&state==='play',sp=Math.abs(Pl.v);
-  for(const[k,on,vol,rate]of [['skate_roll',ride&&RIDE!=='walk'&&!Pl.air&&sp>.5,Math.min(.5,sp*.05),clamp(.75+sp*.04,.75,1.6)],['footsteps',ride&&RIDE==='walk'&&!Pl.wet&&sp>.4,.35,clamp(sp/1.4,.6,1.8)]]){if(!ambFiles(k).length)continue;const L=ambLayer(k,SND.master);sset(L.g.gain,on?vol:0,.15);if(on||L.cur){ambTick(L,k);if(L.cur)L.cur.s.playbackRate.setTargetAtTime(rate,AC.currentTime,.2)}}
+  for(const[k,on,vol,rate]of [['skate_roll',ride&&RIDE!=='walk'&&!Pl.air&&sp>.5,Math.min(.5,sp*.05),clamp(.75+sp*.04,.75,1.6)],['footsteps',ride&&RIDE==='walk'&&!Pl.wet&&sp>.4,.35,clamp(sp/1.4,.6,1.8)],['wade',ride&&RIDE==='walk'&&Pl.wet&&!Pl.swim&&sp>.3,.4,clamp(sp/1.2,.7,1.4)],['swim',ride&&RIDE==='walk'&&Pl.swim&&sp>.15,.4,clamp(.85+sp*.2,.85,1.2)]]){if(!ambFiles(k).length)continue;const L=ambLayer(k,SND.master);sset(L.g.gain,on?vol:0,.15);if(on||L.cur){ambTick(L,k);if(L.cur)L.cur.s.playbackRate.setTargetAtTime(rate,AC.currentTime,.2)}}
+  /* stepping into the sea from a jump or a run: a splash */
+  {const w=!!(ride&&Pl.wet);if(w&&!SND.wet0&&(sp>2.2||SND.air0))sfxRec('splash',.6);SND.wet0=w;SND.air0=!!Pl.air}
   if(ambFiles('skate_roll').length)sset(SND.roll.g.gain,0,.1)}   /* the recorded roll replaces the synthesised one */
 /* ---------------- occasional sounds placed in the world: ship horns and boats out on the water, church bells across the city, dogs,
    children in a playground, bicycle bells on the paths, an airliner crossing high overhead. Each kind has its own timer and its own
@@ -3092,62 +3094,7 @@ function pedsUpdate(dt){if(!PEDW.length||state!=='play')return;const N=/[#&]peds
     if(P.s>P.w.L-.2||P.s<.2){P.dir=-P.dir;P.s=clamp(P.s,.2,P.w.L-.2)}
     const[x,z,dx,dz]=pedAt(P.w,P.s);const off=P.w.side*.6*P.dir;const l=Math.hypot(dx,dz)||1,ox=-dz/l*off,oz=dx/l*off;P.x=x+ox;P.z=z+oz;
     const y=Math.max(G(P.x,P.z,(P.y??T(P.x,P.z))+.6),G(P.x+dx*.3/(Math.hypot(dx,dz)||1),P.z+dz*.3/(Math.hypot(dx,dz)||1),(P.y??T(P.x,P.z))+.6));P.y=y;const g=P.p.g;g.position.set(P.x,y+.97*g.scale.y,P.z);g.rotation.set(0,Math.atan2(-dx*P.dir,-dz*P.dir),0);poseWalk(P.p.J,close?0:P.ph,close?0:1)}}
-/* ---------------- tram passengers: people wait on the platform, step in when the doors open, take a seat and ride;
-   at each stop some get up and step off. Only trams near you carry people (they are filled as the tram comes into view). ---------------- */
-const PAXPOOL=[];
-function paxPerson(){let p=PAXPOOL.pop();if(!p){const c=PEDC.j[(Math.random()*PEDC.j.length)|0],q=PEDC.p[(Math.random()*PEDC.p.length)|0];p=person(c,q,null);p.g.scale.setScalar(.92+Math.random()*.12);p.g.traverse(o=>{if(o.isMesh)o.castShadow=false});scene.add(p.g)}
-  p.g.visible=true;return p}
-function paxFree(P){const g=P.p.g;g.visible=false;if(g.parent!==scene)scene.attach(g);PAXPOOL.push(P.p)}
-function poseSeat(J,k){for(const[j,sx]of [[J.L,-1],[J.R,1]]){j.H.rotation.x=1.5*k;j.H.rotation.z=sx*.06*k;j.K.rotation.x=-1.55*k;j.S.rotation.x=.35*k;j.S.rotation.z=0;j.E.rotation.x=.25+.75*k}J.chest.rotation.x=-.06*k;J.head.rotation.x=.05*k}
-const PAXN=()=>quality==='ultra'?8:quality==='high'?6:3;
-/* the platform-side doors of a section, in its own coordinates (doors open on local -x, the right of travel) */
-function secDoors(sec){if(sec.doorZ)return sec.doorZ;const L=(sec.leaves||[]).filter(l=>l.sx===-1),Z=[];for(const l of L)if(l.h<0){const o=L.find(q=>q.h>0&&Math.abs(q.z0-l.z0)<1.6);Z.push(o?(l.z0+o.z0)/2:l.z0)}
-  sec.hw=L.length?Math.abs(L[0].x0)+.03:1.3;return sec.doorZ=Z}
-function freeSeat(R,i){const sec=R.secs[i],occ=R.occ;let best=-1,bd=1e9;const dz=secDoors(sec);sec.seats.forEach((st,k)=>{if(st.stand||occ.has(i+':'+k)||(R.seat&&RIDE_T===R&&R.seat.i===i&&R.seat.k===k))return;
-    const d=Math.min(...dz.map(z=>Math.abs(z-st.z)))+Math.random()*2.5;if(d<bd){bd=d;best=k}});return best}
-const HIPY=(p)=>.97*p.g.scale.y,FLOOR=.39,AISLE=.2;
-function seatPos(st){return[st.x,FLOOR+.48,st.z-st.f*.05]}   /* hip just above the cushion */
-/* a stop the tram is coming to: where its sections and doors will stand, in world space */
-function doorsAtStop(R,S){const out=[];for(let i=0;i<5;i++){const sec=R.secs[i],c=S+R.dir*R.offs[i],a=R.at(c-sec.l*.45,R.dir),b=R.at(c+sec.l*.45,R.dir),f=R.dir>0?b:a,cx=(a[0]+b[0])/2,cz=(a[2]+b[2])/2;let Fx=f[0]-cx,Fz=f[2]-cz;const l=Math.hypot(Fx,Fz)||1;Fx/=l;Fz/=l;
-  for(const z of secDoors(sec))out.push({i,z,x:cx+Fx*z,zz:cz+Fz*z,y:(a[1]+b[1])/2,rx:-Fz,rz:Fx})}return out}
-function paxWalk(P,dt,sp){const g=P.p.g;let rem=sp*dt;while(rem>0&&P.path.length){const t=P.path[0],dx=t[0]-g.position.x,dy=t[1]-g.position.y,dz=t[2]-g.position.z,d=Math.hypot(dx,dz);
-    if(d<1e-3){g.position.y=t[1];P.path.shift();continue}const m=Math.min(d,rem);g.position.x+=dx/d*m;g.position.z+=dz/d*m;g.position.y+=dy*m/d;rem-=m;let w=Math.atan2(-dx,-dz)-g.rotation.y;w=Math.atan2(Math.sin(w),Math.cos(w));g.rotation.y+=w*Math.min(1,dt*10);if(m>=d)P.path.shift()}
-  P.ph=(P.ph||0)+dt*Math.PI*2*(.5+.37*sp);poseWalk(P.p.J,P.ph,1);return !P.path.length}
-function paxSeat(R,P,i,k,instant){const sec=R.secs[i],st=sec.seats[k],g=P.p.g;if(g.parent!==sec.g)sec.g.attach(g);P.i=i;P.k=k;R.occ.add(i+':'+k);const sp=seatPos(st);
-  if(instant){g.position.set(sp[0],sp[1],sp[2]);g.rotation.set(0,st.f>0?Math.PI:0,0);P.st='sit';P.sk=1;poseSeat(P.p.J,1)}}
-function paxUpdate(dt){if(!TRAMS.length||state!=='play')return;const cam=camera.position;
-  for(const R of TRAMS){if(!R.pax){R.pax=[];R.occ=new Set();R.wait=[]}const c=R.secs[2].g.position,near=Math.hypot(c.x-cam.x,c.z-cam.z)<230;
-    if(!near){if(R.pax.length||R.wait.length){for(const P of R.pax)paxFree(P);for(const P of R.wait)paxFree(P);R.pax.length=0;R.wait.length=0;R.occ.clear()}R.paxIn=false;continue}
-    if(!R.paxIn){R.paxIn=true;const n=1+((Math.random()*PAXN())|0);for(let q=0;q<n;q++){const i=(Math.random()*5)|0,k=freeSeat(R,i);if(k<0)continue;const P={p:paxPerson()};paxSeat(R,P,i,k,true);R.pax.push(P)}}
-    /* the player sat down where someone sits: they shift to another seat */
-    if(RIDE_T===R&&R.seat)for(const P of R.pax)if(P.st==='sit'&&P.i===R.seat.i&&P.k===R.seat.k){R.occ.delete(P.i+':'+P.k);const k=freeSeat(R,P.i);if(k>=0)paxSeat(R,P,P.i,k,true);else{paxFree(P);P.gone=true}}
-    /* people gather on the platform of the next stop, by where the doors will open */
-    if(R.state==='run'&&R.waitFor!==R.next&&R.next>=0&&R.next<R.stopS.length&&Math.abs(stopAt(R,R.next)-R.s)<420){R.waitFor=R.next;R.paxAt=null;
-      const D=doorsAtStop(R,stopAt(R,R.next)),dc=D.length?Math.hypot(D[0].x-cam.x,D[0].zz-cam.z):0,n=dc<40?0:Math.random()<.35?0:1+((Math.random()*2)|0);for(let q=0;q<n&&D.length;q++){const d=D[(Math.random()*D.length)|0],off=2.1+Math.random()*1.6,al=(Math.random()-.5)*5;
-        const fx=d.rz,fz=-d.rx,x=d.x+d.rx*off+fx*al,z=d.zz+d.rz*off+fz*al,p=paxPerson(),y=G(x,z,d.y+1.2);p.g.position.set(x,y+HIPY(p),z);p.g.rotation.set(0,Math.atan2(d.rx,d.rz),0);poseWalk(p.J,0,0);R.wait.push({p,d,st:'wait',T:Math.random()*2.5})}}
-    /* doors open: some get off first, then the waiting people step in */
-    if(R.state==='dwell'&&R.doorT>.95&&R.paxAt!==R.at_){R.paxAt=R.at_;let n=0;for(const P of R.pax)if(P.st==='sit'&&Math.random()<.35&&n<3){P.st='rise';P.T=n*1.1;P.sk=1;n++}
-      for(const P of R.wait){P.st='go';P.T+=1.2+n*.8}}
-    let busy=0;
-    for(const P of R.wait){const g=P.p.g;if(P.st==='wait'){poseWalk(P.p.J,0,0);continue}
-      if(P.st==='go'){if(R.state!=='dwell'){P.st='wait';continue}if((P.T-=dt)>0){busy++;continue}busy++;
-        if(!P.path){const d=P.d;const out=[d.x+d.rx*.55,0,d.zz+d.rz*.55];out[1]=G(out[0],out[2],d.y+1.2)+HIPY(P.p);P.path=[out]}
-        if(paxWalk(P,dt,1.35)){/* step in: from here on, in the tram's own coordinates */const sec=R.secs[P.d.i];sec.g.attach(g);const k=freeSeat(R,P.d.i),hy=FLOOR+HIPY(P.p),hw=sec.hw||1.3;
-          P.st='board';P.i=P.d.i;P.path=[[-hw+.35,hy+.06,P.d.z],[AISLE,hy,P.d.z]];if(k>=0){const st=sec.seats[k];P.k=k;R.occ.add(P.i+':'+k);P.path.push([AISLE,hy,st.z],[st.x*.75,hy,st.z-st.f*.05])}else{P.k=-1;P.path.push([AISLE+.2,hy,P.d.z+(Math.random()-.5)*1.2])}
-          R.pax.push(P);P.moved=true}}}
-    R.wait=R.wait.filter(P=>!P.moved);
-    for(const P of R.pax){if(P.gone)continue;const g=P.p.g,J=P.p.J;
-      if(P.st==='board'){busy++;if(paxWalk(P,dt,1.1)){if(P.k>=0){P.st='sitdown';P.sk=0;const st=R.secs[P.i].seats[P.k];P.from=g.position.clone();P.to=new THREE.Vector3(...seatPos(st));P.yaw0=g.rotation.y;P.yaw1=st.f>0?Math.PI:0}else{P.st='stand';poseWalk(J,0,0);g.rotation.y=Math.PI/2}}}
-      else if(P.st==='sitdown'){busy++;P.sk=Math.min(1,P.sk+dt/.9);const e=P.sk*P.sk*(3-2*P.sk),turn=Math.min(1,P.sk*2.2);let w=P.yaw1-P.yaw0;w=Math.atan2(Math.sin(w),Math.cos(w));g.rotation.y=P.yaw0+w*turn;
-        g.position.lerpVectors(P.from,P.to,e);poseSeat(J,Math.max(0,(P.sk-.3)/.7));if(P.sk>=1)P.st='sit'}
-      else if(P.st==='rise'){if(R.state!=='dwell'||R.doorT<.9){P.st='sit';continue}busy++;if((P.T-=dt)>0)continue;P.sk-=dt/.8;poseSeat(J,Math.max(0,P.sk));const st=R.secs[P.i].seats[P.k],hy=FLOOR+HIPY(P.p);
-        if(P.sk<=0){R.occ.delete(P.i+':'+P.k);const sec=R.secs[P.i],dz=secDoors(sec);let zd=dz[0]??0;for(const z of dz)if(Math.abs(z-st.z)<Math.abs(zd-st.z))zd=z;const hw=sec.hw||1.3;
-          P.path=[[AISLE,hy,st.z],[AISLE,hy,zd],[-hw+.35,hy,zd],[-hw-.6,hy-.06,zd]];P.st='alight'}else{g.position.y=lerp(hy,seatPos(st)[1],P.sk);g.position.x=lerp(st.x*.75,st.x,P.sk)}}
-      else if(P.st==='alight'){busy++;if(paxWalk(P,dt,1.15)){scene.attach(g);const r=new THREE.Vector3(-1,0,0).applyQuaternion(R.secs[P.i].g.quaternion);P.r=[r.x,r.z];let best=null,bd=40;const ox=g.position.x+r.x*3,oz=g.position.z+r.z*3;for(const w of PEDW){if(w.rail)continue;const q=w.P[0],q2=w.P[w.P.length-1];for(const e of [q,q2,w.P[(w.P.length/2)|0]]){const d=Math.hypot(e[0]-ox,e[1]-oz);if(d<bd){bd=d;best=e}}}
-          P.path=[[ox,0,oz]];if(best)P.path.push([best[0],0,best[1]]);for(const q of P.path)q[1]=G(q[0],q[2],g.position.y)+HIPY(P.p);P.st='away';P.T=14}}
-      else if(P.st==='away'){P.T-=dt;if(paxWalk(P,dt,1.3)||P.T<0){paxFree(P);P.gone=true}}
-      else if(P.st==='stand'&&R.state==='dwell'&&R.doorT>.95&&R.paxAt===R.at_&&!P.st2){P.st2=1}}
-    R.pax=R.pax.filter(P=>!P.gone);R.busy=busy}}
+/* tram passengers were taken out to save draw calls: every person was ~30 separate meshes */
 
 /* rental e-scooters parked around the area; ride one away, park it where you leave it */
 const PARKED=[];let SWITCH=null;
@@ -3518,7 +3465,10 @@ async function buildWorld(D){
          if(BINO.on)near=true;   /* binoculars: the narrow view draws little, so the reflection is full quality, every frame, to the horizon */
          RB.resolution=near?.5:.25;{const q=camera.quaternion,L=RB.__lq||(RB.__lq=new THREE.Quaternion()),LP=RB.__lp||(RB.__lp=new THREE.Vector3()),still=Math.abs(q.dot(L))>.99999&&cp.distanceToSquared(LP)<.0004;   /* a still view skips every other frame; turning or moving, it is drawn every frame so it never lags */
          if(!near&&still&&(fc++%2))return;L.copy(q);LP.copy(cp)}const f0=camera.far,ca=renderer.getClearAlpha();if(!near){camera.far=420;camera.updateProjectionMatrix()}renderer.setClearAlpha(0);
-         try{ub(frame)}finally{renderer.setClearAlpha(ca);if(!near){camera.far=f0;camera.updateProjectionMatrix()}}}}
+         /* the reflection reuses this frame's shadow map (each render() redrew the whole shadow pass again), and small things further than 30 m
+            (lamps, signs, benches, bins: a few pixels in a quarter-resolution mirror) are left out of it */
+         const sh=sun.shadow.autoUpdate;sun.shadow.autoUpdate=false;const HID=near?[]:REFLSKIP.filter(o=>o.visible);for(const o of HID)o.visible=false;
+         try{ub(frame)}finally{for(const o of HID)o.visible=true;sun.shadow.autoUpdate=sh;renderer.setClearAlpha(ca);if(!near){camera.far=f0;camera.updateProjectionMatrix()}}}}
       water.material.fog=false;water.rotation.x=-Math.PI/2;water.position.set((X0+X1)/2,SEA,(Z0+Z1)/2);scene.add(water)}catch(e){water=null;report('water: '+e.message)}}
    {const swm=new THREE.MeshBasicMaterial();swm.fragmentNode=seaFrag(null);swm.fog=false;simpleWater=new THREE.Mesh(wg.clone(),swm)}simpleWater.rotation.x=-Math.PI/2;simpleWater.position.set((X0+X1)/2,SEA,(Z0+Z1)/2);scene.add(simpleWater);
    /* the sea out to the horizon: a ring round you beyond the sea plane, rising imperceptibly to your eye height at its far edge, so no thin strip of
@@ -4004,17 +3954,17 @@ function clumps(list,n,airy){const cards=[],core=[],wood=[],V=(x,y,z)=>new THREE
    crown the stem keeps short dead grey twigs. Each variant draws its own crown base, branch count, droop and comb depth. */
 let SPRT=null;function spruceTex(){if(SPRT)return SPRT;const W=512,H=512,c=mk(W,H),g=c.getContext('2d'),R=rnd;
   const needle=(x,y,a,l,col,w)=>{g.strokeStyle=col;g.lineWidth=w||1.3;g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);g.stroke()};
-  const green=(k,tip)=>tip?`rgb(${R(84,108)|0},${R(124,150)|0},${R(70,88)|0})`:`rgb(${(R(34,52)+k*12)|0},${(R(62,86)+k*16)|0},${(R(46,62)+k*10)|0})`;
+  const green=(k,tip)=>tip?`rgb(${R(96,122)|0},${R(140,166)|0},${R(78,96)|0})`:`rgb(${(R(44,64)+k*14)|0},${(R(78,104)+k*18)|0},${(R(54,72)+k*11)|0})`;   /* lighter than before (owner: real ones look lighter) */
   /* a shoot: a twig with needles all round it, seen as two fringes, the last 18% young and lighter; side shoots branch again */
   const shoot=(x0,y0,a,L,w,dep)=>{needle(x0,y0,a,L,'rgba(84,60,40,.95)',w*1.5);const k0=Math.random()*.6;
     for(let s=0;s<L;s+=1.5){const px=x0+Math.cos(a)*s,py=y0+Math.sin(a)*s,tip=s>L*.8,nl=(4+w*4)*(1-.3*s/L)*R(.8,1.15);
       for(const sd of [-1,1])needle(px,py,a+sd*R(.6,1.2),nl,green(k0+Math.random()*.4,tip),1.25);if(Math.random()<.6)needle(px,py,a+R(-.35,.35),nl*.7,green(k0+.5,tip),1.1)}
     if(dep>0)for(let s=L*.12;s<L*.9;s+=R(7,12)){const px=x0+Math.cos(a)*s,py=y0+Math.sin(a)*s,rem=(L-s)/L;for(const sd of [-1,1])if(Math.random()<.85)shoot(px,py,a+sd*R(.55,1),L*R(.22,.38)*(.5+.5*rem),w*.75,dep-1)}};
   /* top half: a branch from above, the axis along u; side shoots angled forward on both sides, shorter towards the tip, irregular */
-  for(let i=0;i<46;i++){const u=i/46,x=8+u*480+R(-5,5),yc=128,L=(1-u*.65)*R(60,112);for(const sd of [-1,1])if(Math.random()<.92)shoot(x,yc+sd*R(0,8),-sd*R(.5,1.05),L,1.1,1)}
+  for(let i=0;i<60;i++){const u=i/60,x=8+u*480+R(-5,5),yc=128,L=(1-u*.65)*R(60,112);for(const sd of [-1,1])if(Math.random()<.92)shoot(x,yc+sd*R(0,8),-sd*R(.5,1.05),L,1.1,1)}
   shoot(4,128,0,500,1.8,0);
   /* bottom half: the curtain, side shoots hanging from the top edge, longest mid-branch, dense */
-  for(let i=0;i<58;i++){const u=i/58,x=6+u*500+R(-5,5),L=(.4+.6*Math.sin(Math.PI*Math.min(1,u*1.15+.05)))*R(140,235);shoot(x,262,Math.PI/2+R(-.22,.22),L,1.1,1)}
+  for(let i=0;i<76;i++){const u=i/76,x=6+u*500+R(-5,5),L=(.4+.6*Math.sin(Math.PI*Math.min(1,u*1.15+.05)))*R(140,235);shoot(x,262,Math.PI/2+R(-.22,.22),L,1.1,1)}
   const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;tx.anisotropy=4;tx.generateMipmaps=true;return SPRT=tx}
 function spruceTree(H,R,vr){const V=(x,y,z)=>new THREE.Vector3(x,y,z),P=[],N=[],U=[],C=[],wood=[],rd=Math.random;
   const comb=[.35,.75,.55,.9,.6][vr%5],yb=[3.4,.7,5.2,1.6,2.6][vr%5]*(H/21),wide=[1,.92,.88,1.06,.97][vr%5];   /* comb depth, crown base, crown width */
@@ -4022,18 +3972,18 @@ function spruceTree(H,R,vr){const V=(x,y,z)=>new THREE.Vector3(x,y,z),P=[],N=[],
   const quad=(a,b,c2,d,ua,ub,va,vb,na,nb,ka,kb)=>{const pts=[[a,ua,va,na,ka],[b,ub,va,nb,kb],[c2,ub,vb,nb,kb],[d,ua,vb,na,ka]];for(const i of [0,1,2,0,2,3,0,2,1,0,3,2]){const q=pts[i];P.push(q[0].x,q[0].y,q[0].z);N.push(q[3].x,q[3].y,q[3].z);U.push(q[1],q[2]);C.push(q[4],q[4],q[4])}};
   const th=TRH,tc=TRC(th);cyl(V(tc[0],th-.4,tc[1]),V(0,H*.62,0),.2,.11,5);cyl(V(0,H*.62,0),V(0,H+.5,0),.11,.015,4);   /* the stem up through the crown to the leader */
   if(yb>1.2)for(let k=0;k<Math.round(yb*9);k++){const y=.9+rd()*(yb-.9),a=rd()*6.28,l=.35+rd()*.9*(1-y/(yb+3)),e=V(Math.cos(a)*l,y-.15-rd()*.2,Math.sin(a)*l);cyl(V(0,y,0),e,.025,.006,3)}   /* dead lower twigs */
-  let y=yb,wk=0;while(y<H-.35){const tt=(y-yb)/(H-yb),nb=4+(rd()<.45?1:0)-(tt>.85?1:0),ph=rd()*6.28;
-    for(let k=0;k<nb;k++){if(rd()<.06)continue;const az=ph+k/nb*6.28+(rd()-.5)*.5,L=Math.max(.25,R*1.22*wide*Math.pow(1-tt,.82)*(.82+rd()*.32)*(tt<.06?.8:1)),ca=Math.cos(az),sa=Math.sin(az);
+  let y=yb,wk=0;while(y<H-.35){const tt=(y-yb)/(H-yb),nb=5+(rd()<.5?1:0)+(tt<.6&&rd()<.4?1:0)-(tt>.85?1:0),ph=rd()*6.28;
+    for(let k=0;k<nb;k++){if(rd()<.03)continue;const az=ph+k/nb*6.28+(rd()-.5)*.5,L=Math.max(.25,R*1.22*wide*Math.pow(1-tt,.82)*(.82+rd()*.32)*(tt<.06?.8:1)),ca=Math.cos(az),sa=Math.sin(az);
       const el0=-.42+1.05*Math.pow(tt,1.1),dro=(.35+.5*comb)*(1-tt)*(L/R),up=.55*(1-tt*.6);let p=V(ca*.12,y,sa*.12),ang=el0;const pts=[p.clone()];
       for(let j=1;j<=4;j++){const s=j/4;ang=el0-dro*s+up*smooth((s-.55)/.45);const l=L/4;p=V(p.x+ca*Math.cos(ang)*l,p.y+Math.sin(ang)*l,p.z+sa*Math.cos(ang)*l);pts.push(p.clone())}
       cyl(pts[0],pts[2],.045*Math.min(1.4,L/2.2)+.012,.02,3);
-      const side=V(-sa,0,ca),wd=Math.min(1.3,.38+L*.4),hang=(.2+.75*comb)*Math.min(1,L/1.6)*(1-tt*.5);
+      const side=V(-sa,0,ca),wd=Math.min(1.5,.46+L*.46),hang=(.28+.8*comb)*Math.min(1,L/1.6)*(1-tt*.5);
       for(let j=0;j<4;j++){const a=pts[j],b=pts[j+1],s0=j/4,s1=(j+1)/4,w0=wd*(1-.55*s0)*(j?1:.6),w1=wd*(1-.55*s1),k0=.4+.6*s0*(.65+.35*tt),k1=.4+.6*s1*(.65+.35*tt);
         const n0=V(ca,1.4,sa).normalize(),nT=V(ca*.6,1,sa*.6).normalize();
         quad(a.clone().addScaledVector(side,-w0/2),b.clone().addScaledVector(side,-w1/2),b.clone().addScaledVector(side,w1/2),a.clone().addScaledVector(side,w0/2),s0,s1,.995,.505,nT,nT,k0,k1);   /* the branch from above */
         if(hang>.08&&j<3){const h0=hang*Math.sin(Math.PI*Math.min(1,s0*1.15+.08)),h1=hang*Math.sin(Math.PI*Math.min(1,s1*1.15+.08));
           quad(a,b,V(b.x,b.y-h1,b.z),V(a.x,a.y-h0,a.z),s0,s1,.49,.49-.47*Math.min(1,h1/.9+.15),n0,n0,k0*.92,k1*.92)}}}   /* the hanging comb */
-    wk++;y+=(.5-.22*tt)*(.85+rd()*.3)}
+    wk++;y+=(.44-.2*tt)*(.85+rd()*.3)}
   /* the leader: a slim spire of two crossed upright sprays */
   for(const a of [0,Math.PI/2]){const s=V(Math.cos(a),0,Math.sin(a)),b0=V(0,H-1.3,0),b1=V(0,H+.5,0),w=.32,nU=V(0,1,0);quad(b0.clone().addScaledVector(s,-w),b0.clone().addScaledVector(s,w),b1.clone().addScaledVector(s,.04),b1.clone().addScaledVector(s,-.04),.15,.95,.62,.62,nU,nU,1,1)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));
@@ -4046,7 +3996,7 @@ function spruceGeo(H,R){const gs=[];const n=7;for(let i=0;i<n;i++){const t=i/n,r
 const TREEDEF_EXTRA=[{k:'koivu',trunk:{h:11,r0:.17,r1:.08,multi:3,lean:.16},crown:()=>clumps([[0,11.4,0,3.3,3.8],[1.9,9.4,1,2,2.4],[-2,9.6,-1,2,2.4]],60,true),leaf:'#8db552',photo:'koivu',r:.3}];
 const TREEDEF=[
  {k:'manty',trunk:{h:16,r0:.32,r1:.15,bend:.6,limbs:5,reach:3},crown:()=>clumps([[0,17.2,0,2.6,1.3],...[0,1,2,3,4].map(k=>{const a=k/5*6.28+.7+TVO,y=16*(.72+.2*(k%2));return[Math.cos(a)*3,y+2.4+.4,Math.sin(a)*3,1.9,.95]}),...((Math.round(TVO/1.27)%2)?[0,1,2].map(k=>{const a=k*2.1+TVO*1.7;return[Math.cos(a)*2.4,16*(.42+.1*k),Math.sin(a)*2.4,1.5,.8]}):[])],70),leaf:'#3e5f34',needles:true,photo:'manty',photoHi:'manty_hi',split:.5,r:.32},
- {k:'kuusi',trunk:{h:7,r0:.34,r1:.2},spruce:[21,3.8],leaf:'#2a4a2e',photo:'kuusi',r:.34},
+ {k:'kuusi',trunk:{h:7,r0:.34,r1:.2},spruce:[21,3.8],leaf:'#35593a',photo:'kuusi',r:.34},
  {k:'koivu',trunk:{h:13.5,r0:.22,r1:.09,bend:.3,limbs:5,reach:2},crown:()=>clumps([[0,12.2,0,2.7,4],[1.6,10.4,.8,1.7,2.4],[-1.5,10.8,-.9,1.7,2.4],[.3,15.2,.2,1.5,1.8],...((Math.round(TVO/1.27)%2)?[[1.2,7.2,-.8,1.4,1.6],[-1.1,6.4,.9,1.3,1.5]]:[])],62,true),leaf:'#8db552',photo:'koivu',r:.24},
  {k:'leppa',trunk:{h:13,r0:.27,r1:.12,bend:.12,limbs:4,reach:1.8},crown:()=>clumps([[0,14.4,0,2.5,4.3],[1.4,11.8,.7,1.6,2.3],[-1.3,12.2,-.7,1.6,2.3],[.2,17.4,.1,1.4,1.7]],64),leaf:'#3a5e33',photo:'leppa',r:.27},
  {k:'paju',trunk:{h:4,r0:.13,r1:.07,multi:4,lean:.22},crown:()=>clumps([[0,4.6,0,2.6,1.8],[1.7,3.8,.8,1.6,1.3],[-1.5,4,-.7,1.6,1.3]],55),leaf:'#7d9466',r:.2},
@@ -4870,19 +4820,24 @@ function tileProxyStep(){try{tileLoStep()}catch(e){}if(!TILEM.length)return;cons
       if(g.index)for(let k=0;k<g.index.count;k++)I[oi++]=g.index.getX(k)+ov;else for(let k=0;k<pa.count;k++)I[oi++]=k+ov;ov+=pa.count;t.m.userData.px=C}
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(N,3));g.setAttribute('color',new THREE.BufferAttribute(Cc,3));g.setIndex(new THREE.BufferAttribute(I,1));g.computeBoundingSphere();
     const m=new THREE.Mesh(g,M({vertexColors:true,roughness:.92,side:THREE.DoubleSide}));m.castShadow=m.receiveShadow=false;m.visible=false;m.userData.keep=true;scene.add(m);C.px=m}}
+let REFLSKIP=[];   /* small still things left out of the water reflection (filled by distCull) */
+/* an instanced mesh with count 0 is still drawn by three r170 (as one instance), in every pass: trees, bushes and others that have nothing
+   near you cost a draw call each in the view, the shadow map and the reflection. They are hidden while empty. */
+const EINST={list:[],t:0};function emptyInst(){const now=performance.now();if(now-EINST.t>2000){EINST.t=now;const L=[];scene.traverse(o=>{if(o.isInstancedMesh)L.push(o)});EINST.list=L}
+  for(const o of EINST.list){if(o.count===0){if(o.visible){o.visible=false;o.__ez=true}}else if(o.__ez){o.__ez=false;if(!o.visible)o.visible=true}}}
 function distCull(dt){if((cullT-=dt)>0)return;cullT=BINO.on?.2:.4;try{lodUpdate();groundLod();tileProxyStep();bigLoSwitch()}catch(e){}const VIS=(quality==='ultra'?3200:quality==='high'?2000:1300)*(window.VIEWK||1),cx=camera.position.x,cz=camera.position.z;
   if((cullScan-=1)<=0){cullScan=10;for(const o of scene.children){if(CULLSEEN.has(o))continue;CULLSEEN.add(o);if(!(o.isMesh||o.userData.cull)||o===clouds||o===sky||o===water||o===groundMesh||o===rain||o.isInstancedMesh&&!o.frustumCulled||o.userData.moves)continue;
       const b=new THREE.Box3().setFromObject(o);if(b.isEmpty())continue;const c=b.getCenter(new THREE.Vector3()),r=b.getSize(new THREE.Vector3()).length()/2;if(r>350)continue;CULL.push({o,x:c.x,z:c.z,r,h:b.max.y,y0:b.min.y});if(r<12&&!o.userData.maxD)o.userData.maxD=600   /* small pieces: not beyond 600 m */}}
   const PXD=(quality==='ultra'?650:quality==='high'?450:320)*(window.VIEWK>.7?1:.8);
   if(TPX.cells)for(const C of TPX.cells.values()){if(!C.px)continue;const d=viewD(C.x,C.z,Math.hypot(C.x-cx,C.z-cz))-320;C.far=d>PXD;C.px.visible=C.far&&d<VIS}
-  for(const q of CULL){const U=q.o.userData;if(U.keep)continue;const d=viewD(q.x,q.z,Math.hypot(q.x-cx,q.z-cz))-q.r;
+  const RS=[];for(const q of CULL){const U=q.o.userData;if(U.keep)continue;const d=viewD(q.x,q.z,Math.hypot(q.x-cx,q.z-cz))-q.r;
     if(U.cs0===undefined)U.cs0=q.o.castShadow;q.o.castShadow=U.cs0&&d<42&&!(q.h-q.y0<1.2&&q.r>8);   /* still things cast shadows only within 42 m, and flat ground pieces never (their shadow falls on themselves); moving things always */
     if(U.px&&U.px.far){q.o.visible=false;if(U.lo)U.lo.visible=false;continue}
     let vis=d<Math.min(VIS+q.h*6,U.maxD||1e9)&&d>=(U.minD||-1e9)||U.forceVis;
     /* behind a hill: the line from the eye to the object's top passes under the ground somewhere on the way */
     if(vis&&!U.forceVis&&d>90&&TER){const L=Math.hypot(q.x-cx,q.z-cz),cy=camera.position.y;let hid=false;for(let s=1;s<8&&!hid;s++){const f=s/8,x=cx+(q.x-cx)*f,z=cz+(q.z-cz)*f,ly=cy+(q.h-cy)*f;if(T(x,z)>ly+1.5)hid=true}if(hid)vis=false}
     if(U.lo){const far=d>Math.max(150,q.r*.6)&&!window.NOLO;q.o.visible=vis&&!far;U.lo.visible=vis&&far;continue}   /* the simplified copy from 150 m on (through binoculars by the magnified distance) */
-    q.o.visible=vis}}
+    q.o.visible=vis;if(vis&&q.r<12&&d>30)RS.push(q.o)}REFLSKIP=RS}
 
 /* ---------------- far versions of detailed vehicles: up close every part is its own object (doors slide, gauges turn, wheels steer);
    further away the whole thing is drawn from a copy merged by material, a few draw calls instead of a hundred. Same look, same place. */
@@ -5208,7 +5163,7 @@ function frame(now){
   if(!frame.shown&&(frame.n=(frame.n||0)+(PREW.n>=14?4:1))>8){frame.shown=1;$('c').classList.add('shown')}}
   try{
     stepWeather(dt);CLOUDT+=dt*cur.wind;cloudMat.uniforms.uTime.value=CLOUDT;
-    ferryUpdate(dt);tramUpdate(dt);if(TLIGHTS)TLIGHTS.update(dt);distCull(dt);orthoUpdate(dt);pedsUpdate(dt);try{paxUpdate(dt)}catch(e){if(!window.__paxE){window.__paxE=1;report('passengers: '+e.message)}}stopScreens(dt);adsUpdate(dt);switchUpdate(dt);carSwitchUpdate(dt);carsAnimate(dt);carUi();sndUpdate(dt);walkUi();tankUpdate(dt);if(state==='play'&&FERRY.state!=='helm'&&!TRAM.on){if(Pl.knock)knockStep(dt);else{updatePlayer(dt);recordHist(dt)}}
+    ferryUpdate(dt);tramUpdate(dt);if(TLIGHTS)TLIGHTS.update(dt);distCull(dt);orthoUpdate(dt);pedsUpdate(dt);stopScreens(dt);adsUpdate(dt);switchUpdate(dt);carSwitchUpdate(dt);carsAnimate(dt);carUi();sndUpdate(dt);walkUi();tankUpdate(dt);if(state==='play'&&FERRY.state!=='helm'&&!TRAM.on){if(Pl.knock)knockStep(dt);else{updatePlayer(dt);recordHist(dt)}}
     if(!isFinite(Pl.x+Pl.z+Pl.y+Pl.v+Pl.yaw))spawn(lastStart);
     animateSkater(state==='pause'?0:dt);try{ripUpdate(state==='pause'?0:dt)}catch(e){if(!window.__ripE){window.__ripE=1;report('ripples: '+e.message)}}updateCamera(dt,state!=='play'&&state!=='pause');ferryCam();tramCam();carCam(dt);if(CAR.on||CAR.sw&&!sk.visible)sk.visible=CAR.sw?sk.visible:false;updateRain(dt);
     if(LAMPPOOL&&LAMPMAT)LAMPPOOL.opacity=clamp((LAMPMAT.emissiveIntensity-.3)/2.3,0,1)*.55*(1-dayK()*.85);
@@ -5219,7 +5174,7 @@ function frame(now){
     /* shadows are redrawn every second frame (every frame when moving fast): the shadow pass draws every caster again, so this saves a good share of the frame */
     /* (redrawing shadows only every other frame made WebGPU free the shadow map while still in use: the 'destroyed texture' error) */
     try{crowsUpdate(dt)}catch(e){}if(window.HORIZ){const H=window.HORIZ,cp=camera.position;H.position.set(cp.x,SEA-.35,cp.z);H.scale.set(1,1,Math.max(.3,cp.y-SEA+.15))}try{const cp=camera.position;if(Math.hypot(cp.x-treeC[0],cp.z-treeC[1])>40||BINO.on&&(Math.abs(Math.atan2(Math.sin(BINO.yaw-(treeC.by||0)),Math.cos(BINO.yaw-(treeC.by||0))))>.08||!treeC.bo)||!BINO.on&&treeC.bo){placeTrees(cp.x,cp.z);treeC.by=BINO.yaw;treeC.bo=BINO.on}}catch(e){}   /* on the ferry or a tram (and through binoculars) the trees follow the view, not the skater's last spot */try{buoysUpdate(dt)}catch(e){}binoCam(dt);
-    resize();renderer.render(scene,camera);binoAfter();{const I=renderer.info.render;window.__DC=[I.drawCalls??I.calls,I.triangles,I.frameCalls]}try{mirrorsUpdate()}catch(e){}   /* after the main frame, so its shadow map is fresh */
+    resize();emptyInst();renderer.render(scene,camera);binoAfter();{const I=renderer.info.render;window.__DC=[I.drawCalls??I.calls,I.triangles,I.frameCalls]}try{mirrorsUpdate()}catch(e){}   /* after the main frame, so its shadow map is fresh */
   }catch(e){report(e.message)}
 }
 if(/test/.test(location.hash))window.__MAPBG=()=>mapBg;

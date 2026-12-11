@@ -54,6 +54,12 @@ Map bounding box (same in the template, osm.mjs, city.mjs, tiles.mjs, ortho.mjs)
 ### Rules that must not be broken
 - The Mapillary token lives **only** in the repo secret `MAPILLARY_TOKEN`. Never put it in code, logs or chat.
 - No copyrighted artwork: the tram stop ad screens use plain title cards made by us, not cropped film posters.
+- API keys are repo secrets only, never in code or chat: `MAPILLARY_TOKEN`, `FREESOUND_API_KEY`, `XENOCANTO_API_KEY`
+  (shared with the owner's lajintunnistus app); `DIGITRANSIT_API_KEY` will come later.
+- Owner's working rules: build, commit and push after each item; README play line shows only
+  `Play: https://joukops.github.io/skate/ (v0.NNN)` (build.py writes it); keep this WORKLOG updated with every push.
+- Birds: no new bird models; refine the existing ones only. Feet of birds and every object must never sink into the ground.
+- Shadows option 2 (separate static and moving-object shadow maps): only after asking the owner first.
 - Credits shown in the game: OpenStreetMap contributors; Helsinki 3D and aerial photos © City of Helsinki, CC BY 4.0;
   textures ambientCG (CC0).
 
@@ -73,35 +79,19 @@ Map bounding box (same in the template, osm.mjs, city.mjs, tiles.mjs, ortho.mjs)
 
 ---
 
-## 2. Open (in priority order)
+## 2. Open (in priority order, as of v0.286, 2026-12-11)
 
-0. **Focus area (2026-12-02)**: to get frame rate up, the game only builds Kalasatama, Nihti, Sompasaari, Suvilahti,
-   Hanasaari, Merihaka, Korkeasaari, Kruunuvuorenranta and the shore street to the Kökar ferry (`FOCUS` boxes, `inFocus()`).
-   `#full` restores the whole map. Pedestrians are off (`#peds` turns them on). Skyline LOD2 tiles only within 1.6 km,
-   no shadows outside the area. The archipelago to the south comes from `tools/islands.mjs` (`data/islands.json.gz`,
-   `data/ortho/islands.jpg`) and is drawn by `loadIslands()`. Owner reports the game was often below 1 fps and stalling
-   before this; check the new numbers.
-
-1. **Frame rate on the tablet** (goal 20 to 30 fps; last measured 10 to 12 fps after the first fixes).
-   Last `#fps` breakdown (before the lamp fix) showed: draws 3 000 to 7 000, triangles 23 to 26 million.
-   Heaviest groups: lamp heads (fixed since: 200 m tiles out to 450 m, lighter shapes), textured LOD2 buildings
-   (`Buffer #ffffff`, ~3 M triangles, 150 to 170 meshes in view in the city), road/ground tiles, lamp poles.
-   Next candidates:
-   - Merge city blocks (buildings and street furniture into one mesh per block and material). Owner agreed.
-   - Fewer shadow casters / shorter shadow distance; check that tree crowns and far objects don't cast shadows.
-   - Shorter view range for the LOD2 building tiles on the tablet, or a lower-detail far version.
-   - Waiting for new `#fps` screenshots from Hakaniemi and Korkeasaari after the lamp fix and aerial photos.
-2. **Aerial photo ground (just shipped, untested on the real map)**: `groundPhotos()` / `orthoUpdate()` /
-   `orthoMat()` in the template. Check looks, brightness match, any blank screen (`#noortho` turns it off).
-   Possible follow-ups: sharper 0.25 m tiles for the skate spots; photo on paved-area polygons that don't use RMAT.
-3. **Korkeasaari plaza "black tiles"** and **Hanasaari small bridge fall-through**: need the owner's screenshots again
-   (the earlier ones were lost in a context summary). Bridge decks: `DECKS`/`decksAt`/`addDeck`, `G()` deck rule.
-4. **Tram passengers and staggered stops (shipped untested)**: `paxUpdate()`, `doorsAtStop()`, `SPL`/`stopD`/`stopAt()`.
-   Verify: people wait, board, sit, get off; each direction stops at its own platform (e.g. Vanha talvitie);
-   trams keep to the right-hand track (`twin()` now searches neighbouring cells, up to 12 m).
-5. **Loading**: no 3D drawing until ready (shipped). If a single step still sits long, add finer progress inside it.
-6. **Rider looks** guy/girl (shipped): check against the owner's reference photos; tweak if asked.
-7. **Merge city blocks** (part of 1).
+1. **Check v0.286 on the tablet** (none of it seen on the real map; headless real-map runs crash):
+   swimming/wading at a real low shore (seabed(), wadeOK(), swimAnim(), SWIMY), the water rings/splashes (ripUpdate),
+   the rebuilt spruces (spruceTree, spruceTex), the one-page start menu, the menu prewarm (PREW), reflections every
+   frame while turning, and whether the tree flicker is gone (shadow texel snapping, SUNQ).
+2. **Frame rate** (last owner panel 7 to 11 fps, ~6.6k draws). Done: far copies of big tiles, shadows within 42 m,
+   reduced reflections, small objects capped at 600 m, terrain occlusion. Not done: building-behind-building occlusion,
+   merging city blocks. Shadow option 2 only after asking.
+3. Spruces still darker and less dense than real ones; owner may give feedback. Swim/splash sounds not added yet
+   (needs adding queries to tools/sounds.mjs and re-running the sounds workflow, which refetches all sounds).
+4. Radio France now-playing IDs unknown for FIP Pop, Hip-Hop, Sacré Français, Cultes and Piano Zen.
+5. Older items still unverified: Korkeasaari plaza black tiles, Hanasaari small bridge fall-through, tram passengers.
 
 ### Deferred (owner said later)
 - Stream map areas on demand instead of loading everything.

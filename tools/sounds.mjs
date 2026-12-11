@@ -40,7 +40,7 @@ const LIST=[
  ['footsteps',['footsteps concrete walking','footsteps pavement','footsteps asphalt outdoor'],3,120,8,true,1,/step/i,/wood|floor|stairs|indoor|snow/i],
  ['wade',['wading through water','walking in shallow water','wading lake'],3,120,10,true,1,/wad|shallow|water|splash/i,/rain|river flow|waterfall|boat/i],
  ['swim',['breaststroke swimming','swimming strokes lake','swimming splashes'],3,120,10,true,1,/swim|stroke|splash/i,/pool party|crowd|indoor pool|children/i],
- ['splash',['body jumps into water splash','splash into lake','person falls into water'],.4,6,2.5,false,2,/splash|jump|fall|water/i,/rain|drip|tap/i],
+ ['splash',['water splash','big splash','jump into water','splash'],.3,15,2.5,false,2,/splash|jump|plunge|dive/i,/rain|drip|tap|bubble/i],
 ];
 const api=async(u)=>{for(let k=0;k<4;k++){const r=await fetch(u+(u.includes('?')?'&':'?')+'token='+KEY);if(r.ok)return r.json();console.log('retry',r.status,u.slice(0,90));await new Promise(s=>setTimeout(s,3000*(k+1)))}return{results:[]}};   /* a failed search is skipped, not fatal */
 const credits=[];

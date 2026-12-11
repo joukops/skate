@@ -114,6 +114,7 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
   Spruces lighter (needle texture, leaf colour) and denser (more shoots, 5 to 7 branches per whorl, closer whorls, wider and
   deeper combs). Swim, wade and splash sounds (layers 'wade', 'swim', one-shot 'splash' on entering the water from a run or jump);
   tools/sounds.mjs takes ONLY=name1,name2 (workflow input `only`) to fetch just those and keep every other sound as it is.
+  Fetched: wade_1 (JW_Audio), swim_1 (kyles); splash queries widened after the first try found none.
 - Loading: no 3D drawing while loading (no black/blue flashes), fade-in when ready, elapsed seconds on the loading line.
 - Aerial photos (Helsinki orthophotos 2026, CC BY 4.0) on ground and streets with CC0 grain close up; zebra stripes
   depth fixed; credits.

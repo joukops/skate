@@ -138,7 +138,7 @@ button.pri{background:var(--yel);border-color:var(--yel);color:var(--ink);font-s
 <div id="pops"></div>
 <div id="diag"></div>
 
-<div id="ver">v0.297 · 12.12. 04:57</div>
+<div id="ver">v0.298 · 13.12. 01:51</div>
 <div id="warm">Preparing the view…<br><small>the first moments can be slow</small></div>
 <div id="menu" class="ov" style="display:block"><div class="col"><div class="mL">
   <div class="crest"><i style="background:#0000bf"></i><i style="background:#009246"></i><i style="background:#ffe977"></i><i style="background:#f5a3c7"></i></div>
@@ -4839,7 +4839,11 @@ function stonesUpdate(){if(!STONES.length)return;const cp=camera.position,d=new 
     N.count=n;F.count=f;N.instanceMatrix.needsUpdate=F.instanceMatrix.needsUpdate=true}}
 /* the shadow map is drawn once a frame: three redraws it on every render() call (the water reflection is a render inside the frame's
    render), so we note the frame in which the sun's shadow camera last drew and switch autoUpdate off for the rest of that frame */
-let FRAMEN=0,SHF=-1;{const R0=renderer.render.bind(renderer);renderer.render=(s2,c)=>{if(c===sun.shadow.camera)SHF=FRAMEN;return R0(s2,c)}}
+let FRAMEN=0,SHF=-1,MWF=-1;{const R0=renderer.render.bind(renderer);renderer.render=(s2,c)=>{if(c===sun.shadow.camera)SHF=FRAMEN;
+  /* the frame's own render brings every object's world matrix up to date; the renders after it in the same frame (shadow map, reflection,
+     car mirrors) would walk the whole scene again to do the same: they skip it */
+  if(s2===scene&&MWF===FRAMEN&&c!==camera){const a=scene.matrixWorldAutoUpdate;scene.matrixWorldAutoUpdate=false;try{return R0(s2,c)}finally{scene.matrixWorldAutoUpdate=a}}
+  if(s2===scene&&c===camera)MWF=FRAMEN;return R0(s2,c)}}
 let REFLSKIP=[];
 /* also left out of a distant reflection: parked and passing cars (not the one you drive), and you yourself unless you are by the water */
 function reflAway(){const L=[];for(const k of CARS)if(k!==CAR.cur&&k.g)L.push(k.g);let byW=isWater(Pl.x,Pl.z);for(let k=0;k<8&&!byW;k++)byW=isWater(Pl.x+Math.cos(k*.785)*7,Pl.z+Math.sin(k*.785)*7);if(!byW&&!CAR.on)L.push(sk);return L}   /* small still things left out of the water reflection (filled by distCull) */

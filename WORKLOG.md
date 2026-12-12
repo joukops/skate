@@ -115,6 +115,8 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
 ---
 
 ## 3. Done recently (newest first)
+- 2026-12-13: renders after the frame's own render (shadow map, reflection, mirrors) skip three's whole-scene world-matrix
+  update (scene.matrixWorldAutoUpdate off for them, MWF/FRAMEN): updateMatrixWorld 10% -> 6% of frame CPU in the profile.
 - 2026-12-12: lodified things (tram sections, parked cars) not drawn at all beyond 1.4 km (lodUpdate, L.gone). Distant water
   reflection also leaves out cars (except the one you drive) and the player unless within 7 m of water (reflAway).
 - 2026-12-12: shadow map drawn once a frame instead of twice. three r170 redraws it on every render() call and the water

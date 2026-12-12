@@ -71,6 +71,11 @@ Map bounding box (same in the template, osm.mjs, city.mjs, tiles.mjs, ortho.mjs)
 - `test`, `real`: test harness modes (synthetic map / real data).
 
 ### Testing
+- **Headless profiling that works:** serve the repo (`python3 -m http.server 8777`), route `cdn.jsdelivr.net/npm/three@0.170.0/*`
+  to a local `npm pack three@0.170.0` copy, and in the local three.webgpu.js make `WebGPURenderer.render` draw into an
+  off-screen RenderTarget when `self.__OFF` is set (set it from `addInitScript`). Presenting the canvas destroys the WebGPU
+  device in headless Chromium the moment the first menu frame shows. Then profile behind the start menu (`#test` draws the
+  world there): hook `renderer.backend.draw` and count per camera (main / ortho = shadow / far 420 = reflection).
 - Headless Chrome with SwiftShader can only handle the small synthetic map (`#test`) quickly (about 15 s).
   The full real map takes 10 to 25 minutes headless and often crashes, so **don't wait on it**; push and ask the
   owner for a screenshot (with `#fps` when frame rate matters).
@@ -91,10 +96,9 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
    terrain occlusion; then (this round) passengers out, reflection reuses the frame's shadow map, small things beyond 30 m left
    out of the reflection, empty instanced meshes hidden (emptyInst). Not done: building-behind-building occlusion, merging city
    blocks. Shadow option 2 only after asking.
-   Profiling note: one headless real-map run (Korkeasaari, Ultra, v0.286) counted per frame ~2.5k draws in the main view,
-   ~0.8k in the shadow map, ~2.3k in the water reflection, plus ~9 more perspective-camera passes of 140-700 draws each whose
-   source was not identified yet (not the car mirrors, not Paanu's cube camera, which is off on WebGPU). Find them first:
-   hook `renderer.backend.draw` and log `new Error().stack` per new camera (/tmp/pf/stats.js pattern).
+   Profiling (2026-12-12, headless, Korkeasaari start spot, Ultra): draws per frame view 1232 / reflection 1141 / shadow 360
+   before this round, 659 / 653 / 370 after. The '9 extra cameras' of the first run did not show up again (only view, shadow,
+   reflection and the sky-light PMREM exist). How to profile: see 'Headless profiling' in section 1.
 3. Spruces: owner may give feedback on the lighter/denser version.
 4. Radio France now-playing IDs unknown for FIP Pop, Hip-Hop, Sacré Français, Cultes and Piano Zen.
 5. Older items still unverified: Korkeasaari plaza black tiles, Hanasaari small bridge fall-through.
@@ -108,6 +112,11 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
 ---
 
 ## 3. Done recently (newest first)
+- 2026-12-12: draw calls roughly halved in the view and the reflection. Water reflection skipped entirely when no sea is in
+  view (seaInView: rays through a 14x9 screen grid to the sea plane; the mirror term fades out via REFLK). Shore stones: one
+  near and one far instanced mesh per shape, refilled around/in front of you (stonesUpdate in distCull) instead of 250 m
+  blocks (~124 draws per pass). Lamps split in 500 m tiles instead of 200 m (~220 draws per pass). One far-tree mesh per
+  species shared by its variants (52 -> 13).
 - 2026-12-11: tram and platform passengers removed (frame rate; each person was ~30 meshes). Water reflection reuses the
   frame's shadow map (every render() call redrew the whole shadow pass) and leaves out small still things beyond 30 m
   (REFLSKIP from distCull). Instanced meshes with count 0 hidden (three r170 still draws one instance of them, in every pass).

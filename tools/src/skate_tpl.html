@@ -3762,55 +3762,61 @@ function clumps(list,n,airy){const cards=[],core=[],wood=[],V=(x,y,z)=>new THREE
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(c.P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(c.N,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(c.U,2));g.setAttribute('color',new THREE.Float32BufferAttribute(c.C,3));cards.push(g);
     const b=coreBlob(rx*(airy?.36:.5),ry*(airy?.36:.48),0);b.translate(x*.85,y,z*.85);core.push(b)}
   return{cards:mergeGs(cards),core:mergeGs(core),wood:wood.length?mergeGs(wood):null}}
-/* Norway spruce, after photographs of Finnish spruces: a narrow, slightly convex cone on a straight stem; branches in whorls about half a metre
-   apart; the lower ones sweep down and turn up again at the tips, the upper ones rise; from each branch hang curtains of
-   side shoots (the 'comb' habit of northern spruces); a fresh light-green fringe on the shoot tips; a thin spire of a leader; under a forest-grown
-   crown the stem keeps short dead grey twigs. Each variant draws its own crown base, branch count, droop and comb depth. */
+/* Norway spruce (Picea abies), after reference photos of spruces in Finland (iNaturalist, CC BY / CC0, see WORKLOG): a cone that is
+   wide at the foot and slightly convex, crown down to the ground on open-grown trees and lifted a few metres in a wood; a straight stem;
+   branches in whorls 40 to 60 cm apart with smaller ones between; the lower ones droop from the stem and turn up at the tips, the upper
+   ones rise; branch lengths vary a lot, so the outline is ragged, not a smooth cone; from each branch hang curtains of side shoots (the
+   'comb' habit of northern spruces); fresh lighter shoot tips; a thin spire of a leader; dry grey twigs low on the stem.
+   Each branch is three overlapping sprays, each rolled a little round the branch, and a hanging curtain under it, so it reads as a
+   bough with depth and not as a flat panel. */
 let SPRT=null;function spruceTex(){if(SPRT)return SPRT;const W=512,H=512,c=mk(W,H),g=c.getContext('2d'),R=rnd;
-  const needle=(x,y,a,l,col,w)=>{g.strokeStyle=col;g.lineWidth=w||1.3;g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);g.stroke()};
-  const green=(k,tip)=>tip?`rgb(${R(96,122)|0},${R(140,166)|0},${R(78,96)|0})`:`rgb(${(R(44,64)+k*14)|0},${(R(78,104)+k*18)|0},${(R(54,72)+k*11)|0})`;   /* lighter than before (owner: real ones look lighter) */
-  /* a shoot: a twig with needles all round it, seen as two fringes, the last 18% young and lighter; side shoots branch again */
-  const shoot=(x0,y0,a,L,w,dep)=>{needle(x0,y0,a,L,'rgba(84,60,40,.95)',w*1.5);const k0=Math.random()*.6;
-    for(let s=0;s<L;s+=1.5){const px=x0+Math.cos(a)*s,py=y0+Math.sin(a)*s,tip=s>L*.8,nl=(4+w*4)*(1-.3*s/L)*R(.8,1.15);
-      for(const sd of [-1,1])needle(px,py,a+sd*R(.6,1.2),nl,green(k0+Math.random()*.4,tip),1.25);if(Math.random()<.6)needle(px,py,a+R(-.35,.35),nl*.7,green(k0+.5,tip),1.1)}
-    if(dep>0)for(let s=L*.12;s<L*.9;s+=R(7,12)){const px=x0+Math.cos(a)*s,py=y0+Math.sin(a)*s,rem=(L-s)/L;for(const sd of [-1,1])if(Math.random()<.85)shoot(px,py,a+sd*R(.55,1),L*R(.22,.38)*(.5+.5*rem),w*.75,dep-1)}};
-  /* top half: a branch from above, the axis along u; side shoots angled forward on both sides, shorter towards the tip, irregular */
-  for(let i=0;i<60;i++){const u=i/60,x=8+u*480+R(-5,5),yc=128,L=(1-u*.65)*R(60,112);for(const sd of [-1,1])if(Math.random()<.92)shoot(x,yc+sd*R(0,8),-sd*R(.5,1.05),L,1.1,1)}
-  shoot(4,128,0,500,1.8,0);
-  /* bottom half: the curtain, side shoots hanging from the top edge, longest mid-branch, dense */
-  for(let i=0;i<76;i++){const u=i/76,x=6+u*500+R(-5,5),L=(.4+.6*Math.sin(Math.PI*Math.min(1,u*1.15+.05)))*R(140,235);shoot(x,262,Math.PI/2+R(-.22,.22),L,1.1,1)}
+  const ln=(x,y,a,l,col,w)=>{g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);g.stroke()};
+  const green=(tip,k)=>tip?`rgb(${R(98,128)|0},${R(138,166)|0},${R(62,84)|0})`:`rgb(${(R(34,52)+k*16)|0},${(R(64,88)+k*22)|0},${(R(40,54)+k*12)|0})`;
+  /* a shoot: twig with needles on both flanks pointing forward, the last fifth young and light; dep>0 branches again */
+  const shoot=(x0,y0,a,L,nl,dep,k)=>{ln(x0,y0,a,L,'rgba(78,58,40,.95)',dep>0?2.2:1.3);
+    for(let s=1;s<L;s+=1.7){const px=x0+Math.cos(a)*s,py=y0+Math.sin(a)*s,tip=s>L*.8,n=nl*(1-.35*s/L)*R(.8,1.15);
+      for(const sd of [-1,1])ln(px,py,a+sd*R(.55,1),n,green(tip,k+Math.random()*.35),1.2)}
+    if(dep>0)for(let s=L*.1;s<L*.85;s+=R(8,13)){const px=x0+Math.cos(a)*s,py=y0+Math.sin(a)*s,rem=(L-s)/L;for(const sd of [-1,1])if(Math.random()<.8)shoot(px,py,a+sd*R(.6,1),L*R(.18,.32)*(.45+.55*rem),nl*.85,dep-1,k)}};
+  /* top half: the bough from above, its axis along u, from the stem (left) to the tip (right); side shoots swept forward, longest a third
+     of the way out, pointed at the tip; gaps between them */
+  const env=u=>Math.pow(Math.sin(Math.PI*(.04+.92*Math.pow(u,.75))),.7)*(1-.3*u);
+  for(let x=14;x<470;x+=R(9,14)){const u=x/500,k=.15+.6*u;for(const sd of [-1,1]){if(Math.random()<.12)continue;const a=-sd*R(.75,1.05),L=env(u)*R(82,116)/Math.sin(Math.abs(a)+.35);shoot(x,128+sd*R(0,3),a,L,6.5,1,k)}}
+  shoot(4,128,0,500,7,0,.6);
+  /* bottom half: the curtain, shoots hanging from the top edge, longest mid-bough, apart so the light shows between them */
+  for(let x=8;x<500;x+=R(13,21)){const u=x/500,L=(.3+.7*Math.sin(Math.PI*(.05+.9*u)))*R(130,236);shoot(x,262,Math.PI/2+R(-.2,.2),L,6,1,.25+.5*Math.random())}
   const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;tx.anisotropy=4;tx.generateMipmaps=true;return SPRT=tx}
 function spruceTree(H,R,vr){const V=(x,y,z)=>new THREE.Vector3(x,y,z),P=[],N=[],U=[],C=[],wood=[],rd=Math.random;
-  const comb=[.35,.75,.55,.9,.6][vr%5],yb=[3.4,.7,5.2,1.6,2.6][vr%5]*(H/21),wide=[1,.92,.88,1.06,.97][vr%5];   /* comb depth, crown base, crown width */
+  const comb=[.55,.85,.4,.7,.62][vr%5],yb=[1.4,.25,3,.6,2][vr%5]*(H/21),wide=[1,1.12,.9,1.06,.96][vr%5];   /* comb depth, crown base, crown width */
   const cyl=(a,b,r0,r1,s)=>{const d=new THREE.Vector3().subVectors(b,a),L=d.length();if(L<.05)return;const g=new THREE.CylinderGeometry(r1,r0,L,s||3,1,true);g.translate(0,L/2,0);g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0,1,0),d.normalize()));g.translate(a.x,a.y,a.z);wood.push(g)};
   const quad=(a,b,c2,d,ua,ub,va,vb,na,nb,ka,kb)=>{const pts=[[a,ua,va,na,ka],[b,ub,va,nb,kb],[c2,ub,vb,nb,kb],[d,ua,vb,na,ka]];for(const i of [0,1,2,0,2,3,0,2,1,0,3,2]){const q=pts[i];P.push(q[0].x,q[0].y,q[0].z);N.push(q[3].x,q[3].y,q[3].z);U.push(q[1],q[2]);C.push(q[4],q[4],q[4])}};
   const th=TRH,tc=TRC(th);cyl(V(tc[0],th-.4,tc[1]),V(0,H*.62,0),.2,.11,5);cyl(V(0,H*.62,0),V(0,H+.5,0),.11,.015,4);   /* the stem up through the crown to the leader */
-  if(yb>1.2)for(let k=0;k<Math.round(yb*9);k++){const y=.9+rd()*(yb-.9),a=rd()*6.28,l=.35+rd()*.9*(1-y/(yb+3)),e=V(Math.cos(a)*l,y-.15-rd()*.2,Math.sin(a)*l);cyl(V(0,y,0),e,.025,.006,3)}   /* dead lower twigs */
-  let y=yb,wk=0;while(y<H-.35){const tt=(y-yb)/(H-yb),nb=5+(rd()<.5?1:0)+(tt<.6&&rd()<.4?1:0)-(tt>.85?1:0),ph=rd()*6.28;
-    for(let k=0;k<nb;k++){if(rd()<.03)continue;const az=ph+k/nb*6.28+(rd()-.5)*.5,L=Math.max(.25,R*1.22*wide*Math.pow(1-tt,.82)*(.82+rd()*.32)*(tt<.06?.8:1)),ca=Math.cos(az),sa=Math.sin(az);
-      const el0=-.42+1.05*Math.pow(tt,1.1),dro=(.35+.5*comb)*(1-tt)*(L/R),up=.55*(1-tt*.6);let p=V(ca*.12,y,sa*.12),ang=el0;const pts=[p.clone()];
-      for(let j=1;j<=4;j++){const s=j/4;ang=el0-dro*s+up*smooth((s-.55)/.45);const l=L/4;p=V(p.x+ca*Math.cos(ang)*l,p.y+Math.sin(ang)*l,p.z+sa*Math.cos(ang)*l);pts.push(p.clone())}
-      cyl(pts[0],pts[2],.045*Math.min(1.4,L/2.2)+.012,.02,3);
-      const side=V(-sa,0,ca),wd=Math.min(1.5,.46+L*.46),hang=(.28+.8*comb)*Math.min(1,L/1.6)*(1-tt*.5);
-      for(let j=0;j<4;j++){const a=pts[j],b=pts[j+1],s0=j/4,s1=(j+1)/4,w0=wd*(1-.55*s0)*(j?1:.6),w1=wd*(1-.55*s1),k0=.4+.6*s0*(.65+.35*tt),k1=.4+.6*s1*(.65+.35*tt);
-        const n0=V(ca,1.4,sa).normalize(),nT=V(ca*.6,1,sa*.6).normalize();
-        quad(a.clone().addScaledVector(side,-w0/2),b.clone().addScaledVector(side,-w1/2),b.clone().addScaledVector(side,w1/2),a.clone().addScaledVector(side,w0/2),s0,s1,.995,.505,nT,nT,k0,k1);   /* the branch from above */
-        if(hang>.08&&j<3){const h0=hang*Math.sin(Math.PI*Math.min(1,s0*1.15+.08)),h1=hang*Math.sin(Math.PI*Math.min(1,s1*1.15+.08));
-          quad(a,b,V(b.x,b.y-h1,b.z),V(a.x,a.y-h0,a.z),s0,s1,.49,.49-.47*Math.min(1,h1/.9+.15),n0,n0,k0*.92,k1*.92)}}}   /* the hanging comb */
-    wk++;y+=(.44-.2*tt)*(.85+rd()*.3)}
-  /* the leader: a slim spire of two crossed upright sprays */
-  for(const a of [0,Math.PI/2]){const s=V(Math.cos(a),0,Math.sin(a)),b0=V(0,H-1.3,0),b1=V(0,H+.5,0),w=.32,nU=V(0,1,0);quad(b0.clone().addScaledVector(s,-w),b0.clone().addScaledVector(s,w),b1.clone().addScaledVector(s,.04),b1.clone().addScaledVector(s,-.04),.15,.95,.62,.62,nU,nU,1,1)}
+  if(yb>1)for(let k=0;k<Math.round(yb*8);k++){const y=.8+rd()*(yb-.8),a=rd()*6.28,l=.3+rd()*.8,e=V(Math.cos(a)*l,y-.1-rd()*.25,Math.sin(a)*l);cyl(V(0,y,0),e,.022,.005,3)}   /* dry lower twigs */
+  const at=(pts,s)=>{const f=Math.min(3.999,s*4),i=Math.floor(f);return V().lerpVectors(pts[i],pts[i+1],f-i)};
+  let y=yb,lv=0;while(y<H-.5){const tt=(y-yb)/(H-yb),whorl=lv%2===0,nb=whorl?4+(rd()<.6?1:0)+(tt<.5&&rd()<.4?1:0):(tt<.75?2:1),ph=rd()*6.28;
+    for(let k=0;k<nb;k++){if(rd()<.04)continue;const az=ph+k/nb*6.28+(rd()-.5)*(whorl?.5:2),ca=Math.cos(az),sa=Math.sin(az),side=V(-sa,0,ca);
+      let L=R*wide*Math.pow(1-tt,.88)*(1+.12*Math.sin(Math.PI*tt))*(.74+rd()*.42)*(whorl?1:.62)*(tt<.05?.85:1);if(rd()<.1)L*=1.25;L=Math.max(.3,L);
+      const el0=-.36+1.05*Math.pow(tt,1.1)+(rd()-.5)*.2,dro=(.3+.55*comb)*(1-tt)*Math.min(1.2,L/R)+(rd()-.5)*.15,up=(.5+.3*rd())*(1-tt*.6);
+      let p=V(ca*.1,y,sa*.1),ang;const pts=[p.clone()];for(let j=1;j<=4;j++){const s=j/4;ang=el0-dro*s+up*smooth((s-.55)/.45);const l=L/4;p=V(p.x+ca*Math.cos(ang)*l,p.y+Math.sin(ang)*l,p.z+sa*Math.cos(ang)*l);pts.push(p.clone())}
+      cyl(pts[0],pts[2],.04*Math.min(1.4,L/2.2)+.012,.018,3);
+      const wd=Math.min(1.7,.5+L*.5),br=.82+rd()*.3,dk=.62+.38*tt;   /* spray width; this bough's own shade; lower crown darker */
+      for(const[s0,s1,r0]of [[0,.42,-.55],[.27,.73,.55],[.56,1.04,0]]){const a=at(pts,Math.min(s0,1)),b=s1>1?pts[4].clone().addScaledVector(V().subVectors(pts[4],pts[3]),(s1-1)*4):at(pts,s1),ax=V().subVectors(b,a).normalize(),
+          roll=(r0+(rd()-.5)*.6)*(Math.floor(az*3)%2?1:-1),sd=side.clone().applyAxisAngle(ax,roll),w0=wd*(.55+.45*env1(s0)),w1=wd*(.55+.45*env1(Math.min(1,s1))),k0=(.42+.58*s0)*dk*br,k1=(.42+.58*Math.min(1,s1))*dk*br,
+          nT=V(ca*.55,1,sa*.55).addScaledVector(sd.clone().cross(ax).normalize(),.0).normalize();
+        quad(a.clone().addScaledVector(sd,-w0/2),b.clone().addScaledVector(sd,-w1/2),b.clone().addScaledVector(sd,w1/2),a.clone().addScaledVector(sd,w0/2),s0,Math.min(1,s1),.995,.505,nT,nT,k0,k1)}   /* the bough from above */
+      const hang=(.5+1.1*comb)*Math.min(1,L/1.5)*(1-tt*.55);if(hang>.12&&tt<.92){for(const[s0,s1]of [[.12,.58],[.46,.94]]){const a=at(pts,s0),b=at(pts,s1),h0=hang*Math.sin(Math.PI*(.05+.9*s0))*(.8+rd()*.3),h1=hang*Math.sin(Math.PI*(.05+.9*s1))*(.8+rd()*.3),
+          o=side.clone().multiplyScalar((rd()-.5)*.25),out=V(ca,0,sa).multiplyScalar(.12+rd()*.12),n0=V(ca,1.1,sa).normalize(),k0=(.38+.5*s0)*dk*br,k1=(.38+.5*s1)*dk*br;
+        quad(a.clone().add(o),b.clone().add(o),V(b.x,b.y-h1,b.z).add(o).add(out),V(a.x,a.y-h0,a.z).add(o).add(out),s0,s1,.49,.49-.47*Math.min(1,Math.max(h0,h1)/1.4+.12),n0,n0,k0*.9,k1*.9)}}}   /* the hanging comb */
+    lv++;y+=(.25-.1*tt)*(.8+rd()*.4)}
+  /* the leader: a slim spire of two crossed upright sprays, and a whorl of short upturned shoots at its foot */
+  for(const a of [0,Math.PI/2]){const s=V(Math.cos(a),0,Math.sin(a)),b0=V(0,H-1.5,0),b1=V(0,H+.6,0),w=.36,nU=V(0,1,0);quad(b0.clone().addScaledVector(s,-w),b0.clone().addScaledVector(s,w),b1.clone().addScaledVector(s,.04),b1.clone().addScaledVector(s,-.04),.15,.95,.62,.62,nU,nU,1,1)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));
-  const core=new THREE.ConeGeometry(R*wide*.24,H-yb*.8,7,1,true).toNonIndexed();core.translate(0,yb*.8+(H-yb*.8)/2,0);core.computeVertexNormals();{const n=core.attributes.position.count,c=new Float32Array(n*3).fill(1);core.setAttribute('color',new THREE.BufferAttribute(c,3))}
-  return{cards:g,core,wood:mergeGs(wood)}}
-function spruceCards(H,R,n){const gs=[];for(let i=0;i<n;i++){const t=Math.pow(Math.random(),.85),a=rnd(0,6.28),rr=(R*(1-t)+.2)*rnd(.75,1.05),y=H*.06+t*H*.92,s=1.5*(1-t*.55);const g=new THREE.PlaneGeometry(s,s*.75);g.rotateX(rnd(-.9,-.3));g.rotateY(-a+Math.PI/2+rnd(-.4,.4));g.translate(Math.cos(a)*rr,y,Math.sin(a)*rr);
-    const c=[],p=g.attributes.position;for(let k=0;k<p.count;k++){const v=.5+.5*t;c.push(v,v,v)}g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));gs.push(g)}return mergeGs(gs)}
-function spruceGeo(H,R){const gs=[];const n=7;for(let i=0;i<n;i++){const t=i/n,r=R*(1-t)*1.05+.25,h=H/n*2.1,y=H*.08+t*H*.9;const g=new THREE.ConeGeometry(r,h,14,3).toNonIndexed(),p=g.attributes.position;for(let k=0;k<p.count;k++){const a=p.getX(k),z=p.getZ(k),j=1+.12*Math.sin(Math.atan2(z,a)*9+i);p.setX(k,a*j);p.setZ(k,z*j)}
-    g.translate(0,y+h/2,0);g.computeVertexNormals();const c=[];for(let k=0;k<p.count;k++){const s=.38+.62*smooth((p.getY(k)-y)/h*.7+t*.4);c.push(s,s,s)}g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));gs.push(g)}return mergeGs(gs)}
+  const core=new THREE.ConeGeometry(R*wide*.3,H-yb*.8,7,1,true).toNonIndexed();core.translate(0,yb*.8+(H-yb*.8)/2,0);core.computeVertexNormals();{const n=core.attributes.position.count,c=new Float32Array(n*3).fill(1);core.setAttribute('color',new THREE.BufferAttribute(c,3))}
+  return{cards:g,core,wood:mergeGs(wood),env:{yb,R:R*wide,H}}}
+function env1(s){s=Math.min(1,s);return Math.pow(Math.sin(Math.PI*(.04+.92*Math.pow(s,.75))),.7)*(1-.3*s)}
 const TREEDEF_EXTRA=[{k:'koivu',trunk:{h:11,r0:.17,r1:.08,multi:3,lean:.16},crown:()=>clumps([[0,11.4,0,3.3,3.8],[1.9,9.4,1,2,2.4],[-2,9.6,-1,2,2.4]],60,true),leaf:'#8db552',photo:'koivu',r:.3}];
 const TREEDEF=[
  {k:'manty',trunk:{h:16,r0:.32,r1:.15,bend:.6,limbs:5,reach:3},crown:()=>clumps([[0,17.2,0,2.6,1.3],...[0,1,2,3,4].map(k=>{const a=k/5*6.28+.7+TVO,y=16*(.72+.2*(k%2));return[Math.cos(a)*3,y+2.4+.4,Math.sin(a)*3,1.9,.95]}),...((Math.round(TVO/1.27)%2)?[0,1,2].map(k=>{const a=k*2.1+TVO*1.7;return[Math.cos(a)*2.4,16*(.42+.1*k),Math.sin(a)*2.4,1.5,.8]}):[])],70),leaf:'#3e5f34',needles:true,photo:'manty',photoHi:'manty_hi',split:.5,r:.32},
- {k:'kuusi',trunk:{h:7,r0:.34,r1:.2},spruce:[21,3.8],leaf:'#35593a',photo:'kuusi',r:.34},
+ {k:'kuusi',trunk:{h:7,r0:.34,r1:.2},spruce:[21,5.4],leaf:'#35593a',photo:'kuusi',r:.34},
  {k:'koivu',trunk:{h:13.5,r0:.22,r1:.09,bend:.3,limbs:5,reach:2},crown:()=>clumps([[0,12.2,0,2.7,4],[1.6,10.4,.8,1.7,2.4],[-1.5,10.8,-.9,1.7,2.4],[.3,15.2,.2,1.5,1.8],...((Math.round(TVO/1.27)%2)?[[1.2,7.2,-.8,1.4,1.6],[-1.1,6.4,.9,1.3,1.5]]:[])],62,true),leaf:'#8db552',photo:'koivu',r:.24},
  {k:'leppa',trunk:{h:13,r0:.27,r1:.12,bend:.12,limbs:4,reach:1.8},crown:()=>clumps([[0,14.4,0,2.5,4.3],[1.4,11.8,.7,1.6,2.3],[-1.3,12.2,-.7,1.6,2.3],[.2,17.4,.1,1.4,1.7]],64),leaf:'#3a5e33',photo:'leppa',r:.27},
  {k:'paju',trunk:{h:4,r0:.13,r1:.07,multi:4,lean:.22},crown:()=>clumps([[0,4.6,0,2.6,1.8],[1.7,3.8,.8,1.6,1.3],[-1.5,4,-.7,1.6,1.3]],55),leaf:'#7d9466',r:.2},
@@ -3845,13 +3851,17 @@ function farTree(S,coreG,lc){if(S.dead){const H=S.trunk.h,parts=[],add=(g,c)=>{c
     const t=new THREE.CylinderGeometry(.1,.32,H+1,6,1,true);t.translate(0,(H+1)/2,0);add(t,gc);for(let k=0;k<4;k++){const l=new THREE.CylinderGeometry(.05,.09,2.6,4,1,true);l.translate(0,1.3,0);l.rotateZ(1.25);l.rotateY(k*1.7+.4);l.translate(0,H*(.45+.13*k),0);add(l,gc)}
     const n=parts.reduce((s2,g)=>s2+g.attributes.position.count,0),out=new THREE.BufferGeometry();for(const nm of ['position','normal','color']){const d=new Float32Array(n*3);let o=0;for(const g of parts){d.set(g.attributes[nm].array,o);o+=g.attributes[nm].array.length}out.setAttribute(nm,new THREE.BufferAttribute(d,3))}out.computeVertexNormals();return out}
   coreG.computeBoundingBox();const b=coreG.boundingBox,cx=(b.min.x+b.max.x)/2,cz=(b.min.z+b.max.z)/2,rx=Math.max(.6,(b.max.x-b.min.x)/2),rz=Math.max(.6,(b.max.z-b.min.z)/2),y0=b.min.y,y1=b.max.y,hy=(y1-y0)/2;
-  const parts=[];const crown=S.spruce?new THREE.ConeGeometry(1,2,8,2):new THREE.IcosahedronGeometry(1,1);
-  if(S.spruce){crown.scale(Math.max(rx,rz)*1.12,hy*1.04,Math.max(rx,rz)*1.12)}else crown.scale(rx*1.32,hy*1.22,rz*1.32);crown.translate(cx,y0+hy,cz);
+  const parts=[];let crown;
+  if(S.spruce&&S.env){/* spruce: three stacked, ragged cones of the near tree's own outline (its crown base, reach and height), so the swap at the
+     near band's edge does not change its size */const E=S.env,gs=[];for(let i=0;i<4;i++){const t0=i/4,ya=E.yb+(E.H-E.yb)*t0*.85,yt=E.yb+(E.H-E.yb)*Math.min(1,t0*.85+.42)+(i==3?.6:0),r=E.R*.8*Math.pow(1-t0*.85,.88),c=new THREE.ConeGeometry(r,yt-ya,9,1,true).toNonIndexed(),p=c.attributes.position;
+      for(let k=0;k<p.count;k++){const a=Math.atan2(p.getZ(k),p.getX(k)),j=p.getY(k)<0?1+.16*Math.sin(a*5+i*2):1;p.setX(k,p.getX(k)*j);p.setZ(k,p.getZ(k)*j)}c.translate(0,ya+(yt-ya)/2,0);gs.push(c)}
+    crown=mergeGs(gs);crown.deleteAttribute('uv')}
+  else{crown=new THREE.IcosahedronGeometry(1,1);crown.scale(rx*1.32,hy*1.22,rz*1.32);crown.translate(cx,y0+hy,cz)}
   const top=y0+hy*(S.spruce?.6:.9),r0=(S.trunk&&S.trunk.r0||.2)*1.15,trunk=new THREE.CylinderGeometry(r0*.55,r0,top,6,1,true);trunk.translate(0,top/2,0);
-  const tc=S.k==='koivu'?lin('#cfcbbf'):lin('#4a3c2e'),cc=lc.clone().multiplyScalar(1.25);
+  const tc=S.k==='koivu'?lin('#cfcbbf'):lin('#4a3c2e'),cc=lc.clone().multiplyScalar(S.spruce?3:1.25);
   for(const[g,c]of [[crown,cc],[trunk,tc]]){const n=g.attributes.position.count,a=new Float32Array(n*3);for(let i=0;i<n;i++){a[i*3]=c.r;a[i*3+1]=c.g;a[i*3+2]=c.b}g.setAttribute('color',new THREE.BufferAttribute(a,3));parts.push(g.index?g.toNonIndexed():g)}
   const n=parts.reduce((s,g)=>s+g.attributes.position.count,0),out=new THREE.BufferGeometry();for(const nm of ['position','normal','color']){const d=new Float32Array(n*3);let o=0;for(const g of parts){d.set(g.attributes[nm].array,o);o+=g.attributes[nm].array.length}out.setAttribute(nm,new THREE.BufferAttribute(d,3))}
-  out.computeVertexNormals();return out}
+  out.computeVertexNormals();if(S.spruce){const n=out.attributes.normal;for(let i=0;i<n.count;i++){const x=n.getX(i),y=n.getY(i)+.9,z=n.getZ(i),l=Math.hypot(x,y,z);n.setXYZ(i,x/l,y/l,z/l)}}return out}
 function buildTreeMeshes(){const leafT=tex(leafCanvas()),needT=tex(needleCanvas());
   /* WebGPU sizes an instanced mesh's matrix buffer by its count when the shader is first built, so a mesh built while empty would
      overflow later. Each starts full (all instances scaled to nothing) and is emptied only after its first frame. */
@@ -3867,7 +3877,7 @@ function buildTreeMeshes(){const leafT=tex(leafCanvas()),needT=tex(needleCanvas(
         const sub=L=>{const g=new THREE.BufferGeometry();for(const nm of ['position','normal','uv','color']){const A=tg.attributes[nm],sz=A.itemSize,o=new Float32Array(L.length*3*sz);L.forEach((i,j)=>{for(let q=0;q<3;q++)for(let e=0;e<sz;e++)o[(j*3+q)*sz+e]=A.array[(i+q)*sz+e]});g.setAttribute(nm,new THREE.BufferAttribute(o,sz))}return g};
         tr2=mkI(sub(hi),M({map:ph(S.photoHi,8),vertexColors:true,roughness:.8}),NEARN);tg=sub(lo)}}   /* pine: grey plated bark below, thin orange bark above */
     else bm=S.dead?M({map:tex(bark('kuusi')),color:lin('#d8d3c8'),roughness:.85}):M({map:tex(bark(S.k)),roughness:.95});const tr=mkI(tg,bm,NEARN);const lc=lin(S.leaf);let cards=null,core=null;
-    if(S.spruce){const st=spruceTree(S.spruce[0]*(.92+v*.045),S.spruce[1],v);core=mkI(st.core,M({vertexColors:true,roughness:.95,color:lc.clone().multiplyScalar(1.05)}),NEARN);cards=mkI(st.cards,M({map:spruceTex(),alphaTest:.42,vertexColors:true,roughness:.82,color:new THREE.Color(1.05,1.08,1.05),emissive:lc.clone().multiplyScalar(.14)}),NEARN);wood=mkI(st.wood,bm,NEARN);wood.castShadow=true}
+    if(S.spruce){const st=spruceTree(S.spruce[0]*(.92+v*.045),S.spruce[1],v);if(!v)S.env=st.env;core=mkI(st.core,M({vertexColors:true,roughness:.95,color:lc.clone().multiplyScalar(1.05)}),NEARN);cards=mkI(st.cards,M({map:spruceTex(),alphaTest:.42,vertexColors:true,roughness:.82,color:new THREE.Color(1.05,1.08,1.05),emissive:lc.clone().multiplyScalar(.14)}),NEARN);wood=mkI(st.wood,bm,NEARN);wood.castShadow=true}
     else{const c=S.crown();if(c.wood){wood=mkI(c.wood,bm,NEARN);wood.castShadow=true}cards=mkI(c.cards,M({map:S.needles?needT:leafT,alphaTest:.5,vertexColors:true,roughness:.9,color:lc.clone().multiplyScalar(1.5)}),NEARN);core=mkI(c.core,M({vertexColors:true,roughness:1,color:lc}),NEARN)}
     /* far version: the solid crown core swelled out to the crown's full size, no leaf cards; it stands in beyond the near band */
     /* far version (beyond the near band): a whole tree in ~100 triangles, a 6-sided trunk that runs up into a low-poly crown of the real crown's

@@ -4,7 +4,7 @@ This file is the memory between work sessions. Anyone (or any new Claude session
 first, then `git log --oneline | head -40` for the latest changes. Keep it up to date: when an item is finished, move it
 to "Done recently"; when something new is asked, add it to "Open".
 
-Last updated: 2026-12-11.
+Last updated: 2026-12-12.
 
 ---
 
@@ -80,6 +80,12 @@ Map bounding box (same in the template, osm.mjs, city.mjs, tiles.mjs, ortho.mjs)
   The full real map takes 10 to 25 minutes headless and often crashes, so **don't wait on it**; push and ask the
   owner for a screenshot (with `#fps` when frame rate matters).
 - Playwright works in the workspace for real-time checks of the synthetic map (see the loading test pattern).
+- **Tree lab:** `python3 tools/treelab.py` writes `treelab.html` (repo root, also live at joukops.github.io/skate/treelab.html) from
+  the game's own tree code (tools/src, from `let treeMeshes` to `treeXf`) plus `tools/treelab_tpl.html` (WebGL, orbit camera).
+  `treelab.html?sp=kuusi&v=0` one tree, `&row=1` all variants, `&far=2` near and far versions, `?all=1` every species,
+  `&glb=URL&name=..` a ready-made glTF model next to ours. Headless: serve the repo, route the three CDN to a local
+  `npm pack three@0.170.0`, launch chromium with `--use-angle=swiftshader`, wait for `window.READY` (a few seconds). Rebuild
+  treelab.html whenever tree code changes.
 - The test hook `window.__T` exposes `scene`, `renderer`, `setLook`, `setWeather`, `Pl`, `TRAMS`, `errs()`, `G`, `T`, etc.
 
 ---
@@ -102,7 +108,8 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
    Fixed-camera comparison (window.__CAM=[351,14,881,700,4,650,60], Korkeasaari looking over the water), draws per frame
    view/shadow/reflection: v0.286 873/395/434 (1702), v0.295 354/184/175 (713). Headless frames in 8 s: 28 -> 254.
    Next if the tablet is still slow: GPU side (resolution, leaf-card overdraw, shader cost), player model (~50 meshes).
-3. Spruces: owner may give feedback on the lighter/denser version.
+3. Trees (thread 'Make Finnish trees more realistic'): spruce redone after reference photos (see Done); pine, birch and the
+   rest next; ready-made model candidates (Poly Haven CC0 etc.) to be shown to the owner side by side in the tree lab before any swap.
 4. Radio France now-playing IDs unknown for FIP Pop, Hip-Hop, Sacré Français, Cultes and Piano Zen.
 5. Older items still unverified: Korkeasaari plaza black tiles, Hanasaari small bridge fall-through.
 
@@ -117,6 +124,13 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
 ## 3. Done recently (newest first)
 - 2026-12-13: renders after the frame's own render (shadow map, reflection, mirrors) skip three's whole-scene world-matrix
   update (scene.matrixWorldAutoUpdate off for them, MWF/FRAMEN): updateMatrixWorld 10% -> 6% of frame CPU in the profile.
+- 2026-12-12: Norway spruce redone after reference photos of spruces in Finland (iNaturalist, CC BY/CC0: observations
+  245212047 Markus Lampinen, 296330841 and 352044129 Pyry Liedes, 366355238 Martin Kalfatovic, 194454121 Teemu Kurppa,
+  154126613 Alex Sosnovshchenko, 29580697 and 67037657 CC0; used only as reference, not shipped). Wider crown (R 3.8 -> 5.4 m),
+  crown lower to the ground, ragged outline (branch lengths vary, some long), whorls ~0.5 m with smaller branches between, each
+  bough three overlapping sprays rolled round it plus two deeper hanging curtains, new needle texture with gaps between shoots.
+  Far spruce: four ragged stacked cones sized from the near tree's envelope (S.env), lit like the near boughs. Near tris per
+  spruce ~8.6-11k -> ~7.2-8k. Commons API was rate-limiting (429) from the container; iNaturalist API worked.
 - 2026-12-12: lodified things (tram sections, parked cars) not drawn at all beyond 1.4 km (lodUpdate, L.gone). Distant water
   reflection also leaves out cars (except the one you drive) and the player unless within 7 m of water (reflAway).
 - 2026-12-12: shadow map drawn once a frame instead of twice. three r170 redraws it on every render() call and the water

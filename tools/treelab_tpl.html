@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Skate Helsinki tree lab</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#a9c4dc;font:14px system-ui,sans-serif}canvas{display:block}
+#ui{position:fixed;left:8px;top:8px;background:rgba(0,0,40,.7);color:#fff;padding:8px 10px;border-radius:8px;max-width:60vw}
+#ui select,#ui button{font:inherit;margin:2px}#lbl{position:fixed;left:0;right:0;bottom:8px;text-align:center;color:#fff;text-shadow:0 1px 3px #000;font:600 16px system-ui}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head><body><div id="ui"></div><div id="lbl"></div>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+const Q=Object.fromEntries(new URLSearchParams(location.search));
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});renderer.setPixelRatio(Math.min(2,devicePixelRatio));renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1;document.body.appendChild(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color('#a9c4dc');scene.fog=new THREE.Fog('#b8cde0',150,900);
+const camera=new THREE.PerspectiveCamera(50,innerWidth/innerHeight,.1,2000);
+const sun=new THREE.DirectionalLight('#fff3e0',3.2);sun.position.set(40,60,25);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-40,right:40,top:40,bottom:-40,far:200});sun.shadow.bias=-.0005;scene.add(sun,sun.target);
+scene.add(new THREE.HemisphereLight('#cfe0f2','#5a5a40',1.1));
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(600,600),new THREE.MeshStandardMaterial({color:'#6d7a4a',roughness:1}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+/* the game's helpers the tree code needs */
+const mobile=false,BUILDQ='ultra',UL=true,FA=false,maxAniso=8;
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),rnd=(a,b)=>a+Math.random()*(b-a),smooth=t=>{t=clamp(t);return t*t*(3-2*t)};
+const hash2=(i,j)=>{const s=Math.sin(i*127.1+j*311.7)*43758.5453;return s-Math.floor(s)};
+const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+function tex(c,rx=1,ry=1,srgb=true){const t=new THREE.CanvasTexture(c);if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=maxAniso;return t}
+function speckle(g,W,H2,n,d=.12,l=.12){for(let i=0;i<n;i++){g.fillStyle=Math.random()<.5?`rgba(255,255,255,${l})`:`rgba(40,35,30,${d})`;g.fillRect(Math.random()*W,Math.random()*H2,1+Math.random()*1.5,1+Math.random()*1.5)}}
+const M=o=>new THREE.MeshStandardMaterial(Object.assign({roughness:.9,metalness:0},o));
+const lin=h=>new THREE.Color(h).convertSRGBToLinear();
+const T=()=>0,isWater=()=>false;
+//@TREES
+buildTreeMeshes();window.LAB={spruceTex,bark,needleCanvas,leafCanvas};
+const tris=g=>(g.index?g.index.count:g.attributes.position.count)/3;
+const ui=document.getElementById('ui'),lbl=document.getElementById('lbl');
+const D=new THREE.Object3D();
+function put(sp,x,z,s=1,ry=0){D.position.set(x,-.05,z);D.rotation.set(0,ry,0);D.scale.setScalar(s);D.updateMatrix();for(const m of [sp.tr,sp.tr2,sp.wood,sp.cards,sp.core]){if(!m)continue;const i=m.count++;m.setMatrixAt(i,D.matrix);if(m.instanceColor||m===sp.cards||m===sp.core)m.setColorAt(i,new THREE.Color(1,1,1))}}
+function putFar(sp,x,z,s=1){D.position.set(x,-.05,z);D.rotation.set(0,0,0);D.scale.setScalar(s);D.updateMatrix();const i=sp.far.count++;sp.far.setMatrixAt(i,D.matrix);sp.far.setColorAt(i,new THREE.Color(.92,.92,.92))}
+function done(){for(const sp of TSP)for(const m of [sp.tr,sp.tr2,sp.wood,sp.cards,sp.core,sp.far]){if(!m)continue;m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true}}
+const keys=Object.keys(SPN).sort((a,b)=>SPN[a]-SPN[b]);
+const vi=(k,v)=>SPN[k]*TNV+v;
+let info='';
+if(Q.all){let x=-(keys.length-1)*6;for(const k of keys){put(TSP[vi(k,+(Q.v||0))],x,0);x+=12}camera.position.set(0,+(Q.h||9),+(Q.d||95));}
+else if(Q.glb){/* a ready-made model next to ours, both at the same height */
+  const k=Q.sp||'kuusi',sp=TSP[vi(k,+(Q.v||0))];put(sp,-7,0);
+  new GLTFLoader().load(Q.glb,g=>{const o=g.scene;const b=new THREE.Box3().setFromObject(o),h=b.max.y-b.min.y,sc=(+(Q.H||0)||sp.h*1.6)/h;o.scale.setScalar(sc);o.position.set(7-(b.min.x+b.max.x)/2*sc,-b.min.y*sc,-(b.min.z+b.max.z)/2*sc);
+    let t=0,dc=0;o.traverse(m=>{if(m.isMesh){m.castShadow=m.receiveShadow=true;t+=tris(m.geometry);dc++;if(m.material.map)m.material.map.anisotropy=8;if(m.material.transparent&&m.material.alphaTest===0){m.material.alphaTest=.5;m.material.transparent=false}}});scene.add(o);
+    lbl.textContent=`left: ours (${k}) · right: ${Q.name||Q.glb.split('/').pop()} — ${Math.round(t)} tris, ${dc} meshes`;window.READY=true});
+  camera.position.set(0,+(Q.h||7),+(Q.d||34))}
+else{const k=Q.sp||'kuusi',v=+(Q.v||0),sp=TSP[vi(k,v)];
+  if(Q.far==='1')putFar(TSP[vi(k,0)],0,0);else if(Q.far==='2'){put(sp,-7,0);putFar(TSP[vi(k,0)],7,0)}else if(Q.row){for(let i=0;i<TNV;i++)put(TSP[vi(k,i)],(i-(TNV-1)/2)*11,0)}else put(sp,0,0);
+  let t=0;for(const m of [sp.tr,sp.tr2,sp.wood,sp.cards,sp.core])if(m)t+=tris(m.geometry);info=`${k} v${v}: ${Math.round(t)} tris near, far ${Math.round(tris(TSP[vi(k,0)].far.geometry))}`;
+  camera.position.set(0,+(Q.h||6),+(Q.d||30))}
+done();
+lbl.textContent=lbl.textContent||info;
+const ctl=new OrbitControls(camera,renderer.domElement);ctl.target.set(0,+(Q.ty||8),0);ctl.update();
+ui.innerHTML=`<b>Tree lab</b> <select id=sp>${keys.map(k=>`<option ${k===(Q.sp||'kuusi')?'selected':''}>${k}</option>`).join('')}</select> <select id=v>${[...Array(TNV).keys()].map(i=>`<option ${i==(Q.v||0)?'selected':''}>${i}</option>`).join('')}</select> <button id=go>show</button> <button id=al>all</button> <button id=rw>variants</button> <button id=fr>near/far</button>`;
+const go=o=>{location.search=new URLSearchParams(Object.assign({sp:sp.value,v:v.value},o)).toString()};
+document.getElementById('go').onclick=()=>go({});document.getElementById('al').onclick=()=>go({all:1});document.getElementById('rw').onclick=()=>go({row:1,d:60});document.getElementById('fr').onclick=()=>go({far:2,d:40});
+if(Q.noui)ui.style.display='none';
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+renderer.setAnimationLoop(()=>{ctl.update();renderer.render(scene,camera)});if(!Q.glb)window.READY=true;
+</script></body></html>

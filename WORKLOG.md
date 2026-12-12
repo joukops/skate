@@ -99,6 +99,9 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
    Profiling (2026-12-12, headless, Korkeasaari start spot, Ultra): draws per frame view 1232 / reflection 1141 / shadow 360
    before this round, 659 / 653 / 370 after. The '9 extra cameras' of the first run did not show up again (only view, shadow,
    reflection and the sky-light PMREM exist). How to profile: see 'Headless profiling' in section 1.
+   Fixed-camera comparison (window.__CAM=[351,14,881,700,4,650,60], Korkeasaari looking over the water), draws per frame
+   view/shadow/reflection: v0.286 873/395/434 (1702), v0.295 354/184/175 (713). Headless frames in 8 s: 28 -> 254.
+   Next if the tablet is still slow: GPU side (resolution, leaf-card overdraw, shader cost), player model (~50 meshes).
 3. Spruces: owner may give feedback on the lighter/denser version.
 4. Radio France now-playing IDs unknown for FIP Pop, Hip-Hop, Sacré Français, Cultes and Piano Zen.
 5. Older items still unverified: Korkeasaari plaza black tiles, Hanasaari small bridge fall-through.

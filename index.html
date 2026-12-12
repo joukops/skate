@@ -138,7 +138,7 @@ button.pri{background:var(--yel);border-color:var(--yel);color:var(--ink);font-s
 <div id="pops"></div>
 <div id="diag"></div>
 
-<div id="ver">v0.293 · 12.12. 04:32</div>
+<div id="ver">v0.294 · 12.12. 04:38</div>
 <div id="warm">Preparing the view…<br><small>the first moments can be slow</small></div>
 <div id="menu" class="ov" style="display:block"><div class="col"><div class="mL">
   <div class="crest"><i style="background:#0000bf"></i><i style="background:#009246"></i><i style="background:#ffe977"></i><i style="background:#f5a3c7"></i></div>
@@ -3473,8 +3473,8 @@ async function buildWorld(D){
          if(!near&&still&&(fc++%2))return;L.copy(q);LP.copy(cp)}const f0=camera.far,ca=renderer.getClearAlpha();if(!near){camera.far=420;camera.updateProjectionMatrix()}renderer.setClearAlpha(0);
          /* the reflection reuses this frame's shadow map (each render() redrew the whole shadow pass again), and small things further than 30 m
             (lamps, signs, benches, bins: a few pixels in a quarter-resolution mirror) are left out of it */
-         const sh=sun.shadow.autoUpdate;sun.shadow.autoUpdate=false;const HID=near?[]:REFLSKIP.filter(o=>o.visible);for(const o of HID)o.visible=false;
-         try{ub(frame)}finally{for(const o of HID)o.visible=true;sun.shadow.autoUpdate=sh;renderer.setClearAlpha(ca);if(!near){camera.far=f0;camera.updateProjectionMatrix()}}}}
+         if(SHF===FRAMEN)sun.shadow.autoUpdate=false;const HID=near?[]:REFLSKIP.filter(o=>o.visible);for(const o of HID)o.visible=false;
+         try{ub(frame)}finally{sun.shadow.autoUpdate=false;for(const o of HID)o.visible=true;   /* autoUpdate stays off until the next frame: the nested render bumps three's render id, so the main pass would redraw the whole shadow map a second time after it */renderer.setClearAlpha(ca);if(!near){camera.far=f0;camera.updateProjectionMatrix()}}}}
       water.material.fog=false;water.rotation.x=-Math.PI/2;water.position.set((X0+X1)/2,SEA,(Z0+Z1)/2);scene.add(water)}catch(e){water=null;report('water: '+e.message)}}
    {const swm=new THREE.MeshBasicMaterial();swm.fragmentNode=seaFrag(null);swm.fog=false;simpleWater=new THREE.Mesh(wg.clone(),swm)}simpleWater.rotation.x=-Math.PI/2;simpleWater.position.set((X0+X1)/2,SEA,(Z0+Z1)/2);scene.add(simpleWater);
    /* the sea out to the horizon: a ring round you beyond the sea plane, rising imperceptibly to your eye height at its far edge, so no thin strip of
@@ -4837,6 +4837,9 @@ function stonesUpdate(){if(!STONES.length)return;const cp=camera.position,d=new 
       if(q>40*40&&(dx*fx+dz*fz)<-.2*Math.sqrt(q))continue;   /* behind you (with a wide margin for turning) */
       if(q<60*60)N.setMatrixAt(n++,S.L[i]);else F.setMatrixAt(f++,S.L[i])}
     N.count=n;F.count=f;N.instanceMatrix.needsUpdate=F.instanceMatrix.needsUpdate=true}}
+/* the shadow map is drawn once a frame: three redraws it on every render() call (the water reflection is a render inside the frame's
+   render), so we note the frame in which the sun's shadow camera last drew and switch autoUpdate off for the rest of that frame */
+let FRAMEN=0,SHF=-1;{const R0=renderer.render.bind(renderer);renderer.render=(s2,c)=>{if(c===sun.shadow.camera)SHF=FRAMEN;return R0(s2,c)}}
 let REFLSKIP=[];   /* small still things left out of the water reflection (filled by distCull) */
 /* an instanced mesh with count 0 is still drawn by three r170 (as one instance), in every pass: trees, bushes and others that have nothing
    near you cost a draw call each in the view, the shadow map and the reflection. They are hidden while empty. */
@@ -5191,7 +5194,7 @@ function frame(now){
     /* shadows are redrawn every second frame (every frame when moving fast): the shadow pass draws every caster again, so this saves a good share of the frame */
     /* (redrawing shadows only every other frame made WebGPU free the shadow map while still in use: the 'destroyed texture' error) */
     try{crowsUpdate(dt)}catch(e){}if(window.HORIZ){const H=window.HORIZ,cp=camera.position;H.position.set(cp.x,SEA-.35,cp.z);H.scale.set(1,1,Math.max(.3,cp.y-SEA+.15))}try{const cp=camera.position;if(Math.hypot(cp.x-treeC[0],cp.z-treeC[1])>40||BINO.on&&(Math.abs(Math.atan2(Math.sin(BINO.yaw-(treeC.by||0)),Math.cos(BINO.yaw-(treeC.by||0))))>.08||!treeC.bo)||!BINO.on&&treeC.bo){placeTrees(cp.x,cp.z);treeC.by=BINO.yaw;treeC.bo=BINO.on}}catch(e){}   /* on the ferry or a tram (and through binoculars) the trees follow the view, not the skater's last spot */try{buoysUpdate(dt)}catch(e){}binoCam(dt);
-    resize();emptyInst();renderer.render(scene,camera);binoAfter();{const I=renderer.info.render;window.__DC=[I.drawCalls??I.calls,I.triangles,I.frameCalls]}try{mirrorsUpdate()}catch(e){}   /* after the main frame, so its shadow map is fresh */
+    resize();emptyInst();FRAMEN++;sun.shadow.autoUpdate=true;renderer.render(scene,camera);binoAfter();{const I=renderer.info.render;window.__DC=[I.drawCalls??I.calls,I.triangles,I.frameCalls]}try{mirrorsUpdate()}catch(e){}   /* after the main frame, so its shadow map is fresh */
   }catch(e){report(e.message)}
 }
 if(/test/.test(location.hash))window.__MAPBG=()=>mapBg;

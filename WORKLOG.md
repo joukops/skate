@@ -112,6 +112,10 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
 ---
 
 ## 3. Done recently (newest first)
+- 2026-12-12: shadow map drawn once a frame instead of twice. three r170 redraws it on every render() call and the water
+  reflection is a render nested inside the frame's render, which bumps the render id, so the main pass redrew the whole
+  shadow map again after the reflection. Now renderer.render is wrapped to note the frame the sun's shadow camera drew
+  (SHF/FRAMEN), and sun.shadow.autoUpdate is off for the rest of that frame (the reflection draws it if it comes first).
 - 2026-12-12: draw calls roughly halved in the view and the reflection. Water reflection skipped entirely when no sea is in
   view (seaInView: rays through a 14x9 screen grid to the sea plane; the mirror term fades out via REFLK). Shore stones: one
   near and one far instanced mesh per shape, refilled around/in front of you (stonesUpdate in distCull) instead of 250 m

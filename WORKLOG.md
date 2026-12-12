@@ -112,6 +112,8 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
 ---
 
 ## 3. Done recently (newest first)
+- 2026-12-12: lodified things (tram sections, parked cars) not drawn at all beyond 1.4 km (lodUpdate, L.gone). Distant water
+  reflection also leaves out cars (except the one you drive) and the player unless within 7 m of water (reflAway).
 - 2026-12-12: shadow map drawn once a frame instead of twice. three r170 redraws it on every render() call and the water
   reflection is a render nested inside the frame's render, which bumps the render id, so the main pass redrew the whole
   shadow map again after the reflection. Now renderer.render is wrapped to note the frame the sun's shadow camera drew

@@ -3296,7 +3296,7 @@ async function buildWorld(D){
          if(!near&&still&&(fc++%2))return;L.copy(q);LP.copy(cp)}const f0=camera.far,ca=renderer.getClearAlpha();if(!near){camera.far=420;camera.updateProjectionMatrix()}renderer.setClearAlpha(0);
          /* the reflection reuses this frame's shadow map (each render() redrew the whole shadow pass again), and small things further than 30 m
             (lamps, signs, benches, bins: a few pixels in a quarter-resolution mirror) are left out of it */
-         if(SHF===FRAMEN)sun.shadow.autoUpdate=false;const HID=near?[]:REFLSKIP.filter(o=>o.visible);for(const o of HID)o.visible=false;
+         if(SHF===FRAMEN)sun.shadow.autoUpdate=false;const HID=near?[]:REFLSKIP.concat(reflAway()).filter(o=>o&&o.visible);for(const o of HID)o.visible=false;
          try{ub(frame)}finally{sun.shadow.autoUpdate=false;for(const o of HID)o.visible=true;   /* autoUpdate stays off until the next frame: the nested render bumps three's render id, so the main pass would redraw the whole shadow map a second time after it */renderer.setClearAlpha(ca);if(!near){camera.far=f0;camera.updateProjectionMatrix()}}}}
       water.material.fog=false;water.rotation.x=-Math.PI/2;water.position.set((X0+X1)/2,SEA,(Z0+Z1)/2);scene.add(water)}catch(e){water=null;report('water: '+e.message)}}
    {const swm=new THREE.MeshBasicMaterial();swm.fragmentNode=seaFrag(null);swm.fog=false;simpleWater=new THREE.Mesh(wg.clone(),swm)}simpleWater.rotation.x=-Math.PI/2;simpleWater.position.set((X0+X1)/2,SEA,(Z0+Z1)/2);scene.add(simpleWater);
@@ -4374,7 +4374,9 @@ function stonesUpdate(){if(!STONES.length)return;const cp=camera.position,d=new 
 /* the shadow map is drawn once a frame: three redraws it on every render() call (the water reflection is a render inside the frame's
    render), so we note the frame in which the sun's shadow camera last drew and switch autoUpdate off for the rest of that frame */
 let FRAMEN=0,SHF=-1;{const R0=renderer.render.bind(renderer);renderer.render=(s2,c)=>{if(c===sun.shadow.camera)SHF=FRAMEN;return R0(s2,c)}}
-let REFLSKIP=[];   /* small still things left out of the water reflection (filled by distCull) */
+let REFLSKIP=[];
+/* also left out of a distant reflection: parked and passing cars (not the one you drive), and you yourself unless you are by the water */
+function reflAway(){const L=[];for(const k of CARS)if(k!==CAR.cur&&k.g)L.push(k.g);let byW=isWater(Pl.x,Pl.z);for(let k=0;k<8&&!byW;k++)byW=isWater(Pl.x+Math.cos(k*.785)*7,Pl.z+Math.sin(k*.785)*7);if(!byW&&!CAR.on)L.push(sk);return L}   /* small still things left out of the water reflection (filled by distCull) */
 /* an instanced mesh with count 0 is still drawn by three r170 (as one instance), in every pass: trees, bushes and others that have nothing
    near you cost a draw call each in the view, the shadow map and the reflection. They are hidden while empty. */
 const EINST={list:[],t:0};function emptyInst(){const now=performance.now();if(now-EINST.t>2000){EINST.t=now;const L=[];scene.traverse(o=>{if(o.isInstancedMesh)L.push(o)});EINST.list=L}
@@ -4407,7 +4409,7 @@ function lodify(root,near,force){root.updateMatrixWorld(true);const inv=new THRE
     const m=new THREE.Mesh(lg,b.m);m.castShadow=b.cs;m.receiveShadow=true;px.add(m)}
   px.visible=false;root.add(px);const L={root,px,orig,near,force,far:false};LODS.push(L);return L}
 function lodUpdate(){const cx=camera.position.x,cz=camera.position.z,V=new THREE.Vector3();for(const L of LODS){if(!L.root.parent)continue;L.root.getWorldPosition(V);
-  const far=viewD(V.x,V.z,Math.hypot(V.x-cx,V.z-cz))>L.near&&!(L.force&&L.force());if(far===L.far)continue;L.far=far;L.px.visible=far;for(const o of L.orig)o.visible=!far}}
+  const d=viewD(V.x,V.z,Math.hypot(V.x-cx,V.z-cz)),far=d>L.near&&!(L.force&&L.force()),gone=far&&d>1400;if(far===L.far&&gone===L.gone)continue;L.far=far;L.gone=gone;L.px.visible=far&&!gone;for(const o of L.orig)o.visible=!far}}   /* beyond 1.4 km a tram or a car is a pixel or two in the haze: not drawn at all */
 /* adaptive resolution: the 3D view renders at fewer pixels while the frame rate is low and climbs back when there is headroom
    (the menus and HUD stay sharp; on a big tablet screen the pixel count is what costs the most) */
 let FTA=16,resT=0,DPR=null;const dprCap=()=>Math.min(devicePixelRatio,quality==='ultra'?2:quality==='high'?1.5:1);

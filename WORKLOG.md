@@ -127,6 +127,11 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
 ---
 
 ## 3. Done recently (newest first)
+- 2026-12-13 (islet 4): Isokoskelo and tukkasotka (blk_CO.js, BSPEC.duck + DCOL colours, DUCKS). A goosander pair (sometimes an
+  extra duck) and one or two tufted pairs off the islet every game, placed anew each game. Crest/tuft as small cone meshes on headG.
+  Behaviour: the male follows the female (swimStep with the leader as home), goosanders snorkel then dive smoothly (18-42 s under),
+  tufted ducks jump-dive (10-25 s) and sleep with the head on the back; all ride the swell; a swimmer near, or someone running at
+  them, makes them swim off, and very close they dive. ducksUpdate is called from the main loop next to cormUpdate.
 - 2026-12-13: FIX medium trees white and untextured on the tablet (WebGPU; fine in the WebGL tree lab): their leaf material was a
   .clone() of the near cards' material; now a fresh M({...}) with the same map, alphaTest, colour and emissive. Owner's v0.314
   screenshot at Korkeasaari: 22 fps, 2441 draws, 7.9M tris.

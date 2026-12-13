@@ -111,7 +111,7 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
    view/shadow/reflection: v0.286 873/395/434 (1702), v0.295 354/184/175 (713). Headless frames in 8 s: 28 -> 254.
    Next if the tablet is still slow: GPU side (resolution, leaf-card overdraw, shader cost), player model (~50 meshes).
 3. Trees (thread 'Make Finnish trees more realistic'): spruce, pine and birch redone after reference photos (see Done); other
-   species only got the colour fix; ready-made candidates: Poly Haven CC0 fir_tree_01 (3 trees, 0.5-4.2M tris each) and pine_tree_01 (4-7M tris), real
+   species only got the colour fix; owner chose (2026-12-13) to keep our own trees. Candidates that were shown: Poly Haven CC0 fir_tree_01 (3 trees, 0.5-4.2M tris each) and pine_tree_01 (4-7M tris), real
    modelled needles, far too heavy to draw directly; only usable baked into billboards/impostors. Comparison shown to the
    owner 2026-12-13 (project files trees/polyhaven_vs_ours.jpg); waiting for their choice. No other CC0 realistic trees found
    on allowed hosts (Quaternius/Kenney are stylised).
@@ -128,6 +128,9 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
 
 ## 3. Done recently (newest first)
 - 2026-12-13: GPU A/B switches for the tablet (nologz, pcf, noshadow, norefl, res=N). Jouko's Korkeasaari #fps shots on v0.300 (15-19 fps, 5-9M tris, adaptive res and view already at their floors) say the tablet is GPU-bound; these switches find which GPU cost to cut. Headless check with nologz&pcf: no errors.
+- 2026-12-13: Owner chose to KEEP the procedural trees (no Poly Haven models). Alder, aspen, rowan and oak reshaped (crowns were
+  small balls high on bare poles): alder egg-shaped to conical crown down to a third of the height; aspen narrow open crown in
+  the upper half; rowan trunk 6 m, open rounded crown from ~4 m with hanging leaves; oak broad deep dome, trunk 6 m.
 - 2026-12-13: Background soundscape (Jouko): no trains in the background beds. leaves_1 ("truck passes ... distant train
   whistle") played in every wooded spot incl. Korkeasaari; ambInit now drops any credits.json entry whose title says train/rail/juna
   (AMB_NOT; tram_* files exempt), and the sounds.mjs 'leaves' entry avoids train/truck/traffic/road titles (refetch: sounds

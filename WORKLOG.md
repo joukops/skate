@@ -83,7 +83,8 @@ Map bounding box (same in the template, osm.mjs, city.mjs, tiles.mjs, ortho.mjs)
 - **Tree lab:** `python3 tools/treelab.py` writes `treelab.html` (repo root, also live at joukops.github.io/skate/treelab.html) from
   the game's own tree code (tools/src, from `let treeMeshes` to `treeXf`) plus `tools/treelab_tpl.html` (WebGL, orbit camera).
   `treelab.html?sp=kuusi&v=0` one tree, `&row=1` all variants, `&far=2` near and far versions, `?all=1` every species,
-  `&glb=URL&name=..` a ready-made glTF model next to ours. Headless: serve the repo, route the three CDN to a local
+  `&glb=URL&name=..&node=..&H=..` a ready-made glTF model next to ours. Lighting copies the game's sunny preset (sun 8.6,
+  exposure .56, hemi .32, sky environment x2.2), so colours compare with the game. Headless: serve the repo, route the three CDN to a local
   `npm pack three@0.170.0`, launch chromium with `--use-angle=swiftshader`, wait for `window.READY` (a few seconds). Rebuild
   treelab.html whenever tree code changes.
 - The test hook `window.__T` exposes `scene`, `renderer`, `setLook`, `setWeather`, `Pl`, `TRAMS`, `errs()`, `G`, `T`, etc.
@@ -109,7 +110,10 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
    view/shadow/reflection: v0.286 873/395/434 (1702), v0.295 354/184/175 (713). Headless frames in 8 s: 28 -> 254.
    Next if the tablet is still slow: GPU side (resolution, leaf-card overdraw, shader cost), player model (~50 meshes).
 3. Trees (thread 'Make Finnish trees more realistic'): spruce, pine and birch redone after reference photos (see Done); other
-   species only got the colour fix; ready-made model candidates (Poly Haven CC0 etc.) to be shown to the owner side by side in the tree lab before any swap.
+   species only got the colour fix; ready-made candidates: Poly Haven CC0 fir_tree_01 (3 trees, 0.5-4.2M tris each) and pine_tree_01 (4-7M tris), real
+   modelled needles, far too heavy to draw directly; only usable baked into billboards/impostors. Comparison shown to the
+   owner 2026-12-13 (project files trees/polyhaven_vs_ours.jpg); waiting for their choice. No other CC0 realistic trees found
+   on allowed hosts (Quaternius/Kenney are stylised).
 4. Radio France now-playing IDs unknown for FIP Pop, Hip-Hop, Sacré Français, Cultes and Piano Zen.
 5. Older items still unverified: Korkeasaari plaza black tiles, Hanasaari small bridge fall-through.
 

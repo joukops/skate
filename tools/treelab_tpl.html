@@ -44,7 +44,7 @@ let info='';
 if(Q.all){let x=-(keys.length-1)*6;for(const k of keys){put(TSP[vi(k,+(Q.v||0))],x,0);x+=12}camera.position.set(0,+(Q.h||9),+(Q.d||95));}
 else if(Q.glb){/* a ready-made model next to ours, both at the same height */
   const k=Q.sp||'kuusi',sp=TSP[vi(k,+(Q.v||0))];put(sp,-7,0);
-  new GLTFLoader().load(Q.glb,g=>{const o=g.scene;const b=new THREE.Box3().setFromObject(o),h=b.max.y-b.min.y,sc=(+(Q.H||0)||sp.h*1.6)/h;o.scale.setScalar(sc);o.position.set(7-(b.min.x+b.max.x)/2*sc,-b.min.y*sc,-(b.min.z+b.max.z)/2*sc);
+  new GLTFLoader().load(Q.glb,g=>{let o=g.scene;if(Q.node){const n=o.getObjectByName(Q.node);n.parent.remove(n);n.position.set(0,0,0);o=new THREE.Group();o.add(n)}const b=new THREE.Box3().setFromObject(o),h=b.max.y-b.min.y,sc=(+(Q.H||0)||sp.h*1.6)/h;o.scale.setScalar(sc);o.position.set(7-(b.min.x+b.max.x)/2*sc,-b.min.y*sc,-(b.min.z+b.max.z)/2*sc);
     let t=0,dc=0;o.traverse(m=>{if(m.isMesh){m.castShadow=m.receiveShadow=true;t+=tris(m.geometry);dc++;if(m.material.map)m.material.map.anisotropy=8;if(m.material.transparent&&m.material.alphaTest===0){m.material.alphaTest=.5;m.material.transparent=false}}});scene.add(o);
     lbl.textContent=`left: ours (${k}) · right: ${Q.name||Q.glb.split('/').pop()} — ${Math.round(t)} tris, ${dc} meshes`;window.READY=true});
   camera.position.set(0,+(Q.h||7),+(Q.d||34))}

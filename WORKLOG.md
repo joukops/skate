@@ -175,6 +175,16 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
   broadleaves). The full spruce itself was too light (lighter than alder in the lab), mostly from sky reflection on the up-facing
   sprays: spruce cards roughness 1, envMapIntensity .45, colour (.55,.62,.55) (was 1.05,1.08,1.05); far crown factor 3 -> 1.6 and
   LODK refitted. Now spruce near ~(32,57,41) vs alder (30,49,36) in the lab, far within ~15%.
+- 2026-12-13: Garden and woodland plants (tools/src/blk_PL.js, marker //@PL; build.py pastes it): lilac (syreeni), rhododendron,
+  ferns (ostrich + lady/male fern), and rowan flower corymbs / berry bunches (rowanFruit, tree mesh `fr`, near + mid). Seasons from
+  MONTH(): lilac, rhododendron and rowan bloom from late May (early on purpose, owner's wish) through June; rowan berries yellow
+  July, orange-red Aug-Nov, few dark Dec-Jan; ferns light green May, yellowing Sep, brown Oct-Nov, gone Dec-Apr. Three detail
+  steps (near models / midCards subset / far blobs for shrubs). Placed at park/garden edges (lilac clumps and hedge rows),
+  rhododendron groups under park trees, Mustikkamaa + Korkeasaari by the paths, fern patches under trees in all woods.
+  Shrubs collide (addCol). Instance capacities kept <= 1000 (three r170: up to 1000 instance matrices go in a 64 KB uniform
+  buffer sized by capacity; more = invalid bind group, black frame in WebGPU). Lab: treelab.html?plants=1&month=N, sp=pihlaja for
+  the fruit. References: /mnt project files plants/. TODO: check in-game views in WebGPU Ultra (/tmp gameshot recipe:
+  patched Renderer.render to a HalfFloat RT), frame cost; console shows 4x 'uv/normal not found' warnings (check if from PL).
 - 2026-12-13: WebGPU bug found with the WebGPU tree lab: three r170's WebGPURenderer draws an InstancedMesh with count 0 as ONE
   instance (slot 0; getInstanceCount uses count>1?count:1). Every empty tree/bush mesh (each species x variant x near/mid/far)
   drew a stray stale tree, and in the lab they piled up at the origin into a mixed-species blob. placeTrees now sets

@@ -31,7 +31,7 @@ function tex(c,rx=1,ry=1,srgb=true){const t=new THREE.CanvasTexture(c);if(srgb)t
 function speckle(g,W,H2,n,d=.12,l=.12){for(let i=0;i<n;i++){g.fillStyle=Math.random()<.5?`rgba(255,255,255,${l})`:`rgba(40,35,30,${d})`;g.fillRect(Math.random()*W,Math.random()*H2,1+Math.random()*1.5,1+Math.random()*1.5)}}
 const M=o=>new THREE.MeshStandardMaterial(Object.assign({roughness:.9,metalness:0},o));
 const lin=h=>new THREE.Color(h).convertSRGBToLinear();
-const T=()=>0,isWater=()=>false;
+const T=()=>0,isWater=()=>false,MONTH=()=>Q.month?(+Q.month-1)%12:4;
 function leafCanvas(){const c=mk(128,128),g=c.getContext('2d');for(let i=0;i<300;i++){const a=rnd(0,6.3),rr=Math.sqrt(Math.random())*54,x=64+Math.cos(a)*rr,y=64+Math.sin(a)*rr,r=rnd(3.2,6);g.save();g.translate(x,y);g.rotate(rnd(0,6.3));
   g.fillStyle=`rgb(${rnd(52,100)|0},${rnd(96,150)|0},${rnd(28,55)|0})`;g.beginPath();g.ellipse(0,0,r,r*.52,0,0,7);g.fill();g.strokeStyle='rgba(35,55,18,.45)';g.lineWidth=1;g.beginPath();g.moveTo(-r,0);g.lineTo(r,0);g.stroke();g.restore()}return c}
 function crownCards(rx,ry,cy,n,droop){const pos=[],nor=[],uv=[],col=[],q=new THREE.Quaternion(),e=new THREE.Euler(),v=new THREE.Vector3(),UVS=[[0,0],[1,0],[1,1],[0,1]];
@@ -261,22 +261,149 @@ function buildTreeMeshes(){const leafT=texA(leafCanvasL()),needT=texA(needleCanv
     const far=v?TSP[TSP.length-v].far:mkI(farTree(S,S.spruce?cards.geometry:core.geometry,lc),M({vertexColors:true,roughness:1}),(Math.ceil(TFAR/(TREEDEF.length*TNV)*2)+10)*TNV);far.castShadow=false;   /* one far mesh per species, shared by its variants (they look alike at that distance): a quarter of the draw calls */
     const mid=v?TSP[TSP.length-v].mid:{cards:S.dead?null:mkI(S.spruce||S.needles?midCards(cards.geometry,S.spruce?3:4,S.spruce?1.45:1.6,true):midCards(cards.geometry,3,1.5),(cm=>M({map:cm.map,alphaTest:cm.alphaTest,vertexColors:true,roughness:cm.roughness,envMapIntensity:cm.envMapIntensity,color:cm.color.clone(),emissive:cm.emissive.clone(),side:S.spruce||S.needles?THREE.FrontSide:THREE.DoubleSide}))(cards.material),MIDN),
       wood:mkI(mergeGs([tgF,S.spruce?CR.stem:S.dead?CR.wood:CR.limbs,S.spruce&&(g=>{g=g.clone();g.attributes.color.array.fill(.13);return g})(CR.core)].filter(Boolean)),bm,MIDN)};   /* spruce: its dark inner cone too (in the bark mesh, shaded near-black green by vertex colour) */if(!v){mid.wood.castShadow=false;if(mid.cards){mid.cards.castShadow=false;if(S.spruce||S.needles)mid.cards.material.color.multiplyScalar(.8);const k=LODK[S.k];if(k)mid.cards.material.color.multiply(new THREE.Color(k[0],k[1],k[2]))}}   /* conifers: no dark inner core at this level, so the sprays a shade darker */   /* beyond the sun's shadow box anyway */
-    TSP.push({S,tr,tr2,cards,core,far,wood,mid,trc:TRC,h:S.trunk.h*(1+TVO*.03)})}
+    /* rowan: flower corymbs or berry bunches on the outside of the crown, by the season (blk_PL.js) */
+    const fr=S.berries&&cards?(RF=>{if(!RF)return null;const g=rowanFruit(cards.geometry,RF.kind,RF.every);if(!g)return null;const m=mkI(g,RF.mat,NEARN);m.castShadow=false;return m})(rowanFruitMat()):null;
+    if(!v&&fr){const RF=rowanFruitMat();mid.fr=mkI(midCards(fr.geometry,2,1.4,true),RF.mat,MIDN);mid.fr.castShadow=false}
+    TSP.push({S,tr,tr2,cards,core,far,wood,mid,fr,trc:TRC,h:S.trunk.h*(1+TVO*.03)})}
   TSP.bush=BUSHDEF.map(b=>{const bc=lin(b.c);const c={cards:crownCards(b.rx,b.ry,b.cy,mobile?12:18),core:coreBlob(b.rx*.75,b.ry*.7,b.cy*.92)};return{cards:mkI(c.cards,M({map:leafT,alphaTest:.5,vertexColors:true,roughness:.9,color:bc.clone().multiplyScalar(.6)}),BH),core:mkI(c.core,M({vertexColors:true,roughness:1,color:bc}),BH)}});for(const B of TSP.bush){B.cards.castShadow=B.core.castShadow=false}   /* bushes: lighter, and no shadow pass (their shadows were barely visible) */
   treeMeshes=true}
+//@PLMODELS
+const PLNV=mobile?3:4,PLK=['lilac','rhodo','fern'];
+const PLS={built:false,L:[],season:null,near:null,mid:null,far:null};
+function plSeason(){const m=MONTH();return{m,
+  lilac:m>=4&&m<=5,rhodo:m>=4&&m<=5,   /* bloom from late May (a little early, on purpose) through June */
+  fern:m>=4&&m<=10,fernCol:m===4?'#86b04c':m<=7?'#6e9a44':m===8?'#a3a04a':'#8a5a30',fernH:m===4?.85:1,
+  rowan:m>=4&&m<=5?'flower':m===6?'unripe':m>=7&&m<=10?'ripe':m===11||m===0?'late':null}}
+/* one card: centre c, half-width vector a, half-height vector b, both faces (12 vertices, the trees' card layout) */
+function plCard(A,c,a,b,n,ao,uv){const u0=uv?uv[0]:0,v0=uv?uv[1]:0,u1=uv?uv[2]:1,v1=uv?uv[3]:1,
+  P=[[c.x-a.x-b.x,c.y-a.y-b.y,c.z-a.z-b.z],[c.x+a.x-b.x,c.y+a.y-b.y,c.z+a.z-b.z],[c.x+a.x+b.x,c.y+a.y+b.y,c.z+a.z+b.z],[c.x-a.x+b.x,c.y-a.y+b.y,c.z-a.z+b.z]],UV=[[u0,v0],[u1,v0],[u1,v1],[u0,v1]];
+  for(const t of [0,1,2,0,2,3,0,2,1,0,3,2]){A.P.push(...P[t]);A.N.push(n.x,n.y,n.z);A.U.push(...UV[t]);A.C.push(ao,ao,ao)}}
+function plGeo(A){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(A.P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(A.N,3));
+  g.setAttribute('uv',new THREE.Float32BufferAttribute(A.U,2));g.setAttribute('color',new THREE.Float32BufferAttribute(A.C,3));return g}
+const plV=(x,y,z)=>new THREE.Vector3(x,y,z);
+/* a card facing roughly along dir (random roll and tilt): returns its half axes */
+function plAxes(dir,w,h,tilt){const q=new THREE.Quaternion().setFromUnitVectors(plV(0,0,1),dir.clone().normalize()),r=new THREE.Quaternion().setFromEuler(new THREE.Euler(rnd(-tilt,tilt),rnd(-tilt,tilt),rnd(0,6.3)));q.multiply(r);
+  return[plV(w/2,0,0).applyQuaternion(q),plV(0,h/2,0).applyQuaternion(q)]}
+function plCyl(W,a,b,r0,r1,s){const d=new THREE.Vector3().subVectors(b,a),L=d.length();if(L<.03)return;const g=new THREE.CylinderGeometry(r1,r0,L,s,1,true);g.translate(0,L/2,0);
+  g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(plV(0,1,0),d.normalize()));g.translate(a.x,a.y,a.z);W.push(g)}
+/* ---- textures: light and nearly neutral, the material (and per-plant instance colour) tints them, as for the tree leaves ---- */
+function plLilacLeafC(){const c=mk(256,256),g=c.getContext('2d');
+  for(let i=0;i<30;i++){g.strokeStyle='rgba(95,85,70,.8)';g.lineWidth=1.5;const x=rnd(20,236),y=rnd(20,236),a=rnd(0,6.3),l=rnd(20,50);g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);g.stroke()}
+  for(let i=0;i<150;i++){const a=rnd(0,6.3),rr=Math.sqrt(Math.random())*108,x=128+Math.cos(a)*rr,y=128+Math.sin(a)*rr,r=rnd(11,19),l=rnd(.6,1),sh=rnd(-.05,.05);g.save();g.translate(x,y);g.rotate(rnd(0,6.3));
+    g.fillStyle=`rgb(${(255*l*(.78+sh))|0},${(255*l)|0},${(255*l*(.6-sh))|0})`;g.beginPath();g.moveTo(0,-r*1.15);g.bezierCurveTo(r*.55,-r*.55,r*.85,r*.05,r*.45,r*.55);g.quadraticCurveTo(r*.18,r*.75,0,r*.48);g.quadraticCurveTo(-r*.18,r*.75,-r*.45,r*.55);g.bezierCurveTo(-r*.85,r*.05,-r*.55,-r*.55,0,-r*1.15);g.fill();   /* heart-shaped, pointed */
+    g.strokeStyle='rgba(80,95,55,.35)';g.lineWidth=1;g.beginPath();g.moveTo(0,r*.48);g.lineTo(0,-r);g.stroke();g.restore()}return c}
+function plRhodoLeafC(){const c=mk(256,256),g=c.getContext('2d');
+  for(let k=0;k<9;k++){const cx=rnd(50,206),cy=rnd(50,206),n=Math.round(rnd(7,10)),a0=rnd(0,6.3);   /* whorls of long glossy leaves at the shoot ends */
+    for(let i=0;i<n;i++){const a=a0+i/n*6.283+rnd(-.2,.2),L=rnd(38,56),w=rnd(11,15),l=rnd(.55,1);g.save();g.translate(cx,cy);g.rotate(a);
+      g.fillStyle=`rgb(${(255*l*.8)|0},${(255*l)|0},${(255*l*.7)|0})`;g.beginPath();g.ellipse(L*.55,0,L*.52,w/2,0,0,7);g.fill();
+      g.fillStyle='rgba(235,255,215,.16)';g.beginPath();g.ellipse(L*.5,-w*.15,L*.35,w*.13,0,0,7);g.fill();   /* the shine */
+      g.strokeStyle='rgba(225,235,200,.55)';g.lineWidth=1.2;g.beginPath();g.moveTo(4,0);g.lineTo(L,0);g.stroke();g.restore()}}return c}
+function plPanicleC(){const c=mk(128,256),g=c.getContext('2d');g.strokeStyle='rgba(110,120,70,.9)';g.lineWidth=3;g.beginPath();g.moveTo(64,256);g.lineTo(64,40);g.stroke();
+  for(let i=0;i<520;i++){const t=Math.pow(Math.random(),.8),y=236-t*218,w=46*Math.pow(1-t,.75)*(.75+.25*Math.sin(t*19)),x=64+rnd(-1,1)*w,l=rnd(.62,1)*(1-.25*Math.abs(x-64)/50),r=rnd(3.5,5.5);   /* a cone of four-petalled florets */
+    g.fillStyle=`rgb(${(255*l)|0},${(250*l)|0},${(255*l)|0})`;for(let p=0;p<4;p++){const a=p*1.571+rnd(0,.5);g.beginPath();g.ellipse(x+Math.cos(a)*r*.55,y+Math.sin(a)*r*.55,r*.55,r*.38,a,0,7);g.fill()}
+    g.fillStyle=`rgba(${(200*l)|0},${(190*l)|0},${(210*l)|0},.8)`;g.beginPath();g.arc(x,y,1.1,0,7);g.fill()}return c}
+function plTrussC(){const c=mk(128,128),g=c.getContext('2d');const fl=[];for(let i=0;i<13;i++){const a=rnd(0,6.3),r=Math.sqrt(Math.random())*36;fl.push([64+Math.cos(a)*r*1.1,66+Math.sin(a)*r*.85,rnd(15,20)])}fl.sort((a,b)=>a[1]-b[1]);
+  for(const[x,y,r]of fl){const l=rnd(.72,1);g.fillStyle=`rgb(${(255*l)|0},${(248*l)|0},${(252*l)|0})`;g.beginPath();for(let p=0;p<5;p++){const a=p/5*6.283-1.57;g.ellipse(x+Math.cos(a)*r*.45,y+Math.sin(a)*r*.45,r*.5,r*.38,a,0,7)}g.fill();   /* five-lobed funnel */
+    g.fillStyle=`rgba(${(150*l)|0},${(120*l)|0},${(140*l)|0},.55)`;g.beginPath();g.arc(x,y,r*.28,0,7);g.fill();g.fillStyle='rgba(90,40,60,.45)';for(let s=0;s<4;s++){g.beginPath();g.arc(x+rnd(-4,4),y-r*.35+rnd(-3,3),1.3,0,7);g.fill()}}   /* throat and the spots on the upper lobe */
+  return c}
+function plFrondC(){const c=mk(256,512),g=c.getContext('2d');
+  /* left half: ostrich fern (widest well above the middle, tapering to a long narrow base); right half: lady/male fern (widest low, long tip) */
+  for(const[x0,env]of [[64,t=>t<.08?0:Math.pow(Math.sin(Math.min(1,(t-.08)/.92)*Math.PI*.5+.0),1)*Math.pow(Math.max(0,1-Math.pow((t-.68)/.36,2)),.6)],[192,t=>t<.12?0:Math.pow(Math.max(0,1-Math.pow((t-.42)/.62,2)),.75)]]){
+    g.strokeStyle='rgb(170,190,120)';g.lineWidth=3.2;g.beginPath();g.moveTo(x0,510);g.lineTo(x0,6);g.stroke();
+    for(let t=.06;t<.99;t+=.027){const y=510-t*504,L=env(t)*60;if(L<3)continue;for(const sd of [-1,1]){const l=rnd(.7,1),hw=Math.min(4.2,1.6+L*.07);g.fillStyle=`rgb(${(220*l)|0},${(255*l)|0},${(170*l)|0})`;g.save();g.translate(x0,y+sd*2);g.rotate(sd*(1.2-t*.25));   /* a pinna: a narrow tapering strip with rounded lobes, gaps between pinnae */
+      g.beginPath();g.moveTo(-hw,0);g.lineTo(-.6,-L);g.lineTo(.6,-L);g.lineTo(hw,0);g.fill();for(let k=.1;k<.9;k+=.16){const r=hw*(1-k*.7);g.beginPath();g.arc(-hw*.9*(1-k),-L*k,r*.8,0,7);g.arc(hw*.9*(1-k),-L*k-2,r*.8,0,7);g.fill()}g.restore()}}}return c}
+function plCorymbC(){const c=mk(128,128),g=c.getContext('2d');g.strokeStyle='rgba(120,130,80,.85)';g.lineWidth=1.6;for(let i=0;i<9;i++){g.beginPath();g.moveTo(64,124);g.lineTo(64+rnd(-44,44),72+rnd(-10,8));g.stroke()}
+  for(let i=0;i<420;i++){const a=rnd(0,6.3),r=Math.sqrt(Math.random()),x=64+Math.cos(a)*r*56,y=64+Math.sin(a)*r*26-(1-r*r)*10,l=rnd(.75,1);g.fillStyle=`rgb(${(255*l)|0},${(252*l)|0},${(238*l)|0})`;g.beginPath();g.arc(x,y,rnd(2,3.2),0,7);g.fill()}   /* a flat dome of tiny cream florets */
+  return c}
+function plBerryC(){const c=mk(128,128),g=c.getContext('2d');g.strokeStyle='rgba(110,90,60,.9)';g.lineWidth=1.8;for(let i=0;i<8;i++){g.beginPath();g.moveTo(64,6);g.quadraticCurveTo(64+rnd(-20,20),30,64+rnd(-40,40),rnd(50,90));g.stroke()}
+  const B=[];for(let i=0;i<38;i++){const a=rnd(0,6.3),r=Math.sqrt(Math.random());B.push([64+Math.cos(a)*r*42,72+Math.sin(a)*r*30+r*6,rnd(7,9.5)])}B.sort((a,b)=>a[1]-b[1]);   /* a hanging bunch of round berries */
+  for(const[x,y,r]of B){const gr=g.createRadialGradient(x-r*.35,y-r*.35,r*.1,x,y,r);gr.addColorStop(0,'rgb(255,246,236)');gr.addColorStop(.18,'rgb(225,212,204)');gr.addColorStop(1,'rgb(118,100,96)');g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,7);g.fill();
+    g.fillStyle='rgba(60,40,30,.7)';g.beginPath();g.arc(x+r*.2,y+r*.45,1.4,0,7);g.fill()}return c}
+/* ---- models ---- */
+function lilacModel(){const H=rnd(2.5,3.6),R=rnd(1,1.5),L={P:[],N:[],U:[],C:[]},F={P:[],N:[],U:[],C:[]},W=[],tips=[];
+  const ns=Math.round(rnd(6,10));
+  for(let i=0;i<ns;i++){const a=i/ns*6.283+rnd(-.3,.3),b=plV(Math.cos(a)*rnd(0,.22),0,Math.sin(a)*rnd(0,.22)),k=rnd(.45,1),t=plV(Math.cos(a)*R*k,H*rnd(.72,1),Math.sin(a)*R*k),m=b.clone().lerp(t,.5).add(plV(rnd(-.15,.15),0,rnd(-.15,.15)));
+    plCyl(W,b,m,.045,.035,5);plCyl(W,m,t,.035,.016,4);tips.push(t);
+    for(let j=0;j<2;j++){const aa=a+rnd(-.9,.9),e=m.clone().lerp(t,rnd(.2,.6)),t2=e.clone().add(plV(Math.cos(aa)*R*rnd(.3,.55),H*rnd(.12,.3),Math.sin(aa)*R*rnd(.3,.55)));plCyl(W,e,t2,.022,.01,3);tips.push(t2)}}
+  const cy=H*.6,nrm=p=>plV(p.x/R,(p.y-cy)/H*1.4+.45,p.z/R).normalize();
+  for(let i=0;i<ns;i++){const t=tips[i*3];for(let y=H*.22;y<t.y-.3;y+=rnd(.28,.42)){const f=y/t.y,p=plV(t.x*f+rnd(-.35,.35),y,t.z*f+rnd(-.35,.35));for(let j=0;j<2;j++){const[a,b]=plAxes(plV(rnd(-1,1),rnd(-.3,.8),rnd(-1,1)),rnd(.55,.8),rnd(.55,.8),.3);plCard(L,p.clone().add(plV(rnd(-.2,.2),rnd(-.1,.1),rnd(-.2,.2))),a,b,nrm(p),.45+.55*smooth(p.y/H))}}}   /* leafy right down the stems */
+  for(const t of tips){for(let j=0;j<4;j++){const p=t.clone().add(plV(rnd(-.4,.4),rnd(-.55,.1),rnd(-.4,.4)));const[a,b]=plAxes(plV(rnd(-1,1),rnd(-.4,1),rnd(-1,1)),rnd(.6,.85),rnd(.6,.85),.3);plCard(L,p,a,b,nrm(p),.5+.5*smooth(p.y/H))}
+    for(let j=0;j<(Math.random()<.6?2:1);j++){const s=rnd(.8,1.2),p=t.clone().add(plV(rnd(-.12,.12),.12*s+j*.05,rnd(-.12,.12))),o=plV(p.x,0,p.z).normalize().multiplyScalar(rnd(0,.45)),up=plV(o.x,1,o.z).normalize(),
+      s0=plV(-up.y,up.x,0).normalize(),ax=plV(Math.cos(rnd(0,6.3)),0,Math.sin(rnd(0,6.3))),a1=ax.clone().sub(up.clone().multiplyScalar(ax.dot(up))).normalize(),a2=new THREE.Vector3().crossVectors(up,a1);
+      for(const av of [a1,a2])plCard(F,p.clone().addScaledVector(up,.16*s),av.clone().multiplyScalar(.11*s),up.clone().multiplyScalar(.17*s),plV(p.x,.8,p.z).normalize(),1)}}
+  return{leaf:plGeo(L),flow:plGeo(F),wood:mergeGs(W),H,R}}
+function rhodoModel(){const H=rnd(1.3,2.3),R=rnd(1,1.6),cy=H*.5,ry=H*.5,L={P:[],N:[],U:[],C:[]},F={P:[],N:[],U:[],C:[]},W=[];
+  for(let i=0;i<5;i++){const a=i/5*6.283+rnd(-.4,.4);plCyl(W,plV(rnd(-.1,.1),0,rnd(-.1,.1)),plV(Math.cos(a)*R*.5,H*.45,Math.sin(a)*R*.5),.035,.02,4)}
+  const sp=(rmin,rmax,ymin)=>{let d;do{d=plV(rnd(-1,1),rnd(ymin,1),rnd(-1,1))}while(d.lengthSq()>1||d.lengthSq()<.2);d.normalize();const k=rnd(rmin,rmax);return{d,p:plV(d.x*R*k,Math.max(.08,cy+d.y*ry*k),d.z*R*k)}};
+  const nl=UL?64:FA?40:52;for(let i=0;i<nl;i++){const{d,p}=sp(.72,1,-.6);const[a,b]=plAxes(d,rnd(.48,.62),rnd(.48,.62),.55);plCard(L,p,a,b,plV(d.x,d.y*.7+.45,d.z).normalize(),.45+.55*smooth(p.y/H))}
+  const nf=Math.round(rnd(60,90));for(let i=0;i<nf;i++){const{d,p}=sp(.98,1.06,-.2),s=rnd(.85,1.15),up=plV(d.x*.5,1,d.z*.5).normalize(),ax=plV(-d.z,0,d.x).normalize(),az=new THREE.Vector3().crossVectors(ax,up);
+    plCard(F,p.clone().addScaledVector(up,.06*s),ax.clone().multiplyScalar(.17*s),up.clone().multiplyScalar(.15*s),d,1);plCard(F,p.clone().addScaledVector(up,.06*s),az.clone().multiplyScalar(.17*s),up.clone().multiplyScalar(.15*s),d,1);
+    plCard(F,p.clone().addScaledVector(up,.15*s),ax.clone().multiplyScalar(.16*s),az.clone().multiplyScalar(.16*s),up,1)}   /* two crossed cards and one on top: round from every side */
+  return{leaf:plGeo(L),flow:plGeo(F),wood:mergeGs(W),core:coreBlob(R*.8,ry*.78,cy*.95),H,R}}
+function fernModel(v,seg,every){const lady=v%2===1,n=Math.round(lady?rnd(7,11):rnd(8,12)),A={P:[],N:[],U:[],C:[]},S=seg||5,u0=lady?.5:0,u1=lady?1:.5;
+  for(let i=0;i<n;i++){if(every&&i%every)continue;const az=i/n*6.283+rnd(-.25,.25),Lf=lady?rnd(.6,1):rnd(.8,1.3),w=Lf*(lady?.5:.42),e0=lady?rnd(.7,1):rnd(1.15,1.38),bend=(lady?rnd(.16,.26):rnd(.08,.15))*5/S,
+      h=plV(Math.cos(az),0,Math.sin(az)),lat=plV(-h.z,0,h.x),roll=rnd(-.35,.35),pts=[];let p=plV(h.x*.04,0,h.z*.04),e=e0;
+    for(let s=0;s<=S;s++){pts.push(p.clone());const dl=Lf/S;p=p.clone().add(plV(h.x*Math.cos(e)*dl,Math.sin(e)*dl,h.z*Math.cos(e)*dl));e-=bend}
+    for(let s=0;s<S;s++){const a=pts[s],b=pts[s+1],tg=b.clone().sub(a).normalize(),l=lat.clone().applyAxisAngle(tg,roll),nn=new THREE.Vector3().crossVectors(l,tg).normalize();if(nn.y<0)nn.negate();nn.add(plV(0,.8,0)).normalize();
+      const va=s/S,vb=(s+1)/S,ao0=.55+.45*va,ao1=.55+.45*vb,Q=[[a,-1,va,ao0],[a,1,va,ao0],[b,1,vb,ao1],[b,-1,vb,ao1]].map(([q,sd,vv,ao])=>[q.x+l.x*sd*w/2,q.y+l.y*sd*w/2,q.z+l.z*sd*w/2,sd<0?u0:u1,vv,ao]);
+      for(const t of [0,1,2,0,2,3,0,2,1,0,3,2]){const q=Q[t];A.P.push(q[0],q[1],q[2]);A.N.push(nn.x,nn.y,nn.z);A.U.push(q[3],q[4]);A.C.push(q[5],q[5],q[5])}}}
+  return plGeo(A)}
+/* rowan fruit or flower clusters on the outside of the crown: picked from the tree's leaf cards */
+function rowanFruit(cardsG,kind,every){const P=cardsG.attributes.position.array,n=cardsG.attributes.position.count/12,F={P:[],N:[],U:[],C:[]};let cx=0,cz=0,ymin=1e9,ymax=-1e9;
+  for(let k=0;k<n;k++){const b=k*36;cx+=P[b];cz+=P[b+2];ymin=Math.min(ymin,P[b+1]);ymax=Math.max(ymax,P[b+1])}cx/=n;cz/=n;
+  for(let k=0;k<n;k++){if(k%every)continue;const b=k*12,c=plV(0,0,0);for(const i of [0,1,2,5])c.add(plV(P[(b+i)*3],P[(b+i)*3+1],P[(b+i)*3+2]));c.multiplyScalar(.25);
+    const o3=plV(c.x-cx,(c.y-(ymin+ymax)/2)*.8,c.z-cz),out=plV(c.x-cx,0,c.z-cz),r=out.length();if(r<.5||c.y<ymin+(ymax-ymin)*.2)continue;out.normalize();const p=c.clone().addScaledVector(o3.normalize(),.45),s=rnd(1.3,1.75),ax=plV(-out.z,0,out.x),up=plV(0,1,0);
+    if(kind==='flower'){plCard(F,p.clone().add(plV(0,.06,0)),ax.clone().multiplyScalar(.14*s),up.clone().multiplyScalar(.1*s),plV(out.x*.4,1,out.z*.4).normalize(),1);plCard(F,p.clone().add(plV(0,.1,0)),ax.clone().multiplyScalar(.13*s),out.clone().multiplyScalar(.13*s),up,1)}   /* flat-topped: a card on top too */
+    else{plCard(F,p.clone().add(plV(0,-.1*s,0)),ax.clone().multiplyScalar(.13*s),up.clone().multiplyScalar(.13*s),plV(out.x,.5,out.z).normalize(),1);plCard(F,p.clone().add(plV(0,-.1*s,0)),out.clone().multiplyScalar(.11*s),up.clone().multiplyScalar(.13*s),plV(out.x,.5,out.z).normalize(),1)}}   /* hanging bunches */
+  return F.P.length?plGeo(F):null}
+let ROWT=null;function rowanFruitMat(){const S=plSeason(),k=S.rowan;if(!k)return null;ROWT=ROWT||{fl:texA(plCorymbC()),be:texA(plBerryC())};
+  const col={flower:'#f6f0dc',unripe:'#e2b850',ripe:'#ff5a1e',late:'#a8261c'}[k];
+  return{kind:k==='flower'?'flower':'berry',every:k==='late'?4:1,mat:M({map:k==='flower'?ROWT.fl:ROWT.be,alphaTest:.45,vertexColors:true,roughness:k==='flower'?.85:.4,color:lin(col).multiplyScalar(k==='flower'?.85:1),side:THREE.DoubleSide})}}
+const ROWF=(k=>k==='ripe'?new THREE.Color(1.16,.88,.76):k==='unripe'?new THREE.Color(1.05,1.02,.9):k==='flower'?new THREE.Color(1.08,1.08,1.03):null)(plSeason().rowan);   /* far rowan crowns: a hint of the flowers or berries */
+/* per-plant flower colours (linear), after the photos */
+const PLFC={lilac:[['#e2c4ea',.4],['#cf9fdc',.3],['#a25cae',.15],['#f6f2ee',.15]],rhodo:[['#d8489e',.3],['#ee90c4',.22],['#b67ad6',.18],['#f6dcea',.14],['#c42a5c',.1],['#f2b648',.06]]};
+function plFlowerCol(k,h){let a=0;for(const[c,w]of PLFC[k]){a+=w;if(h<a)return lin(c)}return lin(PLFC[k][0][0])}
+function buildPlantMeshes(){if(PLS.built)return;PLS.built=true;const S=PLS.season=plSeason();
+  let IM=0;const mkI=(g,m,n,cast)=>{{const id=++IM,base=m.customProgramCacheKey.bind(m);m.customProgramCacheKey=()=>base()+'|pl'+id}const im=new THREE.InstancedMesh(g,m,n);im.count=0;im.visible=false;im.castShadow=!!cast;im.receiveShadow=true;im.frustumCulled=false;scene.add(im);return im};
+  const T={ll:texA(plLilacLeafC()),rl:texA(plRhodoLeafC()),pa:texA(plPanicleC()),tr:texA(plTrussC()),fr:texA(plFrondC(),8)},bark=()=>M({color:lin('#6f6a60'),roughness:.95,vertexColors:false});
+  const leafM={lilac:()=>M({map:T.ll,alphaTest:.5,vertexColors:true,roughness:.8,color:lin('#6a9a44').multiplyScalar(.9)}),rhodo:()=>M({map:T.rl,alphaTest:.5,vertexColors:true,roughness:.42,envMapIntensity:.7,color:lin('#4f7d3c').multiplyScalar(1.3)}),
+    fern:()=>M({map:T.fr,alphaTest:.45,vertexColors:true,roughness:.85,color:lin(S.fernCol).multiplyScalar(.95)})};
+  const flowM={lilac:()=>M({map:T.pa,alphaTest:.45,vertexColors:true,roughness:.8,color:new THREE.Color(.9,.9,.9)}),rhodo:()=>M({map:T.tr,alphaTest:.45,vertexColors:true,roughness:.7,color:new THREE.Color(.9,.9,.9)})};
+  const NS=UL?90:FA?30:60,MS=UL?500:FA?160:320,FS=UL?1000:FA?500:800,NF=UL?420:FA?120:260,MF=UL?1000:FA?260:600;PLS.cap={NS,MS,FS,NF,MF};   /* every capacity at most 1000: three r170 puts up to 1000 instance matrices in a uniform buffer (64 KB limit), sized by capacity */
+  PLS.dist={sn:UL?48:FA?30:38,sm:UL?150:FA?90:115,sf:UL?330:FA?200:260,fn:UL?32:FA?18:24,fm:UL?70:FA?38:50};
+  PLS.near=[[],[],[]];PLS.mid=[];PLS.far=[];
+  for(let k=0;k<3;k++){const kind=PLK[k];for(let v=0;v<PLNV;v++){TVO=v*1.27;
+      if(kind==='fern'){const g=fernModel(v);PLS.near[k].push({leaf:mkI(g,leafM.fern(),NF),H:1});continue}
+      const md=kind==='lilac'?lilacModel():rhodoModel(),bl=S[kind];
+      PLS.near[k].push({leaf:mkI(md.leaf,leafM[kind](),NS,true),flow:bl?mkI(md.flow,flowM[kind](),NS,true):null,wood:mkI(md.wood,bark(),NS,true),core:md.core?mkI(md.core,M({vertexColors:true,roughness:1,color:lin('#3a5e2e')}),NS):null,H:md.H,R:md.R,md})}
+    /* medium: a card subset of variant 0, enlarged; far: a low blob, flowery on top in bloom */
+    if(kind==='fern'){PLS.mid[k]={leaf:mkI(fernModel(0,2,2),leafM.fern(),MF)};continue}
+    const md=PLS.near[k][0].md,bl=S[kind];
+    PLS.mid[k]={leaf:mkI(midCards(md.leaf,2,1.35,true),leafM[kind](),MS),flow:bl?mkI(midCards(md.flow,kind==='rhodo'?3:2,1.35,true),flowM[kind](),MS):null,core:kind==='lilac'?null:mkI((()=>{const g=new THREE.IcosahedronGeometry(1,1);g.scale(md.R*.85,md.H*.45,md.R*.85);g.translate(0,md.H*.5,0);return g})(),M({color:lin('#2c4c24'),roughness:1}),MS)};
+    PLS.far[k]=mkI((()=>{const g=new THREE.IcosahedronGeometry(1,1),p=g.attributes.position,c=[],lc=lin(kind==='rhodo'?'#3f6a32':'#5f8c40'),fc=lin(kind==='rhodo'?'#e486c0':'#d2bce6');
+      for(let i=0;i<p.count;i++){const y=p.getY(i),fl=bl&&y>-.1&&hash2(i*1.3,y*7)<(kind==='rhodo'?.4:.3),sh=.7+.3*(y+1)/2,cc=fl?fc:lc;c.push(cc.r*(fl?1:sh),cc.g*(fl?1:sh),cc.b*(fl?1:sh))}
+      g.scale(md.R*1.05,md.H*.52,md.R*1.05);g.translate(0,md.H*.5,0);g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));return g})(),M({vertexColors:true,roughness:1}),FS)}
+  for(const L of PLS.near)for(const o of L)delete o.md}
+
 buildTreeMeshes();window.LAB={spruceTex,bark,needleCanvas,leafCanvas,counts:()=>TSP.filter((s,i)=>i%TNV==0).map(sp=>[sp.S.k,...[sp.tr,sp.tr2,sp.wood,sp.cards,sp.core,sp.mid&&sp.mid.cards,sp.mid&&sp.mid.tr].map(m=>m?Math.round(tris(m.geometry)):0)].join(" ")).join("\n")};
 const tris=g=>(g.index?g.index.count:g.attributes.position.count)/3;
 const ui=document.getElementById('ui'),lbl=document.getElementById('lbl');
 const D=new THREE.Object3D();
-function put(sp,x,z,s=1,ry=0){D.position.set(x,-.05,z);D.rotation.set(0,ry,0);D.scale.setScalar(s);D.updateMatrix();for(const m of [sp.tr,sp.tr2,sp.wood,sp.cards,sp.core]){if(!m)continue;const i=m.count++;m.setMatrixAt(i,D.matrix);if(m.instanceColor||m===sp.cards||m===sp.core)m.setColorAt(i,new THREE.Color(1,1,1))}}
+function put(sp,x,z,s=1,ry=0){D.position.set(x,-.05,z);D.rotation.set(0,ry,0);D.scale.setScalar(s);D.updateMatrix();for(const m of [sp.tr,sp.tr2,sp.wood,sp.cards,sp.core,sp.fr]){if(!m)continue;const i=m.count++;m.setMatrixAt(i,D.matrix);if(m.instanceColor||m===sp.cards||m===sp.core)m.setColorAt(i,new THREE.Color(1,1,1))}}
 function putFar(sp,x,z,s=1){D.position.set(x,-.05,z);D.rotation.set(0,0,0);D.scale.setScalar(s);D.updateMatrix();const i=sp.far.count++;sp.far.setMatrixAt(i,D.matrix);sp.far.setColorAt(i,new THREE.Color(.92,.92,.92))}
-function putMid(sp,x,z,s=1){D.position.set(x,-.05,z);D.rotation.set(0,0,0);D.scale.setScalar(s);D.updateMatrix();const m=sp.mid,i=m.wood.count++;m.wood.setMatrixAt(i,D.matrix);if(m.cards){m.cards.count=i+1;m.cards.setMatrixAt(i,D.matrix);m.cards.setColorAt(i,new THREE.Color(1,1,1))}}
-function done(){scene.traverse(m=>{if(m.isInstancedMesh)m.visible=m.count>0});for(const sp of TSP)for(const m of [sp.tr,sp.tr2,sp.wood,sp.cards,sp.core,sp.far,sp.mid&&sp.mid.wood,sp.mid&&sp.mid.cards]){if(!m)continue;m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true}}
+function putMid(sp,x,z,s=1){D.position.set(x,-.05,z);D.rotation.set(0,0,0);D.scale.setScalar(s);D.updateMatrix();const m=sp.mid,i=m.wood.count++;m.wood.setMatrixAt(i,D.matrix);if(m.cards){m.cards.count=i+1;m.cards.setMatrixAt(i,D.matrix);m.cards.setColorAt(i,new THREE.Color(1,1,1))}if(m.fr){m.fr.count=i+1;m.fr.setMatrixAt(i,D.matrix)}}
+function done(){scene.traverse(m=>{if(m.isInstancedMesh){m.visible=m.count>0;m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true}});for(const sp of TSP)for(const m of [sp.tr,sp.tr2,sp.wood,sp.cards,sp.core,sp.far,sp.mid&&sp.mid.wood,sp.mid&&sp.mid.cards]){if(!m)continue;m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true}}
 const keys=Object.keys(SPN).sort((a,b)=>SPN[a]-SPN[b]);
 const vi=(k,v)=>SPN[k]*TNV+v;
 let info='';
 const NAMES={manty:['mänty','Scots pine'],kuusi:['kuusi','Norway spruce'],koivu:['koivu','silver birch'],leppa:['leppä','alder'],paju:['paju','willow'],haapa:['haapa','aspen'],tuomi:['tuomi','bird cherry'],tammi:['tammi','oak'],jalava:['jalava','elm'],pihlaja:['pihlaja','rowan'],poppeli:['poppeli','poplar'],kelo:['kelo','dead pine']};
-const LBL=[];if(Q.all){let x=-(keys.length-1)*6;for(const k of keys){put(TSP[vi(k,+(Q.v||0))],x,0);LBL.push([k,x]);x+=12}camera.position.set(0,+(Q.h||9),+(Q.d||95));}
+const LBL=[];if(Q.plants){/* garden and woodland plants (blk_PL.js): rows of variants, then medium and far versions; &month=N for the season */
+  buildPlantMeshes();const P=(m,x,z,col,s=1)=>{if(!m)return;const i=m.count++;D.position.set(x,-.05,z);D.rotation.set(0,hash2(x,z)*6.3,0);D.scale.setScalar(s);D.updateMatrix();m.setMatrixAt(i,D.matrix);if(col)m.setColorAt(i,col)};
+  const W=new THREE.Color(1,1,1);let n=0;for(let k=0;k<2;k++){for(let v=0;v<PLNV;v++){const o=PLS.near[k][v],x=(v-(PLNV+1)/2)*4.2,z=k*-6;P(o.leaf,x,z,W);P(o.flow,x,z,plFlowerCol(PLK[k],(v*.27+k*.1)%1));P(o.wood,x,z);P(o.core,x,z,W)}
+    const xm=(PLNV-(PLNV+1)/2)*4.2+1,z=k*-6;P(PLS.mid[k].leaf,xm,z,W);P(PLS.mid[k].flow,xm,z,plFlowerCol(PLK[k],.1));P(PLS.mid[k].core,xm,z);P(PLS.far[k],xm+4.5,z,W)}
+  for(let v=0;v<PLNV;v++)for(let j=0;j<3;j++)P(PLS.near[2][v].leaf,(v-(PLNV+1)/2)*4.2+(j-1)*1.3,5+j%2,W,.8+j*.15);P(PLS.mid[2].leaf,(PLNV-(PLNV+1)/2)*4.2+1,5.5,W);
+  info=`plants, month ${MONTH()+1}: lilac (back), rhododendron, ferns (front); right: medium and far`;camera.position.set(0,+(Q.h||5),+(Q.d||22))}
+else if(Q.all){let x=-(keys.length-1)*6;for(const k of keys){put(TSP[vi(k,+(Q.v||0))],x,0);LBL.push([k,x]);x+=12}camera.position.set(0,+(Q.h||9),+(Q.d||95));}
 else if(Q.glb){/* a ready-made model next to ours, both at the same height */
   const k=Q.sp||'kuusi',sp=TSP[vi(k,+(Q.v||0))];put(sp,-7,0);
   new GLTFLoader().load(Q.glb,g=>{let o=g.scene;if(Q.node){const n=o.getObjectByName(Q.node);n.parent.remove(n);n.position.set(0,0,0);o=new THREE.Group();o.add(n)}const b=new THREE.Box3().setFromObject(o),h=b.max.y-b.min.y,sc=(+(Q.H||0)||sp.h*1.6)/h;o.scale.setScalar(sc);o.position.set(7-(b.min.x+b.max.x)/2*sc,-b.min.y*sc,-(b.min.z+b.max.z)/2*sc);

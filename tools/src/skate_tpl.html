@@ -3277,7 +3277,7 @@ async function buildWorld(D){
         const k=1+((gentle*4+Math.random()*3)|0);for(let i=0;i<k;i++){const out=1+Math.pow(Math.random(),1.4)*(5+gentle*9),side=(Math.random()-.5)*6,x=x0+wx*out-wz*side,z=z0+wz*out+wx*side;if(!isWater(x,z))continue;
           const sb=seabed(x,z);if(!sb.low||sb.y<SEA-1.6)continue;const s=.12+Math.pow(Math.random(),2.6)*(sb.y<SEA-.8?1.5:1.0);addStone(x,z,sb.y+.05,s);nw++}}}catch(e){}
     /* riprap at the foot of built (not quay) shores: rough grey blasted blocks, half out of the water (blk_SH.js finds the places) */
-    try{let nr=0;const keep=Math.min(1,1100/Math.max(1,SHORE.riprap.length));for(const[lx,lz,nx,nz,wx,wz]of SHORE.riprap){if(Math.random()>keep)continue;   /* an even share over the whole map */
+    try{let nr=0;const keep=Math.min(1,1100/Math.max(1,SHK.riprap.length));for(const[lx,lz,nx,nz,wx,wz]of SHK.riprap){if(Math.random()>keep)continue;   /* an even share over the whole map */
       const lh=Math.max(SEA+.2,T(lx,lz));let ex=wx,ez=wz;for(let k=0;k<12&&isWater(ex-nx*.5,ez-nz*.5);k++){ex-=nx*.5;ez-=nz*.5}   /* the water's edge, walking back toward the land */
       for(let q=0;q<4;q++){const out=q<2?.2+Math.random()*.7:1+Math.random()*2.2,sd=(Math.random()-.5)*4.5,x=ex+nx*out-nz*sd,z=ez+nz*out+nx*sd;if(!isWater(x,z))continue;   /* big blocks against the wall up to near its top, smaller ones further out at the waterline */
         const s=q<2?.65+Math.random()*.55:.45+Math.random()*.45,y=q<2?Math.min(lh-.3,SEA+.1+Math.random()*(lh-SEA)*.8)-s*.15:SEA-.2+Math.random()*.3;addStone(x,z,y,s,Math.random()<.75?1:4,[.78,.79,.82]);nr++}
@@ -4308,7 +4308,7 @@ function orthoMat(m,detTex,detScale,detAvg,dk){if(!m||m.userData.ortho)return;m.
       const four=(A,sc,cf)=>mix(mix(cf(A,wp.div(sc),0),cf(A,wp.div(sc*1.13).add(.31),1),wa),mix(cf(A,wp.div(sc*.91).add(.57),2),cf(A,wp.div(sc*1.07).add(.79),3),wa),wb);
       out=mix(out,four(GM.kun,2.6,cell).mul(sh),mk.r.mul(near).mul(.85));   /* kuntta on the forest floor */
       out=mix(out,four(GM.rock,3.2,(A,u,v)=>cell2(A,u,v,0)).mul(sh),TSL.max(mk.g.mul(.55),mk.g.mul(grey)).mul(near).mul(.8));   /* rock meadow on open rocky ground, strongest where the photo is grey */
-      out=shoreGround(out,wp,dist,mk,sh,cell2,GM.rock,GM.noise)}   /* rock meadow on open rocky ground, strongest where the photo is grey */
+      out=shoreKindGround(out,wp,dist,mk,sh,cell2,GM.rock,GM.noise)}   /* rock meadow on open rocky ground, strongest where the photo is grey */
     return vec4(out,prev.a)})();m.needsUpdate=true}
 async function groundPhotos(){if(!ORTHO.on)return;let idx,cidx=null;try{idx=await (await fetch('data/ortho/index.json')).json()}catch(e){return}try{cidx=await (await fetch('data/tex/cc0/index.json')).json()}catch(e){}
   if(!idx||!idx.coarse||!idx.tiles)return;ORTHO.idx=idx;const ld=src=>new Promise(r=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>r(im);im.onerror=()=>r(null);im.src=src});

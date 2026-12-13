@@ -8,12 +8,12 @@
    from the water, how sheltered the bay is, and a slow noise so the kinds alternate along the coast.
    Results: SHT.a (2 m grid, also under the water nearby) = kind, 0 mud/reed .. .33 sand .. .67 cobbles .. 1 bedrock;
    GMASK.b = how strongly the ground near you is drawn as shore (0 inland, built shores and quays).
-   Drawn in the ground shader (shoreGround) and the sea shader's shallows; no new geometry except reed cards and riprap stones. */
-const SHORE={cls:null,zone:null,W:0,pm:1,reedP:null,reedBins:null,riprap:[],reed:null,rc:null};
+   Drawn in the ground shader (shoreKindGround) and the sea shader's shallows; no new geometry except reed cards and riprap stones. */
+const SHK={cls:null,zone:null,W:0,pm:1,reedP:null,reedBins:null,riprap:[],reed:null,rc:null};
 function vnoise2(x,z,seed){const h=(i,j)=>{let n=Math.imul(i,374761393)^Math.imul(j,668265263)^Math.imul(seed|0,982451653);n=Math.imul(n^(n>>>13),1274126177);return((n^(n>>>16))>>>0)/4294967296};
   const i=Math.floor(x),j=Math.floor(z),a=x-i,b=z-j,s=t=>t*t*(3-2*t),u=s(a),v=s(b);return(h(i,j)*(1-u)+h(i+1,j)*u)*(1-v)+(h(i,j+1)*(1-u)+h(i+1,j+1)*u)*v}
 function shoreTypes(polys){const GM=window.GMASK,SHT=window.SHT;if(!GM||!SHT||!WMASK)return;const t0=performance.now();
-  const W=GM.c.width,pm=GM.k,cs=1/pm,N=W*W;SHORE.W=W;SHORE.pm=pm;SHORE.X0=X0;SHORE.Z0=Z0;   /* the vegetation mask's grid, ~4 m a pixel */
+  const W=GM.c.width,pm=GM.k,cs=1/pm,N=W*W;SHK.W=W;SHK.pm=pm;SHK.X0=X0;SHK.Z0=Z0;   /* the vegetation mask's grid, ~4 m a pixel */
   /* OSM areas: r bare rock, g beach/sand, b reedbed */
   const pc=document.createElement('canvas');pc.width=pc.height=W;const pg=pc.getContext('2d',{willReadFrequently:true});pg.fillStyle='#000';pg.fillRect(0,0,W,W);
   const fillP=(L,col)=>{pg.fillStyle=col;for(const P of L){if(P.length<3)continue;pg.beginPath();P.forEach((p,i)=>{const x=(p[0]-X0)*pm,y=(p[1]-Z0)*pm;i?pg.lineTo(x,y):pg.moveTo(x,y)});pg.closePath();pg.fill()}};
@@ -44,7 +44,7 @@ function shoreTypes(polys){const GM=window.GMASK,SHT=window.SHT;if(!GM||!SHT||!W
     if(!nat)continue;natA[p]=1;const reach=6+c*12,hmax=1.8+c*3.2;zone[p]=(1-ss(reach*.55,reach,dL))*(1-ss(hmax*.6,hmax,h))}
   /* under the water: the kind and zone of the nearest land */
   for(let p=0;p<N;p++)if(wat[p]){const q=toLand.L[p];if(q<0||toLand.D[p]>40)continue;if(cls[q]>=0)cls[p]=cls[q];if(toLand.D[p]<9)zone[p]=zone[q]}
-  SHORE.cls=cls;SHORE.zone=zone;
+  SHK.cls=cls;SHK.zone=zone;
   /* write the zone into the mask's blue channel */
   {const img=GM.g.getImageData(0,0,W,W),d=img.data;for(let p=0;p<N;p++)d[p*4+2]=Math.round(clamp(zone[p],0,1)*255);GM.g.putImageData(img,0,0)}
   /* and the kind into the shore texture's alpha, on its 2 m grid */
@@ -57,12 +57,12 @@ function shoreTypes(polys){const GM=window.GMASK,SHT=window.SHT;if(!GM||!SHT||!W
     for(let j=1;j<W-1;j++)for(let i=1;i<W-1;i++){const p=j*W+i;if(!RF[p])continue;const x0=px(i),z0=Z0+(j+.5)*cs,edge=!RF[p-1]||!RF[p+1]||!RF[p-W]||!RF[p+W];
       if(edge){const k=2+((Math.random()*2)|0);for(let q=0;q<k;q++)add(x0+(Math.random()-.5)*cs,z0+(Math.random()-.5)*cs,1.1+Math.random()*.8,(1.7+Math.random()*1.1)*(wat[p]?1:.85))}
       else add(x0+(Math.random()-.5)*cs*.5,z0+(Math.random()-.5)*cs*.5,cs*.9+Math.random(),2.1+Math.random()*.8)}
-    const P=new Float32Array(L);SHORE.reedP=P;for(let k=0;k<P.length/6;k++){const key=Math.floor(P[k*6]/64)+','+Math.floor(P[k*6+1]/64);(B.get(key)||B.set(key,[]).get(key)).push(k)}SHORE.reedBins=B}
+    const P=new Float32Array(L);SHK.reedP=P;for(let k=0;k<P.length/6;k++){const key=Math.floor(P[k*6]/64)+','+Math.floor(P[k*6+1]/64);(B.get(key)||B.set(key,[]).get(key)).push(k)}SHK.reedBins=B}
   /* riprap: rough blasted blocks at the foot of built (not quay) shores, where the city's new shorelines are armoured with stone */
   {const R=[];for(let j=1;j<W-1;j+=1)for(let i=1;i<W-1;i+=1){const p=j*W+i;if(!wat[p]||toLand.D[p]>cs*1.1)continue;const q=toLand.L[p];if(q<0||natA[q]||cls[q]<0)continue;const qi=q%W,qj=(q/W)|0,x=px(i),z=Z0+(j+.5)*cs,lx=px(qi),lz=Z0+(qj+.5)*cs;
       if(inQuayZone(lx,lz)||colInBox(x,z)||x>X1||z>Z1)continue;const ci=Math.floor(RX(lx)),cj=Math.floor(RZ(lz));if(ci<0||cj<0||ci>=RW||cj>=RH)continue;const s=SURF[cj*RW+ci];if(s===5||s===1)continue;
-      if(vnoise2(x/60,z/60,7)<.42)continue;let nx=x-lx,nz=z-lz;const l=Math.hypot(nx,nz)||1;R.push([lx,lz,nx/l,nz/l,x,z])}SHORE.riprap=R}
-  console.log('shore types',hist.map(v=>v),'reed cards',SHORE.reedP.length/6,'riprap cells',SHORE.riprap.length,'ms',Math.round(performance.now()-t0))}
+      if(vnoise2(x/60,z/60,7)<.42)continue;let nx=x-lx,nz=z-lz;const l=Math.hypot(nx,nz)||1;R.push([lx,lz,nx/l,nz/l,x,z])}SHK.riprap=R}
+  console.log('shore types',hist.map(v=>v),'reed cards',SHK.reedP.length/6,'riprap cells',SHK.riprap.length,'ms',Math.round(performance.now()-t0))}
 
 /* the ground near you on natural shores: four shore surfaces from the right half of the rock-cover atlas, blended by kind, with the
    zonation of a Baltic shore by height over the sea. Runs only where the mask says shore (a branch), so inland ground costs nothing more. */
@@ -93,7 +93,7 @@ function shoreTiles(){const S=512,out=[];for(let v=0;v<4;v++){const c=document.c
     for(let k=0;k<3;k++){const x=R(0,S),y=R(0,S),a=R(0,3.14);g.strokeStyle='rgba(235,230,222,.55)';g.lineWidth=R(2,5);wrap(()=>{g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+Math.cos(a)*90+R(-30,30),y+Math.sin(a)*90,x+Math.cos(a)*180,y+Math.sin(a)*180);g.stroke()})}   /* quartz veins */
     for(let i=0;i<160;i++){const x=R(0,S),y=R(0,S),r=R(3,14),col=pick(['rgba(200,204,190,.55)','rgba(170,176,160,.5)','rgba(120,122,110,.45)','rgba(215,210,175,.5)']);wrap(()=>{g.fillStyle=col;g.beginPath();for(let a=0;a<=14;a++){const an=a/14*6.283,rr=r*(.7+.3*Math.sin(an*5+i));a?g.lineTo(x+Math.cos(an)*rr,y+Math.sin(an)*rr):g.moveTo(x+rr,y)}g.fill()})}}   /* crustose lichen */
   out.push(c)}return out}
-function shoreGround(out,wp,dist,mk,sh,cell2,A,NZ){const SHT=window.SHT;if(!SHT||/[#&]noshore\b/.test(location.hash))return out;
+function shoreKindGround(out,wp,dist,mk,sh,cell2,A,NZ){const SHT=window.SHT;if(!SHT||/[#&]noshore\b/.test(location.hash))return out;
   const sS=texture(SHT,vec2(wp.x.sub(X0).div(RW*RS),wp.y.sub(Z0).div(RH*RS))),zw=mk.b.mul(float(1).sub(smoothstep(45,150,dist))),res=out.toVar();
   If(zw.greaterThan(.004),()=>{const cls=sS.a,hs=sS.r.mul(8).sub(2),nu=wp.div(9),n=texture(NZ,nu).grad(TSL.dFdx(nu),TSL.dFdy(nu)).rg,su=wp.div(1.3),sp=texture(NZ,su).grad(TSL.dFdx(su),TSL.dFdy(su)).r;
     const c=cls.mul(3).add(n.x.sub(.5).mul(.8)).clamp(0,3);
@@ -117,21 +117,21 @@ function reedTex(){const Wd=256,H=512,c=document.createElement('canvas');c.width
     if(Math.random()<(dry?.5:.3)){const px=x0+lean,py=top,side=Math.random()<.5?-1:1,L=R(28,44);g.lineWidth=1.1;
       for(let k=0;k<34;k++){const t=k/34,y=py+t*L,x=px+side*t*t*9;g.strokeStyle=dry?pick(['#8a7c62','#978a70','#7c6e58']):pick(['#4a3c36','#56463e','#40342e','#5e4c42']);g.beginPath();g.moveTo(x,y);g.lineTo(x+side*R(2,7)*(1-t*.5),y+R(5,11));g.stroke();g.beginPath();g.moveTo(x,y);g.lineTo(x-side*R(1,4),y+R(4,9));g.stroke()}}}   /* the plume, nodding to one side */
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t}
-function reedsInit(){const P=SHORE.reedP;if(!P||!P.length)return;const CAP=quality==='ultra'?6500:quality==='high'?4500:2800;
+function reedsInit(){const P=SHK.reedP;if(!P||!P.length)return;const CAP=quality==='ultra'?6500:quality==='high'?4500:2800;
   const g=new THREE.BufferGeometry(),pos=[],uv=[],nrm=[],idx=[];for(let k=0;k<2;k++){const a=k*Math.PI/2,cx=Math.cos(a)*.5,cz=Math.sin(a)*.5,b=pos.length/3;
     pos.push(-cx,0,-cz,cx,0,cz,cx,1,cz,-cx,1,-cz);uv.push(0,0,1,0,1,1,0,1);for(let q=0;q<4;q++)nrm.push(-Math.sin(a)*.45,.89,Math.cos(a)*.45);idx.push(b,b+1,b+2,b,b+2,b+3)}   /* normals tipped up: soft, even light like a real stand */
   g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setAttribute('normal',new THREE.Float32BufferAttribute(nrm,3));g.setIndex(idx);
   const m=new THREE.MeshStandardMaterial({map:reedTex(),alphaTest:.42,side:THREE.DoubleSide,roughness:.85});
   {const y=TSL.uv().y,ph=TSL.float(TSL.instanceIndex).mul(1.7),t=TSL.time,k=y.mul(y).mul(.05);m.positionNode=positionLocal.add(vec3(TSL.sin(t.mul(1.3).add(ph)).mul(k),0,TSL.sin(t.mul(.9).add(ph.mul(1.3))).mul(k.mul(.6))))}
   mulColor(m,mix(float(.62),float(1),smoothstep(0,.35,TSL.uv().y)));   /* darker down in the stand */
-  const im=new THREE.InstancedMesh(g,m,CAP);im.count=0;im.frustumCulled=false;im.castShadow=false;im.receiveShadow=true;im.userData.keep=true;im.setColorAt(0,new THREE.Color(1,1,1));scene.add(im);SHORE.reed=im;SHORE.cap=CAP}
-function reedsUpdate(){const im=SHORE.reed;if(!im)return;const cp=camera.position,d=new THREE.Vector3();camera.getWorldDirection(d);const dl=Math.hypot(d.x,d.z)||1,fx=d.x/dl,fz=d.z/dl;
-  const C=SHORE.rc;if(C&&Math.hypot(cp.x-C[0],cp.z-C[1])<6&&fx*C[2]+fz*C[3]>.966)return;SHORE.rc=[cp.x,cp.z,fx,fz];
-  const P=SHORE.reedP,B=SHORE.reedBins,RM=240,bi=Math.floor(cp.x/64),bj=Math.floor(cp.z/64),r=Math.ceil(RM/64),M4=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),s=new THREE.Vector3(),v=new THREE.Vector3(),col=new THREE.Color();
+  const im=new THREE.InstancedMesh(g,m,CAP);im.count=0;im.frustumCulled=false;im.castShadow=false;im.receiveShadow=true;im.userData.keep=true;im.setColorAt(0,new THREE.Color(1,1,1));scene.add(im);SHK.reed=im;SHK.cap=CAP}
+function reedsUpdate(){const im=SHK.reed;if(!im)return;const cp=camera.position,d=new THREE.Vector3();camera.getWorldDirection(d);const dl=Math.hypot(d.x,d.z)||1,fx=d.x/dl,fz=d.z/dl;
+  const C=SHK.rc;if(C&&Math.hypot(cp.x-C[0],cp.z-C[1])<6&&fx*C[2]+fz*C[3]>.966)return;SHK.rc=[cp.x,cp.z,fx,fz];
+  const P=SHK.reedP,B=SHK.reedBins,RM=240,bi=Math.floor(cp.x/64),bj=Math.floor(cp.z/64),r=Math.ceil(RM/64),M4=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),s=new THREE.Vector3(),v=new THREE.Vector3(),col=new THREE.Color();
   const cand=[];for(let i=bi-r;i<=bi+r;i++)for(let j=bj-r;j<=bj+r;j++){const L=B.get(i+','+j);if(!L)continue;for(const k of L){const dx=P[k*6]-cp.x,dz=P[k*6+1]-cp.z,d2=dx*dx+dz*dz;if(d2>RM*RM)continue;if(d2>30*30&&(dx*fx+dz*fz)<-.25*Math.sqrt(d2))continue;cand.push(d2,k)}}
-  let n=0;const CAP=SHORE.cap;if(cand.length/2>CAP){const ord=[];for(let i=0;i<cand.length;i+=2)ord.push(i);ord.sort((a,b)=>cand[a]-cand[b]);for(const i of ord){if(n>=CAP)break;put(cand[i+1])}}else for(let i=0;i<cand.length;i+=2)put(cand[i+1]);
+  let n=0;const CAP=SHK.cap;if(cand.length/2>CAP){const ord=[];for(let i=0;i<cand.length;i+=2)ord.push(i);ord.sort((a,b)=>cand[a]-cand[b]);for(const i of ord){if(n>=CAP)break;put(cand[i+1])}}else for(let i=0;i<cand.length;i+=2)put(cand[i+1]);
   function put(k){const o=k*6;v.set(P[o],P[o+2],P[o+1]);q.setFromEuler(e.set(0,P[o+3],0));s.set(P[o+4],P[o+5],P[o+4]);M4.compose(v,q,s);im.setMatrixAt(n,M4);const h=(k*2654435761>>>0)/4294967296;col.setRGB(.9+h*.2,.92+h*.12,.86+h*.1);im.setColorAt(n,col);n++}
   im.count=n;im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true}
 /* the vegetation mask is drawn on again later (tree circles): put the shore zone back into its blue channel before it becomes a texture */
-function shoreMaskB(){const GM=window.GMASK,Z=SHORE.zone;if(!GM||!Z||GM.c.width!==SHORE.W)return;const W=SHORE.W,img=GM.g.getImageData(0,0,W,W),d=img.data;for(let p=0;p<W*W;p++)d[p*4+2]=Math.round(clamp(Z[p],0,1)*255);GM.g.putImageData(img,0,0)}
-window.SHORE=SHORE;SHORE.dbg={isWater:(x,z)=>isWater(x,z),T:(x,z)=>T(x,z),SEA};   /* for the test harness */
+function shoreMaskB(){const GM=window.GMASK,Z=SHK.zone;if(!GM||!Z||GM.c.width!==SHK.W)return;const W=SHK.W,img=GM.g.getImageData(0,0,W,W),d=img.data;for(let p=0;p<W*W;p++)d[p*4+2]=Math.round(clamp(Z[p],0,1)*255);GM.g.putImageData(img,0,0)}
+window.SHK=SHK;SHK.dbg={isWater:(x,z)=>isWater(x,z),T:(x,z)=>T(x,z),SEA};   /* for the test harness */

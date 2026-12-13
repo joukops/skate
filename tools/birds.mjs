@@ -5,7 +5,10 @@
 // Output: data/birds/<code>_<n>.ogg and data/birds/birds.json (species, Finnish/English/scientific names, habitats, clip credits).
 import fs from 'fs';import {execFileSync} from 'child_process';
 const KEY=process.env.XENOCANTO_API_KEY;if(!KEY){console.error('XENOCANTO_API_KEY secret missing');process.exit(1)}
-const OUT='data/birds',TMP='/tmp/birds';fs.rmSync(OUT,{recursive:true,force:true});fs.mkdirSync(OUT,{recursive:true});fs.mkdirSync(TMP,{recursive:true});
+// ONLY=code,code (workflow input 'only'): fetch just those species and merge them into the existing data/birds, keeping the rest.
+const ONLY=(process.env.ONLY||'').split(',').map(x=>x.trim()).filter(Boolean);
+const OUT='data/birds',TMP='/tmp/birds';if(!ONLY.length)fs.rmSync(OUT,{recursive:true,force:true});fs.mkdirSync(OUT,{recursive:true});fs.mkdirSync(TMP,{recursive:true});
+if(ONLY.length)for(const f of fs.readdirSync(OUT))if(ONLY.some(c=>f.startsWith(c+'_')))fs.rmSync(`${OUT}/${f}`);
 const MINCLIPS=+(process.env.MINCLIPS||50),MAXRECS=30,CLIPS=+(process.env.CLIPS||6);   /* at least MINCLIPS clips per species, at most CLIPS from one recording */
 // code, scientific, Finnish, English, habitats (where it calls in the game; the game adds city greenery for the common city birds), lowest useful frequency (Hz)
 const SP=[
@@ -15,6 +18,7 @@ const SP=[
  ['gbbgul','Larus marinus','merilokki','Great Black-backed Gull',['shore','water'],150],
  ['lbbgul','Larus fuscus','selkälokki','Lesser Black-backed Gull',['shore','water'],200],
  ['comter','Sterna hirundo','kalatiira','Common Tern',['shore','water'],800],
+ ['caster','Hydroprogne caspia','räyskä','Caspian Tern',['shore','water'],400],
  ['arcter','Sterna paradisaea','lapintiira','Arctic Tern',['shore','water'],800],
  ['hoocro','Corvus cornix','varis','Hooded Crow',['city','park','shore'],200],
  ['jackda','Coloeus monedula','naakka','Western Jackdaw',['city','park'],250],
@@ -93,6 +97,8 @@ const SP=[
  ['woodco','Scolopax rusticola','lehtokurppa','Eurasian Woodcock',['woods'],200],
  ['oyster','Haematopus ostralegus','meriharakka','Eurasian Oystercatcher',['shore'],1200],
  ['comsan','Actitis hypoleucos','rantasipi','Common Sandpiper',['shore'],1500],
+ ['redsha','Tringa totanus','punajalkaviklo','Common Redshank',['shore'],800],
+ ['rinplo','Charadrius hiaticula','tylli','Common Ringed Plover',['shore'],1200],
  ['greher','Ardea cinerea','harmaahaikara','Grey Heron',['shore','water'],200],
  ['cormor','Phalacrocorax carbo','merimetso','Great Cormorant',['water','shore'],200],
  ['mallar','Anas platyrhynchos','sinisorsa','Mallard',['shore','water'],150],
@@ -122,7 +128,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function search(q){for(let k=0;k<4;k++){const r=await fetch(`https://xeno-canto.org/api/3/recordings?query=${encodeURIComponent(q)}&key=${KEY}&per_page=100`);if(r.ok)return(await r.json()).recordings||[];console.log('retry',r.status,q);await sleep(3000*(k+1))}return[]}
 const secs=s=>{const p=String(s||'0').split(':').map(Number);return p.length===2?p[0]*60+p[1]:p.length===3?p[0]*3600+p[1]*60+p[2]:+p[0]||0};
 const out=[];
-for(const[code,sci,fi,en,hab,lo]of SP){const cand=[];
+for(const[code,sci,fi,en,hab,lo]of SP){if(ONLY.length&&!ONLY.includes(code))continue;const cand=[];
   for(const[tier,tq,qg]of TIERS){if(cand.length>=MAXRECS*2)break;
     const rs=(await search(`sp:"${sci}" q:${qg} ${tq}`)).filter(x=>!/-nd/.test(x.lic||'')&&!cand.some(p=>p.id===x.id)&&secs(x.length)>=3&&secs(x.length)<=600);
     rs.sort((a,b)=>(a.also||[]).filter(Boolean).length-(b.also||[]).filter(Boolean).length);   /* fewest other birds in the background first */
@@ -149,5 +155,7 @@ for(const[code,sci,fi,en,hab,lo]of SP){const cand=[];
       clips.push({file:fn,xc:+x.id,url:`https://xeno-canto.org/${x.id}`,rec:x.rec,lic:x.lic,type:x.type||'',loc:x.loc||'',cnt:x.cnt||'',date:x.date||'',rmk:(x.rmk||'').slice(0,220),tier:x.tier,q:x.q||'',also:(x.also||[]).filter(Boolean),secs:+L.toFixed(1)})}
     console.log(code,'XC'+x.id,x.tier,x.loc,'->',good.length,'clips');await sleep(500)}
   out.push({code,sci,fi,en,hab,clips})}
+if(ONLY.length){/* merge: the species fetched now replace their old entries; the order follows SP */let prev=[];try{prev=JSON.parse(fs.readFileSync(`${OUT}/birds.json`,'utf8'))}catch(e){}
+  const by=new Map(prev.map(s=>[s.code,s]));for(const s of out)by.set(s.code,s);const ord=SP.map(r=>r[0]);const all=[...by.values()].sort((a,b)=>ord.indexOf(a.code)-ord.indexOf(b.code));out.length=0;out.push(...all)}
 fs.writeFileSync(`${OUT}/birds.json`,JSON.stringify(out,null,1));
 console.log('species with clips:',out.filter(s=>s.clips.length).length,'/',out.length,'clips:',out.reduce((a,s)=>a+s.clips.length,0));

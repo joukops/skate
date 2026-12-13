@@ -9,6 +9,9 @@ on:
       clips:
         description: Most clips cut from one recording
         default: '6'
+      only:
+        description: Only these species codes, comma-separated (merged into the existing set); empty = all
+        default: ''
 permissions:
   contents: write
 jobs:
@@ -26,6 +29,7 @@ jobs:
           XENOCANTO_API_KEY: ${{ secrets.XENOCANTO_API_KEY }}
           MINCLIPS: ${{ inputs.minclips }}
           CLIPS: ${{ inputs.clips }}
+          ONLY: ${{ inputs.only }}
       - name: Commit result
         run: |
           git config user.name "github-actions[bot]"

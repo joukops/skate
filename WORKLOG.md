@@ -134,7 +134,7 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
   sound from each bird for terns, ducks, shore birds (alarm/flight = more often); binoculars count them (birdBino).
   tools/birds.mjs: new species redsha, rinplo, caster; ONLY=codes (workflow input 'only') fetches just those and merges.
 - 2026-12-13: Tree colours matched across detail levels (owner: the swap popped). LODK per species = [mid rgb, far rgb] multipliers,
-  fitted in the tree lab (/tmp/labs/lodcol.py + lodfit.py: average crown colour of near/mid/far at 60 m under the game's sunny light,
+  fitted in the tree lab (tools/treelab/lodcol.py + lodfit.py, screenshots via tools/treelab/shot.js: average crown colour of near/mid/far at 60 m under the game's sunny light,
   factor *= (near/lod)^2, three passes). Far crowns now within ~3% of the full trees for every species; medium within ~10%
   (spruce/pine medium still a little lighter: their pale trunk shows more through the sparser cards). Measurements are noisy
   (cards are random per load). OWNER RULE (2026-12-13): test everything in WebGPU at Ultra like the tablet; the tree lab is still

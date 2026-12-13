@@ -1830,7 +1830,7 @@ function carUpdate(dt){const c=CAR.cur,k=inp.keys,up=k.arrowup||k.w,dn=k.arrowdo
   Object.assign(c,{x:Pl.x,z:Pl.z,yaw:Pl.yaw,y:Pl.y});const ax=(Pl.v-(CAR.pv??Pl.v))/Math.max(dt,1e-3);CAR.pv=Pl.v;CAR.ax=lerp(CAR.ax||0,ax,Math.min(1,dt*4));carPose(c,CAR.ax,CAR.ay||0,dt);
   St.dist+=moved;St.top=Math.max(St.top,Math.abs(Pl.v));St.t+=dt;
   for(const s of SPOTS){if(seen.has(s.id))continue;if(Math.hypot(Pl.x-s.x,Pl.z-s.z)<s.r){seen.add(s.id);landPop(s.n,s.s);buildTele();if(s.ring)s.ring.material.color.set(0x7fd18f)}}
-  if(Math.hypot(Pl.x-tuftC[0],Pl.z-tuftC[1])>8)placeTufts(Pl.x,Pl.z);if(Math.hypot(Pl.x-treeC[0],Pl.z-treeC[1])>28||(treeC.yaw!==undefined&&(placeTrees.t=(placeTrees.t||0)+dt)>.5&&(()=>{placeTrees.t=0;const v=new THREE.Vector3();camera.getWorldDirection(v);let d=Math.atan2(v.x,v.z)-treeC.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));return Math.abs(d)>.6})()))placeTrees(Pl.x,Pl.z)}
+  if(Math.hypot(Pl.x-tuftC[0],Pl.z-tuftC[1])>8)placeTufts(Pl.x,Pl.z);if(Math.hypot(Pl.x-treeC[0],Pl.z-treeC[1])>FULLD*.3||(treeC.yaw!==undefined&&(placeTrees.t=(placeTrees.t||0)+dt)>.5&&(()=>{placeTrees.t=0;const v=new THREE.Vector3();camera.getWorldDirection(v);let d=Math.atan2(v.x,v.z)-treeC.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));return Math.abs(d)>.6})()))placeTrees(Pl.x,Pl.z)}
 /* every frame: wheels roll and steer, the steering wheel and gauges move, the doors swing */
 function carsAnimate(dt){const now=new Date();for(const c of CARS){const drive=CAR.on&&c===CAR.cur,v=drive?Pl.v:0;
     if(!drive&&c.kin&&carSlide(c,dt)){c.y=G(c.x,c.z,c.y+1);carPose(c,0,0,dt);continue}   /* knocked: it slides */
@@ -3749,7 +3749,7 @@ function facadeDetail(){const S=256,c=mk(S,S),g=c.getContext('2d');const img=g.c
 const TH=new Map(),addCol=(x,z,r)=>{const k=dkey(Math.floor(x/6),Math.floor(z/6));if(!TH.has(k))TH.set(k,[]);TH.get(k).push([x,z,r,'c'])}   /* solid posts and walls: a circle the rider's centre cannot enter */;
 //@TR
 let treeMeshes=null,treeC=[1e9,1e9];
-const NEARN=UL?260:FA?90:170,TREEMAX=UL?1100:FA?350:700,TFAR=UL?5000:FA?2000:3500,LODN=UL?75:FA?35:55,LODT=UL?240:FA?130:180;   /* detailed trees were tens of millions of triangles a frame: full detail only close by */   /* full trees out to LODN m, trunks out to LODT m, crown blobs beyond */
+const NEARN=UL?130:FA?50:90,MIDN=UL?700:FA?260:450,FULLD=UL?70:FA?38:55,MIDD=UL?260:FA?140:200,TREEMAX=UL?1100:FA?350:700,TFAR=UL?5000:FA?2000:3500,LODN=UL?75:FA?35:55,LODT=UL?240:FA?130:180;   /* detailed trees were tens of millions of triangles a frame: full detail only close by */   /* full trees out to LODN m, trunks out to LODT m, crown blobs beyond */
 /* ---------------- trees and bushes: thirteen species at their usual sizes ----------------
    Natural greenery (Mustikkamaa, Korkeasaari, forest patches, shores) follows the southern Finnish archipelago pattern:
    Scots pine on dry rocky ground, spruce in the moister hollows, birch and aspen throughout, rowan and bird cherry in the
@@ -3812,13 +3812,13 @@ function trunkFor(S){const V=(x,y,z)=>new THREE.Vector3(x,y,z),gs=[];const t=S.t
 /* crowns that grow: each clump of the crown is reached by a limb from the trunk, which splits into branches and then twigs;
    the leaf cards hang in bunches round the twig ends and along the branches, so no foliage floats free */
 let TRH=12;   /* trunk height of the species being built, set by buildTreeMeshes */
-function clumps(list,n,airy){const cards=[],core=[],wood=[],V=(x,y,z)=>new THREE.Vector3(x,y,z),cyl=(a,b,r0,r1,sides)=>{const d=new THREE.Vector3().subVectors(b,a),L=d.length();if(L<.05)return;const g=new THREE.CylinderGeometry(r1,r0,L,sides,1,true);g.translate(0,L/2,0);g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0,1,0),d.normalize()));g.translate(a.x,a.y,a.z);wood.push(g)};
+function clumps(list,n,airy){const cards=[],core=[],wood=[],limbs=[],V=(x,y,z)=>new THREE.Vector3(x,y,z),cyl=(a,b,r0,r1,sides)=>{const d=new THREE.Vector3().subVectors(b,a),L=d.length();if(L<.05)return;const g=new THREE.CylinderGeometry(r1,r0,L,sides,1,true);g.translate(0,L/2,0);g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0,1,0),d.normalize()));g.translate(a.x,a.y,a.z);wood.push(g)};
   const card=(c,cx,cy,cz,s,droop)=>{const q=new THREE.Quaternion().setFromEuler(airy==='flat'?new THREE.Euler(-1.57+rnd(-.8,.8),rnd(0,6.3),rnd(-.35,.35),'YXZ'):new THREE.Euler(droop?rnd(-.3,.3):rnd(-1.2,1.2),rnd(0,6.3),droop?rnd(-.3,.3):rnd(-1.2,1.2))),v=V(0,0,0),pts=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>{v.set(a*s/2,droop?b*s*.8-s*.5:b*s/2,0).applyQuaternion(q);return[cx+v.x,cy+v.y,cz+v.z]});
     const nn=airy==='flat'?V((cx-c.x)*.35,1.2,(cz-c.z)*.35).normalize():V(cx-c.x,(cy-c.y)*.7+.5*c.ry,cz-c.z).normalize(),ao=.5+.5*clamp((cy-(c.y-c.ry))/(2*c.ry)),UV=[[0,0],[1,0],[1,1],[0,1]];for(const t of [0,1,2,0,2,3,0,2,1,0,3,2]){c.P.push(...pts[t]);c.N.push(nn.x,nn.y,nn.z);c.U.push(...UV[t]);c.C.push(ao,ao,ao)}};
   for(const[x,y,z,rx,ry]of list){const c={x,y,z,rx,ry,P:[],N:[],U:[],C:[]};const nc=Math.max(8,Math.round(n*rx*ry/6));
     /* the limb: from the trunk up into the clump's lower centre */
     const ay=clamp(y-ry*.9,TRH*.45,TRH*.97),tc=TRC(ay),base=V(tc[0]+x*.04,ay,tc[1]+z*.04),hub=V(x*.75,y-ry*.25,z*.75),far=Math.hypot(x,z)>.6;
-    if(far||ay<y-ry*.2){const b0=V(tc[0],ay-.25,tc[1]);cyl(b0,hub,.12*Math.min(1.4,rx/2),.06,6)}   /* from inside the trunk */
+    if(far||ay<y-ry*.2){const b0=V(tc[0],ay-.25,tc[1]);cyl(b0,hub,.12*Math.min(1.4,rx/2),.06,6);if(wood.length)limbs.push(wood[wood.length-1])}   /* from inside the trunk */
     const nb=Math.max(3,Math.round(rx*ry*.9)),ends=[];
     for(let b=0;b<nb;b++){const a=b/nb*6.28+rnd(-.4,.4),el=rnd(-.25,.75),k=rnd(.55,.95),tip=V(x+Math.cos(a)*rx*k*Math.cos(el*.6),y+ry*k*el*.8,z+Math.sin(a)*rx*k*Math.cos(el*.6));
       const mid=V().lerpVectors(hub,tip,.5).add(V(rnd(-.3,.3),rnd(-.1,.3),rnd(-.3,.3)));cyl(hub,mid,.055,.035,4);cyl(mid,tip,.035,.016,3);
@@ -3827,7 +3827,7 @@ function clumps(list,n,airy){const cards=[],core=[],wood=[],V=(x,y,z)=>new THREE
     for(let k=0;k<nc;k++){const e=ends[(Math.random()*ends.length)|0];if(airy==='flat'){card(c,e.x+rnd(-.75,.75),e.y+rnd(-.45,.5),e.z+rnd(-.75,.75),rnd(1.3,2),false);continue}const sp=airy?.55:.75;card(c,e.x+rnd(-sp,sp),e.y+rnd(-sp*.6,sp*.5)-(airy?.35:0),e.z+rnd(-sp,sp),rnd(1.1,1.75),airy)}
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(c.P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(c.N,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(c.U,2));g.setAttribute('color',new THREE.Float32BufferAttribute(c.C,3));cards.push(g);
     const b=airy==='flat'?coreBlob(rx*.55,ry*.42,0):coreBlob(rx*(airy?.36:.5),ry*(airy?.36:.48),0);b.translate(x*.85,y,z*.85);core.push(b)}
-  return{cards:mergeGs(cards),core:mergeGs(core),wood:wood.length?mergeGs(wood):null}}
+  return{cards:mergeGs(cards),core:mergeGs(core),wood:wood.length?mergeGs(wood):null,limbs:limbs.length?mergeGs(limbs):null}}
 /* Norway spruce (Picea abies), after reference photos of spruces in Finland (iNaturalist, CC BY / CC0, see WORKLOG): a cone that is
    wide at the foot and slightly convex, crown down to the ground on open-grown trees and lifted a few metres in a wood; a straight stem;
    branches in whorls 40 to 60 cm apart with smaller ones between; the lower ones droop from the stem and turn up at the tips, the upper
@@ -3855,7 +3855,7 @@ function spruceTree(H,R,vr){const V=(x,y,z)=>new THREE.Vector3(x,y,z),P=[],N=[],
   const comb=[.55,.85,.4,.7,.62][vr%5],yb=[1.4,.25,3,.6,2][vr%5]*(H/21),wide=[1,1.12,.9,1.06,.96][vr%5];   /* comb depth, crown base, crown width */
   const cyl=(a,b,r0,r1,s)=>{const d=new THREE.Vector3().subVectors(b,a),L=d.length();if(L<.05)return;const g=new THREE.CylinderGeometry(r1,r0,L,s||3,1,true);g.translate(0,L/2,0);g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0,1,0),d.normalize()));g.translate(a.x,a.y,a.z);wood.push(g)};
   const quad=(a,b,c2,d,ua,ub,va,vb,na,nb,ka,kb)=>{const pts=[[a,ua,va,na,ka],[b,ub,va,nb,kb],[c2,ub,vb,nb,kb],[d,ua,vb,na,ka]];for(const i of [0,1,2,0,2,3,0,2,1,0,3,2]){const q=pts[i];P.push(q[0].x,q[0].y,q[0].z);N.push(q[3].x,q[3].y,q[3].z);U.push(q[1],q[2]);C.push(q[4],q[4],q[4])}};
-  const th=TRH,tc=TRC(th);cyl(V(tc[0],th-.4,tc[1]),V(0,H*.62,0),.2,.11,5);cyl(V(0,H*.62,0),V(0,H+.5,0),.11,.015,4);   /* the stem up through the crown to the leader */
+  const th=TRH,tc=TRC(th);cyl(V(tc[0],th-.4,tc[1]),V(0,H*.62,0),.2,.11,5);cyl(V(0,H*.62,0),V(0,H+.5,0),.11,.015,4);const stem=mergeGs(wood.slice());   /* the stem up through the crown to the leader */
   if(yb>1)for(let k=0;k<Math.round(yb*8);k++){const y=.8+rd()*(yb-.8),a=rd()*6.28,l=.3+rd()*.8,e=V(Math.cos(a)*l,y-.1-rd()*.25,Math.sin(a)*l);cyl(V(0,y,0),e,.022,.005,3)}   /* dry lower twigs */
   const at=(pts,s)=>{const f=Math.min(3.999,s*4),i=Math.floor(f);return V().lerpVectors(pts[i],pts[i+1],f-i)};
   let y=yb,lv=0;while(y<H-.5){const tt=(y-yb)/(H-yb),whorl=lv%2===0,nb=whorl?4+(rd()<.6?1:0)+(tt<.5&&rd()<.4?1:0):(tt<.75?2:1),ph=rd()*6.28;
@@ -3877,7 +3877,7 @@ function spruceTree(H,R,vr){const V=(x,y,z)=>new THREE.Vector3(x,y,z),P=[],N=[],
   for(const a of [0,Math.PI/2]){const s=V(Math.cos(a),0,Math.sin(a)),b0=V(0,H-1.5,0),b1=V(0,H+.6,0),w=.36,nU=V(0,1,0);quad(b0.clone().addScaledVector(s,-w),b0.clone().addScaledVector(s,w),b1.clone().addScaledVector(s,.04),b1.clone().addScaledVector(s,-.04),.15,.95,.62,.62,nU,nU,1,1)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));
   const core=new THREE.ConeGeometry(R*wide*.3,H-yb*.8,7,1,true).toNonIndexed();core.translate(0,yb*.8+(H-yb*.8)/2,0);core.computeVertexNormals();{const n=core.attributes.position.count,c=new Float32Array(n*3).fill(1);core.setAttribute('color',new THREE.BufferAttribute(c,3))}
-  return{cards:g,core,wood:mergeGs(wood),env:{yb,R:R*wide,H}}}
+  return{cards:g,core,wood:mergeGs(wood),stem,env:{yb,R:R*wide,H}}}
 function env1(s){s=Math.min(1,s);return Math.pow(Math.sin(Math.PI*(.04+.92*Math.pow(s,.75))),.7)*(1-.3*s)}
 const TREEDEF_EXTRA=[{k:'koivu',trunk:{h:11,r0:.17,r1:.08,multi:3,lean:.16},crown:()=>clumps([[0,11.4,0,3.3,3.8],[1.9,9.4,1,2,2.4],[-2,9.6,-1,2,2.4]],60,true),leaf:'#8db552',photo:'koivu',r:.3}];
 const TREEDEF=[
@@ -3925,12 +3925,20 @@ function farTree(S,coreG,lc){if(S.dead){const H=S.trunk.h,parts=[],add=(g,c)=>{c
      near band's edge does not change its size */const E=S.env,gs=[];for(let i=0;i<4;i++){const t0=i/4,ya=E.yb+(E.H-E.yb)*t0*.85,yt=E.yb+(E.H-E.yb)*Math.min(1,t0*.85+.42)+(i==3?.6:0),r=E.R*.8*Math.pow(1-t0*.85,.88),c=new THREE.ConeGeometry(r,yt-ya,9,1,true).toNonIndexed(),p=c.attributes.position;
       for(let k=0;k<p.count;k++){const a=Math.atan2(p.getZ(k),p.getX(k)),j=p.getY(k)<0?1+.16*Math.sin(a*5+i*2):1;p.setX(k,p.getX(k)*j);p.setZ(k,p.getZ(k)*j)}c.translate(0,ya+(yt-ya)/2,0);gs.push(c)}
     crown=mergeGs(gs);crown.deleteAttribute('uv')}
-  else{crown=new THREE.IcosahedronGeometry(1,1);crown.scale(rx*1.32,hy*1.22,rz*1.32);crown.translate(cx,y0+hy,cz)}
+  else{crown=new THREE.IcosahedronGeometry(1,1);crown.scale(rx*1.12,hy*1.1,rz*1.12);crown.translate(cx,y0+hy,cz)}
   const top=y0+hy*(S.spruce?.6:.9),r0=(S.trunk&&S.trunk.r0||.2)*1.15,trunk=new THREE.CylinderGeometry(r0*.55,r0,top,6,1,true);trunk.translate(0,top/2,0);
-  const tc=S.k==='koivu'?lin('#cfcbbf'):lin(S.k==='manty'?'#9a7a5e':'#6e6256'),cc=lc.clone().multiplyScalar(S.spruce?3:.75*.85*Math.pow(.39/Math.max(.02,.2126*lc.r+.7152*lc.g+.0722*lc.b),.6));   /* broadleaves and pine: the same lift as the near leaf cards */
+  const tc=S.k==='koivu'?lin('#cfcbbf'):lin(S.k==='manty'?'#b39a84':'#8a8076'),cc=lc.clone().multiplyScalar(S.spruce?3:.75*.85*Math.pow(.39/Math.max(.02,.2126*lc.r+.7152*lc.g+.0722*lc.b),.6));   /* broadleaves and pine: the same lift as the near leaf cards */
   for(const[g,c]of [[crown,cc],[trunk,tc]]){const n=g.attributes.position.count,a=new Float32Array(n*3);for(let i=0;i<n;i++){a[i*3]=c.r;a[i*3+1]=c.g;a[i*3+2]=c.b}g.setAttribute('color',new THREE.BufferAttribute(a,3));parts.push(g.index?g.toNonIndexed():g)}
   const n=parts.reduce((s,g)=>s+g.attributes.position.count,0),out=new THREE.BufferGeometry();for(const nm of ['position','normal','color']){const d=new Float32Array(n*3);let o=0;for(const g of parts){d.set(g.attributes[nm].array,o);o+=g.attributes[nm].array.length}out.setAttribute(nm,new THREE.BufferAttribute(d,3))}
   out.computeVertexNormals();if(S.spruce){const n=out.attributes.normal;for(let i=0;i<n.count;i++){const x=n.getX(i),y=n.getY(i)+.9,z=n.getZ(i),l=Math.hypot(x,y,z);n.setXYZ(i,x/l,y/l,z/l)}}return out}
+/* medium detail (owner: the swap from the far blobs straight to full trees was jarring): the near tree's own leaf cards, every
+   third one kept and enlarged so the crown keeps its outline and fill, broadleaves single-sided (half the triangles again; conifer
+   sprays keep both faces, single-sided ones lit from below came out dark), with the
+   trunk and the main limbs; no twigs, no solid core. About a sixth to a tenth of the full tree. One mesh pair per species. */
+function midCards(g,keep,sc,both){const P=g.attributes.position.array,N=g.attributes.normal.array,U=g.attributes.uv.array,C=g.attributes.color.array,n=g.attributes.position.count/12,p=[],nn=[],u=[],c=[];
+  for(let k=0;k<n;k++){if(k%keep)continue;const b=k*12,cx=(P[b*3]+P[b*3+3]+P[b*3+6]+P[b*3+15])/4,cy=(P[b*3+1]+P[b*3+4]+P[b*3+7]+P[b*3+16])/4,cz=(P[b*3+2]+P[b*3+5]+P[b*3+8]+P[b*3+17])/4;
+    for(let i=b;i<b+(both?12:6);i++){p.push(cx+(P[i*3]-cx)*sc,cy+(P[i*3+1]-cy)*sc,cz+(P[i*3+2]-cz)*sc);nn.push(N[i*3],N[i*3+1],N[i*3+2]);u.push(U[i*2],U[i*2+1]);c.push(C[i*3],C[i*3+1],C[i*3+2])}}
+  const o=new THREE.BufferGeometry();o.setAttribute('position',new THREE.Float32BufferAttribute(p,3));o.setAttribute('normal',new THREE.Float32BufferAttribute(nn,3));o.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));o.setAttribute('color',new THREE.Float32BufferAttribute(c,3));return o}
 function buildTreeMeshes(){const leafT=texA(leafCanvasL()),needT=texA(needleCanvasL());
   /* WebGPU sizes an instanced mesh's matrix buffer by its count when the shader is first built, so a mesh built while empty would
      overflow later. Each starts full (all instances scaled to nothing) and is emptied only after its first frame. */
@@ -3939,21 +3947,23 @@ function buildTreeMeshes(){const leafT=texA(leafCanvasL()),needT=texA(needleCanv
   let IMID=0;const mkI=(g,m,n)=>{{const id=++IMID,base=m.customProgramCacheKey.bind(m);m.customProgramCacheKey=()=>base()+'|im'+id}   /* WebGPU caches shaders by material and geometry layout; instanced meshes alike would share one instance buffer */
     const im=new THREE.InstancedMesh(g,m,n);im.count=0;im.castShadow=im.receiveShadow=true;im.frustumCulled=false;scene.add(im);return im};
   const PHC={},ph=(n,ry)=>{if(PHC[n])return PHC[n];const t=PHC[n]=new THREE.TextureLoader().load('data/tex/'+n+'.jpg');t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,ry);t.anisotropy=4;return t};
-  for(const S of TREEDEF)for(let v=0;v<TNV;v++){TVO=v*1.27;TRH=S.trunk.h;let tg=trunkFor(S),bm,tr2=null,wood=null;if(S.photo){const p=tg.attributes.position,c=tg.attributes.color;
+  for(const S of TREEDEF)for(let v=0;v<TNV;v++){TVO=v*1.27;TRH=S.trunk.h;let tg=trunkFor(S),bm,tr2=null,wood=null,CR=null;const tgF=tg;if(S.photo){const p=tg.attributes.position,c=tg.attributes.color;
       if(S.k==='koivu')for(let i=0;i<p.count;i++){const y=p.getY(i),k=y<2.4?.22+.78*smooth(y/2.4):1;c.setXYZ(i,k,k,k)}   /* birch: black and fissured toward the foot */
       bm=M({map:ph(S.photo,S.k==='koivu'?6:S.k==='haapa'?4:8),vertexColors:true,roughness:.85});
       if(S.photoHi){const yc=S.trunk.h*S.split,lo=[],hi=[];for(let i=0;i<p.count;i+=3){const y=(p.getY(i)+p.getY(i+1)+p.getY(i+2))/3;(y<yc?lo:hi).push(i)}
         const sub=L=>{const g=new THREE.BufferGeometry();for(const nm of ['position','normal','uv','color']){const A=tg.attributes[nm],sz=A.itemSize,o=new Float32Array(L.length*3*sz);L.forEach((i,j)=>{for(let q=0;q<3;q++)for(let e=0;e<sz;e++)o[(j*3+q)*sz+e]=A.array[(i+q)*sz+e]});g.setAttribute(nm,new THREE.BufferAttribute(o,sz))}return g};
         tr2=mkI(sub(hi),M({map:ph(S.photoHi,8),vertexColors:true,roughness:.8}),NEARN);tg=sub(lo)}}   /* pine: grey plated bark below, thin orange bark above */
     else bm=S.dead?M({map:tex(bark('kuusi')),color:lin('#d8d3c8'),roughness:.85}):M({map:tex(bark(S.k)),roughness:.95});const tr=mkI(tg,bm,NEARN);const lc=lin(S.leaf);let cards=null,core=null;
-    if(S.spruce){const st=spruceTree(S.spruce[0]*(.92+v*.045),S.spruce[1],v);if(!v)S.env=st.env;core=mkI(st.core,M({vertexColors:true,roughness:.95,color:lc.clone().multiplyScalar(1.05)}),NEARN);cards=mkI(st.cards,M({map:spruceTex(),alphaTest:.42,vertexColors:true,roughness:.82,color:new THREE.Color(1.05,1.08,1.05),emissive:lc.clone().multiplyScalar(.14)}),NEARN);wood=mkI(st.wood,bm,NEARN);wood.castShadow=true}
-    else{const c=S.crown();if(c.wood){wood=mkI(c.wood,bm,NEARN);wood.castShadow=true}const lum=.2126*lc.r+.7152*lc.g+.0722*lc.b,lift=.85*Math.pow(.39/Math.max(.02,lum),.6);   /* the dark-leaved species (alder, oak, elm, pine) came out nearly black under the game's tone mapping: lift them, keeping birch and aspen the lightest */
+    if(S.spruce){const st=spruceTree(S.spruce[0]*(.92+v*.045),S.spruce[1],v);CR=st;if(!v)S.env=st.env;core=mkI(st.core,M({vertexColors:true,roughness:.95,color:lc.clone().multiplyScalar(1.05)}),NEARN);cards=mkI(st.cards,M({map:spruceTex(),alphaTest:.42,vertexColors:true,roughness:.82,color:new THREE.Color(1.05,1.08,1.05),emissive:lc.clone().multiplyScalar(.14)}),NEARN);wood=mkI(st.wood,bm,NEARN);wood.castShadow=true}
+    else{const c=S.crown();CR=c;if(c.wood){wood=mkI(c.wood,bm,NEARN);wood.castShadow=true}const lum=.2126*lc.r+.7152*lc.g+.0722*lc.b,lift=.85*Math.pow(.39/Math.max(.02,lum),.6);   /* the dark-leaved species (alder, oak, elm, pine) came out nearly black under the game's tone mapping: lift them, keeping birch and aspen the lightest */
     cards=mkI(c.cards,M({map:S.needles?needT:leafT,alphaTest:.5,vertexColors:true,roughness:.9,color:lc.clone().multiplyScalar(lift)}),NEARN);core=mkI(c.core,M({vertexColors:true,roughness:1,color:lc.clone().multiplyScalar(lift*.7)}),NEARN)}
     /* far version: the solid crown core swelled out to the crown's full size, no leaf cards; it stands in beyond the near band */
     /* far version (beyond the near band): a whole tree in ~100 triangles, a 6-sided trunk that runs up into a low-poly crown of the real crown's
        size and colour, so no crown ever floats; one instanced mesh per species, no shadow (the sun's shadow box only covers the near band) */
     const far=v?TSP[TSP.length-v].far:mkI(farTree(S,S.spruce?cards.geometry:core.geometry,lc),M({vertexColors:true,roughness:1}),(Math.ceil(TFAR/(TREEDEF.length*TNV)*2)+10)*TNV);far.castShadow=false;   /* one far mesh per species, shared by its variants (they look alike at that distance): a quarter of the draw calls */
-    TSP.push({S,tr,tr2,cards,core,far,wood,trc:TRC,h:S.trunk.h*(1+TVO*.03)})}
+    const mid=v?TSP[TSP.length-v].mid:{cards:S.dead?null:mkI(S.spruce||S.needles?midCards(cards.geometry,S.spruce?3:4,S.spruce?1.45:1.6,true):midCards(cards.geometry,3,1.5),S.spruce||S.needles?cards.material.clone():Object.assign(cards.material.clone(),{side:THREE.DoubleSide}),MIDN),
+      wood:mkI(mergeGs([tgF,S.spruce?CR.stem:S.dead?CR.wood:CR.limbs,S.spruce&&(g=>{g=g.clone();g.attributes.color.array.fill(.13);return g})(CR.core)].filter(Boolean)),bm,MIDN)};   /* spruce: its dark inner cone too (in the bark mesh, shaded near-black green by vertex colour) */if(!v){mid.wood.castShadow=false;if(mid.cards){mid.cards.castShadow=false;if(S.spruce||S.needles)mid.cards.material.color.multiplyScalar(.8)}}   /* conifers: no dark inner core at this level, so the sprays a shade darker */   /* beyond the sun's shadow box anyway */
+    TSP.push({S,tr,tr2,cards,core,far,wood,mid,trc:TRC,h:S.trunk.h*(1+TVO*.03)})}
   TSP.bush=BUSHDEF.map(b=>{const bc=lin(b.c);const c={cards:crownCards(b.rx,b.ry,b.cy,mobile?12:18),core:coreBlob(b.rx*.75,b.ry*.7,b.cy*.92)};return{cards:mkI(c.cards,M({map:leafT,alphaTest:.5,vertexColors:true,roughness:.9,color:bc.clone().multiplyScalar(.6)}),BH),core:mkI(c.core,M({vertexColors:true,roughness:1,color:bc}),BH)}});for(const B of TSP.bush){B.cards.castShadow=B.core.castShadow=false}   /* bushes: lighter, and no shadow pass (their shadows were barely visible) */
   treeMeshes=true}
 function treeXf(t){const D=new THREE.Object3D(),wk=.74+hash2(t[0]+11,t[1]-7)*.56,hk=.82+hash2(t[1]+13,t[0])*.38,ln=(hash2(t[0]-3,t[1]+17)-.5)*.13;D.position.set(t[0],T(t[0],t[1])-.05,t[1]);
@@ -3964,16 +3974,17 @@ function placeTrees(px,pz){if(!treeMeshes)return;treeC=[px,pz];const near=[];con
   for(const t of RD){const dx=t[0]-px,dz=t[1]-pz,d=dx*dx+dz*dz;if(d<(BINO.on?2400:760)**2){const dl=Math.sqrt(d)||1,fr=(dx*cx+dz*cz)/dl;
     if(BINO.on){const e=viewD(t[0],t[1],dl);if(e<dl){near.push([e*e,t,e*e*.5]);continue}if(dl>760)continue}   /* through the binoculars the trees in view rank by their magnified distance: full detail for them first */
     near.push([d,t,d*(fr>.2||d<400?1:6.25)])}}near.sort((a,b)=>a[2]-b[2]);
-  const D=new THREE.Object3D(),nN=TSP.map(()=>0),nT=TSP.map(()=>0),nF=TSP.map(()=>0),tint=new THREE.Color(),LN=LODN*LODN,LT=LODT*LODT;let full=0;
-  for(const[d2,t]of near){const vi=(t[3]||0)*TNV+Math.floor(hash2(t[0]*1.7,t[1]*.9)*TNV),sp=TSP[vi]||TSP[0];const nearT=full<NEARN&&d2<350*350;   /* the nearest NEARN trees (in view first) are always fully detailed, however far they stand */
-    if(!nearT&&nF[vi-vi%TNV]>=TFAR/TSP.length*2*TNV)continue;
+  const D=new THREE.Object3D(),nN=TSP.map(()=>0),nT=TSP.map(()=>0),nF=TSP.map(()=>0),nM=TSP.map(()=>0),tint=new THREE.Color(),LN=LODN*LODN,LT=LODT*LODT;let full=0,midc=0;
+  for(const[d2,t]of near){const vi=(t[3]||0)*TNV+Math.floor(hash2(t[0]*1.7,t[1]*.9)*TNV),sp=TSP[vi]||TSP[0];const nearT=full<NEARN&&d2<FULLD*FULLD,midT=!nearT&&midc<MIDN&&d2<MIDD*MIDD;   /* full detail for the nearest NEARN trees close by (in view first), medium detail out to MIDD, then the far blobs */
+    if(!nearT&&!midT&&nF[vi-vi%TNV]>=TFAR/TSP.length*2*TNV)continue;
     D.position.set(t[0],T(t[0],t[1])-.05,t[1]);{const wk=.74+hash2(t[0]+11,t[1]-7)*.56,hk=.82+hash2(t[1]+13,t[0])*.38,ln=(hash2(t[0]-3,t[1]+17)-.5)*.13;   /* every tree its own build: wider or slimmer, taller or squatter, a slight lean */
     D.rotation.set(ln,hash2(t[0],t[1])*6.3,(hash2(t[1]-9,t[0]+2)-.5)*.13,'YXZ');D.scale.set(t[2]*wk*(.94+hash2(t[1],t[0]+3)*.12),t[2]*hk,t[2]*wk*(.94+hash2(t[0]+5,t[1])*.12))}D.updateMatrix();
     {const b=.78+hash2(t[1],t[0])*.36,h=hash2(t[0]+1,t[1])-.5;tint.setRGB(b*(1+h*.22),b*(1+h*.06),b*(1-h*.2+(hash2(t[0],t[1]+2)-.5)*.12))}   /* each tree its own shade: lighter or darker, yellower or bluer */if(sp.S.berries&&hash2(t[0]+9,t[1])<.55)tint.setRGB(1.35,.78,.55);
     if(nearT&&nT[vi]<TREEMAX){const k=nT[vi]++;sp.tr.setMatrixAt(k,D.matrix);if(sp.tr2)sp.tr2.setMatrixAt(k,D.matrix)}
     if(nearT){full++;const i=nN[vi]++;if(sp.wood)sp.wood.setMatrixAt(i,D.matrix);if(sp.cards){sp.cards.setMatrixAt(i,D.matrix);sp.cards.setColorAt(i,tint)}sp.core.setMatrixAt(i,D.matrix);sp.core.setColorAt(i,tint)}
+    else if(midT){midc++;const b0=vi-vi%TNV,i=nM[b0]++,m=TSP[b0].mid;m.wood.setMatrixAt(i,D.matrix);if(m.cards){m.cards.setMatrixAt(i,D.matrix);m.cards.setColorAt(i,tint)}}
     else if(nF[vi-vi%TNV]<TFAR){const i=nF[vi-vi%TNV]++;tint.multiplyScalar(.92);sp.far.setMatrixAt(i,D.matrix);sp.far.setColorAt(i,tint)}}
-  TSP.forEach((sp,k)=>{sp.tr.count=nT[k];if(sp.tr2)sp.tr2.count=nT[k];sp.core.count=nN[k];if(sp.cards)sp.cards.count=nN[k];if(k%TNV===0)sp.far.count=nF[k];if(sp.wood)sp.wood.count=nN[k];for(const m of [sp.tr,sp.tr2,sp.cards,sp.core,sp.far,sp.wood]){if(!m)continue;m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true}});
+  TSP.forEach((sp,k)=>{sp.tr.count=nT[k];if(sp.tr2)sp.tr2.count=nT[k];sp.core.count=nN[k];if(sp.cards)sp.cards.count=nN[k];if(k%TNV===0){sp.far.count=nF[k];sp.mid.wood.count=nM[k];if(sp.mid.cards)sp.mid.cards.count=nM[k]}if(sp.wood)sp.wood.count=nN[k];for(const m of [sp.tr,sp.tr2,sp.cards,sp.core,sp.far,sp.wood,k%TNV===0&&sp.mid.wood,k%TNV===0&&sp.mid.cards]){if(!m)continue;m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true}});
   /* bushes */
   const nb=[];for(const b of BU){const d=(b[0]-px)**2+(b[1]-pz)**2;if(d<260*260)nb.push([d,b])}nb.sort((a,b)=>a[0]-b[0]);const m=BUSHDEF.map(()=>0);
   for(const[,b]of nb.slice(0,BH*3)){const v=b[3],i=m[v];if(i>=BH)continue;m[v]++;D.position.set(b[0],T(b[0],b[1])-.1,b[1]);D.rotation.set(0,hash2(b[0],b[1])*6.3,0);D.scale.set(b[2]*(.8+hash2(b[1],b[0])*.4),b[2],b[2]*(.8+hash2(b[0],b[1]+1)*.4));D.updateMatrix();
@@ -4717,7 +4728,7 @@ function updatePlayer(dt){
   if(Pl.deck&&Pl.deck.name&&Pl.deck.name!==Pl.lastDeckName){Pl.lastDeckName=Pl.deck.name;const k=Object.keys(BRIDGES).find(k=>Pl.deck.name.indexOf(k)>=0);landPop(Pl.deck.name,k?BRIDGES[k].s:'Bridge')}
   if(!Pl.deck)Pl.lastDeckName=null;
   if(Math.hypot(Pl.x-tuftC[0],Pl.z-tuftC[1])>8)placeTufts(Pl.x,Pl.z);
-  if(Math.hypot(Pl.x-treeC[0],Pl.z-treeC[1])>28)placeTrees(Pl.x,Pl.z);
+  if(Math.hypot(Pl.x-treeC[0],Pl.z-treeC[1])>FULLD*.3)placeTrees(Pl.x,Pl.z);   /* often enough that no tree comes much closer than FULLD before it turns full */
   St.t+=dt}
 /* body: forward strides with side push, backward C-cuts looking over the shoulder,
    heel brake with the braking foot ahead, and a lean into curves that grows with speed */

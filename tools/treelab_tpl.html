@@ -31,13 +31,14 @@ const M=o=>new THREE.MeshStandardMaterial(Object.assign({roughness:.9,metalness:
 const lin=h=>new THREE.Color(h).convertSRGBToLinear();
 const T=()=>0,isWater=()=>false;
 //@TREES
-buildTreeMeshes();window.LAB={spruceTex,bark,needleCanvas,leafCanvas};
+buildTreeMeshes();window.LAB={spruceTex,bark,needleCanvas,leafCanvas,counts:()=>TSP.filter((s,i)=>i%TNV==0).map(sp=>[sp.S.k,...[sp.tr,sp.tr2,sp.wood,sp.cards,sp.core,sp.mid&&sp.mid.cards,sp.mid&&sp.mid.tr].map(m=>m?Math.round(tris(m.geometry)):0)].join(" ")).join("\n")};
 const tris=g=>(g.index?g.index.count:g.attributes.position.count)/3;
 const ui=document.getElementById('ui'),lbl=document.getElementById('lbl');
 const D=new THREE.Object3D();
 function put(sp,x,z,s=1,ry=0){D.position.set(x,-.05,z);D.rotation.set(0,ry,0);D.scale.setScalar(s);D.updateMatrix();for(const m of [sp.tr,sp.tr2,sp.wood,sp.cards,sp.core]){if(!m)continue;const i=m.count++;m.setMatrixAt(i,D.matrix);if(m.instanceColor||m===sp.cards||m===sp.core)m.setColorAt(i,new THREE.Color(1,1,1))}}
 function putFar(sp,x,z,s=1){D.position.set(x,-.05,z);D.rotation.set(0,0,0);D.scale.setScalar(s);D.updateMatrix();const i=sp.far.count++;sp.far.setMatrixAt(i,D.matrix);sp.far.setColorAt(i,new THREE.Color(.92,.92,.92))}
-function done(){for(const sp of TSP)for(const m of [sp.tr,sp.tr2,sp.wood,sp.cards,sp.core,sp.far]){if(!m)continue;m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true}}
+function putMid(sp,x,z,s=1){D.position.set(x,-.05,z);D.rotation.set(0,0,0);D.scale.setScalar(s);D.updateMatrix();const m=sp.mid,i=m.wood.count++;m.wood.setMatrixAt(i,D.matrix);if(m.cards){m.cards.count=i+1;m.cards.setMatrixAt(i,D.matrix);m.cards.setColorAt(i,new THREE.Color(1,1,1))}}
+function done(){for(const sp of TSP)for(const m of [sp.tr,sp.tr2,sp.wood,sp.cards,sp.core,sp.far,sp.mid&&sp.mid.wood,sp.mid&&sp.mid.cards]){if(!m)continue;m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true}}
 const keys=Object.keys(SPN).sort((a,b)=>SPN[a]-SPN[b]);
 const vi=(k,v)=>SPN[k]*TNV+v;
 let info='';
@@ -50,16 +51,16 @@ else if(Q.glb){/* a ready-made model next to ours, both at the same height */
     lbl.textContent=`left: ours (${k}) · right: ${Q.name||Q.glb.split('/').pop()} — ${Math.round(t)} tris, ${dc} meshes`;window.READY=true});
   camera.position.set(0,+(Q.h||7),+(Q.d||34))}
 else{const k=Q.sp||'kuusi',v=+(Q.v||0),sp=TSP[vi(k,v)];
-  if(Q.far==='1')putFar(TSP[vi(k,0)],0,0);else if(Q.far==='2'){put(sp,-7,0);putFar(TSP[vi(k,0)],7,0)}else if(Q.row){for(let i=0;i<TNV;i++)put(TSP[vi(k,i)],(i-(TNV-1)/2)*11,0)}else put(sp,0,0);
-  let t=0;for(const m of [sp.tr,sp.tr2,sp.wood,sp.cards,sp.core])if(m)t+=tris(m.geometry);info=`${k} v${v}: ${Math.round(t)} tris near, far ${Math.round(tris(TSP[vi(k,0)].far.geometry))}`;
+  if(Q.far==='1')putFar(TSP[vi(k,0)],0,0);else if(Q.far==='2'){put(sp,-7,0);putFar(TSP[vi(k,0)],7,0)}else if(Q.far==='3'){put(sp,-12,0);putMid(TSP[vi(k,0)],0,0);putFar(TSP[vi(k,0)],12,0)}else if(Q.mid){putMid(TSP[vi(k,0)],0,0)}else if(Q.row){for(let i=0;i<TNV;i++)put(TSP[vi(k,i)],(i-(TNV-1)/2)*11,0)}else put(sp,0,0);
+  let t=0;for(const m of [sp.tr,sp.tr2,sp.wood,sp.cards,sp.core])if(m)t+=tris(m.geometry);{const m=TSP[vi(k,0)].mid;info=`${k} v${v}: near ${Math.round(t)} · mid ${Math.round(tris(m.wood.geometry)+(m.cards?tris(m.cards.geometry):0))} · far ${Math.round(tris(TSP[vi(k,0)].far.geometry))} triangles`};
   camera.position.set(0,+(Q.h||6),+(Q.d||30))}
 done();if(Q.nocore)for(const sp of TSP)sp.core.visible=false;if(Q.white)for(const sp of TSP)if(sp.cards){sp.cards.material.color.set(Q.white);if(Q.nomap)sp.cards.material.map=null;sp.cards.material.needsUpdate=true}
 lbl.textContent=lbl.textContent||info;
 if(LBL.length){const pl=document.createElement('div');document.body.appendChild(pl);const place=()=>{pl.innerHTML='';for(const[k,x]of LBL){const v=new THREE.Vector3(x,-.5,0).project(camera),e=document.createElement('div');e.style.cssText=`position:fixed;left:${(v.x+1)/2*innerWidth}px;top:${(1-v.y)/2*innerHeight+8}px;transform:translateX(-50%);text-align:center;font:700 15px system-ui;color:#123;line-height:1.15;white-space:nowrap`;e.innerHTML=`${NAMES[k][0]}<br><span style="font-weight:500;font-size:13px">${NAMES[k][1]}</span>`;pl.appendChild(e)}};setTimeout(()=>{place();ctl.addEventListener('change',place)},50);addEventListener('resize',()=>setTimeout(place,50))}
 const ctl=new OrbitControls(camera,renderer.domElement);ctl.target.set(0,+(Q.ty||8),0);ctl.update();
-ui.innerHTML=`<b>Tree lab</b> <select id=sp>${keys.map(k=>`<option ${k===(Q.sp||'kuusi')?'selected':''}>${k}</option>`).join('')}</select> <select id=v>${[...Array(TNV).keys()].map(i=>`<option ${i==(Q.v||0)?'selected':''}>${i}</option>`).join('')}</select> <button id=go>show</button> <button id=al>all</button> <button id=rw>variants</button> <button id=fr>near/far</button>`;
+ui.innerHTML=`<b>Tree lab</b> <select id=sp>${keys.map(k=>`<option ${k===(Q.sp||'kuusi')?'selected':''}>${k}</option>`).join('')}</select> <select id=v>${[...Array(TNV).keys()].map(i=>`<option ${i==(Q.v||0)?'selected':''}>${i}</option>`).join('')}</select> <button id=go>show</button> <button id=al>all</button> <button id=rw>variants</button> <button id=fr>near/mid/far</button>`;
 const go=o=>{location.search=new URLSearchParams(Object.assign({sp:sp.value,v:v.value},o)).toString()};
-document.getElementById('go').onclick=()=>go({});document.getElementById('al').onclick=()=>go({all:1});document.getElementById('rw').onclick=()=>go({row:1,d:60});document.getElementById('fr').onclick=()=>go({far:2,d:40});
+document.getElementById('go').onclick=()=>go({});document.getElementById('al').onclick=()=>go({all:1});document.getElementById('rw').onclick=()=>go({row:1,d:60});document.getElementById('fr').onclick=()=>go({far:3,d:50});
 if(Q.noui)ui.style.display='none';
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 renderer.setAnimationLoop(()=>{ctl.update();renderer.render(scene,camera)});if(!Q.glb)window.READY=true;

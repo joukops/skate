@@ -127,6 +127,14 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
 ---
 
 ## 3. Done recently (newest first)
+- 2026-12-13: Medium-detail trees (owner: the swap from far blobs to full trees was jarring; frame rate first). Per species one
+  mid pair (built from variant 0, like far): every 3rd/4th leaf card of the near tree enlarged x1.45-1.6 (midCards), broadleaves
+  single-sided + DoubleSide, conifers both faces and a shade darker; trunk + main limbs (clumps() now returns limbs; spruce its
+  stem and dark inner cone in the bark mesh). No shadows. Bands: full = nearest NEARN within FULLD, mid = next MIDN within MIDD,
+  then far. NEARN ultra/high/fast 260/170/90 -> 130/90/50, FULLD 70/55/38 m (was up to 350 m), MIDN 700/450/260, MIDD 260/200/140 m.
+  Tris: spruce near ~7.3k / mid ~2k / far 48; pine 5.4k / 0.8k; birch 3.7k / 0.43k; oak 5.1k / 0.55k. Trees re-placed every
+  FULLD*0.3 m of movement (was 28 m). Far crowns slightly smaller (x1.12 instead of 1.32) and far trunks lighter to match. Tree lab:
+  `&far=3` shows near / mid / far. Not yet measured on the tablet.
 - 2026-12-13 (4): Red and green lateral sea marks redone after Finnish photos (Commons: "2 lateral and 2 cardinal marks in front
   of Helsinki in winter", "Lateral mark system A green starboard"; Jouko: the regular ones have no cone, a cylinder with
   reflectors near the top). Lateral spars are now the plastic viitta: a plain ~31 cm tube 2.4 m out of the water, rounded

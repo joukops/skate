@@ -127,12 +127,21 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
 ---
 
 ## 3. Done recently (newest first)
+<<<<<<< Updated upstream
 - 2026-12-13 (islet 5): Shore birds (blk_CO.js: BSPEC.wader + WCOL, BSPEC.wheat from the robin, SHORE, shoreUpdate): meriharakka pair
   on the islet, rantasipi (teeters, flicker-and-glide flight), punajalkaviklo (bobs when uneasy, flees first), kivitasku pair (upright,
   bobbing, tail fanning, insect flutters, short low flights). Seasonal (MONTH). Walking steps, probing, flights between shore points
   (islet rim, natural shores from STONES), fleeing by species distance. Voices (voicesUpdate/birdCall/BVOICE): Xeno-canto clips as 3D
   sound from each bird for terns, ducks, shore birds (alarm/flight = more often); binoculars count them (birdBino).
   tools/birds.mjs: new species redsha, rinplo, caster; ONLY=codes (workflow input 'only') fetches just those and merges.
+=======
+- 2026-12-13: Tree colours matched across detail levels (owner: the swap popped). LODK per species = [mid rgb, far rgb] multipliers,
+  fitted in the tree lab (/tmp/labs/lodcol.py + lodfit.py: average crown colour of near/mid/far at 60 m under the game's sunny light,
+  factor *= (near/lod)^2, three passes). Far crowns now within ~3% of the full trees for every species; medium within ~10%
+  (spruce/pine medium still a little lighter: their pale trunk shows more through the sparser cards). Measurements are noisy
+  (cards are random per load). OWNER RULE (2026-12-13): test everything in WebGPU at Ultra like the tablet; the tree lab is still
+  WebGL; moving it to WebGPU (off-screen RenderTarget, read back for screenshots) is the next tree item.
+>>>>>>> Stashed changes
 - 2026-12-13 (islet 4): Isokoskelo and tukkasotka (blk_CO.js, BSPEC.duck + DCOL colours, DUCKS). A goosander pair (sometimes an
   extra duck) and one or two tufted pairs off the islet every game, placed anew each game. Crest/tuft as small cone meshes on headG.
   Behaviour: the male follows the female (swimStep with the leader as home), goosanders snorkel then dive smoothly (18-42 s under),

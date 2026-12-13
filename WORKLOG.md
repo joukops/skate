@@ -183,7 +183,8 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
   rhododendron groups under park trees, Mustikkamaa + Korkeasaari by the paths, fern patches under trees in all woods.
   Shrubs collide (addCol). Instance capacities kept <= 1000 (three r170: up to 1000 instance matrices go in a 64 KB uniform
   buffer sized by capacity; more = invalid bind group, black frame in WebGPU). Lab: treelab.html?plants=1&month=N, sp=pihlaja for
-  the fruit. References: /mnt project files plants/. TODO: check in-game views in WebGPU Ultra (/tmp gameshot recipe:
+  the fruit. References: /mnt project files plants/.
+  FIX (owner): plants stood on tram tracks; plantsPlace now skips nearTram(x,z,4.5) and Hylkysaari's building, like the trees. TODO: check in-game views in WebGPU Ultra (/tmp gameshot recipe:
   patched Renderer.render to a HalfFloat RT), frame cost; console shows 4x 'uv/normal not found' warnings (check if from PL).
 - 2026-12-13: WebGPU bug found with the WebGPU tree lab: three r170's WebGPURenderer draws an InstancedMesh with count 0 as ONE
   instance (slot 0; getInstanceCount uses count>1?count:1). Every empty tree/bush mesh (each species x variant x near/mid/far)

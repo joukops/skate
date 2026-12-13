@@ -130,7 +130,7 @@ function buildPlantMeshes(){if(PLS.built)return;PLS.built=true;const S=PLS.seaso
   for(const L of PLS.near)for(const o of L)delete o.md}
 //@PLMODELS END
 /* ---- where they grow ---- */
-function plantsPlace(vegPolys){const L=PLS.L,ok=(x,z)=>surf(x,z)===0&&!isWater(x,z)&&diyAt(x,z)===null&&!treeHit(x,z),
+function plantsPlace(vegPolys){const L=PLS.L,ok=(x,z)=>surf(x,z)===0&&!nearTram(x,z,4.5)&&!inHylky(x,z,1.5)&&!isWater(x,z)&&diyAt(x,z)===null&&!treeHit(x,z),
   nearWay=(x,z,r)=>{for(let a=0;a<8;a++){const q=surf(x+Math.cos(a*.785)*r,z+Math.sin(a*.785)*r);if(q===4||q===2)return true}return false},
   add=(x,z,k,s)=>{if(!ok(x,z)||nearWay(x,z,k===2?.6:1.4))return false;L.push([x,z,s,k,Math.floor(hash2(x*1.3,z*.7)*PLNV),hash2(z*.9,x*1.1)]);if(k<2){addCol(x,z,k?.55*s:.45*s)}return true},
   group=(x,z,k,n,r,s0,s1)=>{for(let i=0;i<n;i++)add(x+rnd(-r,r),z+rnd(-r,r),k,rnd(s0,s1))},

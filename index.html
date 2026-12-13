@@ -138,7 +138,7 @@ button.pri{background:var(--yel);border-color:var(--yel);color:var(--ink);font-s
 <div id="pops"></div>
 <div id="diag"></div>
 
-<div id="ver">v0.308 · 13.12. 13:57</div>
+<div id="ver">v0.310 · 13.12. 14:22</div>
 <div id="warm">Preparing the view…<br><small>the first moments can be slow</small></div>
 <div id="menu" class="ov" style="display:block"><div class="col"><div class="mL">
   <div class="crest"><i style="background:#0000bf"></i><i style="background:#009246"></i><i style="background:#ffe977"></i><i style="background:#f5a3c7"></i></div>
@@ -2431,10 +2431,11 @@ function sndUpdate(dt){if(!AC||!SND)return;if(AC.state==='suspended')return;cons
    quieter streets among the buildings, people near tram stops. Each layer has several recordings; when one runs out the next one
    is chosen at random and crossfaded in, so it never repeats the same loop. Trams play a real pass-by as they go past you. */
 const AMB={list:null,bufs:new Map(),layers:{},t:0,probe:{},remote:0};
+const AMB_BAN=[139981,623605,537332,410650,651254,380784,455399];   /* Freesound ids left out: loud Spanish/Portuguese speech, a train whistle, a pile driver in the city bed, 'tram' clips with no tram */
 const KORKEA=PJ(60.1757,24.9838);
 const CITYC=[(24.9480-LON0)*KX,(LAT0-60.1695)*KZ];   /* the urban core, between the Railway Square and Kauppatori */
 const AMB_NOT=/\btrains?\b|railway|railroad|\bjuna/i;   /* no trains in the background beds (rare on the islands and in the parks); tram sounds keep theirs */
-async function ambInit(){if(AMB.list||!AC)return;AMB.list=[];try{const r=await fetch('data/sfx/credits.json');if(r.ok){const j=await r.json();AMB.list=Array.isArray(j)?j.filter(c=>![139981,623605,537332].includes(c.id)&&(/^tram_/.test(c.file||'')||!AMB_NOT.test(c.title||''))):[]}}catch(e){}}
+async function ambInit(){if(AMB.list||!AC)return;AMB.list=[];try{const r=await fetch('data/sfx/credits.json');if(r.ok){const j=await r.json();AMB.list=Array.isArray(j)?j.filter(c=>!AMB_BAN.includes(c.id)&&(/^tram_/.test(c.file||'')||!AMB_NOT.test(c.title||''))):[]}}catch(e){}}
 function ambFiles(base){return(AMB.list||[]).filter(c=>(c.file||c.name||'').replace(/_\d+$/,'')===base).map(c=>c.file||c.name)}
 function ambBuf(f){let e=AMB.bufs.get(f);if(e)return e.b;e={b:null};AMB.bufs.set(f,e);fetch((f.includes('/')?'data/':'data/sfx/')+f+'.ogg').then(r=>r.arrayBuffer()).then(a=>AC.decodeAudioData(a)).then(b=>{e.b=b}).catch(()=>{});return null}
 /* ---------------- 3D sound: every source sits at a point in the world (or follows a moving thing), heard through the browser's

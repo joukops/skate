@@ -45,7 +45,7 @@ const LIST=[
 ];
 const api=async(u)=>{for(let k=0;k<4;k++){const r=await fetch(u+(u.includes('?')?'&':'?')+'token='+KEY);if(r.ok)return r.json();console.log('retry',r.status,u.slice(0,90));await new Promise(s=>setTimeout(s,3000*(k+1)))}return{results:[]}};   /* a failed search is skipped, not fatal */
 const credits=[];
-const used=new Set([139981,623605,537332]);   /* never again: crowd recordings with loud Spanish speech, and the leaves one with a train whistle */
+const used=new Set([139981,623605,537332,410650,651254,380784,455399]);   /* never again: Spanish/Portuguese speech, a train whistle, a pile driver, 'tram' clips with no tram (also AMB_BAN in the game) */
 const SKIP={soundandmelodies:16,Villehardt:4,ilmari_freesound:3};   /* recordists who start with a spoken description: skip the opening */
 for(const[name,qs,dmin,dmax,keep,loop,count,need,avoid,pins]of LIST){if(ONLY.length&&!ONLY.includes(name))continue;const hits=[];
   for(const id of pins||[]){const r=await api(`https://freesound.org/apiv2/sounds/${id}/?fields=id,name,username,license,duration,previews,url,tags`);if(r&&r.previews&&!used.has(r.id)){used.add(r.id);hits.push({...r,q:'pinned'})}}   /* chosen by hand */

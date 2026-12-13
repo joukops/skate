@@ -133,6 +133,9 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
   places, speech, trains. More variants: city_traffic 6, city_calm 5, crowd 4. New 'tram_far' one-shots (rumble, wheel squeal)
   played at the nearest moving tram 35-260 m away (farTram(), ambx timer 20-60 s). Fetch with the sounds workflow,
   only=city_traffic,city_calm,crowd,tram_far,leaves.
+  Fetched 2026-12-13 12:20; four results then left out by id (AMB_BAN in the template, same ids in sounds.mjs `used`):
+  crowd_3 São Paulo market (speech), city_traffic_6 pile driver, tram_far_2/_6 (no tram). Now: city_traffic 5, city_calm 5,
+  crowd 3 (Finnish Halloween walla, Cologne, French market), tram_far 4 (Turku 1968, Prague, tram stop, Amsterdam Spui).
 - 2026-12-13: Seabirds at Korkeasaari and new shore stones (code in tools/src/blk_CO.js, marker //@CO, plus small changes in the template).
   Korkeasaarenluoto (OSM way 1064075592, COLONY in the template): a black-headed gull colony (225 pairs in 2016 per the city's
   nature-reserve decision; common terns up to 90 pairs, 1-3 pairs each of herring, lesser and great black-backed gull). The islet is

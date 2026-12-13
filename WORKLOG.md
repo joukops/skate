@@ -93,12 +93,16 @@ Map bounding box (same in the template, osm.mjs, city.mjs, tiles.mjs, ortho.mjs)
   read it back with `readRenderTargetPixelsAsync`, apply ACES + exposure + sRGB in JS for a PNG. `#test&real&q=ultra` loads in ~110 s;
   set `window.__CAM`, hide `#menu`, wait ~20 s per view. One view per browser launch (memory).
 - **Tree lab:** `python3 tools/treelab.py` writes `treelab.html` (repo root, also live at joukops.github.io/skate/treelab.html) from
-  the game's own tree code (tools/src, from `let treeMeshes` to `treeXf`) plus `tools/treelab_tpl.html` (WebGL, orbit camera).
+  the game's own tree code (tools/src, from `let treeMeshes` to `treeXf`) plus `tools/treelab_tpl.html` (WebGPU, orbit camera).
   `treelab.html?sp=kuusi&v=0` one tree, `&row=1` all variants, `&far=2` near and far versions, `?all=1` every species,
   `&glb=URL&name=..&node=..&H=..` a ready-made glTF model next to ours. Lighting copies the game's sunny preset (sun 8.6,
   exposure .56, hemi .32, sky environment x2.2), so colours compare with the game. Headless: serve the repo, route the three CDN to a local
   `npm pack three@0.170.0`, launch chromium with `--use-angle=swiftshader`, wait for `window.READY` (a few seconds). Rebuild
   treelab.html whenever tree code changes.
+  The lab uses WebGPURenderer like the game (`&gl=webgl` forces its WebGL2 backend). Test in WebGPU like the owner's tablet:
+  `node tools/treelab/gshot.js out.png "sp=kuusi&far=3&d=50" 900 600` (swiftshader WebGPU flags; `&off=1` renders to a HalfFloat
+  RenderTarget whose width is padded to a multiple of 32 px, since WebGPU readback rows must be 256-byte aligned, then does ACES +
+  sRGB in JS onto a 2D canvas; WebGPU readback is top-down, WebGL bottom-up). tools/treelab/shot.js is the plain-canvas version.
 - The test hook `window.__T` exposes `scene`, `renderer`, `setLook`, `setWeather`, `Pl`, `TRAMS`, `errs()`, `G`, `T`, etc.
 
 ---
@@ -163,6 +167,10 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
   broadleaves). The full spruce itself was too light (lighter than alder in the lab), mostly from sky reflection on the up-facing
   sprays: spruce cards roughness 1, envMapIntensity .45, colour (.55,.62,.55) (was 1.05,1.08,1.05); far crown factor 3 -> 1.6 and
   LODK refitted. Now spruce near ~(32,57,41) vs alder (30,49,36) in the lab, far within ~15%.
+- 2026-12-13: WebGPU bug found with the WebGPU tree lab: three r170's WebGPURenderer draws an InstancedMesh with count 0 as ONE
+  instance (slot 0; getInstanceCount uses count>1?count:1). Every empty tree/bush mesh (each species x variant x near/mid/far)
+  drew a stray stale tree, and in the lab they piled up at the origin into a mixed-species blob. placeTrees now sets
+  visible=count>0 for tree and bush meshes. Any other InstancedMesh that can reach count 0 needs the same.
 - 2026-12-13 (islet 5): Shore birds (blk_CO.js: BSPEC.wader + WCOL, BSPEC.wheat from the robin, SHORE, shoreUpdate): meriharakka pair
 - 2026-12-13 (islet 6): Water birds (blk_CO.js WATER/waterUpdate, BSPEC.lneck): haahka drake party + ducks with a duckling creche (months 4-6), telkkä pair, silkkiuikku pair with head-shaking courtship, kyhmyjoutsen pair upending (thicker neck). Ground birds livelier: standing/sitting gulls and terns turn now and then, partners and loafers walk short hops and peck (b.wk, b.peck), shore birds look about (head saccades). Bobbing toned down: the sea mesh is flat, so rideSwell heaves at most +4 mm / -18 mm and tilts at 45% of the swell slope. swimStep now takes a species profile (SWIMSP: gull, duck, goo, eider, grebe, swan, corm, chick): eased arcs (slow turns for swans), weave while paddling, zig-zag foraging, stroke surge (swan glides), loafing spells per species, personal spacing via SWIMMERS (eiders raft close, swans keep apart), ducklings dart and bunch on the mother. Tested headless in WebGPU (swiftshader): no errors.
 - 2026-12-13 (islet 7): Islet relief: LUOTOF gets seeded detail inland (fades in over 1.5 m from the shore, at most ~15 cm): heights pulled part way to an 18 cm staircase (uneven shelves), low ledges along the WSW-ENE foliation, cracks along the grain and cross joints. Nests only on flat-enough rock (colFlat: slope and ledge test, relaxed in tiers until the count is met); nests and eggs tilt half the slope, sitters 35%. Near standing gulls: body baked without legs (Bn) plus one instanced mesh per leg (COL.legG, colLegs): each leg sheared so the webbed foot lies on the rock, stretched/bent to reach it, body nearly upright (8% of slope). Sleep: partners and loafers doze on one leg (b.slp, b.slLeg; head on the back), wake on alarm. Tested WebGL (pictures) and WebGPU (no errors).

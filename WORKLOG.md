@@ -127,6 +127,12 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
 ---
 
 ## 3. Done recently (newest first)
+- 2026-12-13 (4): Red and green lateral sea marks redone after Finnish photos (Commons: "2 lateral and 2 cardinal marks in front
+  of Helsinki in winter", "Lateral mark system A green starboard"; Jouko: the regular ones have no cone, a cylinder with
+  reflectors near the top). Lateral spars are now the plastic viitta: a plain ~31 cm tube 2.4 m out of the water, rounded
+  shoulder, dark cap, a ring of 16 vertical reflector strips under the shoulder, no topmark (OSM also lists none). Lighted
+  lateral pillar buoys lose the topmark and get a round pillar. Colours: warm orange-red #d8381f, light green #4cbb57.
+  All sea marks now keep smooth per-part normals (were flat-faceted). Cardinal/special marks unchanged (still topmarks).
 - 2026-12-13 (3): Spotting scope (Jouko): button beside the binoculars (tripod icon) and key T. A high-end angled scope, 25-60x85
   (olive armour, domed coated 85 mm lens, pulled-out sunshade, knurled focus ring, rotating collar with Arca rail, 45-degree
   eyepiece with zoom ring and twist-up eyecup, peep sight) on a 3-section carbon tripod (twist locks, rubber feet, spider, centre

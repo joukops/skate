@@ -4327,14 +4327,14 @@ async function loadIslands(){try{const r=await fetch('data/islands.json.gz');if(
   console.log('islands',LAND.length,J.buildings.length)}catch(e){console.warn('islands',e)}}
 /* sea marks from OpenStreetMap at their charted places, built like the real ones in Finnish waters:
    spar buoys (viitat) — a slim pole standing ~3 m out of the water on a ballasted foot, painted in their bands, the topmark on top
-   (red can to port, green cone to starboard, two black cones on cardinals, a yellow X on special marks);
+   (two black cones on cardinals, a yellow X on special marks); red and green lateral marks are plastic tubes with no topmark (viitta() below);
    lighted pillar buoys — a round float with a tapering steel pillar, a railing ring, the lantern and the topmark;
    fixed beacons and cairns on the rocks. Every buoy leans a little its own way and rolls with the swell: more in a hard wind. */
 const BUOYS=[];
-function buildBuoys(B){const CL={red:'#c8202a',green:'#1f8a3a',yellow:'#f2c400',black:'#1a1a1a',white:'#f2f2ee',orange:'#ef7d1a'},C=new THREE.Color(),M4=new THREE.Matrix4();
+function buildBuoys(B){const CL={red:'#d8381f',green:'#4cbb57',yellow:'#f2c400',black:'#1a1a1a',white:'#f2f2ee',orange:'#ef7d1a'},C=new THREE.Color(),M4=new THREE.Matrix4();
   const mat=islandHaze(M({vertexColors:true,roughness:.5}));
-  const merge=parts=>{const pos=[],col=[];for(const[g,c,x,y,z,rx=0,ry=0,rz=0]of parts){const q=new THREE.Quaternion().setFromEuler(new THREE.Euler(rx,ry,rz));M4.compose(new THREE.Vector3(x,y,z),q,new THREE.Vector3(1,1,1));const n=(g.index?g.toNonIndexed():g).applyMatrix4(M4),P=n.attributes.position.array;C.set(c).convertSRGBToLinear();for(let i=0;i<P.length;i+=3){pos.push(P[i],P[i+1],P[i+2]);col.push(C.r,C.g,C.b)}}
-    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.computeVertexNormals();return g};
+  const merge=parts=>{const pos=[],nor=[],col=[];for(const[g,c,x,y,z,rx=0,ry=0,rz=0]of parts){const q=new THREE.Quaternion().setFromEuler(new THREE.Euler(rx,ry,rz));M4.compose(new THREE.Vector3(x,y,z),q,new THREE.Vector3(1,1,1));const n=(g.index?g.toNonIndexed():g).applyMatrix4(M4),P=n.attributes.position.array,N=n.attributes.normal.array;C.set(c).convertSRGBToLinear();for(let i=0;i<P.length;i+=3){pos.push(P[i],P[i+1],P[i+2]);nor.push(N[i],N[i+1],N[i+2]);col.push(C.r,C.g,C.b)}}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));return g};   /* each part keeps its own smooth normals: round tubes, not facets */
   /* colour bands from the charted pattern: cardinal marks by their quadrant (north: black over yellow, south: yellow over black, east: black-yellow-black, west: yellow-black-yellow) */
   const bands=b=>{const cols=(b.col||'').split(';').map(c=>CL[c]).filter(Boolean),cat=b.cat||'';if(/cardinal/.test(b.t)){const Y=CL.yellow,K=CL.black;return cat==='north'?[Y,K]:cat==='south'?[K,Y]:cat==='east'?[K,Y,K]:[Y,K,Y]}   /* listed bottom to top */
     if(cols.length)return cols.slice().reverse();return[b.cat==='port'?CL.red:b.cat==='starboard'?CL.green:CL.yellow]};
@@ -4349,17 +4349,25 @@ function buildBuoys(B){const CL={red:'#c8202a',green:'#1f8a3a',yellow:'#f2c400',
     for(let k=0;k<n;k++){const h=H/n,r0=.14-.035*k/n,r1=.14-.035*(k+1)/n;P.push([new THREE.CylinderGeometry(r1,r0,h,12),bs[k],0,.2+h*(k+.5),0])}
     P.push([new THREE.CylinderGeometry(.11,.11,.12,12),CL.white,0,.2+H*.88,0]);   /* the reflective band */
     topmark(b,.2+H,P);return P};
+  /* the plastic lateral viitta used in Finnish waters today (photos: Helsinki harbour, Commons): a plain round tube, about 30 cm across, standing
+     ~2.4 m out of the water, its top rounded in to a dark cap; a ring of narrow vertical reflector strips just under the shoulder. No topmark. */
+  const viitta=b=>{const P=[],c=b.cat==='port'?CL.red:CL.green,R=.155,H=2.4;
+    P.push([new THREE.CylinderGeometry(R,R,H+.4,20),c,0,(H-.4)/2,0]);
+    P.push([new THREE.CylinderGeometry(R*.93,R,.06,20),c,0,H+.03,0]);P.push([new THREE.CylinderGeometry(R*.72,R*.93,.08,20),c,0,H+.1,0]);   /* the rounded shoulder */
+    P.push([new THREE.CylinderGeometry(R*.6,R*.64,.09,16),'#2c2e30',0,H+.175,0]);P.push([new THREE.CylinderGeometry(.035,.045,.07,8),'#2c2e30',0,H+.255,0]);   /* the cap */
+    for(let i=0;i<16;i++){const a=i/16*Math.PI*2;P.push([new THREE.BoxGeometry(.016,.15,.008),'#e4e6e8',Math.sin(a)*(R+.003),H-.2,Math.cos(a)*(R+.003),0,a,0])}   /* reflector strips */
+    return P};
   const pillar=b=>{const P=[],bs=bands(b),n=bs.length;P.push([new THREE.CylinderGeometry(.95,1.0,.9,20),bs[0],0,.05,0]);P.push([new THREE.CylinderGeometry(1.02,1.02,.12,20),'#2a2a2a',0,-.32,0]);   /* float, rubbing strake */
-    const H=2.3;for(let k=0;k<n;k++){const h=H/n,r0=.5-.28*k/n,r1=.5-.28*(k+1)/n;P.push([new THREE.CylinderGeometry(r1,r0,h,4,1,false),bs[k],0,.5+h*(k+.5),0,0,.785])}   /* the tapering four-sided pillar */
+    const H=2.3;for(let k=0;k<n;k++){const h=H/n,r0=.5-.28*k/n,r1=.5-.28*(k+1)/n;P.push([new THREE.CylinderGeometry(r1,r0,h,/lateral/.test(b.t)?18:4,1,false),bs[k],0,.5+h*(k+.5),0,0,.785])}   /* the tapering four-sided pillar */
     P.push([new THREE.TorusGeometry(.34,.025,6,20),'#cfcfcf',0,.5+H*.92,0,Math.PI/2]);P.push([new THREE.CylinderGeometry(.32,.32,.05,16),'#3a3a3a',0,.5+H,0]);
-    P.push([new THREE.CylinderGeometry(.09,.09,.3,10),'#2a2a2a',0,.5+H+.18,0]);topmark(b,.5+H+.36,P);
+    P.push([new THREE.CylinderGeometry(.09,.09,.3,10),'#2a2a2a',0,.5+H+.18,0]);if(!/lateral/.test(b.t))topmark(b,.5+H+.36,P);   /* Finnish lighted lateral buoys carry no topmark, only the lantern */
     P.push([new THREE.BoxGeometry(.4,.02,.3),'#1d2a44',.22,.5+H*.7,0,0,0,-.6]);return P};   /* the solar panel */
   const lightCol={red:'#ff3b30',green:'#3bff6a',white:'#fff6d0',yellow:'#ffd34a'};let n=0;
   for(const b of B){const x=b.x,z=b.z;if(!isFinite(x)||!isFinite(z)||onIsland(x,z))continue;n++;
     if(/^beacon/.test(b.t)){const bs=bands(b),P=[];if(b.shape==='cairn'){P.push([new THREE.ConeGeometry(1.3,2.4,9),'#9a958c',0,1.2,0]);P.push([new THREE.CylinderGeometry(.06,.06,1.6,6),'#2a2a2a',0,3,0])}
         else{const H=4;for(let k=0;k<bs.length;k++)P.push([new THREE.CylinderGeometry(.18,.24,H/bs.length,10),bs[k],0,H*(k+.5)/bs.length-.4,0])}topmark(b,b.shape==='cairn'?3.6:3.6,P);
       const m=new THREE.Mesh(merge(P),mat);m.position.set(x,SEA,z);m.castShadow=true;m.userData.keep=true;scene.add(m);continue}
-    const isP=b.shape==='pillar'||b.shape==='super-buoy',m=new THREE.Mesh(merge(isP?pillar(b):spar(b)),mat);m.castShadow=true;m.userData.moves=true;m.userData.keep=true;scene.add(m);
+    const isP=b.shape==='pillar'||b.shape==='super-buoy',m=new THREE.Mesh(merge(isP?pillar(b):/lateral/.test(b.t)&&/port|starboard/.test(b.cat)?viitta(b):spar(b)),mat);m.castShadow=true;m.userData.moves=true;m.userData.keep=true;scene.add(m);
     if(b.light&&isP){const l=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,.16,10),new THREE.MeshBasicMaterial({color:lightCol[b.light.split(';')[0]]||lightCol.white}));l.position.y=.5+2.3+.42;m.add(l)}
     const lean=Math.random()<.25?0:.03+Math.random()*.18,la=Math.random()*Math.PI*2;   /* some stand straight, most lean their own way and amount */
     BUOYS.push({m,x,z,lx:Math.cos(la)*lean,lz:Math.sin(la)*lean,ph:Math.random()*6.3,ph2:Math.random()*6.3,T:(isP?3.4:2.6)+Math.random()*1.4,k:isP?.6:1.25})}

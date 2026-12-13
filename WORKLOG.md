@@ -141,6 +141,8 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
   with the bill up, jump-dive (ripples), 18-48 s under water, sometimes surface with a fish, take off with a run over the water, fly
   low with neck out (separate flight model), land on big stones standing out of the water or the islet shore, stand upright with the
   tail propped and hold the wings out to dry (sometimes waving them), preen, then fly back to the water.
+  Half of them (c.roam) live round the islet; the other half turn up wherever you are: once >550 m away and unseen they move next to a
+  big stone off a natural shore 80-350 m from you (perches over the whole map: stones standing out of the water, flat top by raycast).
   Shore stones: six shapes (round, blocky with joint planes, slab, long, cleft, tall), four CC0 granite photo textures from Poly Haven
   (data/tex/rocks, sources in SOURCES.txt) with box-projected UVs, per-stone texture shift and tint (instanceColor + 'iuv' instanced
   attribute, refilled in stonesUpdate); stones on the islet whitened by the gulls. Extra stones in the water off gentle shores

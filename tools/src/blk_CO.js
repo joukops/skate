@@ -196,7 +196,7 @@ function colBino(D){if(!BINO.on||!BIRD.list)return;const v=new THREE.Vector3(COL
 const CORM={list:[],built:false,perches:[],t:0};
 /* resting places: the bigger shore stones that stand out of the water near Korkeasaari, and the islet's shore rocks */
 function cormPerches(){const L=[],c=COLONY.c,rc=new THREE.Raycaster(),dn=new THREE.Vector3(0,-1,0),tmp=new THREE.Vector3();
-  for(const S of STONES){for(let i=0;i<S.L.length;i++){const x=S.P[i*2],z=S.P[i*2+1];if(Math.hypot(x-c[0]-150,z-c[1]+80)>420)continue;const M4=S.L[i],e=M4.elements,sy=Math.hypot(e[4],e[5],e[6]),top=e[13]+sy*S.sq*.95;
+  for(const S of STONES){for(let i=0;i<S.L.length;i++){const x=S.P[i*2],z=S.P[i*2+1];const M4=S.L[i],e=M4.elements,sy=Math.hypot(e[4],e[5],e[6]),top=e[13]+sy*S.sq*.95;
       if(sy<.42||top<SEA+.12||top>SEA+1.6)continue;let w=0;for(let k=0;k<8;k++)if(isWater(x+Math.cos(k*.785)*2.5,z+Math.sin(k*.785)*2.5))w++;if(w<4)continue;
       const me=new THREE.Mesh(S.near.geometry,CORM.rm||(CORM.rm=new THREE.MeshBasicMaterial()));me.matrixAutoUpdate=false;me.matrix.copy(M4);me.matrixWorld.copy(M4);rc.set(tmp.set(x,top+3,z),dn);const H=rc.intersectObject(me,false);if(!H.length)continue;const n=H[0].face.normal.clone().transformDirection(M4);if(n.y<.8)continue;
       L.push({x,z,y:H[0].point.y+.003,stone:true})}}
@@ -216,13 +216,16 @@ function cormMake(){const S=BSPEC.cormor({sepWings:true,lo:.7}),m=birdEyesToBill
   F.wings=fw;F.g.visible=false;F.g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
   m.g.userData.noGround=F.g.userData.noGround=true;scene.add(m.g,F.g);return{m,F,S}}
 function cormBuild(){CORM.built=true;try{CORM.perches=cormPerches();const n=quality==='fast'?4:6;for(let i=0;i<n;i++){const c=cormMake();c.st='swim';c.t=Math.random()*20;c.yaw=Math.random()*6.3;
-    const p=cormWater(COLONY.c[0]+60,COLONY.c[1]-40,160);c.x=p[0];c.z=p[1];c.dives=0;if(i<2&&CORM.perches.length)cormLand(c,true);CORM.list.push(c)}}catch(e){console.warn('cormorants',e);try{report('cormorants: '+e.message)}catch(_){}}}
+    c.roam=i>=n/2;const p=c.roam?cormWater(Pl.x,Pl.z,300):cormWater(COLONY.c[0]+60,COLONY.c[1]-40,160);c.x=p[0];c.z=p[1];c.dives=0;if(i<2&&CORM.perches.length)cormLand(c,true);CORM.list.push(c)}}catch(e){console.warn('cormorants',e);try{report('cormorants: '+e.message)}catch(_){}}}
 function cormWater(x0,z0,r){for(let n=0;n<60;n++){const a=Math.random()*6.3,d=Math.random()*r,x=x0+Math.cos(a)*d,z=z0+Math.sin(a)*d;if(isWater(x,z)&&colRockH(x,z)<-8&&seabed(x,z).y<SEA-1.2)return[x,z]}return[x0,z0]}
-function cormLand(c,now){const free=CORM.perches.filter(p=>!CORM.list.some(o=>o!==c&&o.perch===p));if(!free.length)return false;free.sort((a,b)=>Math.hypot(a.x-c.x,a.z-c.z)-Math.hypot(b.x-c.x,b.z-c.z));const p=free[Math.min(free.length-1,(Math.random()*3)|0)];c.perch=p;
+function cormLand(c,now){const free=CORM.perches.filter(p=>Math.abs(p.x-c.x)<250&&Math.abs(p.z-c.z)<250&&!CORM.list.some(o=>o!==c&&o.perch===p));if(!free.length)return false;free.sort((a,b)=>Math.hypot(a.x-c.x,a.z-c.z)-Math.hypot(b.x-c.x,b.z-c.z));const p=free[Math.min(free.length-1,(Math.random()*3)|0)];c.perch=p;
   if(now){c.st='perch';c.x=p.x;c.z=p.z;c.y=p.y;c.t=40+Math.random()*80;c.dry=Math.random()<.7?20+Math.random()*80:0;c.yaw=Math.random()*6.3;return true}c.st='fly';c.fx=p.x;c.fz=p.z;c.fy=p.y;c.land=true;return true}
-function cormUpdate(dt){if(!CORM.built){if(!STONES.length||!TER)return;const d=Math.hypot(camera.position.x-COLONY.c[0],camera.position.z-COLONY.c[1]);if(d<1400)cormBuild();return}
+function cormUpdate(dt){if(!CORM.built){if(!STONES.length||!TER)return;cormBuild();return}
   const cp=camera.position,tt=performance.now()/1000;
-  for(const c of CORM.list){const{m,F}=c,d=Math.hypot(c.x-cp.x,c.z-cp.z),vis=d<(BINO.on?2000:260);c.t-=dt;
+  for(const c of CORM.list){const{m,F}=c;let d=Math.hypot(c.x-cp.x,c.z-cp.z);
+    /* the roaming half turn up wherever you are: once far out of sight they move to water (or a stone) 80-300 m from you */
+    if(c.roam&&d>550&&!BINO.on&&(c.rt=(c.rt||0)-dt)<=0){c.rt=5;/* natural shores first: near a big stone standing out of the water (those lie only off natural, unbuilt shores) */const nat=CORM.perches.filter(q=>q.stone&&Math.hypot(q.x-cp.x,q.z-cp.z)>80&&Math.hypot(q.x-cp.x,q.z-cp.z)<350),q0=nat.length?nat[(Math.random()*nat.length)|0]:null,a=Math.random()*6.3,r=80+Math.random()*220,p=q0?cormWater(q0.x,q0.z,60):cormWater(cp.x+Math.cos(a)*r,cp.z+Math.sin(a)*r,60);if(isWater(p[0],p[1])&&Math.hypot(p[0]-cp.x,p[1]-cp.z)<400){c.x=p[0];c.z=p[1];c.st='swim';c.t=5+Math.random()*20;c.perch=null;c.dry=0;m.fish.visible=false;if(Math.random()<.4)cormLand(c,true);d=Math.hypot(c.x-cp.x,c.z-cp.z)}}
+    const vis=d<(BINO.on?2000:260);c.t-=dt;
     switch(c.st){
     case'swim':{/* low in the water, back awash, bill tilted up; drifts and paddles slowly, looks about, then dives */
       c.x+=Math.cos(c.yaw)*dt*.35;c.z-=Math.sin(c.yaw)*dt*.35;c.yaw+=Math.sin(tt*.3+c.z)*dt*.2;if(!isWater(c.x+Math.cos(c.yaw)*3,c.z-Math.sin(c.yaw)*3))c.yaw+=dt*1.5;
@@ -239,7 +242,7 @@ function cormUpdate(dt){if(!CORM.built){if(!STONES.length||!TER)return;const d=M
       const v=L<6?Math.max(3,L*1.6):14;c.x+=Math.cos(c.yaw)*v*dt;c.z-=Math.sin(c.yaw)*v*dt;const ty=L<14?c.fy+.25*L/14:Math.max(SEA+1.5,c.fy+1.5);c.y+=(ty-c.y)*Math.min(1,dt*1.5);
       if(L<.5){if(c.land){c.st='perch';c.x=c.fx;c.z=c.fz;c.y=c.fy;c.t=60+Math.random()*120;c.dry=Math.random()<.8?30+Math.random()*90:0;c.wv=0}else{c.st='swim';c.y=SEA;c.t=5+Math.random()*10;try{if(!RIP.m.length)ripInit();ripAdd(c.x,c.z,.2,1,1.5,.4,true)}catch(e){}}}break}
     case'perch':{/* upright on the rock; most often with the wings held out to dry for a minute or two, now and then waving them; then
-       preening, dozing, and away again to the water */if(c.dry>0)c.dry-=dt;if(c.t<=0){c.st='fly';c.land=false;const p=cormWater(c.x,c.z,120);c.fx=p[0];c.fz=p[1];c.fy=SEA;c.perch=null;c.y=c.fy+.6}break}}
+       preening, dozing, and away again to the water */if(c.dry>0)c.dry-=dt;if(c.t<=0){c.st='fly';c.land=false;const p=cormWater(c.x,c.z,c.roam?160:120);c.fx=p[0];c.fz=p[1];c.fy=SEA;c.perch=null;c.y=c.fy+.6}break}}
     /* drawing */
     const flying=c.st==='fly'||c.st==='takeoff';m.g.visible=vis&&!flying&&c.st!=='under';F.g.visible=vis&&flying;if(!vis)continue;
     const near=d<35;if(c.sh!==near){c.sh=near;m.g.traverse(o=>{if(o.isMesh)o.castShadow=near});F.g.traverse(o=>{if(o.isMesh)o.castShadow=near})}

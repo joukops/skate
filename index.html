@@ -138,7 +138,7 @@ button.pri{background:var(--yel);border-color:var(--yel);color:var(--ink);font-s
 <div id="pops"></div>
 <div id="diag"></div>
 
-<div id="ver">v0.315 · 13.12. 15:27</div>
+<div id="ver">v0.316 · 13.12. 15:29</div>
 <div id="warm">Preparing the view…<br><small>the first moments can be slow</small></div>
 <div id="menu" class="ov" style="display:block"><div class="col"><div class="mL">
   <div class="crest"><i style="background:#0000bf"></i><i style="background:#009246"></i><i style="background:#ffe977"></i><i style="background:#f5a3c7"></i></div>
@@ -4801,7 +4801,7 @@ function buildTreeMeshes(){const leafT=texA(leafCanvasL()),needT=texA(needleCanv
     /* far version (beyond the near band): a whole tree in ~100 triangles, a 6-sided trunk that runs up into a low-poly crown of the real crown's
        size and colour, so no crown ever floats; one instanced mesh per species, no shadow (the sun's shadow box only covers the near band) */
     const far=v?TSP[TSP.length-v].far:mkI(farTree(S,S.spruce?cards.geometry:core.geometry,lc),M({vertexColors:true,roughness:1}),(Math.ceil(TFAR/(TREEDEF.length*TNV)*2)+10)*TNV);far.castShadow=false;   /* one far mesh per species, shared by its variants (they look alike at that distance): a quarter of the draw calls */
-    const mid=v?TSP[TSP.length-v].mid:{cards:S.dead?null:mkI(S.spruce||S.needles?midCards(cards.geometry,S.spruce?3:4,S.spruce?1.45:1.6,true):midCards(cards.geometry,3,1.5),S.spruce||S.needles?cards.material.clone():Object.assign(cards.material.clone(),{side:THREE.DoubleSide}),MIDN),
+    const mid=v?TSP[TSP.length-v].mid:{cards:S.dead?null:mkI(S.spruce||S.needles?midCards(cards.geometry,S.spruce?3:4,S.spruce?1.45:1.6,true):midCards(cards.geometry,3,1.5),(cm=>M({map:cm.map,alphaTest:cm.alphaTest,vertexColors:true,roughness:cm.roughness,color:cm.color.clone(),emissive:cm.emissive.clone(),side:S.spruce||S.needles?THREE.FrontSide:THREE.DoubleSide}))(cards.material),MIDN),
       wood:mkI(mergeGs([tgF,S.spruce?CR.stem:S.dead?CR.wood:CR.limbs,S.spruce&&(g=>{g=g.clone();g.attributes.color.array.fill(.13);return g})(CR.core)].filter(Boolean)),bm,MIDN)};   /* spruce: its dark inner cone too (in the bark mesh, shaded near-black green by vertex colour) */if(!v){mid.wood.castShadow=false;if(mid.cards){mid.cards.castShadow=false;if(S.spruce||S.needles)mid.cards.material.color.multiplyScalar(.8)}}   /* conifers: no dark inner core at this level, so the sprays a shade darker */   /* beyond the sun's shadow box anyway */
     TSP.push({S,tr,tr2,cards,core,far,wood,mid,trc:TRC,h:S.trunk.h*(1+TVO*.03)})}
   TSP.bush=BUSHDEF.map(b=>{const bc=lin(b.c);const c={cards:crownCards(b.rx,b.ry,b.cy,mobile?12:18),core:coreBlob(b.rx*.75,b.ry*.7,b.cy*.92)};return{cards:mkI(c.cards,M({map:leafT,alphaTest:.5,vertexColors:true,roughness:.9,color:bc.clone().multiplyScalar(.6)}),BH),core:mkI(c.core,M({vertexColors:true,roughness:1,color:bc}),BH)}});for(const B of TSP.bush){B.cards.castShadow=B.core.castShadow=false}   /* bushes: lighter, and no shadow pass (their shadows were barely visible) */

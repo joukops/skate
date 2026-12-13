@@ -138,7 +138,7 @@ button.pri{background:var(--yel);border-color:var(--yel);color:var(--ink);font-s
 <div id="pops"></div>
 <div id="diag"></div>
 
-<div id="ver">v0.304 · 13.12. 02:35</div>
+<div id="ver">v0.307 · 13.12. 03:16</div>
 <div id="warm">Preparing the view…<br><small>the first moments can be slow</small></div>
 <div id="menu" class="ov" style="display:block"><div class="col"><div class="mL">
   <div class="crest"><i style="background:#0000bf"></i><i style="background:#009246"></i><i style="background:#ffe977"></i><i style="background:#f5a3c7"></i></div>
@@ -586,6 +586,9 @@ function surf(x,z){if(!SURF)return 4;const i=Math.floor(RX(x)),j=Math.floor(RZ(z
 function veg(x,z){if(!VEG)return 0;const i=Math.floor(RX(x)),j=Math.floor(RZ(z));if(i<0||j<0||i>=RW||j>=RH)return 0;return VEG[j*RW+i]}
 let WMASK=null,WTEST=null;function isWater(x,z){if(WTEST)return WTEST(x,z);if(!WMASK)return false;const i=Math.floor(RX(x)),j=Math.floor(RZ(z));if(i<0||j<0||i>=RW||j>=RH)return z>Z1-5&&z<9000&&x>-6000&&x<9000&&!onIsland(x,z);return WMASK[j*RW+i]===1}   /* beyond the map's south edge: the open sea of the archipelago, islands excepted */
 const SEA=-3;let BRGEO=null;
+/* Korkeasaarenluoto (Högholmsglobben), the bird islet off Korkeasaari's west shore: a nature reserve (2019) with a black-headed gull colony
+   (225 pairs in 2016), common terns, a few herring, lesser and great black-backed gull pairs. Outline from OSM way 1064075592, local metres. */
+const COLONY={c:[111,1192],r:16,poly:[[106.7,1165.2],[101.6,1168.8],[97.5,1180.5],[102.9,1185.5],[101.6,1190.6],[102,1196.3],[108.1,1199.3],[111.9,1209.9],[111.6,1218],[114.6,1216.9],[118.6,1219.9],[119.2,1214.4],[123.5,1212.4],[124.2,1202.5],[124,1195.7],[122.8,1187.3],[119,1181.9],[117.3,1176.6],[114.1,1173.3],[111.4,1165.6]]};
 /* zones covered by the photogrammetry mesh (from data/mesh/index.json): LOD2 buildings, the plant model and our trees are left out there */
 const HYZ=(()=>{const H=HYLKY,c=Math.cos(H.ang),s=Math.sin(H.ang);let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const[u,v]of [[-1,-1],[1,-1],[1,1],[-1,1]]){const x=H.x+u*H.L/2*c-v*H.D/2*s,z=H.z+u*H.L/2*s+v*H.D/2*c;x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z)}return[x0-.5,z0-.5,x1+.5,z1+.5]})();
 let MESHZ=[HYZ];   /* the city model's stand-in for the Hylkysaari building is cut away: the photo-textured one replaces it */const inMeshZone=(x,z)=>MESHZ.some(([a,b,c,d])=>x>=a&&x<=c&&z>=b&&z<=d);
@@ -862,6 +865,8 @@ function conditionTerrain(ways,HW,isTunnel){const{nx,nz,cs,x0,z0}=TER,H=TER.h;
   for(const[ax,az,ah,ar]of ANC){for(let j=Math.max(0,Math.floor((az-ar-z0)/cs));j<=Math.min(nz-1,Math.ceil((az+ar-z0)/cs));j++)for(let i=Math.max(0,Math.floor((ax-ar-x0)/cs));i<=Math.min(nx-1,Math.ceil((ax+ar-x0)/cs));i++){
       const x=x0+i*cs,z=z0+j*cs;if(isWater(x,z)&&Math.hypot(x-ax,z-az)>10)continue;const[aw,ah2]=ancW(x,z);if(aw<=0)continue;const k=j*nx+i;H[k]+=(ah2-H[k])*aw}}   /* abutments: solid right at the bridge end even on the water mask */
   flattenKorkeasaari(ways);
+  /* the gull islet: the terrain data has it as a flat shelf with steep sides; its ground follows the granite dome drawn over it (colRockH), and drops away round it */
+  {const{nx,nz,cs,x0,z0}=TER,H=TER.h;for(let j=Math.max(0,Math.floor((COLONY.c[1]-45-z0)/cs));j<=Math.min(nz-1,Math.ceil((COLONY.c[1]+45-z0)/cs));j++)for(let i=Math.max(0,Math.floor((COLONY.c[0]-30-x0)/cs));i<=Math.min(nx-1,Math.ceil((COLONY.c[0]+30-x0)/cs));i++){const x=x0+i*cs,z=z0+j*cs,h=colRockH(x,z);H[j*nx+i]=h>-8?h-.12:Math.min(H[j*nx+i],colSkirt(x,z))}}
   {const R0=15,R1=25,step=Math.ceil(R1/cs);for(let j=0;j<nz;j++){const z=z0+j*cs;for(let i=0;i<nx;i++){const x=x0+i*cs;if(!inQuayZone(x,z))continue;const k=j*nx+i;if(isWater(x,z))continue;
      let d=1e9;for(let b=-step;b<=step;b++)for(let a=-step;a<=step;a++){if(a*a+b*b>step*step)continue;if(isWater(x+a*cs,z+b*cs))d=Math.min(d,Math.hypot(a,b)*cs)}if(d>R1)continue;
      const w=d<=R0?1:1-(d-R0)/(R1-R0),q=Math.max(H[k],SEA+2.6);H[k]+=(q-H[k])*w*w*(3-2*w)}}
@@ -2682,7 +2687,7 @@ function birdMats(){if(BMAT.m)return BMAT.m;const C=crowMats();
   const leg=new THREE.MeshStandardMaterial({vertexColors:true,map:lt,roughness:.5});   /* light scutes, tinted per species */
   const eye=C.eye,web=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.55,side:THREE.DoubleSide});
   return BMAT.m={feather,flight,bill,leg,eye,web,mouth:C.mouth,claw:C.beak}}
-function birdModel(S){const M=birdMats(),root=new THREE.Group(),bodyG=new THREE.Group(),headG=new THREE.Group(),tailG=new THREE.Group(),jaw=new THREE.Group();root.add(bodyG);
+function birdModel(S){const R=n=>Math.max(3,Math.round(n*(S.lo||1))),M=birdMats(),root=new THREE.Group(),bodyG=new THREE.Group(),headG=new THREE.Group(),tailG=new THREE.Group(),jaw=new THREE.Group();root.add(bodyG);
   const sm=(e0,e1,x)=>{const t=Math.min(1,Math.max(0,(x-e0)/(e1-e0)));return t*t*(3-2*t)},fpow=(v,p)=>Math.sign(v)*Math.pow(Math.abs(v),2/p);
   const geo=(P,I,U,C)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));if(U)g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));if(C)g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.setIndex(I);g.computeVertexNormals();return g};
   const solid=(g,c)=>{const n=g.attributes.position.count,C=[];for(let i=0;i<n;i++)C.push(c[0],c[1],c[2]);g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));return g};
@@ -2699,12 +2704,12 @@ function birdModel(S){const M=birdMats(),root=new THREE.Group(),bodyG=new THREE.
     const zAt=(x,y,t1=1)=>{let best=0,bd=1e9;for(let k=0;k<=80;k++){const t=k/80*t1,c=cC.getPoint(t),d=Math.hypot(c.x-x,c.y-y);if(d<bd){bd=d;best=t}}const c=cC.getPoint(best),s=sC.getPoint(best),tg=cC.getTangent(best),off=(x-c.x)*-tg.y+(y-c.y)*tg.x,h=off>=0?s.y:s.z,u=Math.min(1,Math.abs(off)/h);return u>=1?0:s.x*Math.pow(1-Math.pow(u,ex),1/ex)};
     return{build,zAt}};
   /* body and head */
-  const BODY=mkLoft(S.body,S.ex||2.25);bodyG.add(new THREE.Mesh(BODY.build(64,40,S.bodyCol,true,false),M.feather));
+  const BODY=mkLoft(S.body,S.ex||2.25);bodyG.add(new THREE.Mesh(BODY.build(R(64),R(40),S.bodyCol,true,false),M.feather));
   const NECK=new THREE.Vector3(S.neck[0],S.neck[1],0);headG.position.copy(NECK);bodyG.add(headG);
-  const HEAD=mkLoft(S.head,S.hex||2.35);{const g=HEAD.build(44,36,S.headCol,true,false);g.translate(-NECK.x,-NECK.y,0);headG.add(new THREE.Mesh(g,M.feather))}
+  const HEAD=mkLoft(S.head,S.hex||2.35);{const g=HEAD.build(R(44),R(36),S.headCol,true,false);g.translate(-NECK.x,-NECK.y,0);headG.add(new THREE.Mesh(g,M.feather))}
   /* bill */
   const B=S.bill,X0=B.x0,BL=B.len;
-  const bill=(upper)=>{const P=[],I=[],C=[],N=24,NA=14;for(let r=0;r<=N;r++){const t=r/N,x=X0+t*BL,gy=B.gape(t),h=upper?B.hu(t):B.hl(t),w=upper?B.wu(t):B.wl(t),c=B.col(t,upper);
+  const bill=(upper)=>{const P=[],I=[],C=[],N=R(24),NA=R(14);for(let r=0;r<=N;r++){const t=r/N,x=X0+t*BL,gy=B.gape(t),h=upper?B.hu(t):B.hl(t),w=upper?B.wu(t):B.wl(t),c=B.col(t,upper);
       for(let a=0;a<=NA;a++){const an=a/NA*Math.PI,ca=Math.cos(an),sa=Math.sin(an);P.push(x,gy+(upper?1:-1)*h*Math.pow(sa,upper?(B.pu||.55):(B.pl||.65)),w*Math.sign(ca)*Math.pow(Math.abs(ca),.85));C.push(...c)}}
     for(let r=0;r<N;r++)for(let a=0;a<NA;a++){const q=r*(NA+1)+a;upper?I.push(q,q+1,q+NA+1,q+1,q+NA+2,q+NA+1):I.push(q,q+NA+1,q+1,q+1,q+NA+1,q+NA+2)}
     const c0=P.length/3;for(let r=0;r<=N;r++){const t=r/N;P.push(X0+t*BL,B.gape(t),0);C.push(...B.col(t,upper))}for(let r=0;r<N;r++){const a=r*(NA+1),b=a+NA,a2=a+NA+1,b2=b+NA+1;if(upper){I.push(a,a2,c0+r,a2,c0+r+1,c0+r,b,c0+r,b2,b2,c0+r,c0+r+1)}else{I.push(a,c0+r,a2,a2,c0+r,c0+r+1,b,b2,c0+r,b2,c0+r+1,c0+r)}}
@@ -2715,25 +2720,25 @@ function birdModel(S){const M=birdMats(),root=new THREE.Group(),bodyG=new THREE.
   const RX=B.rictus;jaw.position.set(RX-NECK.x,B.gape(0)-NECK.y,0);headG.add(jaw);const lo=new THREE.Mesh(bill(false),M.bill);lo.position.set(-RX,-B.gape(0),0);jaw.add(lo);
   {const g=new THREE.PlaneGeometry(BL*.8,B.wu(0)*1.4);g.rotateX(-Math.PI/2);g.translate(BL*.45,.0003,0);const m=new THREE.Mesh(g,M.mouth);m.visible=false;jaw.add(m);jaw.userData.mouth=m}
   /* eyes, with the orbital ring */
-  const E=S.eye;for(const z of [-1,1]){const hz=HEAD.zAt(E.x,E.y);const e=new THREE.Mesh(new THREE.SphereGeometry(E.r,16,12),new THREE.MeshStandardMaterial({color:E.iris,roughness:.05}));e.position.set(E.x-NECK.x,E.y-NECK.y,z*(hz-E.r*(E.sink||.68)));headG.add(e);
+  const E=S.eye;for(const z of [-1,1]){const hz=HEAD.zAt(E.x,E.y);const e=new THREE.Mesh(new THREE.SphereGeometry(E.r,R(16),R(12)),new THREE.MeshStandardMaterial({color:E.iris,roughness:.05}));e.position.set(E.x-NECK.x,E.y-NECK.y,z*(hz-E.r*(E.sink||.68)));headG.add(e);
     if(E.ring){const g=solid(new THREE.TorusGeometry(E.r*.88,E.ringW||E.r*.2,8,22),E.ring);const l=new THREE.Mesh(g,M.ring||(M.ring=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.9})));l.position.set(E.x-NECK.x,E.y-NECK.y,z*(hz-E.r*(E.sink||.68)+E.r*.47));headG.add(l)}   /* the lid ring hugs the eyeball where it meets the feathers */}
   /* folded wings */
-  const W=S.wing,tC=new THREE.CatmullRomCurve3(W.top.map(p=>new THREE.Vector3(p[0],p[1],0))),bC=new THREE.CatmullRomCurve3(W.bot.map(p=>new THREE.Vector3(p[0],p[1],0)));
+  const wingP=S.sepWings?new THREE.Group():bodyG;if(S.sepWings)bodyG.add(wingP);const W=S.wing,tC=new THREE.CatmullRomCurve3(W.top.map(p=>new THREE.Vector3(p[0],p[1],0))),bC=new THREE.CatmullRomCurve3(W.bot.map(p=>new THREE.Vector3(p[0],p[1],0)));
   const wz=(x,y,u,v,sd,lift)=>{let z=BODY.zAt(x,y,.96);const over=sm(W.cross||.55,(W.cross||.55)+.3,u);return Math.max(z+W.gap+lift,W.gap*1.4+over*W.gap*(sd>0?1:0)+lift)+W.bulge*Math.sin(Math.PI*v)*(1-u*.7)};
-  for(const sd of [-1,1]){
-    {const P=[],U=[],C=[],I=[],NU=32,NV=10;for(let a=0;a<=NU;a++){const u=a/NU*W.panel,T=tC.getPoint(u),Bp=bC.getPoint(u);for(let b=0;b<=NV;b++){const v=b/NV,x=lerp(T.x,Bp.x,v),y=lerp(T.y,Bp.y,v);P.push(x,y,sd*wz(x,y,u,v,sd,0));U.push(v*1.4,u*1.5);C.push(...W.col(u,v,-1))}}
-      for(let a=0;a<NU;a++)for(let b=0;b<NV;b++){const q=a*(NV+1)+b;sd>0?I.push(q,q+1,q+NV+1,q+1,q+NV+2,q+NV+1):I.push(q,q+NV+1,q+1,q+1,q+NV+1,q+NV+2)}bodyG.add(new THREE.Mesh(geo(P,I,U,C),M.flight))}
+  if(!S.noWings)for(const sd of [-1,1]){
+    {const P=[],U=[],C=[],I=[],NU=R(32),NV=R(10);for(let a=0;a<=NU;a++){const u=a/NU*W.panel,T=tC.getPoint(u),Bp=bC.getPoint(u);for(let b=0;b<=NV;b++){const v=b/NV,x=lerp(T.x,Bp.x,v),y=lerp(T.y,Bp.y,v);P.push(x,y,sd*wz(x,y,u,v,sd,0));U.push(v*1.4,u*1.5);C.push(...W.col(u,v,-1))}}
+      for(let a=0;a<NU;a++)for(let b=0;b<NV;b++){const q=a*(NV+1)+b;sd>0?I.push(q,q+1,q+NV+1,q+1,q+NV+2,q+NV+1):I.push(q,q+NV+1,q+1,q+1,q+NV+1,q+NV+2)}wingP.add(new THREE.Mesh(geo(P,I,U,C),M.flight))}
     /* primaries: separate long feathers with a real width (W.fw, metres), staggered tips, each lying a little above the one below */
     const NP=W.np||6,cen=(u,v)=>{const T=tC.getPoint(u),Bp=bC.getPoint(u);return[lerp(T.x,Bp.x,v),lerp(T.y,Bp.y,v)]};
-    for(let k=0;k<NP;k++){const vc=.2+k*(.6/(NP-1)),uE=1-k*W.stag,P=[],U=[],C=[],I=[],NU=22,fw=W.fw||W.gap*1.9;for(let a=0;a<=NU;a++){const u=lerp(W.p0||.42,uE,a/NU),f=a/NU,c=cen(u,vc),c2=cen(Math.min(1,u+.01),vc),tx=c2[0]-c[0],ty=c2[1]-c[1],tl=Math.hypot(tx,ty)||1,nx=-ty/tl,ny=tx/tl;
+    for(let k=0;k<NP;k++){const vc=.2+k*(.6/(NP-1)),uE=1-k*W.stag,P=[],U=[],C=[],I=[],NU=R(22),fw=W.fw||W.gap*1.9;for(let a=0;a<=NU;a++){const u=lerp(W.p0||.42,uE,a/NU),f=a/NU,c=cen(u,vc),c2=cen(Math.min(1,u+.01),vc),tx=c2[0]-c[0],ty=c2[1]-c[1],tl=Math.hypot(tx,ty)||1,nx=-ty/tl,ny=tx/tl;
         const hw=fw*(f<.84?1:Math.sqrt(Math.max(0,1-((f-.84)/.16)**2)))+fw*.08;for(const s of [-1,1]){const x=c[0]+nx*hw*s,y=c[1]+ny*hw*s;P.push(x,y,sd*wz(x,y,u,vc,sd,W.gap*.22*(NP-k)));U.push((s+1)/2*.14+k*.14,f);C.push(...W.col(u,vc,k,f))}}
-      for(let a=0;a<NU;a++){const q=a*2;sd>0?I.push(q,q+1,q+2,q+1,q+3,q+2):I.push(q,q+2,q+1,q+1,q+2,q+3)}bodyG.add(new THREE.Mesh(geo(P,I,U,C),M.flight))}
+      for(let a=0;a<NU;a++){const q=a*2;sd>0?I.push(q,q+1,q+2,q+1,q+3,q+2):I.push(q,q+2,q+1,q+1,q+2,q+3)}wingP.add(new THREE.Mesh(geo(P,I,U,C),M.flight))}
     /* coverts and scapulars: soft body feathers over the wing's front and top */
-    for(const[u0,u1,v0,v1,lift,colf]of [[0,.3,0,.6,.7,W.covCol],[.02,.38,-.08,.14,.85,W.scapCol]]){const P=[],I=[],C=[],U=[],NU=18,NV=4;for(let a=0;a<=NU;a++){const u=u0+a/NU*(u1-u0),T=tC.getPoint(u),Bp=bC.getPoint(u);for(let b=0;b<=NV;b++){const v=v0+b/NV*(v1-v0),x=lerp(T.x,Bp.x,v),y=lerp(T.y,Bp.y,v)+(v<0?.001:0);P.push(x,y,sd*wz(x,y,u,Math.max(0,v),sd,W.gap*lift));C.push(...colf(u,v));U.push(b/NV*2,u*6)}}
-      for(let a=0;a<NU;a++)for(let b=0;b<NV;b++){const q=a*(NV+1)+b;sd>0?I.push(q,q+1,q+NV+1,q+1,q+NV+2,q+NV+1):I.push(q,q+NV+1,q+1,q+1,q+NV+1,q+NV+2)}bodyG.add(new THREE.Mesh(geo(P,I,U,C),M.feather))}}
+    for(const[u0,u1,v0,v1,lift,colf]of [[0,.3,0,.6,.7,W.covCol],[.02,.38,-.08,.14,.85,W.scapCol]]){const P=[],I=[],C=[],U=[],NU=R(18),NV=4;for(let a=0;a<=NU;a++){const u=u0+a/NU*(u1-u0),T=tC.getPoint(u),Bp=bC.getPoint(u);for(let b=0;b<=NV;b++){const v=v0+b/NV*(v1-v0),x=lerp(T.x,Bp.x,v),y=lerp(T.y,Bp.y,v)+(v<0?.001:0);P.push(x,y,sd*wz(x,y,u,Math.max(0,v),sd,W.gap*lift));C.push(...colf(u,v));U.push(b/NV*2,u*6)}}
+      for(let a=0;a<NU;a++)for(let b=0;b<NV;b++){const q=a*(NV+1)+b;sd>0?I.push(q,q+1,q+NV+1,q+1,q+NV+2,q+NV+1):I.push(q,q+NV+1,q+1,q+1,q+NV+1,q+NV+2)}wingP.add(new THREE.Mesh(geo(P,I,U,C),M.feather))}}
   /* tail */
   const TL=S.tail;tailG.position.set(TL.at[0],TL.at[1],0);tailG.rotation.z=2.5;bodyG.add(tailG);const tI=new THREE.Group();tI.rotation.z=TL.rest-2.5;tailG.add(tI);
-  const fth=(L,Wd,k)=>{const P=[],U=[],C=[],I=[],N=16;for(let r=0;r<=N;r++){const t=r/N,w=Wd*(t<.86?.82+.18*t:Math.sqrt(Math.max(0,1-((t-.86)/.14)**2))),y=t*L,bow=-L*.02*Math.sin(Math.PI*t);for(const s of [-1,0,1]){P.push(s*w/2,y,bow+(s===0?L*.006:0));U.push((s+1)/2,t);C.push(...TL.col(k,t,s))}}
+  const fth=(L,Wd,k)=>{const P=[],U=[],C=[],I=[],N=R(16);for(let r=0;r<=N;r++){const t=r/N,w=Wd*(t<.86?.82+.18*t:Math.sqrt(Math.max(0,1-((t-.86)/.14)**2))),y=t*L,bow=-L*.02*Math.sin(Math.PI*t);for(const s of [-1,0,1]){P.push(s*w/2,y,bow+(s===0?L*.006:0));U.push((s+1)/2,t);C.push(...TL.col(k,t,s))}}
     for(let r=0;r<N;r++)for(let s=0;s<2;s++){const q=r*3+s;I.push(q,q+3,q+1,q+1,q+3,q+4)}return geo(P,I,U,C)};
   for(let k=0;k<TL.n;k++){const h=(TL.n-1)/2,c=(k-h)/h,L=TL.len*(1-TL.round*c*c),f=new THREE.Mesh(fth(L,TL.w,k),M.flight);const pv=new THREE.Group();pv.rotation.y=Math.PI/2;pv.position.z=c*TL.spread;pv.position.x=-Math.abs(c)*TL.stack;const p2=new THREE.Group();p2.rotation.z=c*.06;p2.add(f);f.rotation.y=c*(TL.keel||0);pv.add(p2);tI.add(pv)}   /* keel: the folded tail's V-shaped cross-section */
   if(S.under){const u=S.under,g=solid(new THREE.SphereGeometry(1,14,10),u.col);g.scale(...u.s);const m=new THREE.Mesh(g,M.feather);m.position.set(...u.p);m.rotation.z=u.r||0;bodyG.add(m)}
@@ -2744,15 +2749,15 @@ function birdModel(S){const M=birdMats(),root=new THREE.Group(),bodyG=new THREE.
       const g=new THREE.CylinderGeometry(t.r0,t.r1,h,12,3);solid(g,t.col);const th=new THREE.Mesh(g,M.feather);th.position.set(0,LG.tars+h/2-.002*(S.k||1),-sd*.002*(S.k||1));th.rotation.z=t.tilt||.1;lg.add(th)}
     const ts=new THREE.Mesh(solid(new THREE.CylinderGeometry(LG.r0,LG.r1,LG.tars,10),LG.col),M.leg);ts.position.set(0,LG.tars/2+.001,0);ts.rotation.z=-.05;lg.add(ts);
     const tipOf=[];const toe=(a,len,fwd)=>{const pts=[];for(let i=0;i<=7;i++){const t=i/7;pts.push(new THREE.Vector3(Math.cos(a)*len*t*fwd,LG.tr*1.5-LG.tr*.5*t+LG.tr*.3*Math.sin(Math.PI*t),Math.sin(a)*len*t))}
-      lg.add(new THREE.Mesh(solid(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),12,LG.tr,7,false),LG.col),M.leg));
+      lg.add(new THREE.Mesh(solid(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),R(12),LG.tr,R(7),false),LG.col),M.leg));
       const e=pts[pts.length-1],cg=solid(new THREE.ConeGeometry(LG.tr*.8,LG.claw,7),LG.clawCol||[.02,.02,.02]);cg.translate(0,LG.claw/2,0);const cl=new THREE.Mesh(cg,M.leg);cl.position.copy(e);cl.rotation.order='YZX';cl.rotation.y=-a*fwd+(fwd<0?Math.PI:0);cl.rotation.z=-Math.PI/2-.45;lg.add(cl);tipOf.push(e);return pts};
     const T=LG.toes,a=toe(sd*T[0][0],T[0][1],1),b=toe(0,T[1][1],1),c=toe(-sd*T[2][0],T[2][1],1);toe(0,T[3][1],-1);
     if(LG.web){const P=[],I=[],C=[];const add=(A,Bq)=>{const o=P.length/3;for(let i=0;i<=7;i++){const p=A[i],q=Bq[i];P.push(p.x,p.y+.0003,p.z,q.x,q.y+.0003,q.z);C.push(...LG.web,...LG.web)}for(let i=0;i<7;i++){const q=o+i*2;I.push(q,q+2,q+1,q+1,q+2,q+3)}};
       const cut=(pts,f)=>pts.map((p,i)=>i<=7?p.clone().multiplyScalar(i/7<f?1:1):p);add(a,b);add(b,c);lg.add(new THREE.Mesh(geo(P,I,null,C),M.web))}}
   root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
-  return birdMerge({g:root,bodyG,headG,jaw,tailG,legs,spec:S})}
+  return birdMerge({g:root,bodyG,headG,jaw,tailG,legs,spec:S,wingsG:S.sepWings?wingP:null})}
 /* fewer draw calls: inside each moving part (body, head, jaw, tail, each leg) the meshes that share a material are merged into one */
-function birdMerge(m){const parts=[m.bodyG,m.headG,m.jaw,m.tailG,...m.legs],isPart=o=>parts.includes(o);
+function birdMerge(m){const parts=[m.bodyG,m.headG,m.jaw,m.tailG,...m.legs,...(m.wingsG?[m.wingsG]:[])],isPart=o=>parts.includes(o);
   for(const P of parts){const own=[];P.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(P.matrixWorld).invert();
     P.traverse(o=>{if(!o.isMesh||!o.visible&&o!==o)return;let a=o.parent;while(a&&!isPart(a))a=a.parent;if(a===P&&o.userData.keep!==true&&!(m.jaw.userData.mouth===o))own.push(o)});
     const by=new Map();for(const o of own){const g=o.geometry,key=o.material.uuid+'|'+Object.keys(g.attributes).sort().join(',')+'|'+(g.index?1:0);if(!by.has(key))by.set(key,[]);by.get(key).push(o)}
@@ -2769,19 +2774,19 @@ const BSPEC={};
  const winter=()=>{const m=new Date().getMonth();return m>=7||m<=1};   /* gulls' winter plumage August to February */
  /* a gull: horizontal stance, rounded head with a steep forehead, a parallel-sided bill hooked at the tip with the angle (gonys) on the
     lower mandible, long wings folded over a short white tail, the black wingtips with white tips and mirrors projecting beyond it */
- const gull=(o)=>{const k=o.k,K=(a)=>a.map(v=>v*k);
+ const gull=(o)=>{const k=o.k,K=(a)=>a.map(v=>v*k),W=()=>!o.summer&&winter();
   const streak=(x,y,z)=>{const s=Math.pow(.5+.5*Math.sin(z*1400+Math.sin(x*260)*3+y*300),4)*(.6+.4*Math.sin(x*900));return s};
   const hood=o.hood;
-  return{k,neck:K([.072,.205]),ex:2.2,hex:2.2,uvK:27/k,
+  return{k,lo:o.lo,noWings:o.noWings,sepWings:o.sepWings,neck:K([.072,.205]),ex:2.2,hex:2.2,uvK:27/k,
    body:[[-.105,.125,.010,.010,.010],[-.090,.128,.028,.022,.024],[-.065,.133,.045,.036,.042],[-.035,.140,.054,.044,.052],[-.005,.146,.056,.046,.058],[.025,.152,.053,.044,.058],
      [.050,.164,.044,.038,.048],[.066,.182,.034,.031,.035],[.074,.200,.030,.028,.030],[.080,.216,.027,.026,.027]].map(K),
    bodyCol:(t,ca,sa,x,y,z)=>{let c=WHITE;if(ca>.25&&t>.18&&t<.86)c=mixc(WHITE,o.mantle,sm(.25,.45,ca)*sm(.18,.26,t)*(1-sm(.66,.74,t)));
-     if(o.winterHead&&winter()&&t>.78&&ca>-.3)c=mixc(c,o.streakC,streak(x/k,y/k,z/k)*.5*sm(.78,.9,t));return c},
+     if(o.winterHead&&W()&&t>.78&&ca>-.3)c=mixc(c,o.streakC,streak(x/k,y/k,z/k)*.5*sm(.78,.9,t));return c},
    head:[[.054,.184,.013,.013,.013],[.063,.202,.022,.022,.025],[.075,.219,.025,.0245,.028],[.092,.229,.025,.0245,.025],[.106,.229,.0215,.021,.020],[.118,.226,.0155,.016,.0135],[.1255,.2228,.0095,.0105,.0083]].map(K),
    headCol:(t,ca,sa,x,y,z)=>{let c=WHITE;const X=x/k,Y=y/k,Z=z/k;
-     if(o.winterHead&&winter())c=mixc(c,o.streakC,streak(X,Y,Z)*.38*sm(-.1,.5,ca)*(1-sm(.55,.8,t)));
-     if(o.earSpot&&winter()){const d=Math.hypot(X-.091,Y-.229)/.0055;c=mixc(c,[.06,.06,.07],sm(1.4,.8,d)*sm(.3,.8,Math.abs(sa)));const d2=Math.hypot(X-.103,Y-.239)/.006;c=mixc(c,[.25,.25,.27],.5*sm(1.3,.6,d2)*sm(.2,.8,Math.abs(sa)))}
-     if(hood&&!winter()){const front=X-.085+(Y-.229)*.4;c=mixc(c,hood,sm(-.004,.004,front))}
+     if(o.winterHead&&W())c=mixc(c,o.streakC,streak(X,Y,Z)*.38*sm(-.1,.5,ca)*(1-sm(.55,.8,t)));
+     if(o.earSpot&&W()){const d=Math.hypot(X-.091,Y-.229)/.0055;c=mixc(c,[.06,.06,.07],sm(1.4,.8,d)*sm(.3,.8,Math.abs(sa)));const d2=Math.hypot(X-.103,Y-.239)/.006;c=mixc(c,[.25,.25,.27],.5*sm(1.3,.6,d2)*sm(.2,.8,Math.abs(sa)))}
+     if(hood&&!W()){const front=X-.085+(Y-.229)*.4;c=mixc(c,hood,sm(-.004,.004,front))}
      return c},
    bill:{x0:.1245*k,len:o.billL*k,rictus:.1215*k,pu:.5,pl:.6,
      gape:t=>(.2215-.0016*t-.0034*sm(.78,1,t))*k,
@@ -2799,16 +2804,16 @@ const BSPEC={};
    legs:{x:-.002*k,z:.026*k,tars:.05*k,r0:.0026*k,r1:.0032*k,col:o.legCol,tr:.0021*k,claw:.006*k,clawCol:[.04,.035,.03],toes:[[.42,.042*k],[0,.047*k],[.42,.04*k],[0,.009*k]],web:o.legCol.map(v=>v*.85),
      thigh:{r0:.0042*k,r1:.0034*k,h:.026*k,col:o.legCol,tilt:.12}}}};
  /* kalalokki, common gull (Larus canus): 40-46 cm, mid-grey mantle, yellow-green bill and legs, red orbital ring; winter head streaked grey-brown */
- BSPEC.comgul=()=>gull({k:1,mantle:[.29,.32,.36],billL:.040,billD:1,billCol:(t)=>winter()&&t>.66&&t<.8?[.30,.30,.08]:[.62,.60,.12],legCol:[.52,.53,.15],ring:[.45,.05,.04],
-   blackFrom:.38,winterHead:true,streakC:[.40,.37,.34]});
+ BSPEC.comgul=(O)=>gull({k:1,mantle:[.29,.32,.36],billL:.040,billD:1,billCol:(t)=>winter()&&t>.66&&t<.8?[.30,.30,.08]:[.62,.60,.12],legCol:[.52,.53,.15],ring:[.45,.05,.04],
+   blackFrom:.38,winterHead:true,streakC:[.40,.37,.34],...(O||{})});
  /* naurulokki, black-headed gull (Chroicocephalus ridibundus): 37-44 cm, paler grey, dark red bill with a dark tip, red legs; in winter a white
     head with a dark ear spot, in summer a chocolate-brown hood */
  /* harmaalokki, herring gull (Larus argentatus): 55-64 cm, heavy yellow bill with a red spot at the gonys, pale yellow eye with a yellow-orange
     ring, flesh-pink legs, pale silver-grey mantle; winter head streaked brown */
- BSPEC.hergul=()=>gull({k:1.3,mantle:[.42,.45,.50],billL:.043,billD:1.2,billCol:(t,up)=>!up&&t>.62&&t<.8?[.62,.05,.03]:[.78,.60,.08],legCol:[.64,.42,.40],ring:[.75,.45,.08],iris:0xd9cf86,
-   blackFrom:.5,winterHead:true,streakC:[.46,.40,.34]});
- BSPEC.bhgul=()=>gull({k:.86,mantle:[.47,.50,.55],billL:.044,billD:.78,billCol:(t)=>t>.8?[.05,.02,.02]:[.42,.03,.03],legCol:[.55,.04,.04],ring:[.35,.03,.03],
-   blackFrom:.55,earSpot:true,hood:[.08,.045,.03]});
+ BSPEC.hergul=(O)=>gull({k:1.3,mantle:[.42,.45,.50],billL:.043,billD:1.2,billCol:(t,up)=>!up&&t>.62&&t<.8?[.62,.05,.03]:[.78,.60,.08],legCol:[.64,.42,.40],ring:[.75,.45,.08],iris:0xd9cf86,
+   blackFrom:.5,winterHead:true,streakC:[.46,.40,.34],...(O||{})});
+ BSPEC.bhgul=(O)=>gull({k:.86,mantle:[.47,.50,.55],billL:.044,billD:.78,billCol:(t)=>t>.8?[.05,.02,.02]:[.42,.03,.03],legCol:[.55,.04,.04],ring:[.35,.03,.03],
+   blackFrom:.55,earSpot:true,hood:[.08,.045,.03],...(O||{})});
 }
 /* punarinta, European robin (Erithacus rubecula): 14 cm, plump and upright on long thin legs, big dark eye with a faint buff ring, fine dark bill;
    orange-red face and breast edged with a blue-grey band, olive-brown crown, back, wings and tail, whitish belly, buff flanks */
@@ -3003,6 +3008,264 @@ function crowsUpdate(dt){if(state!=='play'&&state!=='pause')return;const qi=qual
     if(BINO.on&&sp){const v=new THREE.Vector3(c.x,c.m.g.position.y+.2,c.z).sub(camera.position),L=v.length(),f=camera.getWorldDirection(new THREE.Vector3());
       const ca=v.dot(f)/L,half=camera.fov*Math.PI/360*.9;if(L<260&&ca>Math.cos(half)&&c.lodS!==false&&binoClear(c,v,L)){binoSaw(sp,c.clip,L);if(ca>Math.cos(.06)){c.spot=(c.spot||0)+dt;if(c.spot>.3&&!c.called&&c.callT>1.2&&!c.voice){c.callT=.2;c.called=true}}else c.spot=0}else c.spot=0}else{c.spot=0;c.called=false}
     crowAnim(c,dt,env)}binoSeenUi()}
+/* ================= seabirds of Korkeasaari: the black-headed gull colony on Korkeasaarenluoto, and great cormorants =================
+   Korkeasaarenluoto (0.1 ha of granite off Korkeasaari's west shore, a nature reserve since 2019) is one of Helsinki's black-headed gull
+   colonies: 225 pairs in 2016, with common terns (up to 90 pairs) and a few herring, lesser and great black-backed gull pairs nesting in
+   their company (the gulls drive off crows and other egg thieves, so other birds seek them out). The colony is drawn with instanced meshes:
+   all its birds cost a handful of draw calls. Cormorants (merimetso, Phalacrocorax carbo sinensis) swim low, dive with a little leap, fish
+   under water for half a minute, rest on stones and the islet with their wings held out to dry, and fly low over the water. */
+
+/* an open wing for a flying or wing-drying bird: the arm (shoulder to wrist) and the hand (wrist to tip), cambered panels coloured per
+   species; the hand ends either in a closed point (gulls) or in separate primaries with gaps between them (cormorants). Right side for sd=1. */
+function wingGeo(o,sd){
+  const geo=(P,I,U,C)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.setIndex(I);g.computeVertexNormals();return g};
+  const grid=(NU,NV,f,P,U,C,I)=>{const o0=P.length/3;for(let a=0;a<=NU;a++)for(let b=0;b<=NV;b++){const r=f(a/NU,b/NV);P.push(r[0],r[1],r[2]*sd);U.push(b/NV*1.2,a/NU*2);C.push(r[3][0],r[3][1],r[3][2])}
+    for(let a=0;a<NU;a++)for(let b=0;b<NV;b++){const q=o0+a*(NV+1)+b;I.push(q,q+1,q+NV+1,q+1,q+NV+2,q+NV+1)}};
+  const camb=(c,v)=>o.camb*c*Math.sin(Math.PI*Math.min(1,v*1.25));
+  /* arm */
+  const A={P:[],U:[],C:[],I:[]};grid(8,5,(u,v)=>{const lead=o.ax0+(o.ax1-o.ax0)*u,c=o.ca0+(o.ca1-o.ca0)*u;return[lead-v*c,camb(c,v)*(1-.3*u),u*o.La,o.col('arm',u,v)]},A.P,A.U,A.C,A.I);
+  /* hand: leading edge swept back from the wrist; inner panel, then either a pointed tip or fingers */
+  const H={P:[],U:[],C:[],I:[]},xl=u=>-u*o.sweep*o.Lh;
+  if(!o.np){grid(10,5,(u,v)=>{const c=o.ch0*Math.pow(1-u,.75)+.004;return[xl(u)-v*c,camb(c,v)*(1-u),u*o.Lh,o.col('hand',u,v)]},H.P,H.U,H.C,H.I)}
+  else{const fu=o.fu,cA=u=>o.ch0*(u<fu?1:1-(u-fu)/(1-fu)*.3);
+    grid(4,6,(u0,v)=>{const u=u0*fu,c=cA(u);return[xl(u)-v*c,camb(c,v),u*o.Lh,o.col('hand',u,v)]},H.P,H.U,H.C,H.I);
+    for(let k=0;k<o.np;k++){const vc=(k+.5)/o.np,end=1-.07*Math.abs(k-o.np*.3)/o.np*3;   /* the longest primaries a little behind the leading edge */
+      grid(8,2,(s,w)=>{const u=fu+(end-fu)*s,c=cA(u);let hw=.5/o.np*(1-.5*s);if(s>.8)hw*=Math.sqrt(Math.max(0,1-((s-.8)/.2)**2))+.05;const v=vc+(w-.5)*2*hw;return[xl(u)-v*c,camb(c,v)*(1-s),u*o.Lh,o.col('prim',s,v)]},H.P,H.U,H.C,H.I)}}
+  return{arm:geo(A.P,A.I,A.U,A.C),hand:geo(H.P,H.I,H.U,H.C),wrist:[o.ax1,0,o.La*sd]}}
+
+/* per species open-wing descriptions (metres) */
+const WINGS={
+  /* naurulokki: span ~1 m; pale grey arm, the outer wing's white leading wedge and the black trailing edge of the primaries */
+  bhgul:{La:.2,Lh:.27,ax0:.02,ax1:.0,ca0:.13,ca1:.12,ch0:.12,sweep:.32,camb:.06,
+    col:(p,u,v)=>{const G=[.47,.50,.55],W=[.9,.91,.92],B=[.03,.03,.035];if(p==='arm')return v>.86?W:G;if(v<.32||u>.93&&v<.5)return W;if(u>.45&&v>.55)return B;return G}},
+  /* merimetso: span ~1.4 m, broad arm, fingered hand; bronze-brown coverts with dark edges, blackish flight feathers */
+  cormor:{La:.29,Lh:.36,ax0:.03,ax1:.0,ca0:.2,ca1:.19,ch0:.19,sweep:.18,camb:.05,np:6,fu:.42,
+    col:(p,u,v)=>{const Br=[.05,.042,.026],Bl=[.017,.016,.015];if(p==='prim')return Bl;if(v<.5){const e=Math.pow(Math.abs(Math.sin(u*40+v*9)),12)*.6;return[Br[0]*(1-e)+Bl[0]*e,Br[1]*(1-e)+Bl[1]*e,Br[2]*(1-e)+Bl[2]*e]}return Bl}}};
+
+/* ---------- species descriptions ---------- */
+/* selkälokki, lesser black-backed gull (Larus fuscus fuscus, the Baltic race): 48-56 cm, slim, black mantle, yellow legs, yellow bill with red spot */
+BSPEC.lbbgul=o=>BSPEC.hergul({k:1.12,mantle:[.022,.022,.027],legCol:[.72,.56,.06],ring:[.6,.08,.05],blackFrom:.25,...(o||{})});
+/* merilokki, great black-backed gull (Larus marinus): 64-78 cm, the largest gull, blackish mantle, heavy bill, pale pink legs */
+BSPEC.gbbgul=o=>BSPEC.hergul({k:1.5,mantle:[.04,.044,.05],billL:.05,billD:1.4,legCol:[.70,.58,.57],ring:[.62,.1,.06],blackFrom:.35,...(o||{})});
+
+/* merimetso, great cormorant (Phalacrocorax carbo sinensis): 80-100 cm bill to tail, wingspan 1.3-1.5 m, 2-2.5 kg. Glossy black with a
+   bronze-brown back and wings scaled with black, a white cheek and throat round bare yellow skin at the base of the long hooked bill,
+   emerald-green eye; in spring a white thigh patch and fine white plumes on the head. Legs set far back, short black tarsi, all four toes
+   webbed; a long stiff wedge-shaped tail. Built in the swimming posture (body level, neck up); standing, the body is pitched up about the
+   hip. fly=true gives the outstretched neck of a bird in flight. */
+BSPEC.cormor=(o={})=>{const sm=(e0,e1,x)=>{const t=Math.min(1,Math.max(0,(x-e0)/(e1-e0)));return t*t*(3-2*t)},mixc=(a,b,k)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k];
+  const BL=[.012,.013,.014],BR=[.05,.042,.026],WH=[.80,.80,.77],SK=[.62,.40,.05],mo=new Date().getMonth(),breed=mo<=5,plumes=mo>=1&&mo<=3;
+  const scale=(x,z)=>{const e=Math.pow(Math.abs(Math.sin(x*190+Math.sin(z*90)*2)*Math.sin(z*170+x*40)),.5);return e};   /* bronze feathers with black edges */
+  let body=[[-.245,.180,.012,.012,.012],[-.225,.182,.040,.034,.034],[-.19,.185,.062,.052,.056],[-.14,.188,.076,.062,.068],[-.08,.190,.082,.066,.072],[-.02,.193,.080,.064,.070],
+    [.03,.198,.070,.056,.062],[.07,.208,.054,.044,.050]];
+  let head=[[.170,.368,.021,.021,.021],[.182,.382,.026,.025,.026],[.200,.392,.028,.024,.027],[.222,.395,.026,.021,.024],[.242,.392,.020,.016,.019],[.258,.388,.013,.011,.013],[.268,.385,.008,.007,.009]];
+  let neck=[.185,.37],dx=0,dy=0;
+  if(o.fly){body=body.concat([[.11,.212,.036,.032,.034],[.15,.214,.029,.027,.028],[.19,.218,.026,.025,.025],[.23,.222,.024,.023,.023],[.255,.226,.023,.022,.022]]);dx=.255-.185+.005;dy=.226-.37+.002}
+  else body=body.concat([[.10,.226,.038,.034,.036],[.125,.255,.030,.028,.029],[.145,.290,.027,.025,.026],[.162,.325,.025,.024,.024],[.178,.355,.024,.023,.023],[.190,.378,.023,.022,.022]]);
+  head=head.map(p=>[p[0]+dx,p[1]+dy,p[2],p[3],p[4]]);neck=[neck[0]+dx,neck[1]+dy];const X0=.264+dx,Y0=.385+dy;
+  return{k:1,lo:o.lo||1,sepWings:!!o.sepWings,noWings:!!o.fly,neck,ex:2.15,hex:2.3,uvK:22,body,head,
+   bodyCol:(t,ca,sa,x,y,z)=>{let c=BL;if(ca>.35&&x<.07&&x>-.2)c=mixc(BL,BR,sm(.35,.6,ca)*.85*(1-scale(x,z)*.8));
+     if(breed&&Math.abs(sa)>.55&&ca<.1){const d=Math.hypot((x+.12)/.04,(y-.16)/.03);c=mixc(c,WH,sm(1.2,.7,d))}return c},
+   headCol:(t,ca,sa,x,y,z)=>{const X=x-dx,Y=y-dy;let c=BL;const skin=sm(.238,.248,X)*sm(.394,.386,Y);const wh=sm(.196,.212,X)*sm(.393,.383,Y)*(1-skin);
+     c=mixc(c,WH,wh);c=mixc(c,SK,skin);if(plumes&&X<.23&&Y>.37){const n=Math.pow(Math.abs(Math.sin(x*900+z*700)*Math.sin(y*800)),6);c=mixc(c,WH,n*.7)}return c},
+   bill:{x0:X0,len:.07,rictus:X0-.014,pu:.55,pl:.6,
+     gape:t=>Y0-.002*t-.006*sm(.86,1,t),
+     hu:t=>(.0075*(1-.45*t)+.0035*Math.exp(-(((t-.93)/.05)**2)))*(t<.97?1:Math.sqrt(Math.max(0,1-((t-.97)/.03)**2)))+.0003,
+     hl:t=>.0055*(1-.4*t)*(t<.9?1:Math.max(0,1-(t-.9)/.1))+.0003,
+     wu:t=>.0085*(1-.72*t)+.0008,wl:t=>.008*(1-.72*t)+.0007,
+     col:(t,up)=>t<.1?SK:up?(t>.9?[.1,.09,.08]:[.06,.06,.06]):[.38,.34,.26]},
+   eye:{x:.232+dx,y:.399+dy,r:.0052,iris:0x157a3c,sink:.68},
+   wing:{top:[[.06,.245],[.03,.252],[-.02,.255],[-.08,.254],[-.14,.248],[-.19,.238],[-.23,.226],[-.26,.214],[-.29,.205]],bot:[[.07,.205],[.055,.175],[.02,.155],[-.03,.145],[-.09,.145],[-.14,.152],[-.19,.165],[-.24,.185],[-.285,.198]],
+     gap:.005,bulge:.007,panel:.6,p0:.42,stag:.05,np:6,fw:.012,cross:.58,
+     col:(u,v,i,f)=>{if(i<0){const e=Math.pow(Math.abs(Math.sin(u*44)*Math.sin(v*14)),.35);return mixc(BL,BR,(1-e)*.9*(v<.8?1:.3))}return[.018,.017,.016]},
+     covCol:(u,v)=>mixc(BL,BR,.8-Math.pow(Math.abs(Math.sin(u*60+v*20)),6)*.6),scapCol:(u,v)=>mixc(BL,BR,.7-Math.pow(Math.abs(Math.sin(u*50+v*15)),6)*.5)},
+   tail:{at:[-.235,.182],rest:1.62,n:14,len:.17,w:.026,round:.35,spread:.03,stack:.002,keel:.1,col:()=>[.015,.015,.016]},
+   under:{col:BL,s:[.04,.02,.03],p:[-.23,.168,0],r:.1},
+   legs:{x:-.12,z:.045,tars:.062,r0:.0065,r1:.0075,col:[.02,.02,.022],tr:.0045,claw:.01,clawCol:[.03,.03,.03],toes:[[.5,.075],[.05,.095],[.45,.06],[0,.035]],web:[.02,.02,.022],
+     thigh:{r0:.013,r1:.011,h:.035,col:BL,tilt:.1}}}};
+
+/* fewer draw calls: eyes (their own material each) painted into the bill material, then everything merged again per part */
+function birdEyesToBill(m){const M=birdMats();m.g.traverse(o=>{if(o.isMesh&&!o.material.vertexColors&&o.material!==M.mouth&&o.material.color){const n=o.geometry.attributes.position.count,c=o.material.color,C=new Float32Array(n*3);for(let i=0;i<n;i++){C[i*3]=c.r;C[i*3+1]=c.g;C[i*3+2]=c.b}o.geometry.setAttribute('color',new THREE.BufferAttribute(C,3));if(o.geometry.attributes.uv)o.geometry.deleteAttribute('uv');o.material=M.bill}});return birdMerge(m)}
+
+/* ---------- baking a bird into plain geometry (for instancing): feather, flight-feather and bare-part (bill, eyes, legs) groups ---------- */
+const SBM={bare:null};
+function birdBake(m,opt={}){const M=birdMats();if(!SBM.bare)SBM.bare=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.45});
+  m.g.updateMatrixWorld(true);const inv=m.g.matrixWorld.clone().invert(),hinv=m.headG.matrixWorld.clone().invert();
+  const out={body:{fe:[],fl:[],ba:[]},head:{fe:[],fl:[],ba:[]}};
+  const under=(o,a)=>{let p=o;while(p){if(p===a)return true;p=p.parent}return false},vis=o=>{let p=o;while(p){if(!p.visible)return false;p=p.parent}return true};
+  m.g.traverse(o=>{if(!o.isMesh||!vis(o))return;if(opt.noLegs&&m.legs.some(l=>under(o,l)))return;const inHead=opt.head&&under(o,m.headG);
+    const g=o.geometry.clone();g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inHead?hinv:inv,o.matrixWorld));const key=o.material===M.feather?'fe':o.material===M.flight?'fl':'ba';
+    if(!g.attributes.color){const n=g.attributes.position.count,c=o.material.color||new THREE.Color(1,1,1),C=new Float32Array(n*3);for(let i=0;i<n;i++){C[i*3]=c.r;C[i*3+1]=c.g;C[i*3+2]=c.b}g.setAttribute('color',new THREE.BufferAttribute(C,3))}
+    if(key==='ba'&&g.attributes.uv)g.deleteAttribute('uv');if(key!=='ba'&&!g.attributes.uv)g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(g.attributes.position.count*2),2));
+    for(const n of Object.keys(g.attributes))if(!['position','normal','color','uv'].includes(n))g.deleteAttribute(n);(inHead?out.head:out.body)[key].push(g)});
+  const merge=L=>{if(!L.length)return null;const names=Object.keys(L[0].attributes),A={},I=[];let base=0;for(const n of names)A[n]=[];
+    for(const g of L){for(const n of names){const a=g.attributes[n];for(let i=0;i<a.count*a.itemSize;i++)A[n].push(a.array[i])}const ix=g.index?g.index.array:[...Array(g.attributes.position.count).keys()];for(const i of ix)I.push(i+base);base+=g.attributes.position.count}
+    const G2=new THREE.BufferGeometry();for(const n of names)G2.setAttribute(n,new THREE.Float32BufferAttribute(A[n],L[0].attributes[n].itemSize));G2.setIndex(I);return G2};
+  const R={body:{},head:{},mats:{fe:M.feather,fl:M.flight,ba:SBM.bare}};for(const p of ['body','head'])for(const k of ['fe','fl','ba'])R[p][k]=merge(out[p][k]);
+  R.neck=m.headG.getWorldPosition(new THREE.Vector3()).applyMatrix4(inv);return R}
+
+/* ================= the colony ================= */
+const COL={on:false,built:false,birds:[],mesh:{},t:0,sndT:0,alarm:0,playing:[],dummy:new THREE.Object3D(),q:new THREE.Quaternion(),m4:new THREE.Matrix4(),m5:new THREE.Matrix4(),e:new THREE.Euler(0,0,0,'YXZ'),grp:null,near:1e9};
+/* the islet itself: Korkeasaarenluoto is bare, ice-smoothed granite (a "whaleback") with a little grass in its cracks. The ground data has it
+   as a flat shelf, so a low rock dome is laid over it, with the same granite photo textures as the shore stones. Its height is known exactly,
+   so feet stand on it. */
+function colRockH(x,z){const P=COLONY.poly;if(!inPoly(x,z,P)){return -9}let d=1e9;for(let i=0,j=P.length-1;i<P.length;j=i++){const ax=P[j][0],az=P[j][1],bx=P[i][0],bz=P[i][1],dx=bx-ax,dz=bz-az,t=clamp(((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz),0,1);d=Math.min(d,Math.hypot(x-ax-dx*t,z-az-dz*t))}
+  const h=Math.min(1,d/7),bump=.35*Math.sin(x*.31+1.3)*Math.sin(z*.23+.4)+.18*Math.sin(x*.9+z*.6);return SEA-.35+Math.pow(h,.7)*(2.1+bump*h)}
+/* round the islet the rock runs on under the water */
+function colSkirt(x,z){let best=1e9;for(const p of COLONY.poly)best=Math.min(best,Math.hypot(x-p[0],z-p[1]));return SEA-.35-Math.min(3,best*.5)}
+function colRock(){const P=COLONY.poly;let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const p of P){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);z0=Math.min(z0,p[1]);z1=Math.max(z1,p[1])}x0-=9;x1+=9;z0-=9;z1+=9;
+  const S=.8,nx=Math.ceil((x1-x0)/S),nz=Math.ceil((z1-z0)/S),Pp=[],U=[],C=[],I=[],H=new Float32Array((nx+1)*(nz+1));
+  for(let j=0;j<=nz;j++)for(let i=0;i<=nx;i++){const x=x0+i*S,z=z0+j*S;let h=colRockH(x,z);if(h<-8)h=colSkirt(x,z);   /* skirt into the sea round the edge */H[j*(nx+1)+i]=h;
+    Pp.push(x,h,z);U.push(x*.5,z*.5);const g=.85+.15*Math.sin(x*1.7+z*2.3),gu=h>SEA+.6?.15*Math.max(0,Math.sin(x*2.9)*Math.sin(z*3.7)):0;C.push(g+gu,g+gu,g*.98+gu)}
+  for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const q=j*(nx+1)+i;I.push(q,q+nx+1,q+1,q+1,q+nx+1,q+nx+2)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(Pp,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.setIndex(I);g.computeVertexNormals();
+  const ld=new THREE.TextureLoader(),tc=ld.load('data/tex/rocks/r0_c.jpg'),tn=ld.load('data/tex/rocks/r0_n.jpg');for(const t of [tc,tn]){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4}tc.colorSpace=THREE.SRGBColorSpace;
+  const m=new THREE.MeshStandardMaterial({map:tc,normalMap:tn,roughness:.85,vertexColors:true});mulColor(m,mix(float(.45),float(1),smoothstep(SEA-.1,SEA+.3,positionWorld.y)));
+  const mesh=new THREE.Mesh(g,m);mesh.receiveShadow=true;mesh.castShadow=true;mesh.userData.colRock=true;return mesh}
+function colBuild(){if(COL.built)return;COL.built=true;try{
+  const grp=COL.grp=new THREE.Group();grp.userData.noGround=true;scene.add(grp);grp.add(colRock());
+  const lo=.42,bake=(S,opt)=>{const m=birdModel(S);return birdBake(m,opt)};
+  /* naurulokki in breeding dress (the chocolate hood), whatever the month: the colony is there for the nesting */
+  const B=bake(BSPEC.bhgul({summer:true,lo}),{head:true}),Fy=bake(BSPEC.bhgul({summer:true,lo:.32,noWings:true}),{noLegs:true});
+  /* sitting: the same bird with its legs folded under, the belly down in the nest cup */
+  const Bs=bake(BSPEC.bhgul({summer:true,lo}),{head:true,noLegs:true});let minY=1e9;{const p=Bs.body.fe.attributes.position;for(let i=0;i<p.count;i++)minY=Math.min(minY,p.getY(i))}const sitDy=.012-minY;
+  for(const k of ['fe','fl'])if(Bs.body[k])Bs.body[k].translate(0,sitDy,0);COL.sitDy=sitDy;COL.neck=B.neck;
+  const NMAX=170,mk=(g,mat,n)=>{if(!g)return null;const im=new THREE.InstancedMesh(g,mat,n);im.count=0;im.frustumCulled=false;im.castShadow=true;im.receiveShadow=true;im.userData.keep=true;grp.add(im);return im};
+  const M=B.mats;COL.mesh={sfe:mk(B.body.fe,M.fe,NMAX),sfl:mk(B.body.fl,M.fl,NMAX),sba:mk(B.body.ba,M.ba,NMAX),
+    tfe:mk(Bs.body.fe,M.fe,NMAX),tfl:mk(Bs.body.fl,M.fl,NMAX),hfe:mk(B.head.fe,M.fe,NMAX*2),hba:mk(B.head.ba,M.ba,NMAX*2),
+    ffe:mk(Fy.body.fe,M.fe,60),ffl:mk(Fy.body.fl,M.fl,60),fba:mk(Fy.body.ba,M.ba,60)};
+  for(const sd of [-1,1]){const w=wingGeo(WINGS.bhgul,sd);COL.mesh['wa'+sd]=mk(w.arm,M.fl,60);COL.mesh['wh'+sd]=mk(w.hand,M.fl,60);COL['wrist'+sd]=w.wrist}
+  COL.shoulder=[.03*.86,.17*.86,.034*.86];
+  /* nests: shallow cups of dry grass and seaweed on the rock */
+  {const g=new THREE.TorusGeometry(.13,.06,5,12);g.rotateX(Math.PI/2);g.scale(1,.55,1);const p=g.attributes.position,C=[];for(let i=0;i<p.count;i++){const v=.7+Math.random()*.5;C.push(.21*v,.17*v,.10*v)}g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));
+    COL.mesh.nest=mk(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1}),120);COL.mesh.nest.castShadow=false}
+  /* nest sites over the islet, a body length or two apart, not on the wet shore rim */
+  const P=COLONY.poly,nests=[];for(let n=0;n<4000&&nests.length<78;n++){const x=96+Math.random()*30,z=1164+Math.random()*57;if(!inPoly(x,z,P))continue;const h=colRockH(x,z);if(h<SEA+.5)continue;if(nests.some(q=>Math.hypot(q.x-x,q.z-z)<1.25))continue;nests.push({x,z,y:h})}
+  COL.nests=nests;const nm=COL.mesh.nest;nests.forEach((q,i)=>{COL.dummy.position.set(q.x,q.y+.012,q.z);COL.dummy.rotation.set(0,Math.random()*6.3,0);COL.dummy.scale.setScalar(.9+Math.random()*.3);COL.dummy.updateMatrix();nm.setMatrixAt(i,COL.dummy.matrix)});nm.count=nests.length;nm.instanceMatrix.needsUpdate=true;
+  /* the birds: one of each pair on the nest (now and then standing up to turn the eggs), many partners beside them, a few loafing on the
+     shore rocks and swimming off the islet, the rest in the air over the colony */
+  const BIRDS=COL.birds;nests.forEach((q,i)=>{BIRDS.push({nest:i,x:q.x,z:q.z,y:q.y+.006,yaw:Math.random()*6.3,pose:Math.random()<.85?'sit':'stand',t:Math.random()*20,hy:0,hp:0,ty:0,tp:0,ht:Math.random()});
+    if(Math.random()<.55){const a=Math.random()*6.3,x=q.x+Math.cos(a)*.55,z=q.z+Math.sin(a)*.55;BIRDS.push({nest:i,mate:true,x,z,y:colRockH(x,z)+.004,yaw:Math.random()*6.3,pose:'stand',t:Math.random()*30,hy:0,hp:0,ty:0,tp:0,ht:Math.random()})}});
+  for(let n=0;n<14;n++){const a=Math.random()*6.3,r=22+Math.random()*45;let x=COLONY.c[0]+Math.cos(a)*r,z=COLONY.c[1]+Math.sin(a)*r*1.4;if(!isWater(x,z)||colRockH(x,z)>-8)continue;BIRDS.push({x,z,y:SEA,yaw:Math.random()*6.3,pose:'float',t:Math.random()*30,hy:0,hp:0,ty:0,tp:0,ht:Math.random()})}
+  for(let n=0;n<22;n++)BIRDS.push(colFlyer(null));
+  /* their neighbours: a few herring, lesser and great black-backed gull pairs on the islet's higher rocks (their nests are bigger and spaced out) */
+  const comp=[[BSPEC.hergul,3],[BSPEC.lbbgul,2],[BSPEC.gbbgul,1]],L={fe:[],fl:[],ba:[]};for(const[f,n]of comp)for(let k=0;k<n*2;k++){let spot=null;for(let t=0;t<200&&!spot;t++){const x=96+Math.random()*30,z=1164+Math.random()*57;if(!inPoly(x,z,P))continue;const h=colRockH(x,z);if(h<SEA+.9)continue;if(nests.some(q=>Math.hypot(q.x-x,q.z-z)<1.4))continue;spot={x,z,y:h}}if(!spot)continue;
+    const S=f({lo:.5}),Bk=bake(S,{noLegs:k%2===0}),m4=new THREE.Matrix4().compose(new THREE.Vector3(spot.x,spot.y+(k%2===0?.012-(()=>{let mn=1e9;const p=Bk.body.fe.attributes.position;for(let i=0;i<p.count;i++)mn=Math.min(mn,p.getY(i));return mn})():.004),spot.z),new THREE.Quaternion().setFromEuler(new THREE.Euler(0,Math.random()*6.3,0)),new THREE.Vector3(1,1,1));
+    for(const key of ['fe','fl','ba'])if(Bk.body[key]){const g=Bk.body[key].clone();g.applyMatrix4(m4);L[key].push(g)}if(k%2===0)nests.push({x:spot.x,z:spot.z,y:spot.y,big:true})}
+  for(const key of ['fe','fl','ba'])if(L[key].length){const merged=birdBake.mergeList(L[key]);const me=new THREE.Mesh(merged,B.mats[key]);me.castShadow=me.receiveShadow=true;grp.add(me)}
+  COL.on=true}catch(e){console.warn('colony',e);report&&report('colony: '+e.message)}}
+birdBake.mergeList=L=>{const names=Object.keys(L[0].attributes),A={},I=[];let base=0;for(const n of names)A[n]=[];for(const g of L){for(const n of names){const a=g.attributes[n];for(let i=0;i<a.count*a.itemSize;i++)A[n].push(a.array[i])}const ix=g.index?g.index.array:[...Array(g.attributes.position.count).keys()];for(const i of ix)I.push(i+base);base+=g.attributes.position.count}
+  const G2=new THREE.BufferGeometry();for(const n of names)G2.setAttribute(n,new THREE.Float32BufferAttribute(A[n],L[0].attributes[n].itemSize));G2.setIndex(I);return G2};
+/* a gull in the air over the colony: circling, hanging in the wind, gliding, now and then coming down to the rock */
+function colFlyer(b,keep){const c=COLONY.c;b=b||{};const o=keep?{x:b.x,z:b.z,y:(b.y||SEA)+.3}:null;Object.assign(b,{pose:'fly',x:c[0]+(Math.random()-.5)*40,z:c[1]+(Math.random()-.5)*60,y:SEA+4+Math.random()*16,yaw:Math.random()*6.3,v:6+Math.random()*3,flap:Math.random()*6,glide:0,roll:0,pitch:0,tx:0,tz:0,ty:0,tt:0,t:15+Math.random()*40});if(o){Object.assign(b,o);b.ty=b.y+4;b.tx=b.x+Math.cos(b.yaw)*8;b.tz=b.z-Math.sin(b.yaw)*8;b.tt=1.5}return b}
+function colPick(b){const c=COLONY.c,A=COL.alarm;if(A>.2&&Math.random()<A){/* mobbing: over the intruder's head */b.tx=Pl.x+(Math.random()-.5)*10;b.tz=Pl.z+(Math.random()-.5)*10;b.ty=(Pl.visY??Pl.y)+3+Math.random()*6;b.swoop=Math.random()<.35}
+  else{const a=Math.random()*6.3,r=6+Math.random()*28;b.tx=c[0]+Math.cos(a)*r;b.tz=c[1]+Math.sin(a)*r*1.5;b.ty=SEA+4+Math.random()*18;b.swoop=false}b.tt=2+Math.random()*4}
+function colonyUpdate(dt){if(!COL.built){if(!TER||!WMASK)return;const d=Math.hypot(camera.position.x-COLONY.c[0],camera.position.z-COLONY.c[1]);if(d<1500)colBuild();return}if(!COL.on)return;
+  const cp=camera.position,D=Math.hypot(cp.x-COLONY.c[0],cp.z-COLONY.c[1]),show=D<(BINO.on?2500:900);if(COL.grp.visible!==show)COL.grp.visible=show;if(!show)return;
+  const dP=Math.hypot(Pl.x-COLONY.c[0],Pl.z-COLONY.c[1]),A=COL.alarm+=((clamp(1-(dP-18)/50,0,1))-COL.alarm)*Math.min(1,dt*.8);
+  /* only near ones cast shadows; refresh slower when far */
+  const sh=D<70;if(COL.sh!==sh){COL.sh=sh;for(const k in COL.mesh)if(COL.mesh[k]&&k!=='nest')COL.mesh[k].castShadow=sh}
+  COL.t+=dt;const step=D<160||BINO.on?0:D<400?.08:.2;if((COL.acc=(COL.acc||0)+dt)<step)return;const h=COL.acc;COL.acc=0;
+  const M=COL.mesh,cnt={s:0,t:0,h:0,f:0},dm=COL.dummy,m4=COL.m4,m5=COL.m5,e=COL.e,q=COL.q,v3=new THREE.Vector3(),sc=new THREE.Vector3(1,1,1),neck=COL.neck,tt=performance.now()/1000;
+  const putHead=(b,base)=>{/* head: quick saccades, now and then a long call (thrust forward and up) */if((b.ht-=h)<=0){b.ht=.3+Math.random()*2;b.ty=(Math.random()-.5)*2;b.tp=(Math.random()-.5)*.5;if(Math.random()<.05+A*.15)b.call=1.2}
+    const k=1-Math.exp(-h*20);b.hy+=(b.ty-b.hy)*k;b.hp+=(b.tp-b.hp)*k;let pp=b.hp,ny=0;if(b.call>0){b.call-=h;const s=Math.sin(Math.min(1,1.2-b.call)*Math.PI);pp=-.5*s+.6*Math.max(0,1-b.call*2);ny=.01*s}
+    e.set(0,b.hy,pp);q.setFromEuler(e);m5.compose(v3.set(neck.x+.006*Math.abs(pp),neck.y+ny+(b.pose==='sit'?COL.sitDy:0),0),q,sc);m5.premultiply(base);M.hfe.setMatrixAt(cnt.h,m5);M.hba.setMatrixAt(cnt.h,m5);cnt.h++};
+  for(const b of COL.birds){b.t-=h;
+    if(b.pose==='fly'){/* steer toward a target point; flap or glide; bank into turns */if((b.tt-=h)<=0)colPick(b);const dx=b.tx-b.x,dz=b.tz-b.z,want=Math.atan2(-dz,dx);let dy=((want-b.yaw+Math.PI*3)%(Math.PI*2))-Math.PI;const turn=clamp(dy,-1.6*h,1.6*h);b.yaw+=turn;b.roll+=(-clamp(dy*1.2,-.7,.7)-b.roll)*Math.min(1,h*3);
+      const v=b.swoop?11:b.v;b.x+=Math.cos(b.yaw)*v*h;b.z-=Math.sin(b.yaw)*v*h;const vy=clamp((b.ty-b.y)*.6,-3,2.5);b.y+=vy*h;b.pitch=clamp(vy*.08,-.4,.3);if(b.y<SEA+.6)b.y=SEA+.6;
+      if(b.swoop&&Math.hypot(dx,dz)<3)b.swoop=false;
+      if(b.glide>0){b.glide-=h;b.fa=.18}else{b.flap+=h*(vy>.5?3.6:3);b.fa=Math.sin(b.flap*Math.PI*2)*.62+.1;if(Math.random()<h*.25)b.glide=1+Math.random()*2.5}
+      /* back to the nest now and then, when the colony is calm */
+      if(b.t<=0&&A<.25&&b.home!==undefined){const n=COL.nests[b.home];if(Math.hypot(n.x-b.x,n.z-b.z)<2&&b.y<n.y+1.2){Object.assign(b,{pose:'stand',x:n.x+.5,z:n.z,y:colRockH(n.x+.5,n.z)+.004,t:20+Math.random()*60});}else{b.tx=n.x;b.tz=n.z;b.ty=n.y+.5;b.tt=1}}
+      else if(b.t<=0&&b.home===undefined&&A<.25){b.home=(Math.random()*COL.nests.length)|0;if(COL.nests[b.home].big)b.home=undefined;b.t=0}
+      if(cnt.f>=60)continue;e.set(b.roll,b.yaw,b.pitch);q.setFromEuler(e);m4.compose(v3.set(b.x,b.y,b.z),q,sc);M.ffe.setMatrixAt(cnt.f,m4);if(M.ffl)M.ffl.setMatrixAt(cnt.f,m4);if(M.fba)M.fba.setMatrixAt(cnt.f,m4);
+      for(const sd of [-1,1]){const S=COL.shoulder;e.set(-sd*b.fa,0,0);q.setFromEuler(e);m5.compose(v3.set(S[0],S[1],S[2]*sd),q,sc).premultiply(m4);M['wa'+sd].setMatrixAt(cnt.f,m5);
+        const W=COL['wrist'+sd];e.set(-sd*b.fa*.6,b.glide>0?0:sd*.15*Math.cos(b.flap*Math.PI*2),0);q.setFromEuler(e);const m6=new THREE.Matrix4().compose(v3.set(W[0],W[1],W[2]),q,sc).premultiply(m5);M['wh'+sd].setMatrixAt(cnt.f,m6)}
+      cnt.f++;continue}
+    /* on the rock or the water: alarm sends birds up; calm brings sitters back down */
+    if(b.pose!=='float'&&A>.15&&Math.random()<h*A*(b.pose==='sit'?.15:.5)&&cnt.f<55){b.home=b.nest;colFlyer(b,true);continue}
+    if(b.pose==='float'&&Math.random()<h*.01&&cnt.f<50){colFlyer(b,true);continue}
+    if(b.pose==='stand'&&(b.nest===undefined||b.mate)&&Math.random()<h*.012&&cnt.f<50){if(b.nest!==undefined)b.home=b.nest;colFlyer(b,true);continue}
+    if(b.t<=0){b.t=8+Math.random()*30;if(b.nest!==undefined&&!b.mate)b.pose=b.pose==='sit'?(Math.random()<.35?'stand':'sit'):'sit';b.yaw+=(Math.random()-.5)*2.4}
+    let y=b.y;if(b.pose==='float'){y=SEA-.1+Math.sin(tt*1.3+b.x)*.02;b.x+=Math.cos(tt*.05+b.z)*h*.05;b.z+=Math.sin(tt*.04+b.x)*h*.05}
+    e.set(b.pose==='float'?Math.sin(tt*1.1+b.z)*.05:0,b.yaw,b.pose==='float'?Math.sin(tt*1.3+b.x)*.05:0);q.setFromEuler(e);
+    if(b.pose==='stand'){m4.compose(v3.set(b.x,y,b.z),q,sc);M.sfe.setMatrixAt(cnt.s,m4);M.sfl.setMatrixAt(cnt.s,m4);M.sba.setMatrixAt(cnt.s,m4);cnt.s++}
+    else{m4.compose(v3.set(b.x,b.pose==='float'?y-COL.sitDy-.05:y,b.z),q,sc);M.tfe.setMatrixAt(cnt.t,m4);M.tfl.setMatrixAt(cnt.t,m4);cnt.t++}
+    if(D<350||BINO.on)putHead(b,m4)}
+  const set=(k,n)=>{const im=M[k];if(!im)return;im.count=n;im.instanceMatrix.needsUpdate=true;im.visible=n>0};
+  set('sfe',cnt.s);set('sfl',cnt.s);set('sba',cnt.s);set('tfe',cnt.t);set('tfl',cnt.t);set('hfe',cnt.h);set('hba',cnt.h);set('ffe',cnt.f);set('ffl',cnt.f);set('fba',cnt.f);for(const sd of [-1,1]){set('wa'+sd,cnt.f);set('wh'+sd,cnt.f)}
+  colSound(h,D);colBino(D)}
+/* the colony's noise: black-headed gulls' harsh "kraah" calls from birds all over it, thicker and shriller when someone comes close */
+function colSound(dt,D){if(!AC||!SND||!SNDON||!BIRD.list||D>380)return;const sp=BIRD.list.find(s=>s.code==='bhgul');if(!sp)return;const now=AC.currentTime;COL.playing=COL.playing.filter(t=>t>now);
+  if((COL.sndT-=dt)>0||COL.playing.length>=4)return;COL.sndT=lerp(1.8,.25,clamp(1-D/300,0,1)*.5+COL.alarm*.5)*(.5+Math.random());
+  const L=COL.birds,b=L[(Math.random()*L.length)|0],cl=birdNext(sp),buf=ambBuf('birds/'+cl.file);if(!buf)return;if(s3Play(buf,{pos:[b.x,(b.y||SEA)+.2,b.z],vol:.8,ref:7}))COL.playing.push(now+buf.duration)}
+function colBino(D){if(!BINO.on||!BIRD.list)return;const v=new THREE.Vector3(COLONY.c[0],SEA+2,COLONY.c[1]).sub(camera.position),L=v.length(),f=camera.getWorldDirection(new THREE.Vector3());if(L>1500||v.dot(f)/L<Math.cos(camera.fov*Math.PI/360*1.4))return;
+  for(const code of ['bhgul','hergul']){const sp=BIRD.list.find(s=>s.code===code);if(sp)binoSaw(sp,null,L)}}
+
+/* ================= great cormorants ================= */
+const CORM={list:[],built:false,perches:[],t:0};
+/* resting places: the bigger shore stones that stand out of the water near Korkeasaari, and the islet's shore rocks */
+function cormPerches(){const L=[],c=COLONY.c,rc=new THREE.Raycaster(),dn=new THREE.Vector3(0,-1,0),tmp=new THREE.Vector3();
+  for(const S of STONES){for(let i=0;i<S.L.length;i++){const x=S.P[i*2],z=S.P[i*2+1];if(Math.hypot(x-c[0]-150,z-c[1]+80)>420)continue;const M4=S.L[i],e=M4.elements,sy=Math.hypot(e[4],e[5],e[6]),top=e[13]+sy*S.sq*.95;
+      if(sy<.42||top<SEA+.12||top>SEA+1.6)continue;let w=0;for(let k=0;k<8;k++)if(isWater(x+Math.cos(k*.785)*2.5,z+Math.sin(k*.785)*2.5))w++;if(w<4)continue;
+      const me=new THREE.Mesh(S.near.geometry,CORM.rm||(CORM.rm=new THREE.MeshBasicMaterial()));me.matrixAutoUpdate=false;me.matrix.copy(M4);me.matrixWorld.copy(M4);rc.set(tmp.set(x,top+3,z),dn);const H=rc.intersectObject(me,false);if(!H.length)continue;const n=H[0].face.normal.clone().transformDirection(M4);if(n.y<.8)continue;
+      L.push({x,z,y:H[0].point.y+.003,stone:true})}}
+  for(let n=0;n<40;n++){const p=COLONY.poly[(Math.random()*COLONY.poly.length)|0],cx=c[0],cz=c[1],x=p[0]+(cx-p[0])*.12,z=p[1]+(cz-p[1])*.12,h=colRockH(x,z);if(h>SEA+.2&&h<SEA+1.2&&!L.some(q=>Math.hypot(q.x-x,q.z-z)<2))L.push({x,z,y:h+.003,islet:true})}
+  return L}
+function cormMake(){const S=BSPEC.cormor({sepWings:true,lo:.7}),m=birdEyesToBill(birdModel(S));
+  /* the body pitches about the hip: level when swimming, upright when standing */
+  const hip=new THREE.Vector3(S.legs.x,.11,0),piv=new THREE.Group();piv.position.copy(hip);m.g.remove(m.bodyG);piv.add(m.bodyG);m.bodyG.position.sub(hip);m.g.add(piv);m.piv=piv;
+  /* open wings at the shoulders, for drying */
+  const wings=[];for(const sd of [-1,1]){const w=wingGeo(WINGS.cormor,sd),root=new THREE.Group(),hand=new THREE.Group(),M=birdMats();root.position.set(.045,.232,.055*sd);root.add(new THREE.Mesh(w.arm,M.flight));hand.position.set(...w.wrist);hand.add(new THREE.Mesh(w.hand,M.flight));root.add(hand);root.userData.hand=hand;root.visible=false;m.bodyG.add(root);wings.push(root)}
+  m.wings=wings;m.g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
+  /* a small fish (a herring or a perch) held crosswise in the bill after some dives */
+  const fg=new THREE.SphereGeometry(1,8,6);fg.scale(.075,.016,.01);const fish=new THREE.Mesh(fg,new THREE.MeshStandardMaterial({color:0x9aa6ad,roughness:.3,metalness:.4}));fish.position.set(.33-S.neck[0],.385-S.neck[1],0);fish.rotation.y=Math.PI/2;fish.visible=false;m.headG.add(fish);m.fish=fish;
+  /* the flying bird: neck stretched out, legs and folded wings left off, open wings that beat */
+  const F=birdEyesToBill(birdModel(BSPEC.cormor({fly:true,lo:.55})));for(const l of F.legs)l.visible=false;F.tailG.rotation.z=2.5+.05;
+  const fw=[];for(const sd of [-1,1]){const w=wingGeo(WINGS.cormor,sd),root=new THREE.Group(),hand=new THREE.Group(),M=birdMats();root.position.set(.05,.225,.05*sd);root.add(new THREE.Mesh(w.arm,M.flight));hand.position.set(...w.wrist);hand.add(new THREE.Mesh(w.hand,M.flight));root.add(hand);root.userData.hand=hand;F.bodyG.add(root);fw.push(root)}
+  F.wings=fw;F.g.visible=false;F.g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
+  m.g.userData.noGround=F.g.userData.noGround=true;scene.add(m.g,F.g);return{m,F,S}}
+function cormBuild(){CORM.built=true;try{CORM.perches=cormPerches();const n=quality==='fast'?4:6;for(let i=0;i<n;i++){const c=cormMake();c.st='swim';c.t=Math.random()*20;c.yaw=Math.random()*6.3;
+    const p=cormWater(COLONY.c[0]+60,COLONY.c[1]-40,160);c.x=p[0];c.z=p[1];c.dives=0;if(i<2&&CORM.perches.length)cormLand(c,true);CORM.list.push(c)}}catch(e){console.warn('cormorants',e);try{report('cormorants: '+e.message)}catch(_){}}}
+function cormWater(x0,z0,r){for(let n=0;n<60;n++){const a=Math.random()*6.3,d=Math.random()*r,x=x0+Math.cos(a)*d,z=z0+Math.sin(a)*d;if(isWater(x,z)&&colRockH(x,z)<-8&&seabed(x,z).y<SEA-1.2)return[x,z]}return[x0,z0]}
+function cormLand(c,now){const free=CORM.perches.filter(p=>!CORM.list.some(o=>o!==c&&o.perch===p));if(!free.length)return false;free.sort((a,b)=>Math.hypot(a.x-c.x,a.z-c.z)-Math.hypot(b.x-c.x,b.z-c.z));const p=free[Math.min(free.length-1,(Math.random()*3)|0)];c.perch=p;
+  if(now){c.st='perch';c.x=p.x;c.z=p.z;c.y=p.y;c.t=40+Math.random()*80;c.dry=Math.random()<.7?20+Math.random()*80:0;c.yaw=Math.random()*6.3;return true}c.st='fly';c.fx=p.x;c.fz=p.z;c.fy=p.y;c.land=true;return true}
+function cormUpdate(dt){if(!CORM.built){if(!STONES.length||!TER)return;const d=Math.hypot(camera.position.x-COLONY.c[0],camera.position.z-COLONY.c[1]);if(d<1400)cormBuild();return}
+  const cp=camera.position,tt=performance.now()/1000;
+  for(const c of CORM.list){const{m,F}=c,d=Math.hypot(c.x-cp.x,c.z-cp.z),vis=d<(BINO.on?2000:260);c.t-=dt;
+    switch(c.st){
+    case'swim':{/* low in the water, back awash, bill tilted up; drifts and paddles slowly, looks about, then dives */
+      c.x+=Math.cos(c.yaw)*dt*.35;c.z-=Math.sin(c.yaw)*dt*.35;c.yaw+=Math.sin(tt*.3+c.z)*dt*.2;if(!isWater(c.x+Math.cos(c.yaw)*3,c.z-Math.sin(c.yaw)*3))c.yaw+=dt*1.5;
+      if(m.fish.visible&&c.t<c.fishT){/* the catch is tossed and swallowed head first */m.fish.visible=false}
+      if(c.t<=0){if(c.dives>3+Math.random()*4&&cormLand(c,false)){c.st='takeoff';c.t=2.2;c.dives=0;break}c.st='dive';c.t=.75}break}
+    case'dive':{/* the little forward leap: up out of the water and over, head first */const u=1-c.t/.75;c.x+=Math.cos(c.yaw)*dt*1.2;c.z-=Math.sin(c.yaw)*dt*1.2;if(u>.3&&!c.splash){c.splash=1;try{if(!RIP.m.length)ripInit();ripAdd(c.x,c.z,.12,.9,1.4,.45);ripAdd(c.x,c.z,.15,.6,.9,.35,true)}catch(e){}}
+      if(c.t<=0){c.st='under';c.t=18+Math.random()*30;c.splash=0;c.dives++}break}
+    case'under':{/* hunting by the bottom: swims on under water, out of sight */c.x+=Math.cos(c.yaw)*dt*1.1;c.z-=Math.sin(c.yaw)*dt*1.1;c.yaw+=Math.sin(tt*.7+c.x)*dt*.6;if(!isWater(c.x+Math.cos(c.yaw)*4,c.z-Math.sin(c.yaw)*4)||seabed(c.x,c.z).y>SEA-.8)c.yaw+=dt*2;
+      if(c.t<=0){c.st='surface';c.t=.5;try{if(!RIP.m.length)ripInit();ripAdd(c.x,c.z,.1,.7,1.2,.35)}catch(e){}}break}
+    case'surface':{if(c.t<=0){c.st='swim';c.t=6+Math.random()*16;if(Math.random()<.35){m.fish.visible=true;c.fishT=c.t-2.5-Math.random()*2}}break}
+    case'takeoff':{/* a run over the water with the wings beating hard, feet pattering, then away low over the sea */c.x+=Math.cos(c.yaw)*dt*(3+(2.2-c.t)*4);c.z-=Math.sin(c.yaw)*dt*(3+(2.2-c.t)*4);if(Math.random()<dt*6)try{if(!RIP.m.length)ripInit();ripAdd(c.x,c.z,.05,.5,.7,.3)}catch(e){}
+      if(c.t<=0){c.st='fly';c.y=SEA+.4}break}
+    case'fly':{const dx=c.fx-c.x,dz=c.fz-c.z,L=Math.hypot(dx,dz),want=Math.atan2(-dz,dx);let dy=((want-c.yaw+Math.PI*3)%(Math.PI*2))-Math.PI;c.yaw+=clamp(dy,-1.2*dt,1.2*dt);c.roll=(c.roll||0)+(-clamp(dy,-.5,.5)-(c.roll||0))*Math.min(1,dt*2);
+      const v=L<6?Math.max(3,L*1.6):14;c.x+=Math.cos(c.yaw)*v*dt;c.z-=Math.sin(c.yaw)*v*dt;const ty=L<14?c.fy+.25*L/14:Math.max(SEA+1.5,c.fy+1.5);c.y+=(ty-c.y)*Math.min(1,dt*1.5);
+      if(L<.5){if(c.land){c.st='perch';c.x=c.fx;c.z=c.fz;c.y=c.fy;c.t=60+Math.random()*120;c.dry=Math.random()<.8?30+Math.random()*90:0;c.wv=0}else{c.st='swim';c.y=SEA;c.t=5+Math.random()*10;try{if(!RIP.m.length)ripInit();ripAdd(c.x,c.z,.2,1,1.5,.4,true)}catch(e){}}}break}
+    case'perch':{/* upright on the rock; most often with the wings held out to dry for a minute or two, now and then waving them; then
+       preening, dozing, and away again to the water */if(c.dry>0)c.dry-=dt;if(c.t<=0){c.st='fly';c.land=false;const p=cormWater(c.x,c.z,120);c.fx=p[0];c.fz=p[1];c.fy=SEA;c.perch=null;c.y=c.fy+.6}break}}
+    /* drawing */
+    const flying=c.st==='fly'||c.st==='takeoff';m.g.visible=vis&&!flying&&c.st!=='under';F.g.visible=vis&&flying;if(!vis)continue;
+    const near=d<35;if(c.sh!==near){c.sh=near;m.g.traverse(o=>{if(o.isMesh)o.castShadow=near});F.g.traverse(o=>{if(o.isMesh)o.castShadow=near})}
+    if(flying){const g=F.g;g.rotation.order='YXZ';const y=c.st==='takeoff'?SEA-.12+(2.2-c.t)*.15:c.y;g.position.set(c.x,y,c.z);g.rotation.set(c.roll||0,c.yaw,c.st==='takeoff'?.18:0);
+      const ph=tt*(c.st==='takeoff'?4.6:3.6)+c.x,gl=c.land&&Math.hypot(c.fx-c.x,c.fz-c.z)<10,a=gl?.25+.1*Math.sin(ph*1.5):Math.sin(ph*Math.PI*2)*.55+.1;
+      F.wings.forEach((w,i)=>{const sd=i?1:-1;w.rotation.set(-sd*a,0,0);w.userData.hand.rotation.set(-sd*a*.5,sd*(gl?.1:.12*Math.cos(ph*Math.PI*2)),0)});continue}
+    const g=m.g;g.rotation.order='YXZ';let pitch=0,head=.28,y=c.y,wingsOut=false;
+    if(c.st==='swim'||c.st==='surface'){y=SEA-.2+Math.sin(tt*1.2+c.x)*.015;if(c.st==='surface')y-=c.t*.5;pitch=-.04;head=.3;g.rotation.set(Math.sin(tt*1.1+c.z)*.04,c.yaw,0);for(const l of m.legs)l.visible=false}
+    else if(c.st==='dive'){const u=1-c.t/.75;y=SEA-.2+Math.sin(u*Math.PI)*.16-u*u*.6;pitch=-1.4*u;head=.3-u*.6;g.rotation.set(0,c.yaw,0);for(const l of m.legs)l.visible=false}
+    else{/* standing */for(const l of m.legs)l.visible=true;pitch=.72;head=-.72+.12+Math.sin(tt*.4+c.x)*.06;g.rotation.set(0,c.yaw,0);wingsOut=c.dry>0;
+      if(!wingsOut&&(Math.sin(tt*.21+c.z*3)>.8)){/* preening: head round to the back and the wing */head=-1.6;m.headG.rotation.y=1.6*Math.sin(tt*.9)}else m.headG.rotation.y=Math.sin(tt*.35+c.x)*.5}
+    g.position.set(c.x,y,c.z);m.piv.rotation.z=pitch;m.headG.rotation.z=head;
+    /* the tail: on the water it lies flat behind; standing it is propped on the rock */m.tailG.rotation.z=2.5+(c.st==='perch'?-.36:0);
+    if(m.wingsG)m.wingsG.visible=!wingsOut;m.wings.forEach((w,i)=>{w.visible=wingsOut;if(!wingsOut)return;const sd=i?1:-1,wave=Math.max(0,Math.sin(tt*.25+c.z))>.85?Math.sin(tt*5)*.35:0;w.rotation.set(-sd*(.2+wave),sd*.15,0);w.userData.hand.rotation.set(sd*(.95-wave*.5),-sd*.2,0)})}}
+if(/test/.test(location.hash))window.__SB={COL,CORM,get STONES(){return STONES}};
+
 /* ---------------- binoculars: 10×42, ten times magnified, a round field of view of about 6°, held a little unsteadily ---------------- */
 const BINO={on:false,yaw:0,pitch:0,f0:60,t:0};
 function binoToggle(on){BINO.on=on;const o=$('binoOv');if(o)o.style.display=on?'block':'none';$('binoBtn').style.background=on?'#1d4ed8':'rgba(255,255,255,.92)';
@@ -3359,27 +3622,55 @@ async function buildWorld(D){
       let nearW=false;for(let a=-2;a<=2&&!nearW;a++)for(let b=-2;b<=2;b++)if(ok(i+a,j+b)&&WMASK[(j+b)*RW+i+a]){nearW=true;break}if(!nearW)continue;
       const x=X0+(i+.5)*RS,z=Z0+(j+.5)*RS,s=SURF[p];if(s!==0)continue;const h=T(x,z);if(h-SEA>2.5)continue;cells.push([x,z,h])}
     /* stones: a few rough rock shapes, each its own lumps; pink-grey granite with lichen and the dark band at the waterline */
-    const gran=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle='#8f857c';g.fillRect(0,0,256,256);
-      for(let i=0;i<6000;i++){g.fillStyle=['#a8968a','#6f6863','#b3a194','#5a5552','#c2b0a2','#7d6e66','#2e2b2a'][(Math.random()*7)|0];g.globalAlpha=.7;const s=1+Math.random()*2.5;g.fillRect(Math.random()*256,Math.random()*256,s,s)}
-      for(let i=0;i<40;i++){g.globalAlpha=.35;g.fillStyle=['#c9c7a0','#a3a27a','#d8d0a0','#6f7a4a'][(Math.random()*4)|0];const x=Math.random()*256,y=Math.random()*256,r=4+Math.random()*16;for(let k=0;k<r*3;k++){g.beginPath();g.arc(x+(Math.random()-.5)*r*2,y+(Math.random()-.5)*r*2,1+Math.random()*2.5,0,7);g.fill()}}
-      g.globalAlpha=1;const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;return t})();
-    const rockMat=new THREE.MeshStandardMaterial({map:gran,roughness:.88,vertexColors:true});mulColor(rockMat,mix(float(.42),float(1),TSL.smoothstep(SEA-.1,SEA+.25,positionWorld.y)));   /* wet and dark below the waterline */
-    const RSEED=[0,1,2,3].map(()=>({f:[Math.random()*9,Math.random()*9,Math.random()*9],sq:.45+Math.random()*.35}));   /* the same shapes near and far */
-    const rockGeo=(k,det=2)=>{const g=new THREE.IcosahedronGeometry(1,det),P=g.attributes.position,C=[];const f=RSEED[k].f,sq=RSEED[k].sq;
-      for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i),z=P.getZ(i);let r=1+.22*Math.sin(x*2.1+f[0])*Math.sin(z*1.7+f[1])+.12*Math.sin(y*3.3+x*2.7+f[2])+.05*Math.sin(x*7+z*6);   /* lumpy, with flatter facets: granite is cracked into planes */
-        r=Math.min(r,1.08);P.setXYZ(i,x*r*(1+k*.2),y*r*sq,z*r*(1-k*.1));const v=.85+Math.random()*.15;C.push(v,v,v)}g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.computeVertexNormals();return g};
-    const V=4,lists=Array.from({length:V},()=>[]),dm=new THREE.Object3D(),N=Math.min(cells.length,7000);
+    /* four granite photo textures (Poly Haven, CC0: data/tex/rocks): pale dry boulder, dark rock with grey lichen, pink rapakivi-like, grey
+       with lichen spots. Each stone shape has its own; every stone also gets its own shift of the texture and its own tint (pinkish, grey,
+       warm, lighter or darker), so no two look the same. UVs are box-projected per face (rockGeo), about 2 m of rock per texture. */
+    const RTEX=[0,1,2,3].map(i=>{const ld=new THREE.TextureLoader(),c=ld.load('data/tex/rocks/r'+i+'_c.jpg'),n=ld.load('data/tex/rocks/r'+i+'_n.jpg');for(const t of [c,n]){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4}c.colorSpace=THREE.SRGBColorSpace;return{c,n}});
+    const rockMatOf=v=>{const m=new THREE.MeshStandardMaterial({roughness:.86,vertexColors:true}),U=TSL.uv().add(TSL.attribute('iuv','vec2'));
+      m.colorNode=vec4(texture(RTEX[v].c,U).rgb.mul(mix(float(.42),float(1),TSL.smoothstep(SEA-.1,SEA+.25,positionWorld.y))),1);   /* wet and dark below the waterline */
+      m.normalNode=TSL.normalMap(texture(RTEX[v].n,U),TSL.vec2(.9,.9));return m};
+    /* six stone shapes, each its own kind as on a Finnish shore: a rounded glacial boulder, a blocky one split along joint planes, a flat slab,
+       a long one, a cracked boulder with a cleft, a lumpy tall one. Every stone also gets its own stretch, squash, tilt and turn. */
+    const RKIND=['round','block','slab','long','cleft','tall'],RSEED=RKIND.map((kind,k)=>{const R=()=>Math.random();const pl=[];const np=kind==='block'?5+((R()*3)|0):kind==='round'?1:kind==='cleft'||kind==='slab'?3:2;
+      for(let i=0;i<np;i++){const t=R()*6.283,u=R()*2-1,q=Math.sqrt(1-u*u);pl.push([q*Math.cos(t),u,q*Math.sin(t),.62+R()*.3])}   /* joint planes that cut the shape */
+      return{kind,f:[R()*9,R()*9,R()*9],pl,sq:{round:.62+R()*.15,block:.6+R()*.2,slab:.32+R()*.1,long:.5+R()*.12,cleft:.6+R()*.15,tall:.95+R()*.2}[kind],sx:{long:1.75,slab:1.3,tall:.85}[kind]||1+R()*.15,sz:{long:.8,slab:1.1}[kind]||.9+R()*.15,tex:k%4}});
+    const rockGeo=(k,det=2)=>{const g=new THREE.IcosahedronGeometry(1,det),P=g.attributes.position,C=[];const S=RSEED[k],f=S.f,sq=S.sq,v3=new THREE.Vector3();
+      for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i),z=P.getZ(i);
+        let r=1+.16*Math.sin(x*2.1+f[0])*Math.sin(z*1.7+f[1])+.09*Math.sin(y*3.3+x*2.7+f[2])+.04*Math.sin(x*7+z*6+f[0]);   /* lumpy, never spiky */
+        if(S.kind==='round')r=1+(r-1)*.55;if(S.kind==='tall')r+=.08*Math.sin(y*5+f[1]);
+        if(S.kind==='cleft'){const c=Math.abs(x*.8+z*.6+.1);r-=.16*Math.exp(-c*c*40)*(.5+.5*y)}   /* a crack running over the top */
+        r=Math.min(r,1.08);v3.set(x*r,y*r,z*r);
+        for(const q of S.pl){const d=v3.x*q[0]+v3.y*q[1]+v3.z*q[2];if(d>q[3])v3.multiplyScalar(q[3]/d+(1-q[3]/d)*.12)}   /* flattened against the joint planes, edges kept a little round */
+        if(v3.y<-.35*1)v3.y=-.35+(v3.y+.35)*.3;   /* a flatter underside where it sits in the ground */
+        P.setXYZ(i,v3.x*S.sx,v3.y*sq,v3.z*S.sz);const v=.85+Math.random()*.15;C.push(v,v,v)}g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.computeVertexNormals();
+      /* box-projected UVs, one plane per triangle (the shape is non-indexed): the texture lies flat on each facet, ~2 m of rock per repeat */
+      const UV=new Float32Array(P.count*2),a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3();for(let t=0;t<P.count;t+=3){a.fromBufferAttribute(P,t);b.fromBufferAttribute(P,t+1);c.fromBufferAttribute(P,t+2);const n=b.clone().sub(a).cross(c.clone().sub(a)),ax=Math.abs(n.x),ay=Math.abs(n.y),az=Math.abs(n.z);
+        for(let q=0;q<3;q++){const x=P.getX(t+q),y=P.getY(t+q),z=P.getZ(t+q);let u,w;if(ay>=ax&&ay>=az){u=x;w=z}else if(ax>=az){u=z;w=y}else{u=x;w=y}UV[(t+q)*2]=u*.5+(k*.37);UV[(t+q)*2+1]=w*.5+(k*.61)}}
+      g.setAttribute('uv',new THREE.BufferAttribute(UV,2));return g};
+    const V=RSEED.length,lists=Array.from({length:V},()=>[]),tints=Array.from({length:V},()=>[]),dm=new THREE.Object3D(),N=Math.min(cells.length,7000);
+    const TINT=[[1.06,.97,.93],[.95,.97,1],[1.03,1,.9],[1,1,1],[1.08,.94,.9]];   /* pinkish, grey, warm, neutral, rosy */
+    const pick=()=>{const r=Math.random();return r<.3?0:r<.48?1:r<.6?2:r<.72?3:r<.86?4:5};   /* rounded boulders are the commonest */
+    const addStone=(x,z,y,s)=>{const v=pick(),sh=.75+Math.random()*.6;dm.position.set(x,y-s*RSEED[v].sq*.3,z);dm.rotation.set((Math.random()-.5)*.35,Math.random()*6.3,(Math.random()-.5)*.35);dm.scale.set(s*(.8+Math.random()*.5),s*sh,s*(.8+Math.random()*.5));dm.updateMatrix();lists[v].push(dm.matrix.clone());
+      const T0=TINT[(Math.random()*TINT.length)|0],br=.72+Math.random()*.42,gu=Math.abs(x-COLONY.c[0])<20&&Math.abs(z-COLONY.c[1])<36&&(inPoly(x,z,COLONY.poly)||Math.random()<.5)?.4+Math.random()*.6:0;   /* on the gull islet the rocks are streaked white */
+      tints[v].push([T0[0]*br+gu*.6,T0[1]*br+gu*.6,T0[2]*br+gu*.55,Math.random()*7,Math.random()*7])};
     for(let n=0;n<N;n++){const[x0,z0]=cells[(Math.random()*cells.length)|0];if(Math.random()>.55)continue;const x=x0+(Math.random()-.5)*3,z=z0+(Math.random()-.5)*3,s=.18+Math.pow(Math.random(),3.2)*1.7,w=isWater(x,z);
-      const y=w?SEA-.25-Math.min(2,(D[Math.floor(RZ(z))*RW+Math.floor(RX(x))]||0)*.15):T(x,z);dm.position.set(x,y-s*.25,z);dm.rotation.set((Math.random()-.5)*.3,Math.random()*6.3,(Math.random()-.5)*.3);dm.scale.set(s*(.8+Math.random()*.5),s,s*(.8+Math.random()*.5));dm.updateMatrix();lists[n%V].push(dm.matrix.clone())}
+      addStone(x,z,w?SEA-.25-Math.min(2,(D[Math.floor(RZ(z))*RW+Math.floor(RX(x))]||0)*.15):T(x,z),s)}
+    /* stones out in the water off the shore: many where the shore shelves gently (low land, a shallow seabed), few or none where it is steep.
+       Gentleness from how fast the land rises inland and whether the seabed there is the shallow kind; sizes from pebbles to boulders. */
+    try{let nw=0;for(let n=0;n<Math.min(cells.length,9000)&&nw<6000;n++){const[x0,z0,h]=cells[(Math.random()*cells.length)|0];let wx=0,wz=0;for(let q=0;q<8;q++){const ca=Math.cos(q*.785),sa=Math.sin(q*.785);if(isWater(x0+ca*5,z0+sa*5)){wx+=ca;wz+=sa}}const wl=Math.hypot(wx,wz);if(wl<.3)continue;wx/=wl;wz/=wl;
+        const up=Math.max(T(x0-wx*8,z0-wz*8),h)-SEA,gentle=clamp(1-(up-.6)/2.4,0,1);if(Math.random()>gentle*.8)continue;   /* steep: land climbs >3 m within 8 m */
+        const k=1+((gentle*4+Math.random()*3)|0);for(let i=0;i<k;i++){const out=1+Math.pow(Math.random(),1.4)*(5+gentle*9),side=(Math.random()-.5)*6,x=x0+wx*out-wz*side,z=z0+wz*out+wx*side;if(!isWater(x,z))continue;
+          const sb=seabed(x,z);if(!sb.low||sb.y<SEA-1.6)continue;const s=.12+Math.pow(Math.random(),2.6)*(sb.y<SEA-.8?1.5:1.0);addStone(x,z,sb.y+.05,s);nw++}}}catch(e){}
     /* in 250 m blocks, so the ones out of sight or far away are not drawn */
     const chunked=(g,mat,L,id,maxD,cast,minD)=>{const B=new Map();for(const M4 of L){const k=Math.floor(M4.elements[12]/250)+','+Math.floor(M4.elements[14]/250);(B.get(k)||B.set(k,[]).get(k)).push(M4)}let n=0;
       for(const arr of B.values()){const m=mat.clone();{const key=id+(n++),base=m.customProgramCacheKey.bind(m);m.customProgramCacheKey=()=>base()+'|'+key}const im=new THREE.InstancedMesh(g,m,arr.length);arr.forEach((M4,i)=>im.setMatrixAt(i,M4));im.computeBoundingSphere();im.castShadow=!!cast;im.receiveShadow=true;im.userData.maxD=maxD;if(minD)im.userData.minD=minD;scene.add(im)}};
     /* full stones within 60 m, 80-triangle ones out to 520 m. Not in fixed blocks (that was ~120 draw calls in each of the view and the
        reflection): one near and one far mesh per shape, refilled from the stones around you and in front of you as you move and turn */
-    for(let v=0;v<V;v++)if(lists[v].length){const L=lists[v],P=new Float32Array(L.length*2);L.forEach((M4,i)=>{P[i*2]=M4.elements[12];P[i*2+1]=M4.elements[14]});
-      const mk=(g,id,cast)=>{const m=rockMat.clone();{const base=m.customProgramCacheKey.bind(m);m.customProgramCacheKey=()=>base()+'|'+id}const im=new THREE.InstancedMesh(g,m,L.length);L.forEach((M4,i)=>im.setMatrixAt(i,M4));
+    for(let v=0;v<V;v++)if(lists[v].length){const L=lists[v],P=new Float32Array(L.length*2),TI=tints[v];L.forEach((M4,i)=>{P[i*2]=M4.elements[12];P[i*2+1]=M4.elements[14]});
+      const mk=(g,id,cast)=>{const m=rockMatOf(RSEED[v].tex);{const base=m.customProgramCacheKey.bind(m);m.customProgramCacheKey=()=>base()+'|'+id}g.setAttribute('iuv',new THREE.InstancedBufferAttribute(new Float32Array(L.length*2),2));
+        const im=new THREE.InstancedMesh(g,m,L.length);const col=new THREE.Color();L.forEach((M4,i)=>{im.setMatrixAt(i,M4);im.setColorAt(i,col.setRGB(TI[i][0],TI[i][1],TI[i][2]));g.attributes.iuv.setXY(i,TI[i][3],TI[i][4])});
         im.frustumCulled=false;im.castShadow=cast;im.receiveShadow=true;im.userData.keep=true;scene.add(im);return im};
-      STONES.push({L,P,near:mk(rockGeo(v,2),'rockN'+v,true),far:mk(rockGeo(v,1),'rockF'+v,false)})}
+      STONES.push({L,P,TI,near:mk(rockGeo(v,2),'rockN'+v,true),far:mk(rockGeo(v,1),'rockF'+v,false),sq:RSEED[v].sq,v})}
     /* club-rush: leafless round stems 1-2.5 m, grey-green, slightly leaning, the brown spikelet clusters near the tip; dense in the middle of a stand, thinning out */
     const stem=new THREE.CylinderGeometry(.004,.009,1,4,2);stem.translate(0,.5,0);const spk=new THREE.SphereGeometry(1,5,4);spk.scale(.012,.035,.012);
     const sm=[],kl=[];for(const[i,j,dd]of coves){if(Math.random()>.12)continue;const cx=X0+(i+.5)*RS,cz=Z0+(j+.5)*RS,R=2+Math.random()*4,n=(R*R*3.6)|0;   /* club-rush: 40% fewer stems, the stands keep their outline */
@@ -3826,6 +4117,8 @@ async function buildWorld(D){
     const sp=Math.random()<.5?SPN.koivu:pickSpecies(x,z,'natural');RD.push([x,z,treeSize(),sp]);if(Math.random()<.6)BU.push([x+rnd(-4,4),z+rnd(-4,4),rnd(.6,1.6),(Math.random()*BUSHDEF.length)|0])}}
   for(const v of vegPolys){let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const p of v.P){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);z0=Math.min(z0,p[1]);z1=Math.max(z1,p[1])}
     const area=Math.abs(polyArea(v.P)),n=Math.min(600,Math.floor(area/(v.code===2?55:420)));for(let k=0;k<n;k++){const x=rnd(x0,x1),z=rnd(z0,z1);if(!inRing(x,z,v.P))continue;const s=surf(x,z);if(s!==0||diyAt(x,z)!==null)continue;RD.push([x,z,treeSize(),pickSpecies(x,z,v.code===2?'natural':'urban')]);if(Math.random()<(v.code===2?.5:.25))BU.push([x+rnd(-3,3),z+rnd(-3,3),rnd(.5,1.5),(Math.random()*BUSHDEF.length)|0])}}
+  /* Korkeasaarenluoto is bare rock: no trees or bushes on the gull islet */
+  {const nearI=(x,z)=>Math.abs(x-COLONY.c[0])<24&&Math.abs(z-COLONY.c[1])<40;for(let i=RD.length-1;i>=0;i--)if(nearI(RD[i][0],RD[i][1]))RD.splice(i,1);for(let i=BU.length-1;i>=0;i--)if(nearI(BU[i][0],BU[i][1]))BU.splice(i,1)}
   if(FOCUSON){for(let i=RD.length-1;i>=0;i--)if(!inFocus(RD[i][0],RD[i][1],60))RD.splice(i,1);for(let i=BU.length-1;i>=0;i--)if(!inFocus(BU[i][0],BU[i][1],40))BU.splice(i,1)}
   {const onWay=(x,z,r)=>{for(let a=0;a<8;a++){const q=surf(x+Math.cos(a*.785)*r,z+Math.sin(a*.785)*r);if(q===4||q===2)return true}return surf(x,z)===4};const K=RD.filter(t=>!nearTram(t[0],t[1],6.5)&&!onWay(t[0],t[1],.55)&&!inHylky(t[0],t[1],4.5));for(let i=BU.length-1;i>=0;i--)if(nearTram(BU[i][0],BU[i][1],4)||onWay(BU[i][0],BU[i][1],.7)||inHylky(BU[i][0],BU[i][1],1.5))BU.splice(i,1);RD.length=0;RD.push(...K)}   /* crowns stay clear of the trams */if(RD.length>26000)RD.length=26000;for(const t of RD){if(Math.random()<.22)t[2]=rnd(.22,.55);if(t[3]===SPN.koivu&&Math.random()<.28)t[3]=11}   /* some birches grow as two or three stems */   /* young trees: about one in five, a quarter to half grown */for(let i=BU.length-1;i>=0;i--){const b=BU[i],q=surf(b[0],b[1]);if(q!==0&&q!==5||isWater(b[0],b[1]))BU.splice(i,1)}
   for(const t of RD){const i=Math.floor(t[0]/6),j=Math.floor(t[1]/6),k=dkey(i,j);if(!TH.has(k))TH.set(k,[]);TH.get(k).push(t)}
@@ -4873,8 +5166,8 @@ function stonesUpdate(){if(!STONES.length)return;const cp=camera.position,d=new 
   if(STONEC&&Math.hypot(cp.x-STONEC[0],cp.z-STONEC[1])<6&&fx*STONEC[2]+fz*STONEC[3]>.966&&STONEC[4]===BINO.on)return;STONEC=[cp.x,cp.z,fx,fz,BINO.on];
   for(const S of STONES){let n=0,f=0;const N=S.near,F=S.far,P=S.P;for(let i=0;i<S.L.length;i++){const dx=P[i*2]-cp.x,dz=P[i*2+1]-cp.z,q=dx*dx+dz*dz;if(q>520*520)continue;
       if(q>40*40&&(dx*fx+dz*fz)<-.2*Math.sqrt(q))continue;   /* behind you (with a wide margin for turning) */
-      if(q<60*60)N.setMatrixAt(n++,S.L[i]);else F.setMatrixAt(f++,S.L[i])}
-    N.count=n;F.count=f;N.instanceMatrix.needsUpdate=F.instanceMatrix.needsUpdate=true}}
+      const M=q<60*60?N:F,j=q<60*60?n++:f++,t=S.TI[i];M.setMatrixAt(j,S.L[i]);M.instanceColor.setXYZ(j,t[0],t[1],t[2]);M.geometry.attributes.iuv.setXY(j,t[3],t[4])}
+    N.count=n;F.count=f;for(const M of [N,F]){M.instanceMatrix.needsUpdate=M.instanceColor.needsUpdate=M.geometry.attributes.iuv.needsUpdate=true}}}
 /* the shadow map is drawn once a frame: three redraws it on every render() call (the water reflection is a render inside the frame's
    render), so we note the frame in which the sun's shadow camera last drew and switch autoUpdate off for the rest of that frame */
 let FRAMEN=0,SHF=-1,MWF=-1;{const R0=renderer.render.bind(renderer);renderer.render=(s2,c)=>{if(c===sun.shadow.camera)SHF=FRAMEN;
@@ -4884,7 +5177,7 @@ let FRAMEN=0,SHF=-1,MWF=-1;{const R0=renderer.render.bind(renderer);renderer.ren
   if(s2===scene&&c===camera)MWF=FRAMEN;return R0(s2,c)}}
 let REFLSKIP=[];
 /* also left out of a distant reflection: parked and passing cars (not the one you drive), and you yourself unless you are by the water */
-function reflAway(){const L=[];for(const k of CARS)if(k!==CAR.cur&&k.g)L.push(k.g);let byW=isWater(Pl.x,Pl.z);for(let k=0;k<8&&!byW;k++)byW=isWater(Pl.x+Math.cos(k*.785)*7,Pl.z+Math.sin(k*.785)*7);if(!byW&&!CAR.on)L.push(sk);return L}   /* small still things left out of the water reflection (filled by distCull) */
+function reflAway(){const L=[];for(const k of CARS)if(k!==CAR.cur&&k.g)L.push(k.g);let byW=isWater(Pl.x,Pl.z);for(let k=0;k<8&&!byW;k++)byW=isWater(Pl.x+Math.cos(k*.785)*7,Pl.z+Math.sin(k*.785)*7);if(!byW&&!CAR.on)L.push(sk);/* the gull colony and the cormorants only in a close reflection */if(COL.grp&&Math.hypot(camera.position.x-COLONY.c[0],camera.position.z-COLONY.c[1])>90)L.push(COL.grp);for(const c of CORM.list)if(Math.hypot(camera.position.x-c.x,camera.position.z-c.z)>40)L.push(c.m.g,c.F.g);return L}   /* small still things left out of the water reflection (filled by distCull) */
 /* an instanced mesh with count 0 is still drawn by three r170 (as one instance), in every pass: trees, bushes and others that have nothing
    near you cost a draw call each in the view, the shadow map and the reflection. They are hidden while empty. */
 const EINST={list:[],t:0};function emptyInst(){const now=performance.now();if(now-EINST.t>2000){EINST.t=now;const L=[];scene.traverse(o=>{if(o.isInstancedMesh)L.push(o)});EINST.list=L}
@@ -5237,7 +5530,7 @@ function frame(now){
     if(window.__CAM){const c=window.__CAM;camera.position.set(c[0],c[1],c[2]);camera.lookAt(c[3],c[4],c[5]);camera.fov=c[6]||50;camera.updateProjectionMatrix()}
     /* shadows are redrawn every second frame (every frame when moving fast): the shadow pass draws every caster again, so this saves a good share of the frame */
     /* (redrawing shadows only every other frame made WebGPU free the shadow map while still in use: the 'destroyed texture' error) */
-    try{crowsUpdate(dt)}catch(e){}if(window.HORIZ){const H=window.HORIZ,cp=camera.position;H.position.set(cp.x,SEA-.35,cp.z);H.scale.set(1,1,Math.max(.3,cp.y-SEA+.15))}try{const cp=camera.position;if(Math.hypot(cp.x-treeC[0],cp.z-treeC[1])>40||BINO.on&&(Math.abs(Math.atan2(Math.sin(BINO.yaw-(treeC.by||0)),Math.cos(BINO.yaw-(treeC.by||0))))>.08||!treeC.bo)||!BINO.on&&treeC.bo){placeTrees(cp.x,cp.z);treeC.by=BINO.yaw;treeC.bo=BINO.on}}catch(e){}   /* on the ferry or a tram (and through binoculars) the trees follow the view, not the skater's last spot */try{buoysUpdate(dt)}catch(e){}binoCam(dt);
+    try{crowsUpdate(dt)}catch(e){}try{colonyUpdate(dt)}catch(e){if(!window.__colE){window.__colE=1;console.warn(e);report('colony: '+e.message)}}try{cormUpdate(dt)}catch(e){if(!window.__corE){window.__corE=1;console.warn(e);report('cormorants: '+e.message)}}if(window.HORIZ){const H=window.HORIZ,cp=camera.position;H.position.set(cp.x,SEA-.35,cp.z);H.scale.set(1,1,Math.max(.3,cp.y-SEA+.15))}try{const cp=camera.position;if(Math.hypot(cp.x-treeC[0],cp.z-treeC[1])>40||BINO.on&&(Math.abs(Math.atan2(Math.sin(BINO.yaw-(treeC.by||0)),Math.cos(BINO.yaw-(treeC.by||0))))>.08||!treeC.bo)||!BINO.on&&treeC.bo){placeTrees(cp.x,cp.z);treeC.by=BINO.yaw;treeC.bo=BINO.on}}catch(e){}   /* on the ferry or a tram (and through binoculars) the trees follow the view, not the skater's last spot */try{buoysUpdate(dt)}catch(e){}binoCam(dt);
     resize();emptyInst();FRAMEN++;sun.shadow.autoUpdate=true;if(DBG('noshadow'))sun.castShadow=false;renderer.render(scene,camera);binoAfter();{const I=renderer.info.render;window.__DC=[I.drawCalls??I.calls,I.triangles,I.frameCalls]}try{mirrorsUpdate()}catch(e){}   /* after the main frame, so its shadow map is fresh */
   }catch(e){report(e.message)}
 }

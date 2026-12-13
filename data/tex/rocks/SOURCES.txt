@@ -1,0 +1,6 @@
+Shore stone textures, all CC0 from Poly Haven (polyhaven.com), resized; colour maps desaturated a little.
+r0 rock_boulder_dry (Dimitrios Savva, Rico Cilliers)
+r1 lichen_rock (Dimitrios Savva, Rico Cilliers)
+r2 rock_pitted_mossy (Rico Cilliers)
+r3 rock_3 (Rob Tuytel)
+_c = colour (1024 px), _n = OpenGL normal map (512 px)

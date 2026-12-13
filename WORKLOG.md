@@ -127,6 +127,24 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
 ---
 
 ## 3. Done recently (newest first)
+- 2026-12-13: Seabirds at Korkeasaari and new shore stones (code in tools/src/blk_CO.js, marker //@CO, plus small changes in the template).
+  Korkeasaarenluoto (OSM way 1064075592, COLONY in the template): a black-headed gull colony (225 pairs in 2016 per the city's
+  nature-reserve decision; common terns up to 90 pairs, 1-3 pairs each of herring, lesser and great black-backed gull). The islet is
+  drawn as a granite dome (colRockH, Poly Haven texture) and the terrain there follows it; no trees on it. ~80 nests, one bird of each
+  pair sitting (standing now and then), many mates beside them, floaters on the water, ~22 in the air circling, gliding and landing; all
+  instanced (about 15 draw calls for the whole colony, shadows only within 70 m). Breeding hoods all year (gull() takes summer:true).
+  Alarm: within ~70 m of you birds go up and mob you; calls from the colony (bhgul clips, max 4 at once). Companions: 3 herring,
+  2 lesser black-backed (new spec BSPEC.lbbgul, a gull() variant) and 1 great black-backed pair (BSPEC.gbbgul) baked into one mesh.
+  Common terns not added (would be a new bird model; ask the owner). birdModel takes lo (detail), sepWings, noWings; wingGeo() builds
+  open wings (arm + hand, fingered primaries for cormorants).
+  Great cormorant (merimetso, BSPEC.cormor, the owner's exception to "no new birds"): 6 birds (4 on fast) round the islet: swim low
+  with the bill up, jump-dive (ripples), 18-48 s under water, sometimes surface with a fish, take off with a run over the water, fly
+  low with neck out (separate flight model), land on big stones standing out of the water or the islet shore, stand upright with the
+  tail propped and hold the wings out to dry (sometimes waving them), preen, then fly back to the water.
+  Shore stones: six shapes (round, blocky with joint planes, slab, long, cleft, tall), four CC0 granite photo textures from Poly Haven
+  (data/tex/rocks, sources in SOURCES.txt) with box-projected UVs, per-stone texture shift and tint (instanceColor + 'iuv' instanced
+  attribute, refilled in stonesUpdate); stones on the islet whitened by the gulls. Extra stones in the water off gentle shores
+  (count from how fast the land rises inland; none off steep or quay shores), pebble to boulder size, on the seabed().
 - 2026-12-13: GPU A/B switches for the tablet (nologz, pcf, noshadow, norefl, res=N). Jouko's Korkeasaari #fps shots on v0.300 (15-19 fps, 5-9M tris, adaptive res and view already at their floors) say the tablet is GPU-bound; these switches find which GPU cost to cut. Headless check with nologz&pcf: no errors.
 - 2026-12-13: Owner chose to KEEP the procedural trees (no Poly Haven models). Alder, aspen, rowan and oak reshaped (crowns were
   small balls high on bare poles): alder egg-shaped to conical crown down to a third of the height; aspen narrow open crown in

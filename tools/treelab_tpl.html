@@ -12,11 +12,13 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 const Q=Object.fromEntries(new URLSearchParams(location.search));
 const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});renderer.setPixelRatio(Math.min(2,devicePixelRatio));renderer.setSize(innerWidth,innerHeight);
-renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1;document.body.appendChild(renderer.domElement);
+renderer.shadowMap.enabled=!Q.nosh;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.56;document.body.appendChild(renderer.domElement);
 const scene=new THREE.Scene();scene.background=new THREE.Color('#a9c4dc');scene.fog=new THREE.Fog('#b8cde0',150,900);
 const camera=new THREE.PerspectiveCamera(50,innerWidth/innerHeight,.1,2000);
-const sun=new THREE.DirectionalLight('#fff3e0',3.2);sun.position.set(40,60,25);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-40,right:40,top:40,bottom:-40,far:200});sun.shadow.bias=-.0005;scene.add(sun,sun.target);
-scene.add(new THREE.HemisphereLight('#cfe0f2','#5a5a40',1.1));
+const sun=new THREE.DirectionalLight('#fff3e0',8.6);   /* the game's sunny preset: sunI 3.6 x 2.4, exposure .56, hemi .32, sky environment x2.2 */sun.position.set(40,60,25);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-40,right:40,top:40,bottom:-40,far:200});sun.shadow.bias=-.0005;scene.add(sun,sun.target);
+scene.add(new THREE.HemisphereLight(new THREE.Color('#cfe2ff').convertSRGBToLinear(),new THREE.Color('#6b7a45').convertSRGBToLinear(),.32));
+{const es=new THREE.Scene(),g=new THREE.SphereGeometry(100,32,16),c=[],p=g.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i)/100,k=Math.max(0,y);if(y>0)c.push(.35+.2*(1-k),.5+.2*(1-k),.85);else c.push(.16,.17,.11)}g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));
+  es.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.BackSide})));scene.environment=new THREE.PMREMGenerator(renderer).fromScene(es,0,.1,1000).texture;scene.environmentIntensity=2.2}
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(600,600),new THREE.MeshStandardMaterial({color:'#6d7a4a',roughness:1}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
 /* the game's helpers the tree code needs */
 const mobile=false,BUILDQ='ultra',UL=true,FA=false,maxAniso=8;
@@ -50,7 +52,7 @@ else{const k=Q.sp||'kuusi',v=+(Q.v||0),sp=TSP[vi(k,v)];
   if(Q.far==='1')putFar(TSP[vi(k,0)],0,0);else if(Q.far==='2'){put(sp,-7,0);putFar(TSP[vi(k,0)],7,0)}else if(Q.row){for(let i=0;i<TNV;i++)put(TSP[vi(k,i)],(i-(TNV-1)/2)*11,0)}else put(sp,0,0);
   let t=0;for(const m of [sp.tr,sp.tr2,sp.wood,sp.cards,sp.core])if(m)t+=tris(m.geometry);info=`${k} v${v}: ${Math.round(t)} tris near, far ${Math.round(tris(TSP[vi(k,0)].far.geometry))}`;
   camera.position.set(0,+(Q.h||6),+(Q.d||30))}
-done();
+done();if(Q.nocore)for(const sp of TSP)sp.core.visible=false;if(Q.white)for(const sp of TSP)if(sp.cards){sp.cards.material.color.set(Q.white);if(Q.nomap)sp.cards.material.map=null;sp.cards.material.needsUpdate=true}
 lbl.textContent=lbl.textContent||info;
 const ctl=new OrbitControls(camera,renderer.domElement);ctl.target.set(0,+(Q.ty||8),0);ctl.update();
 ui.innerHTML=`<b>Tree lab</b> <select id=sp>${keys.map(k=>`<option ${k===(Q.sp||'kuusi')?'selected':''}>${k}</option>`).join('')}</select> <select id=v>${[...Array(TNV).keys()].map(i=>`<option ${i==(Q.v||0)?'selected':''}>${i}</option>`).join('')}</select> <button id=go>show</button> <button id=al>all</button> <button id=rw>variants</button> <button id=fr>near/far</button>`;

@@ -108,8 +108,8 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
    Fixed-camera comparison (window.__CAM=[351,14,881,700,4,650,60], Korkeasaari looking over the water), draws per frame
    view/shadow/reflection: v0.286 873/395/434 (1702), v0.295 354/184/175 (713). Headless frames in 8 s: 28 -> 254.
    Next if the tablet is still slow: GPU side (resolution, leaf-card overdraw, shader cost), player model (~50 meshes).
-3. Trees (thread 'Make Finnish trees more realistic'): spruce redone after reference photos (see Done); pine, birch and the
-   rest next; ready-made model candidates (Poly Haven CC0 etc.) to be shown to the owner side by side in the tree lab before any swap.
+3. Trees (thread 'Make Finnish trees more realistic'): spruce, pine and birch redone after reference photos (see Done); other
+   species only got the colour fix; ready-made model candidates (Poly Haven CC0 etc.) to be shown to the owner side by side in the tree lab before any swap.
 4. Radio France now-playing IDs unknown for FIP Pop, Hip-Hop, Sacré Français, Cultes and Piano Zen.
 5. Older items still unverified: Korkeasaari plaza black tiles, Hanasaari small bridge fall-through.
 
@@ -122,6 +122,14 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
 ---
 
 ## 3. Done recently (newest first)
+- 2026-12-13: Foliage too dark, found in the tree lab under the game's lighting (sun 3.6x2.4, exposure .56, ACES): a dark green
+  canvas texture times a dark green colour, and see-through texels stored black so the mipmaps blended leaves with black.
+  Now: light, near-neutral leaf and needle textures (leafCanvasL, needleCanvasL) tinted by the species colour, see-through texels
+  carry the average colour (texA, a DataTexture; also the spruce texture), and dark-leaved species lifted toward birch
+  (lift = .85*(.39/luminance)^.6, same lift on the far crowns). Scots pine after Finnish photos: crown in the top third of
+  flat tufted pads in loose tiers (clumps(...,'flat'), card normals up), 2.4k -> 5.4k tris. Silver birch: taller (trunk 16 m),
+  narrow airy crown down to ~40% of the height, more yellow-green. Far trunks lighter (pine orange-brown). Bushes share the new
+  leaf texture (colour x.6).
 - 2026-12-13: renders after the frame's own render (shadow map, reflection, mirrors) skip three's whole-scene world-matrix
   update (scene.matrixWorldAutoUpdate off for them, MWF/FRAMEN): updateMatrixWorld 10% -> 6% of frame CPU in the profile.
 - 2026-12-12: Norway spruce redone after reference photos of spruces in Finland (iNaturalist, CC BY/CC0: observations

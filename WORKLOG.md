@@ -127,6 +127,12 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
 ---
 
 ## 3. Done recently (newest first)
+- 2026-12-13 (2): Soundscape round 2 (Jouko): city bed x0.55 more within 520 m of Korkeasaari (KORKEA). Loud Spanish speech:
+  crowd_1 (Market environment, Oscar de Ávila) and crowd_2 (Mexico City fair) dropped by Freesound id in ambInit and banned in
+  sounds.mjs (`used` seeded with 139981, 623605, 537332); crowd/city queries Nordic first and avoid Spanish/Latin American
+  places, speech, trains. More variants: city_traffic 6, city_calm 5, crowd 4. New 'tram_far' one-shots (rumble, wheel squeal)
+  played at the nearest moving tram 35-260 m away (farTram(), ambx timer 20-60 s). Fetch with the sounds workflow,
+  only=city_traffic,city_calm,crowd,tram_far,leaves.
 - 2026-12-13: Seabirds at Korkeasaari and new shore stones (code in tools/src/blk_CO.js, marker //@CO, plus small changes in the template).
   Korkeasaarenluoto (OSM way 1064075592, COLONY in the template): a black-headed gull colony (225 pairs in 2016 per the city's
   nature-reserve decision; common terns up to 90 pairs, 1-3 pairs each of herring, lesser and great black-backed gull). The islet is

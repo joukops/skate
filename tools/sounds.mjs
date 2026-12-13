@@ -10,15 +10,16 @@ if(!ONLY.length)fs.rmSync(OUT,{recursive:true,force:true});else for(const f of f
 fs.mkdirSync(OUT,{recursive:true});fs.mkdirSync('/tmp/sfx',{recursive:true});
 // name, search queries (Helsinki / Finnish / Nordic first, generic last), min/max length in s, seconds to keep, loop?, how many variants
 const LIST=[
- ['city_traffic',['Helsinki traffic','distant city traffic ambience'],20,900,60,true,3,null,null,[454995,776090,672063]],
- ['city_calm',['Stockholm street ambience','quiet residential street ambience'],20,900,60,true,2,null,null,[614002,824369]],
+ ['city_traffic',['Helsinki traffic','Helsinki street ambience','Stockholm traffic ambience','Oslo street ambience','Copenhagen street traffic','distant city traffic ambience','city street ambience morning'],20,900,60,true,6,/city|street|traffic|urban|town|road|kaupunki|gata/i,/train|rail|metro|subway|siren|interior|indoor|mexico|spain|spanish|españ|madrid|barcelona|latin|argentin|chile|peru|colombia|speech|talk to|interview|narrat/i,[454995,776090,672063]],
+ ['city_calm',['Helsinki residential street','Stockholm street ambience','Tallinn old town ambience','quiet residential street ambience','courtyard ambience city','quiet street evening ambience'],20,900,60,true,5,/street|residential|courtyard|alley|town|city|quiet|park|neighbo/i,/train|rail|metro|subway|siren|interior|indoor|mexico|spain|spanish|españ|madrid|barcelona|latin|argentin|chile|peru|colombia|speech|talk to|interview|narrat/i,[614002,824369]],
  ['harbour_gulls',['Helsinki seagulls','herring gull','seagulls harbour','gulls sea'],10,900,30,true,3,/gull|lokki|mås|seagull/i],
  ['harbour_water',['Baltic sea harbour water','water lapping pier','water lapping boat hull','harbour water lapping'],10,900,30,true,2,/lap|splash|water|wave|harbo/i,/rusty|engine|motor|rain/i],
  ['shore_lapping',['Baltic sea shore small waves','lake shore small waves lapping','gentle waves rocks shore','small waves lapping shore'],10,900,30,true,3,/wave|lap|shore|lake|beach|ripple/i,/waterfall|ocean surf|storm/i],
  ['wind',['Finland wind','nordic wind ambience','wind trees birch','wind ambience outdoor'],15,900,40,true,2],
  ['park_birds',['Finland forest birds','Helsinki park birds','chaffinch song','blackbird song city','birdsong spring forest Sweden'],15,900,40,true,3,/bird|lintu|song|chaffinch|blackbird|forest|metsä/i,/jackdaw|crow|road/i],
- ['crowd',['Helsinki market square','Kauppatori','outdoor market crowd','pedestrian street walla','people walking talking square'],15,900,30,true,2,/crowd|market|people|walla|square|chatter|pedestrian|street/i,/tram|ferry|bus|train|interior|café|cafe|construction|pile|machine|drill|traffic/i],
+ ['crowd',['Helsinki market square','Kauppatori','Helsinki people walking','Stockholm square crowd','pedestrian street walla','outdoor market crowd','people walking talking square'],15,900,30,true,4,/crowd|market|people|walla|square|chatter|pedestrian|street/i,/tram|ferry|bus|interior|café|cafe|construction|pile|machine|drill|traffic|train|rail|metro|subway|siren|interior|indoor|mexico|spain|spanish|españ|madrid|barcelona|latin|argentin|chile|peru|colombia|speech|talk to|interview|narrat/i],
  ['tram_run',['Helsinki tram passing','modern tram passing','low floor tram passing','tram passing street','streetcar passing'],4,90,12,false,3,/pass|tram|streetcar|raitiovaunu|spårvagn/i,/tunnel|fan|interior|inside|announcement/i],
+ ['tram_far',['Helsinki tram distant','raitiovaunu','tram squeal curve','tram wheels squeal','tram street ambience','streetcar distant','tram passing distant','tram rumble'],4,300,18,false,6,/tram|streetcar|raitio|spårvagn|straßenbahn|strassenbahn/i,/interior|inside|announcement|bell|train|metro|subway|tunnel|toy|model/i],
  ['tram_inside',['tram interior ride','inside tram moving','light rail interior'],8,300,20,true,1],
  ['tram_bell',['tram bell','streetcar bell','tram bell ding'],.3,8,3,false,2,/bell|ding|kello/i],
  ['ship_horn',['ship horn distant','ferry horn harbour','ship horn'],2,60,12,false,3,/horn|foghorn|ship|ferry|boat/i,/car|train|bike/i],
@@ -44,7 +45,7 @@ const LIST=[
 ];
 const api=async(u)=>{for(let k=0;k<4;k++){const r=await fetch(u+(u.includes('?')?'&':'?')+'token='+KEY);if(r.ok)return r.json();console.log('retry',r.status,u.slice(0,90));await new Promise(s=>setTimeout(s,3000*(k+1)))}return{results:[]}};   /* a failed search is skipped, not fatal */
 const credits=[];
-const used=new Set();
+const used=new Set([139981,623605,537332]);   /* never again: crowd recordings with loud Spanish speech, and the leaves one with a train whistle */
 const SKIP={soundandmelodies:16,Villehardt:4,ilmari_freesound:3};   /* recordists who start with a spoken description: skip the opening */
 for(const[name,qs,dmin,dmax,keep,loop,count,need,avoid,pins]of LIST){if(ONLY.length&&!ONLY.includes(name))continue;const hits=[];
   for(const id of pins||[]){const r=await api(`https://freesound.org/apiv2/sounds/${id}/?fields=id,name,username,license,duration,previews,url,tags`);if(r&&r.previews&&!used.has(r.id)){used.add(r.id);hits.push({...r,q:'pinned'})}}   /* chosen by hand */

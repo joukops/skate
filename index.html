@@ -138,7 +138,7 @@ button.pri{background:var(--yel);border-color:var(--yel);color:var(--ink);font-s
 <div id="pops"></div>
 <div id="diag"></div>
 
-<div id="ver">v0.307 · 13.12. 03:20</div>
+<div id="ver">v0.308 · 13.12. 13:57</div>
 <div id="warm">Preparing the view…<br><small>the first moments can be slow</small></div>
 <div id="menu" class="ov" style="display:block"><div class="col"><div class="mL">
   <div class="crest"><i style="background:#0000bf"></i><i style="background:#009246"></i><i style="background:#ffe977"></i><i style="background:#f5a3c7"></i></div>
@@ -2431,9 +2431,10 @@ function sndUpdate(dt){if(!AC||!SND)return;if(AC.state==='suspended')return;cons
    quieter streets among the buildings, people near tram stops. Each layer has several recordings; when one runs out the next one
    is chosen at random and crossfaded in, so it never repeats the same loop. Trams play a real pass-by as they go past you. */
 const AMB={list:null,bufs:new Map(),layers:{},t:0,probe:{},remote:0};
+const KORKEA=PJ(60.1757,24.9838);
 const CITYC=[(24.9480-LON0)*KX,(LAT0-60.1695)*KZ];   /* the urban core, between the Railway Square and Kauppatori */
 const AMB_NOT=/\btrains?\b|railway|railroad|\bjuna/i;   /* no trains in the background beds (rare on the islands and in the parks); tram sounds keep theirs */
-async function ambInit(){if(AMB.list||!AC)return;AMB.list=[];try{const r=await fetch('data/sfx/credits.json');if(r.ok){const j=await r.json();AMB.list=Array.isArray(j)?j.filter(c=>/^tram_/.test(c.file||'')||!AMB_NOT.test(c.title||'')):[]}}catch(e){}}
+async function ambInit(){if(AMB.list||!AC)return;AMB.list=[];try{const r=await fetch('data/sfx/credits.json');if(r.ok){const j=await r.json();AMB.list=Array.isArray(j)?j.filter(c=>![139981,623605,537332].includes(c.id)&&(/^tram_/.test(c.file||'')||!AMB_NOT.test(c.title||''))):[]}}catch(e){}}
 function ambFiles(base){return(AMB.list||[]).filter(c=>(c.file||c.name||'').replace(/_\d+$/,'')===base).map(c=>c.file||c.name)}
 function ambBuf(f){let e=AMB.bufs.get(f);if(e)return e.b;e={b:null};AMB.bufs.set(f,e);fetch((f.includes('/')?'data/':'data/sfx/')+f+'.ogg').then(r=>r.arrayBuffer()).then(a=>AC.decodeAudioData(a)).then(b=>{e.b=b}).catch(()=>{});return null}
 /* ---------------- 3D sound: every source sits at a point in the world (or follows a moving thing), heard through the browser's
@@ -2474,7 +2475,7 @@ function ambUpdate(dt){if(!AC||!SND||!AMB.list||!AMB.list.length)return;AMB.t-=d
   /* how far from the urban centre: few buildings and little paving around you, and distance from the Esplanadi/Kauppatori core
      (0 downtown, ~.15 Kallio, ~.7 Korkeasaari). The city bed is a little quieter everywhere and fades further out there, so the
      birds and wind (unchanged, the wind following the weather) come through more */
-  const urb=clamp((p.fb+p.fp)*1.4,0,1),dc=Math.hypot(camera.position.x-CITYC[0],camera.position.z-CITYC[1]),remote=AMB.remote=clamp(.6*(1-urb)+.4*clamp((dc-1000)/2500,0,1),0,1),cityK=.8*(1-.55*remote);
+  const urb=clamp((p.fb+p.fp)*1.4,0,1),dc=Math.hypot(camera.position.x-CITYC[0],camera.position.z-CITYC[1]),remote=AMB.remote=clamp(.6*(1-urb)+.4*clamp((dc-1000)/2500,0,1),0,1),cityK=.8*(1-.55*remote)*(Math.hypot(camera.position.x-KORKEA[0],camera.position.z-KORKEA[1])<520?.55:1);   /* the zoo island: the city only faintly over the water */
   const W={shore_lapping:p.low&&p.dW<10?clamp(1-(p.dW-1)/9,0,1)*.9:0,
     harbour_water:!p.low&&p.dW<16?clamp(1-p.dW/16,0,1)*.55:0,
     harbour_gulls:clamp(p.fw*1.6,0,1)*.45*(1-rain*.7),
@@ -2512,8 +2513,11 @@ function ambxUpdate(dt){if(!AC||!SND||!AMB.list||!AMB.list.length||state!=='play
     dog_bark:[(p.fv+p.fb)>.15&&day>.15,35,110,()=>ambPlay('dog_bark',1,dir(Math.random()*Math.PI*2,rnd(25,80),G(cp.x,cp.z)+.6),1,10)],
     playground:[(p.fv>.15&&p.fb+p.fp>.15)&&day>.5&&!(cur.rain>.2),70,160,()=>ambPlay('playground',1,dir(Math.random()*Math.PI*2,rnd(40,90),G(cp.x,cp.z)+1.2),1,15)],
     bike_bell:[p.fp>.2&&day>.3,50,130,()=>ambPlay('bike_bell',.9,dir(Math.random()*Math.PI*2,rnd(8,25),G(cp.x,cp.z)+1),1,6)],
+    tram_far:[!!farTram(),20,60,()=>{const R=farTram();if(!R)return false;const q=R.secs[Math.min(2,R.secs.length-1)].g.position;return ambPlay('tram_far',.8,()=>R.hidden?null:[q.x,q.y+1,q.z],clamp(Math.abs(R.v)/10,.85,1.1),25)}],   /* a tram further off: rumble, wheel squeal on a curve, heard from where it is */
     airplane:[true,140,330,()=>{const a=Math.random()*Math.PI*2,t0=performance.now(),h=rnd(900,1600),sp=rnd(140,200);return ambPlay('airplane',1,()=>{const s=(performance.now()-t0)/1000-12;return[cp.x+Math.cos(a)*sp*s,h,cp.z+Math.sin(a)*sp*s]},1,500)}]};   /* the plane crosses over you, the sound following it */
   for(const k in K){const[on,a,b,fire]=K[k];if(!ambFiles(k).length)continue;if(AMBX.t[k]===undefined)AMBX.t[k]=rnd(5,a);if(!on)continue;if((AMBX.t[k]-=dt)<=0){AMBX.t[k]=rnd(a,b);fire()}}}
+/* the nearest moving tram 35-260 m away (closer ones get the full pass-by) */
+function farTram(){const cp=camera.position;let best=null,bd=1e9;for(const R of TRAMS){if(R.hidden||RIDE_T===R||Math.abs(R.v)<2)continue;const q=R.secs[Math.min(2,R.secs.length-1)].g.position,d=Math.hypot(q.x-cp.x,q.z-cp.z);if(d>35&&d<260&&d<bd){bd=d;best=R}}return best}
 /* one-off recorded effects; falls back to the synthesised ones until the files are in */
 function sfxRec(base,vol,x,z,y,ref){if(!AC||!SND||!SNDON)return false;if(x===undefined)return ambPlay(base,vol);const pos=typeof x==='function'?x:[x,y??G(x,z)+1.2,z];return ambPlay(base,vol,pos,1,ref||8)}   /* x may be a function giving a moving position */
 /* ---------------- birds: real calls (Xeno-canto, grade A, data/birds) heard where each species lives ----------------

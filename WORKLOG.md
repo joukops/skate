@@ -77,6 +77,12 @@ Map bounding box (same in the template, osm.mjs, city.mjs, tiles.mjs, ortho.mjs)
   off-screen RenderTarget when `self.__OFF` is set (set it from `addInitScript`). Presenting the canvas destroys the WebGPU
   device in headless Chromium the moment the first menu frame shows. Then profile behind the start menu (`#test` draws the
   world there): hook `renderer.backend.draw` and count per camera (main / ortho = shadow / far 420 = reflection).
+- **WebGPU headless (owner's rule 2026-12-13: test like the tablet, WebGPU Ultra):** local `npm pack three@0.170.0`, patch
+  `Renderer.render()` in build/three.webgpu.js to draw into `this.__ort` (a RenderTarget, width rounded UP to a multiple of 64:
+  readRenderTargetPixelsAsync returns zeros unless bytesPerRow is 256-aligned) when `self.__OFF`; launch chromium with
+  `--enable-unsafe-webgpu --enable-features=Vulkan --use-vulkan=swiftshader --use-webgpu-adapter=swiftshader`, route the jsdelivr
+  three URLs to the local copy, read the RT back and tone-map/gamma it in JS for a PNG. `#test&q=ultra` loads in ~145 s; each frame
+  then takes ~1 min at 448x336 and the browser is OOM-killed after a handful of frames: keep runs to a few frames.
 - Headless Chrome with SwiftShader can only handle the small synthetic map (`#test`) quickly (about 15 s).
   The full real map takes 10 to 25 minutes headless and often crashes, so **don't wait on it**; push and ask the
   owner for a screenshot (with `#fps` when frame rate matters).
@@ -132,6 +138,22 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
 ---
 
 ## 3. Done recently (newest first)
+- 2026-12-13 (4): Spotting scope round 2 (Jouko, tablet feedback): on foot no slope force (you no longer slide down a slope
+  standing still; Pl.v snaps to 0 under .05 m/s). Tripod now carried folded on the back (scope tipped up along the column).
+  Two buttons beside the binoculars: set up / pack up (tripod icon, Y) and look (scope icon, T). Set-up animation (TSET 6.1 s,
+  scTripodAt(t), scHandsAt(t)): reach over the shoulder, swing it round the right side to the front, hold it by the head while each
+  leg's two twist locks open and its sections slide out to the length that leg needs, set it down while spreading the legs (feet
+  never below groundTop), level the head, step back. Pack-up plays it backwards (walks you to the set-up spot first, only within
+  2.2 m). Arms by two-bone IK (scArm: shoulder quaternion + elbow hinge, elbow pole out/down), body stoops/crouches as far as the
+  lower hand must reach (scReach). Rig signs (measured): torso.rotation.x > 0 leans BACK, hip.rotation.x > 0 swings the thigh
+  forward, face looks to -z. The pose overrides are undone at the start of the next frame (scopePre restores SCOPE.poseSave) so
+  walkAnim's easing does not build on them. Hinge height = your standing eye height - .2 m - eye-above-hinge, so you stoop to the
+  eyepiece; look (only within 2.2 m) walks you round the tripod (waypoint beside it) to the stand spot found by solving the stoop
+  (scEyeSolve: binary search on the bend so the eye meets the eyecup), stoops 1.1 s while the camera moves to the eyecup looking
+  into the eyepiece (third and first person alike), then the round field opens from a small bright disc (scCircle). Look again or
+  move the stick: the disc closes and you straighten up. While looking, the stand spot follows the aim round the tripod. The tripod is
+  solid (scopeHit in blocked()). The stick is taken over while the scope moves you (SCIN in updatePlayer). Test hooks: window.__SC
+  (rig, SCOPE, scopeSetup, scopeLook, TSET), window.__SCNOCAM (no camera blend, for side-view shots).
 - 2026-12-13: Spruces darker at every distance (owner's Mustikkamaa screenshot: far spruce cones pale mint, lighter than the
   broadleaves). The full spruce itself was too light (lighter than alder in the lab), mostly from sky reflection on the up-facing
   sprays: spruce cards roughness 1, envMapIntensity .45, colour (.55,.62,.55) (was 1.05,1.08,1.05); far crown factor 3 -> 1.6 and

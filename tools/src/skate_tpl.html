@@ -164,7 +164,7 @@ button.pri{background:var(--yel);border-color:var(--yel);color:var(--ink);font-s
     <button data-q="ultra">Ultra</button><button data-q="high">Realistic</button><button data-q="fast">Fast</button></div>
   <p class="small" id="gpuInfo" style="margin-top:-4px"></p>
   <div class="row"><button class="pri" id="goBtn" disabled>Start skating</button><button id="woltBtn">Ride: skateboard</button><button id="reloadBtn">Re-download map</button></div>
-  <p class="small">Buildings: <a href="https://hel.fi/3d">Helsinki 3D city model</a>, City of Helsinki, CC BY 4.0. Facade photos © Mapillary contributors, CC BY-SA 4.0. Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, ODbL (downloaded via the Overpass API and stored on this device). Bridge heights from published clearances; building heights from OSM height and floor tags. Keyboard: arrows/WASD, space jump, B rewind, R binoculars, T spotting scope (zoom slider on the right), P pause.</p>
+  <p class="small">Buildings: <a href="https://hel.fi/3d">Helsinki 3D city model</a>, City of Helsinki, CC BY 4.0. Facade photos © Mapillary contributors, CC BY-SA 4.0. Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, ODbL (downloaded via the Overpass API and stored on this device). Bridge heights from published clearances; building heights from OSM height and floor tags. Keyboard: arrows/WASD, space jump, B rewind, R binoculars, Y set up / pack up the tripod, T look through the spotting scope (zoom slider on the right), P pause.</p>
 </div></div></div>
 
 <div id="pause" class="ov center"><div class="panel">
@@ -2892,7 +2892,7 @@ function viewD(x,z,d){if(!BINO.on)return d;const fx=-Math.sin(BINO.yaw),fz=-Math
 {const b=document.createElement('button');b.id='binoBtn';b.innerHTML='<svg width="34" height="34" aria-hidden="true" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><g fill="#1f2937"><rect x="4.6" y="2.6" width="4.2" height="4.4" rx="1"/><rect x="15.2" y="2.6" width="4.2" height="4.4" rx="1"/><path d="M4 6.4h5.4l.9 10.8a4.2 4.2 0 0 1-8.4.4z"/><path d="M14.6 6.4H20l1.1 11.2a4.2 4.2 0 0 1-8.4-.4z"/><rect x="9" y="8.2" width="6" height="3.6" rx="1.2"/><circle cx="12" cy="10" r="2.1"/></g><g fill="#9fb4d4"><circle cx="6.1" cy="17.4" r="2.5"/><circle cx="17.9" cy="17.4" r="2.5"/></g><circle cx="12" cy="10" r=".8" fill="#9aa3ad"/></svg>';b.title='Binoculars (10×42) · R';b.setAttribute('aria-label','Binoculars');
   b.style.cssText='position:fixed;left:max(12px,env(safe-area-inset-left));bottom:calc(max(12px,env(safe-area-inset-bottom)) + '+(innerWidth<=600?226:286)+'px);z-index:100;display:flex;align-items:center;justify-content:center;width:52px;height:52px;min-height:0;padding:0;border-radius:26px;border:0;font-size:26px;background:rgba(255,255,255,.92);box-shadow:0 2px 6px rgba(0,0,0,.3);cursor:pointer';
   const o=document.createElement('div');o.id='binoOv';o.style.cssText='display:none;position:fixed;inset:0;z-index:5;pointer-events:none;background:radial-gradient(circle at 50% 50%,rgba(0,0,0,0) 0,rgba(0,0,0,0) calc(min(46vw,46vh) - 14px),rgba(0,0,0,.55) calc(min(46vw,46vh) - 4px),#000 min(46vw,46vh))';
-  document.body.appendChild(o);document.body.appendChild(b);b.addEventListener('pointerdown',e=>e.stopPropagation());b.onclick=e=>{e.stopPropagation();if(BINO.scope){binoToggle(false);binoToggle(true)}else binoToggle(!BINO.on)}}
+  document.body.appendChild(o);document.body.appendChild(b);b.addEventListener('pointerdown',e=>e.stopPropagation());b.onclick=e=>{e.stopPropagation();if(scBinoOk())binoToggle(!BINO.on)}}
 //@SC
 /* ---------------- the bird quiz: listen, name it in Finnish or English, progress kept on this device ---------------- */
 const BQ={st:null,q:null,audio:null};
@@ -4677,6 +4677,7 @@ function railHit(x,z,y){const e=RAILC.get(rck(Math.floor(x/RC),Math.floor(z/RC))
 function blocked(x,z){
   if(RAILC.size&&Pl.deck&&Pl.deck.lod3&&railHit(x,z,Pl.y))return 7;   /* the real railing in the bridge model */
   if(tramHit(x,z,Pl.y))return 2;   /* trams are solid */
+  try{if(scopeHit(x,z))return 2}catch(e){}   /* so is the tripod */
   {const fb=ferryBlocked(x,z);if(fb!==null)return fb}
   if(CARS.length&&carHit(x,z))return 2;   /* parked smarts */
   {const tb=tankBlocked(x,z);if(tb)return tb}
@@ -4728,7 +4729,7 @@ function stepMove(dx,dz,fx,fz){const nx=Pl.x+dx,nz=Pl.z+dz;if(inPoly(Pl.x,Pl.z,S
    - heel brake 3.5 m/s^2; backwards C-cuts at lower power, max ~5.5 m/s
    - inline skates roll only along their heading: turning curvature is limited by grip/lean
      (lateral accel <= g*tan(50°)) and by geometry (radius >= 3 m, pivoting allowed at walking pace); lean = atan(v*omega/g) */
-addEventListener('keydown',e=>{if((e.key==='r'||e.key==='R')&&!e.repeat&&state==='play'&&!(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName))){if(BINO.scope){binoToggle(false);binoToggle(true)}else binoToggle(!BINO.on);e.preventDefault()}});   /* R: binoculars */
+addEventListener('keydown',e=>{if((e.key==='r'||e.key==='R')&&!e.repeat&&state==='play'&&!(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName))){if(scBinoOk())binoToggle(!BINO.on);e.preventDefault()}});   /* R: binoculars */
 const RUNK={shift:false,fwdKey:false};addEventListener('keydown',e=>{if(e.key==='Shift')RUNK.shift=true;if(/^(w|arrowup)$/i.test(e.key))RUNK.fwdKey=true});addEventListener('keyup',e=>{if(e.key==='Shift')RUNK.shift=false;if(/^(w|arrowup)$/i.test(e.key))RUNK.fwdKey=false});addEventListener('blur',()=>{RUNK.shift=RUNK.fwdKey=false});
 const SK={m:83,P:4200,F:520,vmax:20.8,brake:8.5,cda:.45,rho:1.2,maxLean:.78,rmin:1.5,pivot:2.4,vback:9};   /* rider + powered board: 3.8 kW belt drive, 75 km/h, regenerative brake, slow reverse */
 function updatePlayer(dt){
@@ -4739,6 +4740,7 @@ function updatePlayer(dt){
     if(up)fwd=1;if(dn)fwd=-1;const side=(rt?1:0)-(lf?1:0);if(Pl.mYaw==null)Pl.mYaw=Pl.yaw;if(side)Pl.mYaw-=side*dt*1.9;
     let d=Pl.mYaw-Pl.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));if(Math.abs(d)>1.6)d=0;d=clamp(d,-1.1,1.1);Pl.mYaw=Pl.yaw+d;hdgWant=Pl.mYaw}
   else{Pl.mYaw=null;if(up)fwd=1;if(dn)fwd=-1;if(lf)turn=-1;if(rt)turn=1}   /* joystick or keys without the mouse: steer */
+  if(SCIN){SCIN.raw=Math.abs(fwd)+Math.abs(turn);fwd=SCIN.f;turn=0;hdgWant=null}   /* the spotting scope is walking you (or you stand at it) */
   inp.fwd+=(fwd-inp.fwd)*Math.min(1,dt*8);inp.turn+=(turn-inp.turn)*Math.min(1,dt*7);
   const du=deckUnder(Pl.x,Pl.z,Pl.y);if(du){Pl.deck=du.d;Pl.deckT=0}else if(Pl.deck&&(Pl.deckT=(Pl.deckT||0)+dt)>.6)Pl.deck=null;   /* keep the bridge for a moment over seams and bumps, so its edge still holds */
   const sf=surf(Pl.x,Pl.z),paved=true;   /* every surface rolls the same */
@@ -4757,12 +4759,12 @@ function updatePlayer(dt){
   if(!Pl.air){
     if(inp.fwd>.05){ if(Pl.v<-.3){a+=SK.brake*inp.fwd;Pl.mode='brakeB'}else if(Pl.v<SK.vmax){a+=inp.fwd*Math.min(SK.F,SK.P/Math.max(.5,Pl.v))/SK.m*Math.min(1,(SK.vmax-Pl.v)*2);Pl.mode='push'}}   /* throttle */
     else if(inp.fwd<-.05){ if(Pl.v>.35){a-=SK.brake*(-inp.fwd);Pl.mode='brake'}else if(Pl.v>-SK.vback){a-=(-inp.fwd)*3.6;Pl.mode='back'}}   /* regen brake, then reverse */
-    const grade=(G(Pl.x+fx*.3,Pl.z+fz*.3)-G(Pl.x-fx*.3,Pl.z-fz*.3))/.6;Pl.grade=grade;a-=g*Math.sin(Math.atan(clamp(grade,-2,2)));
+    const grade=(G(Pl.x+fx*.3,Pl.z+fz*.3)-G(Pl.x-fx*.3,Pl.z-fz*.3))/.6;Pl.grade=grade;if(RIDE!=='walk')a-=g*Math.sin(Math.atan(clamp(grade,-2,2)));   /* on foot you do not slide down a slope */
     const crr=cur.wet>.5?.022:.015,drag=.5*SK.rho*SK.cda*Pl.v*Pl.v/SK.m;
     const res=crr*g+drag+(Math.abs(Pl.w)*av*.04);   /* carving scrubs a little speed */
     if(Math.abs(Pl.v)>.02)a-=Math.sign(Pl.v)*res;else if(Math.abs(a)<crr*g)a=0;
     const nv=Pl.v+a*dt;if(Pl.mode==='brake'&&nv<0||Pl.mode==='brakeB'&&nv>0)Pl.v=0;else if(Pl.mode==='coast'&&Math.sign(nv)!==Math.sign(Pl.v)&&Math.abs(a)<.6)Pl.v=0;else Pl.v=nv}
-  if(RIDE==='walk'&&Math.abs(inp.fwd)<.05)Pl.v*=Math.max(0,1-dt*9);
+  if(RIDE==='walk'&&Math.abs(inp.fwd)<.05){Pl.v*=Math.max(0,1-dt*9);if(Math.abs(Pl.v)<.05)Pl.v=0}
   Pl.v=clamp(Pl.v,-8,19);
   if(RIDE==='walk'){const wd=Pl.wet?clamp((SEA-Pl.y)/1.3,0,1):0,run=!Pl.wet&&(RUNK.shift||!RUNK.fwdKey&&inp.fwd>.92),vm=Pl.swim?1.05:run?5.6:1.45*(1-.55*wd);if(Pl.v>vm)Pl.v=Math.max(vm,Pl.v-dt*6);if(Pl.v<-1.1)Pl.v=-1.1}   /* on foot: walk; Shift (or the stick pushed to the edge) to run */
   if(inp.jump&&Pl.wet)inp.jump=false;if(inp.jump&&!Pl.air){Pl.vy=4.2+Math.max(0,Pl.gvy)*.6;Pl.air=true;Pl.avx=fx*Pl.v;Pl.avz=fz*Pl.v}inp.jump=false;
@@ -4889,7 +4891,7 @@ function frame(now){
   if(!pre){if(frame.hold>0){frame.hold--;return}if(frame.warm>0&&!--frame.warm)$('warm').style.display='none';
   if(!frame.shown&&(frame.n=(frame.n||0)+(PREW.n>=14?4:1))>8){frame.shown=1;$('c').classList.add('shown')}}
   try{
-    stepWeather(dt);CLOUDT+=dt*cur.wind;cloudMat.uniforms.uTime.value=CLOUDT;
+    try{scopePre(dt)}catch(e){if(!window.__scP){window.__scP=1;console.warn(e);report('scope: '+e.message)}}stepWeather(dt);CLOUDT+=dt*cur.wind;cloudMat.uniforms.uTime.value=CLOUDT;
     ferryUpdate(dt);tramUpdate(dt);if(TLIGHTS)TLIGHTS.update(dt);distCull(dt);orthoUpdate(dt);pedsUpdate(dt);stopScreens(dt);adsUpdate(dt);switchUpdate(dt);carSwitchUpdate(dt);carsAnimate(dt);carUi();sndUpdate(dt);walkUi();tankUpdate(dt);if(state==='play'&&FERRY.state!=='helm'&&!TRAM.on){if(Pl.knock)knockStep(dt);else{updatePlayer(dt);recordHist(dt)}}
     if(!isFinite(Pl.x+Pl.z+Pl.y+Pl.v+Pl.yaw))spawn(lastStart);
     animateSkater(state==='pause'?0:dt);try{ripUpdate(state==='pause'?0:dt)}catch(e){if(!window.__ripE){window.__ripE=1;report('ripples: '+e.message)}}updateCamera(dt,state!=='play'&&state!=='pause');ferryCam();tramCam();carCam(dt);if(CAR.on||CAR.sw&&!sk.visible)sk.visible=CAR.sw?sk.visible:false;updateRain(dt);

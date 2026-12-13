@@ -141,6 +141,15 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
   shoulder, dark cap, a ring of 16 vertical reflector strips under the shoulder, no topmark (OSM also lists none). Lighted
   lateral pillar buoys lose the topmark and get a round pillar. Colours: warm orange-red #d8381f, light green #4cbb57.
   All sea marks now keep smooth per-part normals (were flat-faceted). Cardinal/special marks unchanged (still topmarks).
+- 2026-12-13 (islet 2): Kalatiira (BSPEC.comter in the template's gull block: black cap, red bill with black tip, short red legs,
+  forked tail with streamers via tail.lenF/wF, long pointed wings WINGS.comter). Terns (TERN in blk_CO.js): 80-90 pairs on scrapes on
+  the low flat rock; partners stand by, fish, or are away. Fishing: shoreline patrol 3-7 m up (TERN.shore), hover 5-10 m into the wind,
+  step down, plunge, ~1/3 come up with a fish in the bill (swallowed, or carried home to the nest); mob intruders' heads.
+  Counts per game: naurulokki 205-235 pairs, kalalokki 3-6, harmaalokki 2-4, selkälokki 1-3, merilokki 1-2.
+  Seasons: MONTH() in the template: default the last week of May (Jouko), #month=N for another month, #month=now for the real date.
+  Colony April-July; out of season loafers only (fewer in winter); terns May-August. winter() plumage follows MONTH().
+  Frame cost: two LODs (up to 30 gulls / 16 terns within 16 m in full, the rest lo .15 without wings, eyes, and with stick legs:
+  birdBake opt.far). Eggs drawn only within 45 m. Measured ~1.3 M -> about 0.5-0.7 M triangles for the whole colony.
 - 2026-12-13 (3): Spotting scope (Jouko): button beside the binoculars (tripod icon) and key T. A high-end angled scope, 25-60x85
   (olive armour, domed coated 85 mm lens, pulled-out sunshade, knurled focus ring, rotating collar with Arca rail, 45-degree
   eyepiece with zoom ring and twist-up eyecup, peep sight) on a 3-section carbon tripod (twist locks, rubber feet, spider, centre

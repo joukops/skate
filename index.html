@@ -138,7 +138,7 @@ button.pri{background:var(--yel);border-color:var(--yel);color:var(--ink);font-s
 <div id="pops"></div>
 <div id="diag"></div>
 
-<div id="ver">v0.314 · 13.12. 15:20</div>
+<div id="ver">v0.315 · 13.12. 15:27</div>
 <div id="warm">Preparing the view…<br><small>the first moments can be slow</small></div>
 <div id="menu" class="ov" style="display:block"><div class="col"><div class="mL">
   <div class="crest"><i style="background:#0000bf"></i><i style="background:#009246"></i><i style="background:#ffe977"></i><i style="background:#f5a3c7"></i></div>
@@ -210,6 +210,9 @@ addEventListener('unhandledrejection',e=>report(e.reason&&e.reason.message||e.re
 if(!THREE.WebGPURenderer){$('status').textContent='The 3D engine could not load. Check your connection and reload.';throw new Error('no three')}
 const mobile=matchMedia('(pointer:coarse)').matches;
 let quality='high',weather='sunny';
+/* the month (0-11) the wildlife follows: by default the last week of May (Jouko: the colony with eggs, the terns back), or #month=N
+   (1-12) in the link for another season, #month=now for the real date */
+const MONTH=(()=>{const h=location.hash;if(/month=now/.test(h))return()=>new Date().getMonth();const m=/month=(\d+)/.exec(h);const v=m?(+m[1]-1)%12:4;return()=>v})();
 let storedQ=null;try{storedQ=localStorage.getItem('skh-q');weather=localStorage.getItem('skh-w')||'sunny'}catch(e){}
 /* load timing: every status change closes the previous step; the slowest steps are listed when loading is done */
 const LOADT={steps:[],cur:null,t:0};function loadMark(t){const now=performance.now(),k=String(t).replace(/\b\d[\d.,]*\b(\s*(MB|s|%))?|\/\s*\d+/g,'').replace(/\s*·.*$/,'').trim();if(k===LOADT.cur)return;
@@ -2745,7 +2748,7 @@ function birdModel(S){const R=n=>Math.max(3,Math.round(n*(S.lo||1))),M=birdMats(
   const TL=S.tail;tailG.position.set(TL.at[0],TL.at[1],0);tailG.rotation.z=2.5;bodyG.add(tailG);const tI=new THREE.Group();tI.rotation.z=TL.rest-2.5;tailG.add(tI);
   const fth=(L,Wd,k)=>{const P=[],U=[],C=[],I=[],N=R(16);for(let r=0;r<=N;r++){const t=r/N,w=Wd*(t<.86?.82+.18*t:Math.sqrt(Math.max(0,1-((t-.86)/.14)**2))),y=t*L,bow=-L*.02*Math.sin(Math.PI*t);for(const s of [-1,0,1]){P.push(s*w/2,y,bow+(s===0?L*.006:0));U.push((s+1)/2,t);C.push(...TL.col(k,t,s))}}
     for(let r=0;r<N;r++)for(let s=0;s<2;s++){const q=r*3+s;I.push(q,q+3,q+1,q+1,q+3,q+4)}return geo(P,I,U,C)};
-  for(let k=0;k<TL.n;k++){const h=(TL.n-1)/2,c=(k-h)/h,L=TL.len*(1-TL.round*c*c),f=new THREE.Mesh(fth(L,TL.w,k),M.flight);const pv=new THREE.Group();pv.rotation.y=Math.PI/2;pv.position.z=c*TL.spread;pv.position.x=-Math.abs(c)*TL.stack;const p2=new THREE.Group();p2.rotation.z=c*.06;p2.add(f);f.rotation.y=c*(TL.keel||0);pv.add(p2);tI.add(pv)}   /* keel: the folded tail's V-shaped cross-section */
+  for(let k=0;k<TL.n;k++){const h=(TL.n-1)/2,c=(k-h)/h,L=TL.lenF?TL.len*TL.lenF(c):TL.len*(1-TL.round*c*c),f=new THREE.Mesh(fth(L,TL.w*(TL.wF?TL.wF(c):1),k),M.flight);const pv=new THREE.Group();pv.rotation.y=Math.PI/2;pv.position.z=c*TL.spread;pv.position.x=-Math.abs(c)*TL.stack;const p2=new THREE.Group();p2.rotation.z=c*.06;p2.add(f);f.rotation.y=c*(TL.keel||0);pv.add(p2);tI.add(pv)}   /* keel: the folded tail's V-shaped cross-section */
   if(S.under){const u=S.under,g=solid(new THREE.SphereGeometry(1,14,10),u.col);g.scale(...u.s);const m=new THREE.Mesh(g,M.feather);m.position.set(...u.p);m.rotation.z=u.r||0;bodyG.add(m)}
   /* legs and feet */
   const LG=S.legs,legs=[];for(const sd of [-1,1]){const lg=new THREE.Group();lg.position.set(LG.x,0,sd*LG.z);root.add(lg);legs.push(lg);
@@ -2776,7 +2779,7 @@ function birdMerge(m){const parts=[m.bodyG,m.headG,m.jaw,m.tailG,...m.legs,...(m
 const BSPEC={};
 {const sm=(e0,e1,x)=>{const t=Math.min(1,Math.max(0,(x-e0)/(e1-e0)));return t*t*(3-2*t)},mixc=(a,b,k)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k];
  const WHITE=[.93,.94,.95],BLACK=[.018,.018,.022];
- const winter=()=>{const m=new Date().getMonth();return m>=7||m<=1};   /* gulls' winter plumage August to February */
+ const winter=()=>{const m=MONTH();return m>=7||m<=1};   /* gulls' winter plumage August to February */
  /* a gull: horizontal stance, rounded head with a steep forehead, a parallel-sided bill hooked at the tip with the angle (gonys) on the
     lower mandible, long wings folded over a short white tail, the black wingtips with white tips and mirrors projecting beyond it */
  const gull=(o)=>{const k=o.k,K=(a)=>a.map(v=>v*k),W=()=>!o.summer&&winter();
@@ -2819,6 +2822,22 @@ const BSPEC={};
    blackFrom:.5,winterHead:true,streakC:[.46,.40,.34],...(O||{})});
  BSPEC.bhgul=(O)=>gull({k:.86,mantle:[.47,.50,.55],billL:.044,billD:.78,billCol:(t)=>t>.8?[.05,.02,.02]:[.42,.03,.03],legCol:[.55,.04,.04],ring:[.35,.03,.03],
    blackFrom:.55,earSpot:true,hood:[.08,.045,.03],...(O||{})});
+ /* kalatiira, common tern (Sterna hirundo): 31-35 cm with the tail streamers, 110-140 g, span 77-98 cm. Slimmer and lower than a gull:
+    very short red legs (tarsus ~2 cm, the belly almost on the ground), a slender orange-red bill with a black tip, a full black cap from the
+    bill to the nape covering the eye, white cheeks; pale grey above, a faint grey wash below; long narrow wings, the outer primaries darker
+    grey (the dark wedge), reaching past the tail at rest; a deeply forked white tail with long outer streamers. */
+ BSPEC.comter=(O)=>{const k=.72,S=gull({k,mantle:[.56,.59,.63],billL:.052,billD:.62,billCol:t=>t>.8?[.03,.02,.02]:[.78,.08,.03],legCol:[.70,.07,.05],ring:[.03,.03,.03],
+     blackFrom:.62,summer:true,...(O||{})}),dy=-.018*k/.72*.72;
+   const sh=a=>a.map(r=>{const q=r.slice();q[1]+=dy;return q});
+   S.body=sh(S.body).map((r,i)=>[r[0]*(i<3?1.08:1),r[1],r[2]*.86,r[3]*.86,r[4]*.86]);S.head=sh(S.head);S.neck=[S.neck[0],S.neck[1]+dy];
+   const g0=S.bill.gape;S.bill.gape=t=>g0(t)+dy;S.eye.y+=dy;S.under.p[1]+=dy;S.tail.at=[S.tail.at[0],S.tail.at[1]+dy];
+   S.wing.top=sh(S.wing.top).map(r=>[r[0]<0?r[0]*1.22:r[0],r[1]]);S.wing.bot=sh(S.wing.bot).map(r=>[r[0]<0?r[0]*1.22:r[0],r[1]]);
+   const cap=[.02,.018,.02],bc=S.bodyCol;S.bodyCol=(t,ca,sa,x,y,z)=>{const c=bc(t,ca,sa,x,y,z);return ca<.2?mixc(c,[.80,.81,.84],.45):c};
+   S.headCol=(t,ca,sa,x,y,z)=>{const X=x/k,Y=(y-dy)/k;const line=X>.075?.2275:.2275-(.075-X)*.9;return Y>line+.0015*Math.sin(X*400)?cap:WHITE};
+   const wc=S.wing.col;S.wing.col=(u,v,i,f)=>i<0?wc(u,v,i,f):(i>=3&&f>.35?[.24,.26,.29]:S.mantle||[.56,.59,.63]);S.mantle=[.56,.59,.63];
+   S.tail={...S.tail,len:.062,w:.022,lenF:c=>{const a=Math.abs(c);return 1+.7*a*a+(a>.9?1.5:0)},wF:c=>Math.abs(c)>.9?.55:1};
+   S.legs={...S.legs,tars:.018*k/.72,r0:.0016,r1:.002,tr:.0013,claw:.0035,toes:[[.42,.022],[0,.026],[.42,.021],[0,.006]],thigh:{...S.legs.thigh,r0:.003,r1:.0026,h:.012}};
+   return S};
 }
 /* punarinta, European robin (Erithacus rubecula): 14 cm, plump and upright on long thin legs, big dark eye with a faint buff ring, fine dark bill;
    orange-red face and breast edged with a blue-grey band, olive-brown crown, back, wings and tail, whitish belly, buff flanks */
@@ -3043,6 +3062,9 @@ const WINGS={
   /* naurulokki: span ~1 m; pale grey arm, the outer wing's white leading wedge and the black trailing edge of the primaries */
   bhgul:{La:.2,Lh:.27,ax0:.02,ax1:.0,ca0:.13,ca1:.12,ch0:.12,sweep:.32,camb:.06,
     col:(p,u,v)=>{const G=[.47,.50,.55],W=[.9,.91,.92],B=[.03,.03,.035];if(p==='arm')return v>.86?W:G;if(v<.32||u>.93&&v<.5)return W;if(u>.45&&v>.55)return B;return G}},
+  /* kalatiira: span ~0.85 m, long narrow pointed wings; pale grey, the outer primaries darker (the dark wedge), a dark trailing edge to the hand below */
+  comter:{La:.15,Lh:.27,ax0:.015,ax1:0,ca0:.085,ca1:.08,ch0:.08,sweep:.42,camb:.05,
+    col:(p,u,v)=>{const G=[.56,.59,.63],D=[.26,.28,.31],W=[.92,.93,.94];if(p==='arm')return v>.9?W:G;if(u>.55&&v<.35)return D;if(v>.8&&u>.5)return[.44,.46,.5];return G}},
   /* merimetso: span ~1.4 m, broad arm, fingered hand; bronze-brown coverts with dark edges, blackish flight feathers */
   cormor:{La:.29,Lh:.36,ax0:.03,ax1:.0,ca0:.2,ca1:.19,ch0:.19,sweep:.18,camb:.05,np:6,fu:.42,
     col:(p,u,v)=>{const Br=[.05,.042,.026],Bl=[.017,.016,.015];if(p==='prim')return Bl;if(v<.5){const e=Math.pow(Math.abs(Math.sin(u*40+v*9)),12)*.6;return[Br[0]*(1-e)+Bl[0]*e,Br[1]*(1-e)+Bl[1]*e,Br[2]*(1-e)+Bl[2]*e]}return Bl}}};
@@ -3098,7 +3120,8 @@ function birdBake(m,opt={}){const M=birdMats();if(!SBM.bare)SBM.bare=new THREE.M
   m.g.updateMatrixWorld(true);const inv=m.g.matrixWorld.clone().invert(),hinv=m.headG.matrixWorld.clone().invert();
   const out={body:{fe:[],fl:[],ba:[]},head:{fe:[],fl:[],ba:[]}};
   const under=(o,a)=>{let p=o;while(p){if(p===a)return true;p=p.parent}return false},vis=o=>{let p=o;while(p){if(!p.visible)return false;p=p.parent}return true};
-  m.g.traverse(o=>{if(!o.isMesh||!vis(o))return;if(opt.noLegs&&m.legs.some(l=>under(o,l)))return;const inHead=opt.head&&under(o,m.headG);
+  m.g.traverse(o=>{if(!o.isMesh||!vis(o))return;if((opt.noLegs||opt.far)&&m.legs.some(l=>under(o,l)))return;if(opt.far&&o.material!==M.feather&&o.material!==M.flight&&o.material!==M.bill)return;   /* far: no eyes, simple legs */
+const inHead=opt.head&&under(o,m.headG);
     const g=o.geometry.clone();g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inHead?hinv:inv,o.matrixWorld));const key=o.material===M.feather?'fe':o.material===M.flight?'fl':'ba';
     if(!g.attributes.color){const n=g.attributes.position.count,c=o.material.color||new THREE.Color(1,1,1),C=new Float32Array(n*3);for(let i=0;i<n;i++){C[i*3]=c.r;C[i*3+1]=c.g;C[i*3+2]=c.b}g.setAttribute('color',new THREE.BufferAttribute(C,3))}
     if(key==='ba'&&g.attributes.uv)g.deleteAttribute('uv');if(key!=='ba'&&!g.attributes.uv)g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(g.attributes.position.count*2),2));
@@ -3106,6 +3129,9 @@ function birdBake(m,opt={}){const M=birdMats();if(!SBM.bare)SBM.bare=new THREE.M
   const merge=L=>{if(!L.length)return null;const names=Object.keys(L[0].attributes),A={},I=[];let base=0;for(const n of names)A[n]=[];
     for(const g of L){for(const n of names){const a=g.attributes[n];for(let i=0;i<a.count*a.itemSize;i++)A[n].push(a.array[i])}const ix=g.index?g.index.array:[...Array(g.attributes.position.count).keys()];for(const i of ix)I.push(i+base);base+=g.attributes.position.count}
     const G2=new THREE.BufferGeometry();for(const n of names)G2.setAttribute(n,new THREE.Float32BufferAttribute(A[n],L[0].attributes[n].itemSize));G2.setIndex(I);return G2};
+  if(opt.far&&!opt.noLegs&&opt.S){/* a far bird's legs: a thin three-sided stick each and a flat foot */const LG=opt.S.legs,h=LG.tars+(LG.thigh?LG.thigh.h:0)*.8,c=LG.col;for(const sd of [-1,1]){const g=new THREE.CylinderGeometry(LG.r1*1.2,LG.r1*1.2,h,3,1);g.translate(LG.x,h/2,sd*LG.z);
+      const f=new THREE.BufferGeometry(),t=LG.toes[1][1];f.setAttribute('position',new THREE.Float32BufferAttribute([LG.x+t,.002,sd*LG.z-t*.5,LG.x-t*.2,.002,sd*LG.z,LG.x+t,.002,sd*LG.z+t*.5],3));f.computeVertexNormals();
+      for(const q of [g.toNonIndexed(),f]){if(q.attributes.uv)q.deleteAttribute('uv');const n=q.attributes.position.count,C=new Float32Array(n*3);for(let i=0;i<n;i++){C[i*3]=c[0];C[i*3+1]=c[1];C[i*3+2]=c[2]}q.setAttribute('color',new THREE.BufferAttribute(C,3));out.body.ba.push(q)}}}
   const R={body:{},head:{},mats:{fe:M.feather,fl:M.flight,ba:SBM.bare}};for(const p of ['body','head'])for(const k of ['fe','fl','ba'])R[p][k]=merge(out[p][k]);
   R.neck=m.headG.getWorldPosition(new THREE.Vector3()).applyMatrix4(inv);return R}
 
@@ -3135,7 +3161,7 @@ function colSlope(x,z,o){const e=.15;o=o||{};o.gx=(colIslF(x+e,z)-colIslF(x-e,z)
 /* nests. Naurulokki: on bare rock a shallow cup of dry grass, stalks and a little seaweed, 25-35 cm across, some scanty (a ring of
    stalks), some bulky; three eggs as a rule (2-3), olive to brown with dark blotches, ~52x37 mm. Big gulls: a bigger, looser heap of
    grass, moss and seaweed, ~45-60 cm, three larger eggs. Each nest is a lumpy ring and floor of material, coloured strand by strand. */
-function nestGeo(R,tube,seed,big){let s=seed*9301+49297;const rnd=()=>((s=(s*9301+49297)%233280)/233280);const P=[],C=[],I=[],NU=big?26:20,NV=7;
+function nestGeo(R,tube,seed,big){let s=seed*9301+49297;const rnd=()=>((s=(s*9301+49297)%233280)/233280);const P=[],C=[],I=[],NU=big?18:14,NV=5;
   const pal=big?[[.42,.38,.28],[.30,.28,.18],[.16,.15,.10],[.28,.32,.17],[.5,.45,.33]]:[[.55,.48,.33],[.46,.40,.28],[.36,.31,.21],[.20,.18,.12],[.33,.35,.2]];
   const bump=[];for(let i=0;i<NU;i++)bump.push(.75+rnd()*.5);
   for(let i=0;i<=NU;i++){const u=i/NU*6.283,b=bump[i%NU],rr=R*(.92+.16*Math.sin(u*3+seed));for(let j=0;j<=NV;j++){const v=j/NV*6.283,t=tube*b;
@@ -3209,27 +3235,35 @@ function colSigns(grp){const cv=(w,h,draw)=>{const c=document.createElement('can
     g.position.set(x,y-.05,z);g.rotation.y=Math.PI*.3;grp.add(g)}
   grp.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}})}
 function colBuild(){if(COL.built)return;COL.built=true;try{
+  /* the season (MONTH: the real date or #month=N): the colony is on the islet April to July (eggs from late April, young fledged by late
+     July). From August the black-headed gulls loaf there in winter dress, fewer and fewer; in winter only a few, with the big gulls. */
+  const mo=MONTH();COL.breed=mo>=3&&mo<=6;
   const grp=COL.grp=new THREE.Group();grp.userData.noGround=true;scene.add(grp);grp.add(colRock());colBoulders(grp);colSigns(grp);
   const lo=.42,bake=(S,opt)=>{const m=birdModel(S);return birdBake(m,opt)};
   /* naurulokki in breeding dress (the chocolate hood), whatever the month: the colony is there for the nesting */
-  const B=bake(BSPEC.bhgul({summer:true,lo}),{head:true}),Fy=bake(BSPEC.bhgul({summer:true,lo:.32,noWings:true}),{noLegs:true});
+  const B=bake(BSPEC.bhgul({summer:COL.breed,lo}),{head:true}),Fy=bake(BSPEC.bhgul({summer:COL.breed,lo:.22,noWings:true}),{noLegs:true,far:true});
   /* sitting: the same bird with its legs folded under, the belly down in the nest cup */
-  const Bs=bake(BSPEC.bhgul({summer:true,lo}),{head:true,noLegs:true});let minY=1e9;{const p=Bs.body.fe.attributes.position;for(let i=0;i<p.count;i++)minY=Math.min(minY,p.getY(i))}const sitDy=.012-minY;
+  const Bs=bake(BSPEC.bhgul({summer:COL.breed,lo}),{head:true,noLegs:true});let minY=1e9;{const p=Bs.body.fe.attributes.position;for(let i=0;i<p.count;i++)minY=Math.min(minY,p.getY(i))}const sitDy=.012-minY;
   for(const k of ['fe','fl'])if(Bs.body[k])Bs.body[k].translate(0,sitDy,0);COL.sitDy=sitDy;COL.neck=B.neck;
-  const NMAX=170,mk=(g,mat,n)=>{if(!g)return null;const im=new THREE.InstancedMesh(g,mat,n);im.count=0;im.frustumCulled=false;im.castShadow=true;im.receiveShadow=true;im.userData.keep=true;grp.add(im);return im};
-  const M=B.mats;COL.mesh={sfe:mk(B.body.fe,M.fe,NMAX),sfl:mk(B.body.fl,M.fl,NMAX),sba:mk(B.body.ba,M.ba,NMAX),
-    tfe:mk(Bs.body.fe,M.fe,NMAX),tfl:mk(Bs.body.fl,M.fl,NMAX),hfe:mk(B.head.fe,M.fe,NMAX*2),hba:mk(B.head.ba,M.ba,NMAX*2),
+  const NMAX=420,mk=(g,mat,n)=>{if(!g)return null;const im=new THREE.InstancedMesh(g,mat,n);im.count=0;im.frustumCulled=false;im.castShadow=true;im.receiveShadow=true;im.userData.keep=true;grp.add(im);return im};
+  /* two levels of detail: up to 30 birds within 16 m in full (with turning heads), the rest of the colony as low-poly birds (about a tenth of the
+     triangles) that look the same from a few tens of metres; ~250 pairs in full detail would be ~2.5 M triangles */
+  const lf=.15,SF=BSPEC.bhgul({summer:COL.breed,lo:lf,noWings:true}),BF=bake(SF,{far:true,S:SF}),BsF=bake(BSPEC.bhgul({summer:COL.breed,lo:lf,noWings:true}),{noLegs:true,far:true});{let mY=1e9;const p=BsF.body.fe.attributes.position;for(let i=0;i<p.count;i++)mY=Math.min(mY,p.getY(i));for(const k of ['fe','fl','ba'])if(BsF.body[k])BsF.body[k].translate(0,.012-mY,0)}
+  const M=B.mats,NN=30;COL.mesh={sfe:mk(B.body.fe,M.fe,NN),sfl:mk(B.body.fl,M.fl,NN),sba:mk(B.body.ba,M.ba,NN),
+    tfe:mk(Bs.body.fe,M.fe,NN),tfl:mk(Bs.body.fl,M.fl,NN),hfe:mk(B.head.fe,M.fe,NN*2),hba:mk(B.head.ba,M.ba,NN*2),
+    sfeF:mk(BF.body.fe,M.fe,NMAX),sflF:mk(BF.body.fl,M.fl,NMAX),sbaF:mk(BF.body.ba,M.ba,NMAX),tfeF:mk(BsF.body.fe,M.fe,NMAX),tflF:mk(BsF.body.fl,M.fl,NMAX),tbaF:mk(BsF.body.ba,M.ba,NMAX),
     ffe:mk(Fy.body.fe,M.fe,60),ffl:mk(Fy.body.fl,M.fl,60),fba:mk(Fy.body.ba,M.ba,60)};
   for(const sd of [-1,1]){const w=wingGeo(WINGS.bhgul,sd);COL.mesh['wa'+sd]=mk(w.arm,M.fl,60);COL.mesh['wh'+sd]=mk(w.hand,M.fl,60);COL['wrist'+sd]=w.wrist}
   COL.shoulder=[.03*.86,.17*.86,.034*.86];
   /* nests: three makes of naurulokki nest (scanty, usual, bulky) and the big gulls' heaps; eggs in them, seen when a sitter stands up */
-  {const nm=new THREE.MeshStandardMaterial({vertexColors:true,roughness:1});COL.nestKinds=[[.1,.028],[.11,.042],[.12,.058]].map(([R,t],i)=>{const m=mk(nestGeo(R,t,i+1,false),nm,80);m.castShadow=false;return m});
-    COL.mesh.nestB=mk(nestGeo(.2,.09,7,true),nm,8);COL.mesh.nestB.castShadow=false;
-    const eg=new THREE.SphereGeometry(.0185,9,7);eg.scale(1,1.4,1);eg.rotateZ(Math.PI/2);COL.mesh.egg=mk(eg,new THREE.MeshStandardMaterial({map:eggTex(),roughness:.6}),320);COL.mesh.egg.castShadow=false}
+  {const nm=new THREE.MeshStandardMaterial({vertexColors:true,roughness:1});COL.nestKinds=[[.1,.028],[.11,.042],[.12,.058]].map(([R,t],i)=>{const m=mk(nestGeo(R,t,i+1,false),nm,260);m.castShadow=false;return m});
+    COL.mesh.nestB=mk(nestGeo(.2,.09,7,true),nm,20);COL.mesh.nestB.castShadow=false;
+    const eg=new THREE.SphereGeometry(.0185,7,5);eg.scale(1,1.4,1);eg.rotateZ(Math.PI/2);COL.mesh.egg=mk(eg,new THREE.MeshStandardMaterial({map:eggTex(),roughness:.6}),1000);COL.mesh.egg.castShadow=false}
   /* nest sites over the islet, a body length or two apart, not on the wet shore rim */
-  const nests=[],onB=(x,z,m)=>COL.boulders.some(b=>Math.hypot(b.x-x,b.z-z)<b.r+m);for(let n=0;n<4000&&nests.length<78;n++){const x=96+Math.random()*30,z=1164+Math.random()*57;const h=colRockH(x,z);if(h<SEA+.5)continue;if(onB(x,z,.35))continue;if(nests.some(q=>Math.hypot(q.x-x,q.z-z)<1.25))continue;nests.push({x,z,y:h})}
+  const nests=[],onB=(x,z,m)=>COL.boulders.some(b=>Math.hypot(b.x-x,b.z-z)<b.r+m);/* ~225 pairs (2016 count), a little more or less each game */const want=COL.breed?205+((Math.random()*31)|0):0;
+  for(let n=0;n<30000&&nests.length<want;n++){const x=95+Math.random()*32,z=1163+Math.random()*59;const h=colRockH(x,z);if(h<SEA+.45)continue;if(onB(x,z,.3))continue;if(nests.some(q=>Math.hypot(q.x-x,q.z-z)<(n<15000?1.05:.9)))continue;nests.push({x,z,y:h})}
   COL.nests=nests;{const cnt=[0,0,0],dm=COL.dummy,eggC=new THREE.Color();let ne=0;const EG=COL.mesh.egg;
-    const eggs=(q,n,sz,tw)=>{for(let k=0;k<n&&ne<320;k++){const a=k/n*6.283+Math.random(),r=n>1?.028*sz:0;const ex=q.x+Math.cos(a)*r,ez=q.z+Math.sin(a)*r;dm.position.set(ex,q.y+.014+.0185*sz,ez);colLay(dm,ex,ez,a+1.57);dm.scale.setScalar(sz);dm.updateMatrix();EG.setMatrixAt(ne,dm.matrix);
+    const eggs=(q,n,sz,tw)=>{for(let k=0;k<n&&ne<1000;k++){const a=k/n*6.283+Math.random(),r=n>1?.028*sz:0;const ex=q.x+Math.cos(a)*r,ez=q.z+Math.sin(a)*r;dm.position.set(ex,q.y+.014+.0185*sz,ez);colLay(dm,ex,ez,a+1.57);dm.scale.setScalar(sz);dm.updateMatrix();EG.setMatrixAt(ne,dm.matrix);
       const o=Math.random();eggC.setRGB(Math.pow((.55+o*.15)*tw,2.2),Math.pow((.5+o*.1)*tw,2.2),Math.pow((.34+o*.05)*tw,2.2));EG.setColorAt(ne++,eggC)}};
     nests.forEach(q=>{const k=Math.random()<.25?0:Math.random()<.7?1:2,nm=COL.nestKinds[k];q.kind=k;dm.position.set(q.x,q.y,q.z);colLay(dm,q.x,q.z,Math.random()*6.3);dm.scale.set(.85+Math.random()*.35,.8+Math.random()*.5,.85+Math.random()*.35);dm.updateMatrix();nm.setMatrixAt(cnt[k],dm.matrix);
       const t=.8+Math.random()*.35;eggC.setRGB(t*(.95+Math.random()*.1),t,t*(.9+Math.random()*.15));nm.setColorAt(cnt[k]++,eggC);eggs(q,Math.random()<.8?3:2,1,1)});
@@ -3239,16 +3273,108 @@ function colBuild(){if(COL.built)return;COL.built=true;try{
      shore rocks and swimming off the islet, the rest in the air over the colony */
   const BIRDS=COL.birds;nests.forEach((q,i)=>{BIRDS.push({nest:i,x:q.x,z:q.z,y:q.y+.006,yaw:Math.random()*6.3,pose:Math.random()<.85?'sit':'stand',t:Math.random()*20,hy:0,hp:0,ty:0,tp:0,ht:Math.random()});
     if(Math.random()<.55){const a=Math.random()*6.3,x=q.x+Math.cos(a)*.55,z=q.z+Math.sin(a)*.55;BIRDS.push({nest:i,mate:true,x,z,y:colRockH(x,z)+.004,yaw:Math.random()*6.3,pose:'stand',t:Math.random()*30,hy:0,hp:0,ty:0,tp:0,ht:Math.random()})}});
-  for(let n=0;n<14;n++){const a=Math.random()*6.3,r=22+Math.random()*45;let x=COLONY.c[0]+Math.cos(a)*r,z=COLONY.c[1]+Math.sin(a)*r*1.4;if(!isWater(x,z)||colRockH(x,z)>-8)continue;BIRDS.push({x,z,y:SEA,yaw:Math.random()*6.3,pose:'float',t:Math.random()*30,hy:0,hp:0,ty:0,tp:0,ht:Math.random()})}
-  for(let n=0;n<22;n++)BIRDS.push(colFlyer(null));
+  for(let n=0;n<(COL.breed?14:mo>=7&&mo<=9?8:3);n++){const a=Math.random()*6.3,r=22+Math.random()*45;let x=COLONY.c[0]+Math.cos(a)*r,z=COLONY.c[1]+Math.sin(a)*r*1.4;if(!isWater(x,z)||colRockH(x,z)>-8)continue;BIRDS.push({x,z,y:SEA,yaw:Math.random()*6.3,pose:'float',t:Math.random()*30,hy:0,hp:0,ty:0,tp:0,ht:Math.random()})}
+  for(let n=0;n<(COL.breed?22:mo>=7&&mo<=9?5:1);n++)BIRDS.push(colFlyer(null));
+  /* out of season: loafers standing about on the rock, no nests */if(!COL.breed){const nl=mo>=7&&mo<=9?20+((Math.random()*20)|0):2+((Math.random()*5)|0);for(let n=0,k=0;n<400&&k<nl;n++){const x=96+Math.random()*30,z=1164+Math.random()*57,h=colRockH(x,z);if(h<SEA+.3||COL.boulders.some(b=>Math.hypot(b.x-x,b.z-z)<b.r+.3))continue;BIRDS.push({x,z,y:h+.004,yaw:WINDYAW+(Math.random()-.5)*1.5,pose:'stand',t:Math.random()*30,hy:0,hp:0,ty:0,tp:0,ht:Math.random()});k++}}
   /* their neighbours: a few herring, lesser and great black-backed gull pairs on the islet's higher rocks (their nests are bigger and spaced out) */
-  const comp=[[BSPEC.hergul,3],[BSPEC.lbbgul,2],[BSPEC.gbbgul,1]],L={fe:[],fl:[],ba:[]};for(const[f,n]of comp)for(let k=0;k<n*2;k++){let spot=null;for(let t=0;t<200&&!spot;t++){const x=96+Math.random()*30,z=1164+Math.random()*57;const h=colRockH(x,z);if(h<SEA+.9||onB(x,z,.4))continue;if(nests.some(q=>Math.hypot(q.x-x,q.z-z)<1.4))continue;spot={x,z,y:h}}if(!spot)continue;
-    const S=f({lo:.5}),Bk=bake(S,{noLegs:k%2===0}),m4=new THREE.Matrix4().compose(new THREE.Vector3(spot.x,spot.y+(k%2===0?.012-(()=>{let mn=1e9;const p=Bk.body.fe.attributes.position;for(let i=0;i<p.count;i++)mn=Math.min(mn,p.getY(i));return mn})():.004),spot.z),new THREE.Quaternion().setFromEuler(new THREE.Euler(0,Math.random()*6.3,0)),new THREE.Vector3(1,1,1));
-    for(const key of ['fe','fl','ba'])if(Bk.body[key]){const g=Bk.body[key].clone();g.applyMatrix4(m4);L[key].push(g)}if(k%2===0){const q={x:spot.x,z:spot.z,y:spot.y,big:true};nests.push(q);const NB=COL.mesh.nestB,dm=COL.dummy;dm.position.set(q.x,q.y,q.z);colLay(dm,q.x,q.z,Math.random()*6.3);dm.scale.set(.9+Math.random()*.3,.8+Math.random()*.4,.9+Math.random()*.3);dm.updateMatrix();NB.setMatrixAt(NB.count++,dm.matrix);NB.instanceMatrix.needsUpdate=true;COL.eggs(q,3,1.35,.9)}}
+  const ri=(a,b)=>a+((Math.random()*(b-a+1))|0),comp=COL.breed?[[BSPEC.hergul,ri(2,4)],[BSPEC.lbbgul,ri(1,3)],[BSPEC.gbbgul,ri(1,2)],[BSPEC.comgul,ri(3,6)]]:[[BSPEC.hergul,ri(1,3)],[BSPEC.gbbgul,ri(0,1)],[BSPEC.comgul,ri(0,2)]].concat(mo>=7&&mo<=8?[[BSPEC.lbbgul,ri(0,1)]]:[]),L={fe:[],fl:[],ba:[]};for(const[f,n]of comp)for(let k=0;k<n*2;k++){let spot=null;for(let t=0;t<200&&!spot;t++){const x=96+Math.random()*30,z=1164+Math.random()*57;const h=colRockH(x,z);if(h<SEA+.9||onB(x,z,.4))continue;if(nests.some(q=>Math.hypot(q.x-x,q.z-z)<1.4))continue;spot={x,z,y:h}}if(!spot)continue;
+    const S=f({lo:.5}),sitK=COL.breed&&k%2===0,Bk=bake(S,{noLegs:sitK});let mn=1e9;{const p=Bk.body.fe.attributes.position;for(let i=0;i<p.count;i++)mn=Math.min(mn,p.getY(i))}
+    const dm=COL.dummy,yaw=Math.random()*6.3;let y=spot.y;if(sitK){colLay(dm,spot.x,spot.z,yaw);y+=.012-mn}else{dm.quaternion.setFromEuler(new THREE.Euler(0,yaw,0));for(const[a2,b2]of [[-.07,-.06],[-.07,.06],[.08,-.06],[.08,.06]])y=Math.max(y,colRockH(spot.x+a2,spot.z+b2));y+=.004}
+    const m4=new THREE.Matrix4().compose(new THREE.Vector3(spot.x,y,spot.z),dm.quaternion.clone(),new THREE.Vector3(1,1,1));
+    for(const key of ['fe','fl','ba'])if(Bk.body[key]){const g=Bk.body[key].clone();g.applyMatrix4(m4);L[key].push(g)}if(sitK){const q={x:spot.x,z:spot.z,y:spot.y,big:true};nests.push(q);const NB=COL.mesh.nestB,dm=COL.dummy;dm.position.set(q.x,q.y,q.z);colLay(dm,q.x,q.z,Math.random()*6.3);dm.scale.set(.9+Math.random()*.3,.8+Math.random()*.4,.9+Math.random()*.3);dm.updateMatrix();NB.setMatrixAt(NB.count++,dm.matrix);NB.instanceMatrix.needsUpdate=true;COL.eggs(q,3,1.35,.9)}}
   for(const key of ['fe','fl','ba'])if(L[key].length){const merged=birdBake.mergeList(L[key]);const me=new THREE.Mesh(merged,B.mats[key]);me.castShadow=me.receiveShadow=true;grp.add(me)}
-  COL.finishEggs();COL.on=true}catch(e){console.warn('colony',e);report&&report('colony: '+e.message)}}
+  ternBuild(grp);COL.finishEggs();COL.on=true}catch(e){console.warn('colony',e);report&&report('colony: '+e.message)}}
 birdBake.mergeList=L=>{const names=Object.keys(L[0].attributes),A={},I=[];let base=0;for(const n of names)A[n]=[];for(const g of L){for(const n of names){const a=g.attributes[n];for(let i=0;i<a.count*a.itemSize;i++)A[n].push(a.array[i])}const ix=g.index?g.index.array:[...Array(g.attributes.position.count).keys()];for(const i of ix)I.push(i+base);base+=g.attributes.position.count}
   const G2=new THREE.BufferGeometry();for(const n of names)G2.setAttribute(n,new THREE.Float32BufferAttribute(A[n],L[0].attributes[n].itemSize));G2.setIndex(I);return G2};
+/* ================= kalatiira, the common terns =================
+   Summer visitors (in Finland May to August): ~80-90 pairs on the islet's lower, flatter rock among the gulls. The nest is a bare scrape with a
+   few shell bits and pebbles, 2-3 eggs. They fish along the shores: a buoyant, bouncing flight 3-7 m up with the bill pointed down; on seeing
+   a fish they stop and hover 5-10 m up on fast wingbeats, tail spread, often dropping a step and hovering again; then a plunge with the wings
+   swept back, a splash, and up again, with a small fish crosswise in the bill one time in three. That fish is swallowed in flight or carried
+   home to the partner on the nest. They are bolder than the gulls at the nest: they go for an intruder's head with harsh calls. */
+const TERN={on:false,birds:[],mesh:{},shore:[],dm:new THREE.Object3D()};
+function ternSeason(){const m=MONTH();return m>=4&&m<=7}
+function ternBuild(grp){if(!ternSeason())return;try{
+  const S0=BSPEC.comter({lo:.42}),bake=(S,o)=>birdBake(birdModel(S),o),St=bake(S0,{}),Ss=bake(BSPEC.comter({lo:.42}),{noLegs:true}),Sf=bake(BSPEC.comter({lo:.22,noWings:true}),{noLegs:true,far:true});
+  let minY=1e9;{const p=Ss.body.fe.attributes.position;for(let i=0;i<p.count;i++)minY=Math.min(minY,p.getY(i))}for(const k of ['fe','fl','ba'])if(Ss.body[k])Ss.body[k].translate(0,.006-minY,0);
+  const M=St.mats,mk=(g,mat,n)=>{if(!g)return null;const im=new THREE.InstancedMesh(g,mat,n);im.count=0;im.frustumCulled=false;im.castShadow=true;im.receiveShadow=true;im.userData.keep=true;grp.add(im);return im};
+  const set3=(B,n)=>['fe','fl','ba'].map(k=>mk(B.body[k],M[k],n)).filter(Boolean);
+  const STF=BSPEC.comter({lo:.15,noWings:true}),StF=bake(STF,{far:true,S:STF}),SsF=bake(BSPEC.comter({lo:.15,noWings:true}),{noLegs:true,far:true});{let mY=1e9;const p=SsF.body.fe.attributes.position;for(let i=0;i<p.count;i++)mY=Math.min(mY,p.getY(i));for(const k of ['fe','fl','ba'])if(SsF.body[k])SsF.body[k].translate(0,.006-mY,0)}
+  TERN.mesh={st:set3(St,16),si:set3(Ss,16),stF:set3(StF,120),siF:set3(SsF,100),fl:set3(Sf,48)};
+  for(const sd of [-1,1]){const w=wingGeo(WINGS.comter,sd);TERN.mesh['wa'+sd]=mk(w.arm,M.fl,48);TERN.mesh['wh'+sd]=mk(w.hand,M.fl,48);TERN['wrist'+sd]=w.wrist}
+  const dy=S0.under.p[1]-.118*.72;TERN.shoulder=[.022,.17*.72+dy,.022];
+  /* the fish held crosswise at the bill tip: a small silvery herring or stickleback, ~7 cm */
+  {const g=new THREE.SphereGeometry(1,8,5);g.scale(.032,.0075,.005);const t=new THREE.ConeGeometry(.008,.012,4);t.rotateZ(Math.PI/2);t.translate(-.036,0,0);t.scale(1,1,.3);
+    const fg=birdBake.mergeList([g.toNonIndexed(),t.toNonIndexed()].map(q=>{q.deleteAttribute('uv');return q}));fg.computeVertexNormals();fg.rotateY(Math.PI/2);
+    TERN.mesh.fish=mk(fg,new THREE.MeshStandardMaterial({color:0xb8c4cc,metalness:.7,roughness:.3}),48);TERN.mesh.fish.castShadow=false}
+  TERN.tip=[S0.bill.x0+S0.bill.len*.92,S0.bill.gape(.92)];
+  /* scrapes: on the low, flattish rock and among the boulders, not on the gulls' nests */
+  const pal=[[.62,.6,.56],[.78,.76,.7],[.45,.43,.4],[.9,.88,.82]];const sg=nestGeo(.075,.012,11,false);{const C=sg.attributes.color;for(let i=0;i<C.count;i++){const c=pal[(i*7+3)%4];C.setXYZ(i,Math.pow(c[0],2.2),Math.pow(c[1],2.2),Math.pow(c[2],2.2))}}
+  const SN=TERN.mesh.nest=mk(sg,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1}),100);SN.castShadow=false;
+  const want=80+((Math.random()*11)|0),nests=TERN.nests=[],gn=COL.nests,onB=(x,z,m)=>COL.boulders.some(b=>Math.hypot(b.x-x,b.z-z)<b.r+m);
+  for(let n=0;n<9000&&nests.length<want;n++){const x=94+Math.random()*34,z=1160+Math.random()*62,f=colIslF(x,z);if(f<.25||f>(n<5000?1.5:2.4))continue;const sl=colSlope(x,z);if(Math.hypot(sl.gx,sl.gz)>.45)continue;
+    if(onB(x,z,.25)||gn.some(q=>Math.hypot(q.x-x,q.z-z)<.85)||nests.some(q=>Math.hypot(q.x-x,q.z-z)<.75))continue;nests.push({x,z,y:SEA+f})}
+  const dm=TERN.dm;nests.forEach((q,i)=>{dm.position.set(q.x,q.y,q.z);colLay(dm,q.x,q.z,Math.random()*6.3);dm.scale.set(.8+Math.random()*.4,.6+Math.random()*.6,.8+Math.random()*.4);dm.updateMatrix();SN.setMatrixAt(i,dm.matrix);COL.eggs(q,Math.random()<.7?3:2,.8,1.05)});SN.count=nests.length;SN.instanceMatrix.needsUpdate=true;
+  /* the shore where they fish: water within a few metres of land, round the islet and along Korkeasaari's and the mainland's shores */
+  for(let a=0;a<360;a+=3)for(let r=12;r<320;r+=7){const x=COLONY.c[0]+Math.cos(a*.01745)*r,z=COLONY.c[1]+Math.sin(a*.01745)*r;if(!isWater(x,z))continue;let near=false;for(let q=0;q<8&&!near;q++)near=!isWater(x+Math.cos(q*.785)*9,z+Math.sin(q*.785)*9);if(near&&Math.random()<.5)TERN.shore.push([x,z])}
+  /* birds: one of each pair sits; the partner stands by, or is out fishing */
+  nests.forEach((q,i)=>{TERN.birds.push({nest:i,x:q.x,z:q.z,y:q.y,yaw:Math.random()*6.3,pose:Math.random()<.88?'sit':'stand',t:Math.random()*30,tol:.25+Math.random()*.7});
+    const r=Math.random();if(r<.3){const a=Math.random()*6.3,x=q.x+Math.cos(a)*.35,z=q.z+Math.sin(a)*.35,h=colRockH(x,z);if(h>-8)TERN.birds.push({nest:i,mate:true,x,z,y:h,yaw:Math.random()*6.3,pose:'stand',t:5+Math.random()*60,tol:.1+Math.random()*.4})}
+    else if(r<.72)TERN.birds.push(ternFly({nest:i,mate:true,tol:.1+Math.random()*.4},true));else TERN.birds.push({nest:i,mate:true,pose:'away',t:Math.random()*240,tol:.2})});
+  TERN.on=true}catch(e){console.warn('terns',e);report&&report('terns: '+e.message)}}
+/* into the air: off on a fishing trip along the shore (or, when 'far', coming in from beyond view) */
+function ternFly(b,far){const c=COLONY.c,s=TERN.shore.length?TERN.shore[(Math.random()*TERN.shore.length)|0]:[c[0]+30,c[1]];
+  Object.assign(b,{pose:'fly',st:'patrol',x:far?s[0]:b.x,z:far?s[1]:b.z,y:far?SEA+4+Math.random()*3:(b.y||SEA)+.3,yaw:Math.random()*6.3,v:7,flap:Math.random(),fa:0,roll:0,pitch:0,tx:s[0],tz:s[1],ty:SEA+3+Math.random()*4,t:40+Math.random()*120,fish:0,ft:0});return b}
+function ternNext(b){/* the next stretch of shore: 15-70 m on, keeping roughly the same way */const L=TERN.shore;if(!L.length)return;let best=null,bs=-1e9;for(let k=0;k<12;k++){const p=L[(Math.random()*L.length)|0],d=Math.hypot(p[0]-b.x,p[1]-b.z);if(d<15||d>70)continue;
+    const a=Math.atan2(-(p[1]-b.z),p[0]-b.x),turn=Math.abs(((a-b.yaw+Math.PI*3)%(Math.PI*2))-Math.PI),sc=-turn+Math.random()*.8;if(sc>bs){bs=sc;best=p}}
+  if(best){b.tx=best[0];b.tz=best[1]}else{const p=L[(Math.random()*L.length)|0];b.tx=p[0];b.tz=p[1]}b.ty=SEA+3+Math.random()*4}
+function ternUpdate(h,A,D,tt){if(!TERN.on)return;const M=TERN.mesh,dm=TERN.dm,e=new THREE.Euler(0,0,0,'YXZ'),q=new THREE.Quaternion(),m4=new THREE.Matrix4(),m5=new THREE.Matrix4(),v3=new THREE.Vector3(),sc=new THREE.Vector3(1,1,1),cnt={st:0,si:0,fl:0,fi:0,stF:0,siF:0};
+  const put=(arr,i,m)=>{for(const im of arr)im.setMatrixAt(i,m)},steer=(b,k)=>{const want=Math.atan2(-(b.tz-b.z),b.tx-b.x);let dy=((want-b.yaw+Math.PI*3)%(Math.PI*2))-Math.PI;b.yaw+=clamp(dy,-k*h,k*h);b.roll+=(-clamp(dy*1.3,-.8,.8)-b.roll)*Math.min(1,h*3);return dy};
+  for(const b of TERN.birds){b.t-=h;
+    if(b.pose==='away'){if(b.t<=0)ternFly(b,true);continue}
+    if(b.pose!=='fly'){/* on the rock: alarm lifts them sooner than the gulls; partners swap and go fishing */
+      if(A>b.tol&&Math.random()<h*(A-b.tol)*4){ternFly(b,false);b.st='mob';b.t=8+Math.random()*10}
+      else if(b.t<=0){if(b.mate){ternFly(b,false)}else{b.t=10+Math.random()*40;b.pose=b.pose==='sit'?(Math.random()<.3?'stand':'sit'):'sit';b.yaw+=(Math.random()-.5)*2}}
+      if(b.pose==='fly')continue;
+      const key=b.x*7.1+b.z*3.3+b.yaw+(b.pose==='sit'?.5:0);if(b.gk!==key){b.gk=key;const c=Math.cos(b.yaw),sn=Math.sin(b.yaw),own=b.pose==='stand'&&!b.mate;b.px=b.x-(own?c*.14:0);b.pz=b.z+(own?sn*.14:0);
+        const sl=colSlope(b.px,b.pz),sf=sl.gx*c-sl.gz*sn,ss=sl.gx*sn+sl.gz*c,g0=colRockH(b.px,b.pz);if(g0<-8){b.gy=b.y;b.gp=b.gr=0}
+        else if(b.pose==='sit'){let gy=g0;for(const d of [-.12,0,.12])for(const l of [-.05,.05]){const gh=colRockH(b.px+c*d+sn*l,b.pz-sn*d+c*l);if(gh>-8)gy=Math.max(gy,g0+gh-(g0+sf*d+ss*l))}b.gy=gy+.003;b.gp=Math.atan(sf);b.gr=-Math.atan(ss)}
+        else{let gy=g0;for(const d of [-.03,.035])for(const l of [-.025,.025]){const gh=colRockH(b.px+c*d+sn*l,b.pz-sn*d+c*l);if(gh>-8)gy=Math.max(gy,gh)}b.gy=gy+.003;b.gp=Math.atan(sf)*.25;b.gr=0}}
+      e.set(b.gr,b.yaw,b.gp);q.setFromEuler(e);m4.compose(v3.set(b.px,b.gy,b.pz),q,sc);
+      const nr=Math.hypot(camera.position.x-b.px,camera.position.z-b.pz)<(BINO.on?300:14);
+      if(b.pose==='sit'){if(nr&&cnt.si<16)put(M.si,cnt.si++,m4);else if(cnt.siF<100)put(M.siF,cnt.siF++,m4)}else if(nr&&cnt.st<16||cnt.stF<120){if(nr&&cnt.st<16)put(M.st,cnt.st++,m4);else put(M.stF,cnt.stF++,m4);if(b.fish&&cnt.fi<48){ternFish(m4,cnt.fi++);if((b.ft-=h)<=0)b.fish=0}}continue}
+    /* in the air */
+    let flapHz=3.1,amp=.55,glide=false;
+    switch(b.st){
+      case'patrol':{steer(b,1.4);b.v+=(6.5-b.v)*Math.min(1,h);if(Math.hypot(b.tx-b.x,b.tz-b.z)<6)ternNext(b);b.pitch+=((-.12)-b.pitch)*Math.min(1,h*2);
+        /* the bouncing flight: up a little on each downstroke */b.y+=((b.ty+Math.sin(tt*3.1*6.283+b.flap)*.12)-b.y)*Math.min(1,h*.9);
+        if(!b.fish&&Math.random()<h*.07&&isWater(b.x,b.z)){b.st='hover';b.hx=b.x+Math.cos(b.yaw)*3;b.hz=b.z-Math.sin(b.yaw)*3;b.hy=SEA+5+Math.random()*5;b.ht=1.5+Math.random()*3;b.steps=Math.random()<.5?1:0}
+        if(b.t<=0&&b.nest!==undefined){b.st='home';const n=TERN.nests[b.nest];b.tx=n.x;b.tz=n.z;b.ty=n.y+3}
+        if(A>b.tol+.1&&(COL.prox||0)>.2){b.st='mob';b.t=6+Math.random()*8}break}
+      case'hover':{/* hanging in the air over the fish, facing into the wind, fast shallow beats, tail spread */b.v+=(0-b.v)*Math.min(1,h*2.5);b.x+=(b.hx-b.x)*Math.min(1,h*1.5);b.z+=(b.hz-b.z)*Math.min(1,h*1.5);b.y+=(b.hy-b.y)*Math.min(1,h*1.8);
+        const dy=((WINDYAW-b.yaw+Math.PI*3)%(Math.PI*2))-Math.PI;b.yaw+=clamp(dy,-1.5*h,1.5*h);b.roll*=1-Math.min(1,h*3);b.pitch+=(.55-b.pitch)*Math.min(1,h*3);flapHz=5.2;amp=.42;
+        if((b.ht-=h)<=0){if(Math.random()<.3){b.st='patrol';ternNext(b)}else if(b.steps>0){b.steps--;b.hy=Math.max(SEA+4,b.hy-1.5-Math.random()*2);b.ht=1+Math.random()*2}else{b.st='plunge';b.vy=-2}}break}
+      case'plunge':{/* wings swept back, headlong into the water */b.vy-=h*18;b.y+=b.vy*h;b.pitch+=(-1.25-b.pitch)*Math.min(1,h*6);flapHz=0;amp=0;glide=true;b.fold=1;
+        if(b.y<=SEA){b.st='under';b.ut=.5+Math.random()*.4;b.y=SEA-.15;try{if(!RIP.m.length)ripInit();ripAdd(b.x,b.z,.1,.7,1.1,.4);ripAdd(b.x,b.z,.12,.5,.8,.3,true)}catch(e){}}break}
+      case'under':{b.fold=1;if((b.ut-=h)<=0){b.st='rise';b.vy=3;b.y=SEA+.05;if(Math.random()<.33){b.fish=1;b.ft=b.nest!==undefined&&Math.random()<.6?999:1.5+Math.random()*2}}break}
+      case'rise':{/* hard beats up out of the water, a shake, and on */b.fold=0;b.y+=b.vy*h;b.vy+=(1.5-b.vy)*h;b.v+=(5-b.v)*Math.min(1,h*2);flapHz=4.2;amp=.62;b.roll=Math.sin(tt*30)*.25*Math.max(0,1-(b.y-SEA)/1.5);
+        if(b.y>SEA+3){b.st=b.fish&&b.ft>100?'home':'patrol';if(b.st==='home'){const n=TERN.nests[b.nest];b.tx=n.x;b.tz=n.z;b.ty=n.y+3}else ternNext(b)}break}
+      case'home':{const n=TERN.nests[b.nest],d=Math.hypot(n.x-b.x,n.z-b.z);steer(b,2.2);b.v+=((d<8?3:7)-b.v)*Math.min(1,h*1.5);b.ty=n.y+Math.min(3,d*.3);b.y+=(b.ty-b.y)*Math.min(1,h*1.5);b.pitch+=((d<5?.4:-.05)-b.pitch)*Math.min(1,h*2);
+        if(d<.6&&A<b.tol){/* lands by the nest; a carried fish goes to the partner */const a=Math.random()*6.3;Object.assign(b,{pose:'stand',x:n.x+Math.cos(a)*.35,z:n.z+Math.sin(a)*.35,t:15+Math.random()*60,ft:b.fish?3+Math.random()*3:0});b.y=colRockH(b.x,b.z);b.gk=null;continue}break}
+      case'mob':{/* at the intruder: climb, then a dive at the head, pulling up at the last moment */const hx=Pl.x,hz=Pl.z,hy=(Pl.visY??Pl.y)+1.8;b.tx=hx;b.tz=hz;steer(b,2.6);b.v+=(8-b.v)*Math.min(1,h*2);const d=Math.hypot(hx-b.x,hz-b.z);b.ty=d<6?hy+.6:hy+5;b.y+=(b.ty-b.y)*Math.min(1,h*(d<6?3:1.2));flapHz=3.8;
+        if(d<1.5){b.yaw+=Math.PI*(.6+Math.random()*.5)}if(b.t<=0||A<.15){b.st='home';const n=TERN.nests[b.nest]||TERN.nests[0];b.tx=n.x;b.tz=n.z;b.ty=n.y+3}break}}
+    if(b.st!=='hover'){b.x+=Math.cos(b.yaw)*b.v*h;b.z-=Math.sin(b.yaw)*b.v*h}if(b.st!=='under'&&b.st!=='plunge'&&b.y<SEA+.4)b.y=SEA+.4;
+    if(b.fish&&b.ft<100&&(b.ft-=h)<=0)b.fish=0;
+    if(cnt.fl>=48||b.st==='under')continue;
+    b.flap=(b.flap||0)+h*flapHz;const fa=b.fold?-.05:glide?.15:Math.sin(b.flap*6.283)*amp+.12;
+    e.set(b.roll,b.yaw,b.pitch);q.setFromEuler(e);m4.compose(v3.set(b.x,b.y,b.z),q,sc);put(M.fl,cnt.fl,m4);
+    for(const sd of [-1,1]){const S=TERN.shoulder;e.set(-sd*fa,b.fold?-sd*.9:0,0);q.setFromEuler(e);m5.compose(v3.set(S[0],S[1],S[2]*sd),q,sc).premultiply(m4);M['wa'+sd].setMatrixAt(cnt.fl,m5);
+      const W=TERN['wrist'+sd];e.set(-sd*fa*.5,b.fold?-sd*.8:sd*.12*Math.cos(b.flap*6.283),0);q.setFromEuler(e);const m6=new THREE.Matrix4().compose(v3.set(W[0],W[1],W[2]),q,sc).premultiply(m5);M['wh'+sd].setMatrixAt(cnt.fl,m6)}
+    if(b.fish&&cnt.fi<48)ternFish(m4,cnt.fi++);cnt.fl++}
+  const fin=(im,n)=>{if(!im)return;im.count=n;im.instanceMatrix.needsUpdate=true;im.visible=n>0};
+  for(const im of M.st)fin(im,cnt.st);for(const im of M.si)fin(im,cnt.si);for(const im of M.stF)fin(im,cnt.stF);for(const im of M.siF)fin(im,cnt.siF);for(const im of M.fl)fin(im,cnt.fl);for(const sd of [-1,1]){fin(M['wa'+sd],cnt.fl);fin(M['wh'+sd],cnt.fl)}fin(M.fish,cnt.fi);
+  TERN.up=cnt.fl}
+function ternFish(m4,i){const T=TERN.tip,m=new THREE.Matrix4().makeTranslation(T[0],T[1],0).premultiply(m4);TERN.mesh.fish.setMatrixAt(i,m)}
 /* a gull in the air over the colony: circling, hanging in the wind, gliding, now and then coming down to the rock */
 function colFlyer(b,keep){const c=COLONY.c;b=b||{};const o=keep?{x:b.x,z:b.z,y:(b.y||SEA)+.3}:null;Object.assign(b,{pose:'fly',x:c[0]+(Math.random()-.5)*40,z:c[1]+(Math.random()-.5)*60,y:SEA+4+Math.random()*16,yaw:Math.random()*6.3,v:6+Math.random()*3,flap:Math.random()*6,glide:0,roll:0,pitch:0,tx:0,tz:0,ty:0,tt:0,t:15+Math.random()*40});if(o){Object.assign(b,o);b.ty=b.y+4;b.tx=b.x+Math.cos(b.yaw)*8;b.tz=b.z-Math.sin(b.yaw)*8;b.tt=1.5}return b}
 function colPick(b){const c=COLONY.c,A=COL.alarm;if(A>.3&&(COL.prox||0)>.3&&Math.random()<A*.85){/* mobbing: over the intruder's head */b.tx=Pl.x+(Math.random()-.5)*10;b.tz=Pl.z+(Math.random()-.5)*10;b.ty=(Pl.visY??Pl.y)+3+Math.random()*6;b.swoop=Math.random()<.35}
@@ -3264,9 +3390,10 @@ function colonyUpdate(dt){if(!COL.built){if(!TER||!WMASK)return;const d=Math.hyp
   let thr=prox*prox*(.22+.5*clamp(COL.vr/3,0,1)+.3*clamp((sp-1.8)/3,0,1))+(inW&&dE<40?.15+.45*(1-dE/40):0)+(onIsl?.6:0);thr+=.7*Math.max(0,(COL.upFrac||0)-.2);thr=Math.min(1,thr);
   const A=COL.alarm+=(thr-COL.alarm)*Math.min(1,dt*(thr>COL.alarm?1.6:.12));COL.prox=prox;
   /* only near ones cast shadows; refresh slower when far */
+  {const ev=D<45||BINO.on;if(COL.mesh.egg&&COL.mesh.egg.visible!==ev)COL.mesh.egg.visible=ev}   /* eggs only show close by */
   const sh=D<70;if(COL.sh!==sh){COL.sh=sh;for(const k in COL.mesh)if(COL.mesh[k]&&k!=='nestB'&&k!=='egg')COL.mesh[k].castShadow=sh}
   COL.t+=dt;const step=D<160||BINO.on?0:D<400?.08:.2;if((COL.acc=(COL.acc||0)+dt)<step)return;const h=COL.acc;COL.acc=0;
-  const M=COL.mesh,cnt={s:0,t:0,h:0,f:0},dm=COL.dummy,m4=COL.m4,m5=COL.m5,e=COL.e,q=COL.q,v3=new THREE.Vector3(),sc=new THREE.Vector3(1,1,1),neck=COL.neck,tt=performance.now()/1000;
+  const M=COL.mesh,cnt={s:0,t:0,h:0,f:0,sF:0,tF:0},dm=COL.dummy,m4=COL.m4,m5=COL.m5,e=COL.e,q=COL.q,v3=new THREE.Vector3(),sc=new THREE.Vector3(1,1,1),neck=COL.neck,tt=performance.now()/1000;
   const putHead=(b,base)=>{/* head: quick saccades, now and then a long call (thrust forward and up) */if((b.ht-=h)<=0){b.ht=.3+Math.random()*2;b.ty=(Math.random()-.5)*2;b.tp=(Math.random()-.5)*.5;if(Math.random()<.05+A*.15)b.call=1.2}
     const k=1-Math.exp(-h*20);b.hy+=(b.ty-b.hy)*k;b.hp+=(b.tp-b.hp)*k;let pp=b.hp,ny=0;if(b.call>0){b.call-=h;const s=Math.sin(Math.min(1,1.2-b.call)*Math.PI);pp=-.5*s+.6*Math.max(0,1-b.call*2);ny=.01*s}
     e.set(0,b.hy,pp);q.setFromEuler(e);m5.compose(v3.set(neck.x+.006*Math.abs(pp),neck.y+ny+(b.pose==='sit'?COL.sitDy:0),0),q,sc);m5.premultiply(base);M.hfe.setMatrixAt(cnt.h,m5);M.hba.setMatrixAt(cnt.h,m5);cnt.h++};
@@ -3277,7 +3404,7 @@ function colonyUpdate(dt){if(!COL.built){if(!TER||!WMASK)return;const d=Math.hyp
       if(b.glide>0){b.glide-=h;b.fa=.18}else{b.flap+=h*(vy>.5?3.6:3);b.fa=Math.sin(b.flap*Math.PI*2)*.62+.1;if(Math.random()<h*.25)b.glide=1+Math.random()*2.5}
       /* back to the nest now and then, when the colony is calm */
       if(b.t<=0&&A<(b.tol??.3)*.6&&b.home!==undefined){const n=COL.nests[b.home];if(Math.hypot(n.x-b.x,n.z-b.z)<2&&b.y<n.y+1.2){Object.assign(b,{pose:'stand',x:n.x+.5,z:n.z,y:colRockH(n.x+.5,n.z)+.004,t:20+Math.random()*60});}else{b.tx=n.x;b.tz=n.z;b.ty=n.y+.5;b.tt=1}}
-      else if(b.t<=0&&b.home===undefined&&A<.2){b.home=(Math.random()*COL.nests.length)|0;if(COL.nests[b.home].big)b.home=undefined;b.t=0}
+      else if(b.t<=0&&b.home===undefined&&A<.2&&COL.nests.length){b.home=(Math.random()*COL.nests.length)|0;if(COL.nests[b.home].big)b.home=undefined;b.t=0}
       if(cnt.f>=60)continue;e.set(b.roll,b.yaw,b.pitch);q.setFromEuler(e);m4.compose(v3.set(b.x,b.y,b.z),q,sc);M.ffe.setMatrixAt(cnt.f,m4);if(M.ffl)M.ffl.setMatrixAt(cnt.f,m4);if(M.fba)M.fba.setMatrixAt(cnt.f,m4);
       for(const sd of [-1,1]){const S=COL.shoulder;e.set(-sd*b.fa,0,0);q.setFromEuler(e);m5.compose(v3.set(S[0],S[1],S[2]*sd),q,sc).premultiply(m4);M['wa'+sd].setMatrixAt(cnt.f,m5);
         const W=COL['wrist'+sd];e.set(-sd*b.fa*.6,b.glide>0?0:sd*.15*Math.cos(b.flap*Math.PI*2),0);q.setFromEuler(e);const m6=new THREE.Matrix4().compose(v3.set(W[0],W[1],W[2]),q,sc).premultiply(m5);M['wh'+sd].setMatrixAt(cnt.f,m6)}
@@ -3298,11 +3425,12 @@ function colonyUpdate(dt){if(!COL.built){if(!TER||!WMASK)return;const d=Math.hyp
         else{let gy=g0;for(const d of [-.04,.05])for(const l of [-.045,.045]){const gh=colRockH(b.px+c*d+sn*l,b.pz-sn*d+c*l);if(gh>-8)gy=Math.max(gy,gh)}b.gy=gy+.004;b.gp=Math.atan(sf)*.25;b.gr=0}}
       y=b.gy;ex=b.gr;ez=b.gp}
     e.set(ex,b.yaw,ez);q.setFromEuler(e);
-    if(b.pose==='stand'){m4.compose(v3.set(b.px??b.x,y,b.pz??b.z),q,sc);M.sfe.setMatrixAt(cnt.s,m4);M.sfl.setMatrixAt(cnt.s,m4);M.sba.setMatrixAt(cnt.s,m4);cnt.s++}
-    else{m4.compose(v3.set(b.x,b.pose==='float'?y-COL.sitDy-.05:y,b.z),q,sc);M.tfe.setMatrixAt(cnt.t,m4);M.tfl.setMatrixAt(cnt.t,m4);cnt.t++}
-    if(D<350||BINO.on)putHead(b,m4)}
+    const nr=Math.hypot(cp.x-b.x,cp.z-b.z)<(BINO.on?300:16),pf=(k,i)=>{if(M[k])M[k].setMatrixAt(i,m4)};
+    if(b.pose==='stand'){m4.compose(v3.set(b.px??b.x,y,b.pz??b.z),q,sc);if(nr&&cnt.s<30){pf('sfe',cnt.s);pf('sfl',cnt.s);pf('sba',cnt.s);cnt.s++;putHead(b,m4)}else if(cnt.sF<420){pf('sfeF',cnt.sF);pf('sflF',cnt.sF);pf('sbaF',cnt.sF);cnt.sF++}}
+    else{m4.compose(v3.set(b.x,b.pose==='float'?y-COL.sitDy-.05:y,b.z),q,sc);if(nr&&cnt.t<30){pf('tfe',cnt.t);pf('tfl',cnt.t);cnt.t++;putHead(b,m4)}else if(cnt.tF<420){pf('tfeF',cnt.tF);pf('tflF',cnt.tF);pf('tbaF',cnt.tF);cnt.tF++}}}
   const set=(k,n)=>{const im=M[k];if(!im)return;im.count=n;im.instanceMatrix.needsUpdate=true;im.visible=n>0};
-  COL.upFrac=cnt.f/Math.max(1,COL.birds.length);set('sfe',cnt.s);set('sfl',cnt.s);set('sba',cnt.s);set('tfe',cnt.t);set('tfl',cnt.t);set('hfe',cnt.h);set('hba',cnt.h);set('ffe',cnt.f);set('ffl',cnt.f);set('fba',cnt.f);for(const sd of [-1,1]){set('wa'+sd,cnt.f);set('wh'+sd,cnt.f)}
+  try{ternUpdate(h,A,D,tt)}catch(e){if(!TERN.err){TERN.err=1;report&&report('terns: '+e.message)}}
+  COL.upFrac=(cnt.f+(TERN.up||0))/Math.max(1,COL.birds.length+TERN.birds.length);set('sfeF',cnt.sF);set('sflF',cnt.sF);set('sbaF',cnt.sF);set('tfeF',cnt.tF);set('tflF',cnt.tF);set('tbaF',cnt.tF);set('sfe',cnt.s);set('sfl',cnt.s);set('sba',cnt.s);set('tfe',cnt.t);set('tfl',cnt.t);set('hfe',cnt.h);set('hba',cnt.h);set('ffe',cnt.f);set('ffl',cnt.f);set('fba',cnt.f);for(const sd of [-1,1]){set('wa'+sd,cnt.f);set('wh'+sd,cnt.f)}
   colSound(h,D);colBino(D)}
 /* the colony's noise: black-headed gulls' harsh "kraah" calls from birds all over it, thicker and shriller when someone comes close */
 function colSound(dt,D){if(!AC||!SND||!SNDON||!BIRD.list||D>380)return;const sp=BIRD.list.find(s=>s.code==='bhgul');if(!sp)return;const now=AC.currentTime;COL.playing=COL.playing.filter(t=>t>now);
@@ -3376,7 +3504,7 @@ function cormUpdate(dt){if(!CORM.built){if(!STONES.length||!TER)return;cormBuild
     g.position.set(c.x,y,c.z);m.piv.rotation.z=pitch;m.headG.rotation.z=head;
     /* the tail: on the water it lies flat behind; standing it is propped on the rock */m.tailG.rotation.z=2.5+(c.st==='perch'?-.36:0);
     if(m.wingsG)m.wingsG.visible=!wingsOut;m.wings.forEach((w,i)=>{w.visible=wingsOut;if(!wingsOut)return;const sd=i?1:-1,wave=Math.max(0,Math.sin(tt*.25+c.z))>.85?Math.sin(tt*5)*.35:0;w.rotation.set(-sd*(.2+wave),sd*.15,0);w.userData.hand.rotation.set(sd*(.95-wave*.5),-sd*.2,0)})}}
-if(/test/.test(location.hash))window.__SB={COL,CORM,get STONES(){return STONES}};
+if(/test/.test(location.hash))window.__SB={COL,CORM,TERN,tris(){const R={};const add=(k,o)=>{const g=o.geometry,n=(g.index?g.index.count:g.attributes.position.count)/3;R[k]=(R[k]||0)+Math.round(n*(o.isInstancedMesh?o.count:1))+'/'+Math.round(n)};for(const k in COL.mesh)if(COL.mesh[k])add('c.'+k,COL.mesh[k]);(COL.nestKinds||[]).forEach((m,i)=>add('nest'+i,m));for(const k in TERN.mesh){const v=TERN.mesh[k];if(Array.isArray(v))v.forEach((m,i)=>add('t.'+k+i,m));else if(v)add('t.'+k,v)}return R},get STONES(){return STONES},feet(){const R={};for(const k of Object.keys(BSPEC)){try{const m=birdModel(BSPEC[k]({}));const root=m.g||m.group||m;root.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(root);let leg=1e9;root.traverse(o=>{if(o.isMesh&&(o.material===BMAT.m.leg||o.material===BMAT.m.web||o.material===BMAT.m.claw)){const b=new THREE.Box3().setFromObject(o);leg=Math.min(leg,b.min.y)}});R[k]=[+bb.min.y.toFixed(4),+leg.toFixed(4),+bb.max.y.toFixed(3)]}catch(e){R[k]='E '+e.message}}return R}};
 
 /* ---------------- binoculars: 10×42, ten times magnified, a round field of view of about 6°, held a little unsteadily ---------------- */
 const BINO={on:false,yaw:0,pitch:0,f0:60,t:0,mag:10,scope:false};   /* mag: 10 for the binoculars, 25–60 through the spotting scope (BINO.scope) */

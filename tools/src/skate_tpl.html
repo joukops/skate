@@ -2594,10 +2594,16 @@ function birdModel(S){const R=n=>Math.max(3,Math.round(n*(S.lo||1))),M=birdMats(
   if(S.under){const u=S.under,g=solid(new THREE.SphereGeometry(1,14,10),u.col);g.scale(...u.s);const m=new THREE.Mesh(g,M.feather);m.position.set(...u.p);m.rotation.z=u.r||0;bodyG.add(m)}
   /* legs and feet */
   const LG=S.legs,legs=[];for(const sd of [-1,1]){const lg=new THREE.Group();lg.position.set(LG.x,0,sd*LG.z);root.add(lg);legs.push(lg);
-    if(LG.thigh){/* the feathered thigh reaches from the top of the tarsus up into the belly feathers, so no gap shows */
-      const t=LG.thigh;let yb=LG.tars+t.h;for(let y=LG.tars;y<LG.tars+.3*(S.k||1);y+=.001*(S.k||1)){if(BODY.zAt(LG.x,y,.96)>LG.z*.6){yb=y;break}}const h=Math.max(t.h,yb-LG.tars+.006*(S.k||1));
-      const g=new THREE.CylinderGeometry(t.r0,t.r1,h,12,3);solid(g,t.col);const th=new THREE.Mesh(g,M.feather);th.position.set(0,LG.tars+h/2-.002*(S.k||1),-sd*.002*(S.k||1));th.rotation.z=t.tilt||.1;lg.add(th)}
-    const ts=new THREE.Mesh(solid(new THREE.CylinderGeometry(LG.r0,LG.r1,LG.tars,10),LG.col),M.leg);ts.position.set(0,LG.tars/2+.001,0);ts.rotation.z=-.05;lg.add(ts);
+    /* the visible leg is the tarsus, rising from the toes up and a little back to the heel (the "backward knee"), then a short bare stretch of
+       the tibia going up and forward into the belly feathers, and the feathered thigh above it */
+    const K=S.k||1,bk=LG.tars*.2,heel=[-bk,LG.tars],tib=LG.tib??LG.tars*.32,ph=.5,tt=[heel[0]+Math.sin(ph)*tib,heel[1]+Math.cos(ph)*tib];
+    const ts=new THREE.Mesh(solid(new THREE.CylinderGeometry(LG.r0,LG.r1,Math.hypot(bk,LG.tars),10),LG.col),M.leg);ts.position.set(-bk/2,LG.tars/2+.001,0);ts.rotation.z=Math.atan2(bk,LG.tars);lg.add(ts);
+    const hj=new THREE.Mesh(solid(new THREE.SphereGeometry(LG.r1*1.3,8,6),LG.col),M.leg);hj.position.set(heel[0],heel[1],0);lg.add(hj);
+    const tb=new THREE.Mesh(solid(new THREE.CylinderGeometry(LG.r1*1.05,LG.r1*1.2,tib,10),LG.col),M.leg);tb.position.set((heel[0]+tt[0])/2,(heel[1]+tt[1])/2,0);tb.rotation.z=-ph;lg.add(tb);
+    if(LG.thigh){/* the feathered thigh reaches from the top of the bare tibia up into the belly feathers, so no gap shows */
+      const t=LG.thigh,x0=LG.x+tt[0];let yb=tt[1]+t.h;for(let y=tt[1];y<tt[1]+.3*K;y+=.001*K){if(BODY.zAt(x0,y,.96)>LG.z*.6){yb=y;break}}const h=Math.max(t.h,yb-tt[1]+.006*K);
+      const g=new THREE.CylinderGeometry(t.r0,t.r1,h,12,3);solid(g,t.col);const th=new THREE.Mesh(g,M.feather);th.position.set(tt[0],tt[1]+h/2-.002*K,-sd*.002*K);th.rotation.z=t.tilt||.1;lg.add(th)}
+    else{/* no thigh given: the bare tibia carries on up into the body */const ex=new THREE.Mesh(solid(new THREE.CylinderGeometry(LG.r1*1.05,LG.r1*1.05,tib,8),LG.col),M.leg);ex.position.set(tt[0],tt[1]+tib/2-.001,0);lg.add(ex)}
     const tipOf=[];const toe=(a,len,fwd)=>{const pts=[];for(let i=0;i<=7;i++){const t=i/7;pts.push(new THREE.Vector3(Math.cos(a)*len*t*fwd,LG.tr*1.5-LG.tr*.5*t+LG.tr*.3*Math.sin(Math.PI*t),Math.sin(a)*len*t))}
       lg.add(new THREE.Mesh(solid(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),R(12),LG.tr,R(7),false),LG.col),M.leg));
       const e=pts[pts.length-1],cg=solid(new THREE.ConeGeometry(LG.tr*.8,LG.claw,7),LG.clawCol||[.02,.02,.02]);cg.translate(0,LG.claw/2,0);const cl=new THREE.Mesh(cg,M.leg);cl.position.copy(e);cl.rotation.order='YZX';cl.rotation.y=-a*fwd+(fwd<0?Math.PI:0);cl.rotation.z=-Math.PI/2-.45;lg.add(cl);tipOf.push(e);return pts};
@@ -2861,7 +2867,7 @@ function crowsUpdate(dt){if(state!=='play'&&state!=='pause')return;const qi=qual
     if(!c.perch&&!c.float&&!c.hop&&d<(B.shy||3.5)&&Math.abs(Pl.v)>.3){const a=Math.atan2(dz,dx)+(Math.random()-.5)*.8,L=1.6+Math.random()*1.4,nx=c.x+Math.cos(a)*L,nz=c.z+Math.sin(a)*L;if(!isWater(nx,nz)&&!blocked(nx,nz)){c.hop={x0:c.x,z0:c.z,x1:nx,z1:nz,t:0};c.yaw=-a}}
     let hy=0;if(c.hop){const H=c.hop;H.t+=dt/.55;const u=Math.min(1,H.t),n=3,ph=(u*n)%1;c.x=lerp(H.x0,H.x1,u);c.z=lerp(H.z0,H.z1,u);hy=Math.sin(ph*Math.PI)*.09*(c.m.spec?c.m.spec.k*1.5:1);if(u>=1)c.hop=null}
     if(c.float){/* afloat: riding low on the swell (swellAt, sized by the weather), pitched and rolled with it; rests head to wind and drifts, paddles off, turns to look about (swimStep) */const k=c.m.spec?c.m.spec.k:1,tt=performance.now()/1000;swimStep(c,dt,{v:.3,rest:.55,sp:'gull'});
-      c.m.g.rotation.order='YXZ';c.m.g.position.set(c.x,SEA-.112*k+rideSwell(c,tt,dt),c.z);c.m.g.rotation.set(c.rr,c.yaw,c.rp)}
+      c.m.g.rotation.order='YXZ';if(c.wl===undefined)c.wl=c.m.bodyG?floatY(c.m,.28):.112*k;c.m.g.position.set(c.x,SEA-c.wl+rideSwell(c,tt,dt),c.z);c.m.g.rotation.set(c.rr,c.yaw,c.rp)}
     else if(c.perch){c.m.g.rotation.order='YXZ';c.m.g.position.set(c.x,c.perch[1],c.z);c.m.g.rotation.set(0,c.yaw,0)}else{/* feet on the ground: the ground under both feet and ahead and behind; across the slope the bird stands with both feet down, along it it leans a little into the slope */
       const fx=Math.cos(c.yaw),fz=-Math.sin(c.yaw),lx=Math.sin(c.yaw),lz=Math.cos(c.yaw),y0=Pl.y+3,gF=G(c.x+fx*.07,c.z+fz*.07,y0),gB=G(c.x-fx*.07,c.z-fz*.07,y0),gL=G(c.x+lx*.05,c.z+lz*.05,y0),gR=G(c.x-lx*.05,c.z-lz*.05,y0);
       const pS=clamp(Math.atan2(gF-gB,.14),-.6,.6),rS=clamp(Math.atan2(gL-gR,.1),-.6,.6);const gc=(gF+gB+gL+gR)/4;if(!c.hop&&(c.gk!==c.x+','+c.z)){c.gk=c.x+','+c.z;c.goff=Math.max(0,groundTop(c.x,c.z)-G(c.x,c.z,y0))}   /* the drawn ground top, found once per spot */

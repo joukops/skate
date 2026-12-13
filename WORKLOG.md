@@ -4,7 +4,7 @@ This file is the memory between work sessions. Anyone (or any new Claude session
 first, then `git log --oneline | head -40` for the latest changes. Keep it up to date: when an item is finished, move it
 to "Done recently"; when something new is asked, add it to "Open".
 
-Last updated: 2026-12-12.
+Last updated: 2026-12-13.
 
 ---
 
@@ -122,6 +122,12 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
 ---
 
 ## 3. Done recently (newest first)
+- 2026-12-13: Background soundscape (Jouko): no trains in the background beds. leaves_1 ("truck passes ... distant train
+  whistle") played in every wooded spot incl. Korkeasaari; ambInit now drops any credits.json entry whose title says train/rail/juna
+  (AMB_NOT; tram_* files exempt), and the sounds.mjs 'leaves' entry avoids train/truck/traffic/road titles (refetch: sounds
+  workflow only=leaves). City bed (city_traffic, city_calm) x0.8 everywhere and down to ~x0.45 away from the core:
+  remote = .6*(1-buildings/paving) + .4*distance from CITYC (Railway Square/Kauppatori). Birds and wind unchanged on purpose
+  (Jouko: nature was fine; wind must follow the weather). Trams and other placed sounds unchanged.
 - 2026-12-13: Foliage too dark, found in the tree lab under the game's lighting (sun 3.6x2.4, exposure .56, ACES): a dark green
   canvas texture times a dark green colour, and see-through texels stored black so the mipmaps blended leaves with black.
   Now: light, near-neutral leaf and needle textures (leafCanvasL, needleCanvasL) tinted by the species colour, see-through texels

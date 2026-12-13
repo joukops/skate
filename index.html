@@ -138,7 +138,7 @@ button.pri{background:var(--yel);border-color:var(--yel);color:var(--ink);font-s
 <div id="pops"></div>
 <div id="diag"></div>
 
-<div id="ver">v0.300 · 13.12. 02:09</div>
+<div id="ver">v0.301 · 13.12. 02:17</div>
 <div id="warm">Preparing the view…<br><small>the first moments can be slow</small></div>
 <div id="menu" class="ov" style="display:block"><div class="col"><div class="mL">
   <div class="crest"><i style="background:#0000bf"></i><i style="background:#009246"></i><i style="background:#ffe977"></i><i style="background:#f5a3c7"></i></div>
@@ -2422,8 +2422,10 @@ function sndUpdate(dt){if(!AC||!SND)return;if(AC.state==='suspended')return;cons
    water against the quay by the harbour edges, gulls over open water, birds in parks and woods, wind in exposed places, traffic and
    quieter streets among the buildings, people near tram stops. Each layer has several recordings; when one runs out the next one
    is chosen at random and crossfaded in, so it never repeats the same loop. Trams play a real pass-by as they go past you. */
-const AMB={list:null,bufs:new Map(),layers:{},t:0,probe:{}};
-async function ambInit(){if(AMB.list||!AC)return;AMB.list=[];try{const r=await fetch('data/sfx/credits.json');if(r.ok){const j=await r.json();AMB.list=Array.isArray(j)?j:[]}}catch(e){}}
+const AMB={list:null,bufs:new Map(),layers:{},t:0,probe:{},remote:0};
+const CITYC=[(24.9480-LON0)*KX,(LAT0-60.1695)*KZ];   /* the urban core, between the Railway Square and Kauppatori */
+const AMB_NOT=/\btrains?\b|railway|railroad|\bjuna/i;   /* no trains in the background beds (rare on the islands and in the parks); tram sounds keep theirs */
+async function ambInit(){if(AMB.list||!AC)return;AMB.list=[];try{const r=await fetch('data/sfx/credits.json');if(r.ok){const j=await r.json();AMB.list=Array.isArray(j)?j.filter(c=>/^tram_/.test(c.file||'')||!AMB_NOT.test(c.title||'')):[]}}catch(e){}}
 function ambFiles(base){return(AMB.list||[]).filter(c=>(c.file||c.name||'').replace(/_\d+$/,'')===base).map(c=>c.file||c.name)}
 function ambBuf(f){let e=AMB.bufs.get(f);if(e)return e.b;e={b:null};AMB.bufs.set(f,e);fetch((f.includes('/')?'data/':'data/sfx/')+f+'.ogg').then(r=>r.arrayBuffer()).then(a=>AC.decodeAudioData(a)).then(b=>{e.b=b}).catch(()=>{});return null}
 /* ---------------- 3D sound: every source sits at a point in the world (or follows a moving thing), heard through the browser's
@@ -2461,13 +2463,17 @@ function ambProbe(){const P={x:camera.position.x,z:camera.position.z},R=[6,14,30
   const gnd=Pl.y-(typeof SEA==='number'?SEA:0);return{fw:w/n,fv:v/n,ff:f/n,fp:pv/n,fb:bl/n,dW,dS,low:gnd<1.6&&!Pl.deck,near:nx===null?null:[nx,nz],wc:wn?[wx/wn,wz/wn]:null}}
 function ambUpdate(dt){if(!AC||!SND||!AMB.list||!AMB.list.length)return;AMB.t-=dt;if(AMB.t<=0){AMB.t=.5;AMB.probe=ambProbe();try{AMB.where=whereName()}catch(e){}}const p=AMB.probe;if(p.fw===undefined)return;
   const inside=!!RIDE_T||CAR.on,day=clamp(dayK(),0,1),rain=cur.rain||0,windy=clamp((cur.wind||1)/6,0,1);
+  /* how far from the urban centre: few buildings and little paving around you, and distance from the Esplanadi/Kauppatori core
+     (0 downtown, ~.15 Kallio, ~.7 Korkeasaari). The city bed is a little quieter everywhere and fades further out there, so the
+     birds and wind (unchanged, the wind following the weather) come through more */
+  const urb=clamp((p.fb+p.fp)*1.4,0,1),dc=Math.hypot(camera.position.x-CITYC[0],camera.position.z-CITYC[1]),remote=AMB.remote=clamp(.6*(1-urb)+.4*clamp((dc-1000)/2500,0,1),0,1),cityK=.8*(1-.55*remote);
   const W={shore_lapping:p.low&&p.dW<10?clamp(1-(p.dW-1)/9,0,1)*.9:0,
     harbour_water:!p.low&&p.dW<16?clamp(1-p.dW/16,0,1)*.55:0,
     harbour_gulls:clamp(p.fw*1.6,0,1)*.45*(1-rain*.7),
     park_birds:clamp(p.fv*1.7,0,1)*(BIRD.list&&BIRD.list.length?.22:.55)*(.25+.75*day)*(1-rain*.8),
     wind:(.12+.35*p.fw+.25*p.ff)*(.4+windy),
-    city_traffic:clamp((p.fp*1.4+p.fb*.8)-p.fv*.5-p.fw*.6,0,1)*.45,
-    city_calm:clamp(p.fb*1.6-p.fp,0,1)*.35,
+    city_traffic:clamp((p.fp*1.4+p.fb*.8)-p.fv*.5-p.fw*.6,0,1)*.45*cityK,
+    city_calm:clamp(p.fb*1.6-p.fp,0,1)*.35*cityK,
     crowd:p.dS<45?clamp(1-p.dS/45,0,1)*.4*(.3+.7*day):0,
     rain:clamp(rain*1.2,0,1)*.6,leaves:clamp(p.fv*1.5,0,1)*(.15+.5*windy)*(1-rain*.5),
     marina_rigging:!p.low&&p.dW<25?clamp(1-p.dW/25,0,1)*(.15+.4*windy):0,

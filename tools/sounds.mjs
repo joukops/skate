@@ -30,7 +30,7 @@ const LIST=[
  ['bike_bell',['bicycle bell','bike bell ring'],.3,5,2,false,2,/bell|ring/i,/church|door|tram/i],
  ['airplane',['airplane flyover high','jet passing high altitude','plane overhead distant'],10,120,25,false,2,/plane|jet|aircraft|flyover|airliner/i,/propeller|helicopter|inside|cabin/i],
  ['construction_far',['construction site distant','building site ambience','construction hammering distant'],15,900,40,true,2,/construct|building site|hammer|crane/i],
- ['leaves',['leaves rustling wind trees','wind in leaves','aspen leaves wind'],15,900,40,true,2,/leaf|leaves|rustl|tree/i,/footstep|walking/i],
+ ['leaves',['leaves rustling wind trees','wind in leaves','aspen leaves wind','birch leaves wind Finland'],15,900,40,true,2,/leaf|leaves|rustl|tree/i,/footstep|walking|train|rail|truck|traffic|road|car|street|camp/i],
  ['rain',['rain on pavement city','light rain ambience','rain on street'],15,900,40,true,2,/rain/i,/thunder|roof|car|window|indoor/i],
  ['car_door_open',['car door open'],.3,6,2,false,1],
  ['car_door_close',['car door close','car door slam'],.3,6,2,false,1],

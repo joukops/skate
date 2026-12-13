@@ -130,6 +130,10 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
 - 2026-12-13: FIX medium trees white and untextured on the tablet (WebGPU; fine in the WebGL tree lab): their leaf material was a
   .clone() of the near cards' material; now a fresh M({...}) with the same map, alphaTest, colour and emissive. Owner's v0.314
   screenshot at Korkeasaari: 22 fps, 2441 draws, 7.9M tris.
+- 2026-12-13 (islet 3): Feather care. Colony gulls (blk_CO.js): spells of preening (head to the back, into the breast or under the
+  wing, with nibbling; heads only on the near LOD), ending in a shake (body shiver, fluffed); floaters bathe now and then (dip, roll,
+  splashes) then shake. The template birds (crowAnim: gulls, crows, pigeons, small birds) preen and shake the same way.
+  Measured the whole colony at ~0.57 M triangles from 30-40 m (was 1.36 M).
 - 2026-12-13: Medium-detail trees (owner: the swap from far blobs to full trees was jarring; frame rate first). Per species one
   mid pair (built from variant 0, like far): every 3rd/4th leaf card of the near tree enlarged x1.45-1.6 (midCards), broadleaves
   single-sided + DoubleSide, conifers both faces and a shade darker; trunk + main limbs (clumps() now returns limbs; spruce its

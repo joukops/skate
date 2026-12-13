@@ -361,7 +361,8 @@ function colonyUpdate(dt){if(!COL.built){if(!TER||!WMASK)return;const d=Math.hyp
   COL.t+=dt;const step=D<160||BINO.on?0:D<400?.08:.2;if((COL.acc=(COL.acc||0)+dt)<step)return;const h=COL.acc;COL.acc=0;
   const M=COL.mesh,cnt={s:0,t:0,h:0,f:0,sF:0,tF:0},dm=COL.dummy,m4=COL.m4,m5=COL.m5,e=COL.e,q=COL.q,v3=new THREE.Vector3(),sc=new THREE.Vector3(1,1,1),neck=COL.neck,tt=performance.now()/1000;
   const putHead=(b,base)=>{/* head: quick saccades, now and then a long call (thrust forward and up) */if((b.ht-=h)<=0){b.ht=.3+Math.random()*2;b.ty=(Math.random()-.5)*2;b.tp=(Math.random()-.5)*.5;if(Math.random()<.05+A*.15)b.call=1.2}
-    const k=1-Math.exp(-h*20);b.hy+=(b.ty-b.hy)*k;b.hp+=(b.tp-b.hp)*k;let pp=b.hp,ny=0;if(b.call>0){b.call-=h;const s=Math.sin(Math.min(1,1.2-b.call)*Math.PI);pp=-.5*s+.6*Math.max(0,1-b.call*2);ny=.01*s}
+    /* preening: the head round to the back, down into the breast, or under the wing, nibbling at the feathers */if(b.prs>0){const sd=b.prSide||1;if(b.prMode==='back'){b.ty=sd*2.5;b.tp=-.35}else if(b.prMode==='breast'){b.ty=sd*.35;b.tp=-1.05}else{b.ty=sd*1.75;b.tp=-.6}}
+    const k=1-Math.exp(-h*20);b.hy+=(b.ty-b.hy)*k;b.hp+=(b.tp-b.hp)*k;let pp=b.hp,ny=0;if(b.prs>0)pp+=.12*Math.sin(tt*15+b.x*9)*Math.sin(tt*2.3+b.z);if(b.call>0){b.call-=h;const s=Math.sin(Math.min(1,1.2-b.call)*Math.PI);pp=-.5*s+.6*Math.max(0,1-b.call*2);ny=.01*s}
     e.set(0,b.hy,pp);q.setFromEuler(e);m5.compose(v3.set(neck.x+.006*Math.abs(pp),neck.y+ny+(b.pose==='sit'?COL.sitDy:0),0),q,sc);m5.premultiply(base);M.hfe.setMatrixAt(cnt.h,m5);M.hba.setMatrixAt(cnt.h,m5);cnt.h++};
   for(const b of COL.birds){b.t-=h;
     if(b.pose==='fly'){/* steer toward a target point; flap or glide; bank into turns */if((b.tt-=h)<=0)colPick(b);const dx=b.tx-b.x,dz=b.tz-b.z,want=Math.atan2(-dz,dx);let dy=((want-b.yaw+Math.PI*3)%(Math.PI*2))-Math.PI;const turn=clamp(dy,-1.6*h,1.6*h);b.yaw+=turn;b.roll+=(-clamp(dy*1.2,-.7,.7)-b.roll)*Math.min(1,h*3);
@@ -381,7 +382,8 @@ function colonyUpdate(dt){if(!COL.built){if(!TER||!WMASK)return;const d=Math.hyp
     if(b.pose==='float'&&(Math.random()<h*.01||A>b.tol&&Math.random()<h*(A-b.tol)*2)&&cnt.f<58){colFlyer(b,true);continue}
     if(b.pose==='stand'&&(b.nest===undefined||b.mate)&&Math.random()<h*.012&&cnt.f<50){if(b.nest!==undefined)b.home=b.nest;colFlyer(b,true);continue}
     if(b.t<=0){b.t=8+Math.random()*30;if(b.nest!==undefined&&!b.mate)b.pose=b.pose==='sit'?(Math.random()<.35?'stand':'sit'):'sit';if(b.pose!=='float')b.yaw+=(Math.random()-.5)*2.4}
-    let y=b.y,ex=0,ez=0;if(b.pose==='float'){swimStep(b,h,{v:.25,home:COLONY.c,r:85});y=SEA-.1+rideSwell(b,tt,h);ex=b.rr;ez=b.rp}
+    let y=b.y,ex=0,ez=0;if(b.pose==='float'){swimStep(b,h,{v:.25,home:COLONY.c,r:85});y=SEA-.1+rideSwell(b,tt,h);ex=b.rr;ez=b.rp;
+      /* bathing now and then: dipping the head and breast and rolling side to side with splashes, then a shake */if(b.bt>0){b.bt-=h;const w=Math.sin(tt*8.5+b.x);y-=.035*Math.abs(w);ex+=.35*w;ez-=.25*Math.max(0,w);if(Math.random()<h*2&&D<120){try{if(!RIP.m.length)ripInit();ripAdd(b.x,b.z,.05,.35,.6,.25)}catch(e){}}if(b.bt<=0){b.shk=.8;b.prT=1;}}else if(A<.2&&Math.random()<h*.004)b.bt=3+Math.random()*4}
     else{/* on the rock: a sitter lies along the slope (and no part of it sinks into a hollow); a stander keeps its legs upright, both feet
         on the rock, the body leaning a little with the slope */const key=b.x*7.1+b.z*3.3+b.yaw+(b.pose==='sit'?.5:0);
       if(b.gk!==key){b.gk=key;const c=Math.cos(b.yaw),sn=Math.sin(b.yaw),own=b.pose==='stand'&&b.nest!==undefined&&!b.mate;
@@ -390,10 +392,13 @@ function colonyUpdate(dt){if(!COL.built){if(!TER||!WMASK)return;const d=Math.hyp
         if(g0<-8){b.gy=b.y;b.gp=b.gr=0}else if(b.pose==='sit'){let gy=g0;for(const d of [-.17,0,.17])for(const l of [-.08,.08]){const gh=colRockH(b.px+c*d+sn*l,b.pz-sn*d+c*l);if(gh>-8)gy=Math.max(gy,g0+gh-(g0+sf*d+ss*l))}b.gy=gy+.004;b.gp=Math.atan(sf);b.gr=-Math.atan(ss)}
         else{let gy=g0;for(const d of [-.04,.05])for(const l of [-.045,.045]){const gh=colRockH(b.px+c*d+sn*l,b.pz-sn*d+c*l);if(gh>-8)gy=Math.max(gy,gh)}b.gy=gy+.004;b.gp=Math.atan(sf)*.25;b.gr=0}}
       y=b.gy;ex=b.gr;ez=b.gp}
+    /* feather care: now and then a spell of preening (4-12 s), ending in a shake (a quick shiver from tail to head, the feathers fluffed) */
+    if(b.prT===undefined)b.prT=5+Math.random()*60;if(b.prs>0){b.prs-=h;if(b.prs<=0)b.shk=.7}else if((b.prT-=h)<=0){b.prT=25+Math.random()*90;if(A<.2){b.prs=4+Math.random()*8;b.prSide=Math.random()<.5?-1:1;const r=Math.random();b.prMode=r<.5?'back':r<.75?'breast':'wing'}}
+    let fl=1;if(b.shk>0){b.shk-=h;const a=Math.min(1,b.shk*3);ex+=Math.sin(b.shk*48)*.2*a;fl=1+.06*a}sc.set(fl,fl*(2-fl),fl);
     e.set(ex,b.yaw,ez);q.setFromEuler(e);
     const nr=Math.hypot(cp.x-b.x,cp.z-b.z)<(BINO.on?300:16),pf=(k,i)=>{if(M[k])M[k].setMatrixAt(i,m4)};
     if(b.pose==='stand'){m4.compose(v3.set(b.px??b.x,y,b.pz??b.z),q,sc);if(nr&&cnt.s<30){pf('sfe',cnt.s);pf('sfl',cnt.s);pf('sba',cnt.s);cnt.s++;putHead(b,m4)}else if(cnt.sF<420){pf('sfeF',cnt.sF);pf('sflF',cnt.sF);pf('sbaF',cnt.sF);cnt.sF++}}
-    else{m4.compose(v3.set(b.x,b.pose==='float'?y-COL.sitDy-.05:y,b.z),q,sc);if(nr&&cnt.t<30){pf('tfe',cnt.t);pf('tfl',cnt.t);cnt.t++;putHead(b,m4)}else if(cnt.tF<420){pf('tfeF',cnt.tF);pf('tflF',cnt.tF);pf('tbaF',cnt.tF);cnt.tF++}}}
+    else{m4.compose(v3.set(b.x,b.pose==='float'?y-COL.sitDy-.05:y,b.z),q,sc);if(nr&&cnt.t<30){pf('tfe',cnt.t);pf('tfl',cnt.t);cnt.t++;putHead(b,m4)}else if(cnt.tF<420){pf('tfeF',cnt.tF);pf('tflF',cnt.tF);pf('tbaF',cnt.tF);cnt.tF++}}sc.set(1,1,1);}
   const set=(k,n)=>{const im=M[k];if(!im)return;im.count=n;im.instanceMatrix.needsUpdate=true;im.visible=n>0};
   try{ternUpdate(h,A,D,tt)}catch(e){if(!TERN.err){TERN.err=1;report&&report('terns: '+e.message)}}
   COL.upFrac=(cnt.f+(TERN.up||0))/Math.max(1,COL.birds.length+TERN.birds.length);set('sfeF',cnt.sF);set('sflF',cnt.sF);set('sbaF',cnt.sF);set('tfeF',cnt.tF);set('tflF',cnt.tF);set('tbaF',cnt.tF);set('sfe',cnt.s);set('sfl',cnt.s);set('sba',cnt.s);set('tfe',cnt.t);set('tfl',cnt.t);set('hfe',cnt.h);set('hba',cnt.h);set('ffe',cnt.f);set('ffl',cnt.f);set('fba',cnt.f);for(const sd of [-1,1]){set('wa'+sd,cnt.f);set('wh'+sd,cnt.f)}

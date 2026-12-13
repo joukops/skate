@@ -2497,10 +2497,13 @@ function crowModel(){const M=crowMats(),root=new THREE.Group(),bodyG=new THREE.G
    forward, fans the tail and opens the bill with each call (from the loudness of the recording) */
 function crowAnim(c,dt,env){const A=c.anim||(c.anim={t:0,next:.5,hy:0,hp:0,ty:0,tp:0,tz:0,ttz:0,flick:0});A.t+=dt;
   if((A.next-=dt)<=0){A.next=.4+Math.random()*2.2;A.ty=(Math.random()-.5)*2.2;A.tp=(Math.random()-.5)*.5;A.ttz=(Math.random()-.5)*.35;if(Math.random()<.25)A.flick=1}
+  /* feather care: a spell of preening now and then (the head round to the back, into the breast or under the wing, nibbling), ending in a shake */
+  if(A.prT===undefined)A.prT=8+Math.random()*50;if(A.prs>0){A.prs-=dt;const sd=A.ps;A.ty=A.pm===0?sd*2.4:A.pm===1?sd*.3:sd*1.7;A.tp=A.pm===0?-.4:A.pm===1?-1:-.6;A.ttz=0;A.next=.5;if(A.prs<=0)A.shk=.6}
+  else if((A.prT-=dt)<=0){A.prT=30+Math.random()*90;if(!(env>0.02)){A.prs=3+Math.random()*8;A.ps=Math.random()<.5?-1:1;A.pm=(Math.random()*3)|0}}
   const k=1-Math.exp(-dt*22);A.hy+=(A.ty-A.hy)*k;A.hp+=(A.tp-A.hp)*k;A.tz+=(A.ttz-A.tz)*k;
   const call=clamp(env||0,0,1),lean=c.callK=(c.callK||0)+((env>0.02?1:0)-(c.callK||0))*Math.min(1,dt*6);
   c.m.headG.rotation.set(A.tz*(1-lean),A.hy*(1-lean*.7),A.hp*(1-lean)-lean*.25);c.m.jaw.rotation.z=-call*.55;c.m.jaw.userData.mouth.visible=call>.08;
-  c.m.bodyG.rotation.z=-lean*.32;c.m.bodyG.position.y=-lean*.004;const br=1+Math.sin(A.t*5.2)*.012;c.m.bodyG.scale.set(1,br,1+(br-1)*1.5);
+  if(A.prs>0)c.m.headG.rotation.z+=.12*Math.sin(A.t*15)*Math.sin(A.t*2.3);{let sh=0;if(A.shk>0){A.shk-=dt;sh=Math.sin(A.shk*48)*.2*Math.min(1,A.shk*3)}c.m.bodyG.rotation.x=sh}c.m.bodyG.rotation.z=-lean*.32;c.m.bodyG.position.y=-lean*.004;const br=1+Math.sin(A.t*5.2)*.012;c.m.bodyG.scale.set(1,br,1+(br-1)*1.5);
   A.flick=Math.max(0,A.flick-dt*5);c.m.tailG.rotation.z=2.5-Math.sin(A.flick*Math.PI)*.35-lean*.25-call*.1}
 /* ---------------- birds built from a species description (the same method as the crow): body and head lofted from cross-sections along a
    side-view spine, a bill from its profile functions, folded wings laid on the flanks (panel + separate primaries), a tail of feathers,

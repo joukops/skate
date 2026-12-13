@@ -132,6 +132,12 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
   Behaviour: the male follows the female (swimStep with the leader as home), goosanders snorkel then dive smoothly (18-42 s under),
   tufted ducks jump-dive (10-25 s) and sleep with the head on the back; all ride the swell; a swimmer near, or someone running at
   them, makes them swim off, and very close they dive. ducksUpdate is called from the main loop next to cormUpdate.
+- 2026-12-13: FIX plain white buildings (Kalasatama, Merihaka, Hakaniemi shore; owner's v0.314 shot). Cause: not a WebGPU material bug;
+  the city's textured LOD2 model has no facade photo for ~29% of its triangles (165k of 564k; new blocks and towers), all with the default
+  grey 204, which buildTiles batched into one vertex-coloured mesh per 1.2 km square. Now (buildTiles, plainCols, winCanvas): each
+  connected building gets a facade colour from PLAINPAL by its position (towers over 40 m: whites/greys only), and the batched material
+  multiplies a 4x4 window texture onto walls only (face normal from dFdx/dFdy, u along the wall, v up from the ground aB). Same draw
+  calls and triangles; one texture sample more on those meshes. Bridges (buildTiles(D.bridgeGeo)) keep their own colour, no windows.
 - 2026-12-13: FIX medium trees white and untextured on the tablet (WebGPU; fine in the WebGL tree lab): their leaf material was a
   .clone() of the near cards' material; now a fresh M({...}) with the same map, alphaTest, colour and emissive. Owner's v0.314
   screenshot at Korkeasaari: 22 fps, 2441 draws, 7.9M tris.

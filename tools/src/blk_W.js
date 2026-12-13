@@ -1,7 +1,10 @@
 /* =====================================================================
    RENDERER, SKY, CLOUDS, WEATHER
    ===================================================================== */
-const renderer=new THREE.WebGPURenderer({canvas:$('c'),antialias:true,logarithmicDepthBuffer:true,powerPreference:'high-performance',forceWebGL:/[#&?]gl=webgl/.test(location.href)});
+/* test switches for finding what the GPU spends its time on (add after # in the URL, with &): nologz (ordinary depth buffer: lets the GPU skip
+   hidden pixels before shading them), pcf (plain instead of soft shadow filtering), noshadow, norefl (no water mirror), res=1 (fixed pixel ratio) */
+const DBG=k=>new RegExp('[#&]'+k+'\\b').test(location.hash);
+const renderer=new THREE.WebGPURenderer({canvas:$('c'),antialias:true,logarithmicDepthBuffer:!DBG('nologz'),powerPreference:'high-performance',forceWebGL:/[#&?]gl=webgl/.test(location.href)});
 /* if the graphics cannot start: after an automatic switch to WebGL 2 (a lost WebGPU device) go back to WebGPU once; otherwise say what to do */
 try{await renderer.init();if(renderer.backend.isWebGLBackend&&!renderer.backend.gl)throw new Error('no WebGL context')}
 catch(e){let back=false;try{back=sessionStorage.getItem('skh-glfb')==='1'&&sessionStorage.getItem('skh-glback')!=='1';if(back)sessionStorage.setItem('skh-glback','1')}catch(_){}
@@ -16,11 +19,11 @@ if(BACKEND==='WebGPU'){const dev=renderer.backend.device;let ng=0;
   try{dev.lost.then(i=>{report('GPU device lost: '+(i.message||i.reason));let tried=false;try{tried=sessionStorage.getItem('skh-glfb')==='1';sessionStorage.setItem('skh-glfb','1')}catch(e){}
     if(!tried&&i.reason!=='destroyed')setTimeout(()=>{location.hash=(location.hash?location.hash+'&':'#')+'gl=webgl';location.reload()},1500)})}catch(e){}}
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.55;
-renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.setClearColor(0xcfdbe5);
+renderer.shadowMap.type=DBG('pcf')?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;renderer.setClearColor(0xcfdbe5);
 $('c').addEventListener('webglcontextlost',e=>{e.preventDefault();report('graphics memory ran out — choose Fast graphics and reload')});
 const maxAniso=renderer.getMaxAnisotropy?renderer.getMaxAnisotropy():8;
 const scene=new THREE.Scene();
-const camera=new THREE.PerspectiveCamera(60,1,.1,16000);
+const camera=new THREE.PerspectiveCamera(60,1,DBG('nologz')?.3:.1,16000);
 let cw=0,ch=0;
 function resize(){const c=$('c');const w=c.clientWidth||innerWidth,h=c.clientHeight||innerHeight;if(!w||!h||(w===cw&&h===ch))return;cw=w;ch=h;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
 const lin=h=>new THREE.Color(h).convertSRGBToLinear();

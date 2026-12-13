@@ -69,6 +69,7 @@ Map bounding box (same in the template, osm.mjs, city.mjs, tiles.mjs, ortho.mjs)
 - `gl=webgl`: force WebGL.
 - `q=fast|high|ultra`: quality preset.
 - `test`, `real`: test harness modes (synthetic map / real data).
+- GPU A/B switches (v0.30x, shown on the fps panel): `nologz` (no logarithmic depth buffer, near plane .3; lets mobile GPUs do early-Z), `pcf` (plain PCF shadows instead of PCFSoft), `noshadow`, `norefl` (no sea reflection), `res=1` (fixed render scale).
 
 ### Testing
 - **Headless profiling that works:** serve the repo (`python3 -m http.server 8777`), route `cdn.jsdelivr.net/npm/three@0.170.0/*`
@@ -126,6 +127,7 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
 ---
 
 ## 3. Done recently (newest first)
+- 2026-12-13: GPU A/B switches for the tablet (nologz, pcf, noshadow, norefl, res=N). Jouko's Korkeasaari #fps shots on v0.300 (15-19 fps, 5-9M tris, adaptive res and view already at their floors) say the tablet is GPU-bound; these switches find which GPU cost to cut. Headless check with nologz&pcf: no errors.
 - 2026-12-13: Background soundscape (Jouko): no trains in the background beds. leaves_1 ("truck passes ... distant train
   whistle") played in every wooded spot incl. Korkeasaari; ambInit now drops any credits.json entry whose title says train/rail/juna
   (AMB_NOT; tram_* files exempt), and the sounds.mjs 'leaves' entry avoids train/truck/traffic/road titles (refetch: sounds

@@ -3296,7 +3296,7 @@ async function buildWorld(D){
          within 420 m (the sky colour fills in where nothing was drawn); within 3 m of the water it is drawn sharp every frame */
       {const RB=mirror.reflector,ub=RB.updateBefore.bind(RB);let fc=0;
        RB.updateBefore=frame=>{const cp=camera.position;let near=cp.y-SEA<3.2;if(near){near=isWater(cp.x,cp.z);for(let k=0;k<8&&!near;k++)near=isWater(cp.x+Math.cos(k*.785)*3,cp.z+Math.sin(k*.785)*3)}
-         if(!near&&!BINO.on&&!seaInView()){REFLK.value=0;return}REFLK.value=1;   /* no open water anywhere in the view (in the city streets): the reflection is not drawn at all */
+         if(DBG('norefl')||!near&&!BINO.on&&!seaInView()){REFLK.value=0;return}REFLK.value=1;   /* no open water anywhere in the view (in the city streets): the reflection is not drawn at all */
          if(BINO.on)near=true;   /* binoculars: the narrow view draws little, so the reflection is full quality, every frame, to the horizon */
          RB.resolution=near?.5:.25;{const q=camera.quaternion,L=RB.__lq||(RB.__lq=new THREE.Quaternion()),LP=RB.__lp||(RB.__lp=new THREE.Vector3()),still=Math.abs(q.dot(L))>.99999&&cp.distanceToSquared(LP)<.0004;   /* a still view skips every other frame; turning or moving, it is drawn every frame so it never lags */
          if(!near&&still&&(fc++%2))return;L.copy(q);LP.copy(cp)}const f0=camera.far,ca=renderer.getClearAlpha();if(!near){camera.far=420;camera.updateProjectionMatrix()}renderer.setClearAlpha(0);
@@ -4451,9 +4451,9 @@ function lodUpdate(){const cx=camera.position.x,cz=camera.position.z,V=new THREE
   const d=viewD(V.x,V.z,Math.hypot(V.x-cx,V.z-cz)),far=d>L.near&&!(L.force&&L.force()),gone=far&&d>1400;if(far===L.far&&gone===L.gone)continue;L.far=far;L.gone=gone;L.px.visible=far&&!gone;for(const o of L.orig)o.visible=!far}}   /* beyond 1.4 km a tram or a car is a pixel or two in the haze: not drawn at all */
 /* adaptive resolution: the 3D view renders at fewer pixels while the frame rate is low and climbs back when there is headroom
    (the menus and HUD stay sharp; on a big tablet screen the pixel count is what costs the most) */
-let FTA=16,resT=0,DPR=null;const dprCap=()=>Math.min(devicePixelRatio,quality==='ultra'?2:quality==='high'?1.5:1);
+let FTA=16,resT=0,DPR=null;const RESF=+((location.hash.match(/[#&]res=([\d.]+)/)||[])[1]||0),dprCap=()=>RESF||Math.min(devicePixelRatio,quality==='ultra'?2:quality==='high'?1.5:1);
 function adaptRes(raw){if(!(raw>0)||raw>400)return;FTA+=(raw-FTA)*.06;if((resT+=raw)<1200)return;resT=0;if(DPR===null)DPR=dprCap();
-  let n=DPR;if(FTA>25)n=Math.max(Math.min(dprCap(),Math.max(1,dprCap()*.65)),DPR*(FTA>36?.8:.9));else if(FTA<18.5)n=Math.min(dprCap(),DPR*1.06);if(Math.abs(n-DPR)>.01){DPR=n;renderer.setPixelRatio(DPR);cw=0}
+  let n=DPR;if(RESF)n=RESF;else if(FTA>25)n=Math.max(Math.min(dprCap(),Math.max(1,dprCap()*.65)),DPR*(FTA>36?.8:.9));else if(FTA<18.5)n=Math.min(dprCap(),DPR*1.06);if(Math.abs(n-DPR)>.01){DPR=n;renderer.setPixelRatio(DPR);cw=0}
   /* still slow at the lowest resolution: draw less far (the fog closes in to match); with headroom at full resolution it opens out again */
   const VK=window.VIEWK||1;if(FTA>25&&Math.abs(n-DPR)<=.01&&n<=Math.max(1,dprCap()*.65)+.01)window.VIEWK=Math.max(.45,VK*.88);else if(FTA<18.5&&DPR>=dprCap()-.01)window.VIEWK=Math.min(1,VK*1.05);if(window.VIEWK!==VK)cullT=0;
   if(/[#&]fps\b/.test(location.hash)){let e=$('fpsBox');if(!e){e=document.createElement('div');e.id='fpsBox';e.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;background:rgba(0,0,0,.6);color:#fff;font:12px monospace;padding:4px 6px;border-radius:4px;pointer-events:none';document.body.appendChild(e)}
@@ -4469,8 +4469,8 @@ function adaptRes(raw){if(!(raw>0)||raw>400)return;FTA+=(raw-FTA)*.06;if((resT+=
         nm++;const tr=(g.index?g.index.count:g.attributes.position.count)/3*(o.isInstancedMesh?o.count:1),k=(o.isInstancedMesh?'inst ':'')+g.type.replace('Geometry','')+' '+(o.material&&o.material.color?'#'+o.material.color.getHexString():'')+(o.castShadow?' sh':'');const b=by[k]||(by[k]=[0,0]);b[0]++;b[1]+=tr});
       adaptRes.br='visible meshes '+nm+'\n'+Object.entries(by).sort((a,b)=>b[1][1]-a[1][1]).slice(0,8).map(([k,v])=>k+': '+v[0]+' × → '+Math.round(v[1]/1000)+'k tris').join('\n')+'\nmost meshes: '+Object.entries(by).sort((a,b)=>b[1][0]-a[1][0]).slice(0,4).map(([k,v])=>k+' '+v[0]).join(' · ')}
     const ll=[LAT0-Pl.z/KZ,LON0+Pl.x/KX];   /* quality and where you are, so a screenshot says it all */
-    e.textContent=quality.toUpperCase()+' · '+ll[0].toFixed(5)+', '+ll[1].toFixed(5)+' · '+Math.round(1000/FTA)+' fps · '+I[0]+' draws · '+Math.round((I[1]||0)/1000)+'k tris · res '+DPR.toFixed(2)+' · view '+Math.round(100*(window.VIEWK||1))+'%\n'+(adaptRes.br||'')}}
-function applyQuality(){const ul=quality==='ultra',hi=ul||quality==='high';DPR=null;renderer.setPixelRatio(Math.min(devicePixelRatio,ul?2:hi?1.5:1));cw=0;
+    e.textContent=quality.toUpperCase()+' · '+ll[0].toFixed(5)+', '+ll[1].toFixed(5)+' · '+Math.round(1000/FTA)+' fps · '+I[0]+' draws · '+Math.round((I[1]||0)/1000)+'k tris · res '+DPR.toFixed(2)+' · view '+Math.round(100*(window.VIEWK||1))+'%'+(location.hash.match(/(nologz|pcf|noshadow|norefl|res=[\d.]+)/g)||[]).map(k=>' · '+k).join('')+'\n'+(adaptRes.br||'')}}
+function applyQuality(){const ul=quality==='ultra',hi=ul||quality==='high';DPR=null;renderer.setPixelRatio(RESF||Math.min(devicePixelRatio,ul?2:hi?1.5:1));cw=0;
   renderer.shadowMap.enabled=true;sun.castShadow=true;const sm=ul&&!mobile?4096:hi||ul?2048:1024;if(BACKEND!=='WebGPU'||!sun.shadow.__fixed){sun.shadow.__fixed=true;sun.shadow.mapSize.set(sm,sm)}   /* WebGPU: the size is set once and never changed (a resize destroys a map that is still bound) */const sr=ul?80:hi?60:45;Object.assign(sun.shadow.camera,{left:-sr,right:sr,top:sr,bottom:-sr});sun.shadow.camera.updateProjectionMatrix();sun.shadow.bias=-.0004;sun.shadow.normalBias=ul?.03:.05;if(sun.shadow.map&&BACKEND!=='WebGPU'){sun.shadow.map.dispose();sun.shadow.map=null}   /* WebGPU: the shadow node keeps its own map and resizes it; disposing it here left a destroyed texture in every frame (an empty light-blue screen) */
   scene.fog.density=ul?.00022:hi?.0003:.0005;
   if(water)water.visible=hi;if(simpleWater)simpleWater.visible=!(hi&&water);
@@ -4769,7 +4769,7 @@ function frame(now){
     /* shadows are redrawn every second frame (every frame when moving fast): the shadow pass draws every caster again, so this saves a good share of the frame */
     /* (redrawing shadows only every other frame made WebGPU free the shadow map while still in use: the 'destroyed texture' error) */
     try{crowsUpdate(dt)}catch(e){}if(window.HORIZ){const H=window.HORIZ,cp=camera.position;H.position.set(cp.x,SEA-.35,cp.z);H.scale.set(1,1,Math.max(.3,cp.y-SEA+.15))}try{const cp=camera.position;if(Math.hypot(cp.x-treeC[0],cp.z-treeC[1])>40||BINO.on&&(Math.abs(Math.atan2(Math.sin(BINO.yaw-(treeC.by||0)),Math.cos(BINO.yaw-(treeC.by||0))))>.08||!treeC.bo)||!BINO.on&&treeC.bo){placeTrees(cp.x,cp.z);treeC.by=BINO.yaw;treeC.bo=BINO.on}}catch(e){}   /* on the ferry or a tram (and through binoculars) the trees follow the view, not the skater's last spot */try{buoysUpdate(dt)}catch(e){}binoCam(dt);
-    resize();emptyInst();FRAMEN++;sun.shadow.autoUpdate=true;renderer.render(scene,camera);binoAfter();{const I=renderer.info.render;window.__DC=[I.drawCalls??I.calls,I.triangles,I.frameCalls]}try{mirrorsUpdate()}catch(e){}   /* after the main frame, so its shadow map is fresh */
+    resize();emptyInst();FRAMEN++;sun.shadow.autoUpdate=true;if(DBG('noshadow'))sun.castShadow=false;renderer.render(scene,camera);binoAfter();{const I=renderer.info.render;window.__DC=[I.drawCalls??I.calls,I.triangles,I.frameCalls]}try{mirrorsUpdate()}catch(e){}   /* after the main frame, so its shadow map is fresh */
   }catch(e){report(e.message)}
 }
 if(/test/.test(location.hash))window.__MAPBG=()=>mapBg;

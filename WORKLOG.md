@@ -147,6 +147,22 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
   Fetched 2026-12-13 12:20; four results then left out by id (AMB_BAN in the template, same ids in sounds.mjs `used`):
   crowd_3 São Paulo market (speech), city_traffic_6 pile driver, tram_far_2/_6 (no tram). Now: city_traffic 5, city_calm 5,
   crowd 3 (Finnish Halloween walla, Cologne, French market), tram_far 4 (Turku 1968, Prague, tram stop, Amsterdam Spui).
+- 2026-12-13: Korkeasaarenluoto rebuilt from real data (tools/src/blk_CO.js, data/islet/). Heights: the city's 2017 laser hillshades
+  (azimuth 315 and 45) solved per pixel for slope and integrated by least squares, scaled to ~3.5 m above sea; 0.5 m grid, embedded as
+  LUOTO (2 cm steps, base64). Surface: the 2021 5 cm orthophoto (data/islet/photo.jpg, green slightly grown per Jouko), with a detail
+  normal map; under water plain granite. colRockH/colSkirt/colIslF read the grid; the rock runs on under water by distance to land.
+  84 boulders traced by hand from the photo (LUOTO.rocks: x,z,radius,kind) as instanced lumpy stones; water ones show above the surface.
+  Generic shore stones keep out of the islet box (colInBox). Signs (colSigns): 10 km/h waterway limit on two posts at the NW end, and
+  the landing-ban diamond with text plate (1.4.-15.8.). Nests avoid boulders and move each game. WMASK over the islet comes from
+  the grid; Hground there returns the grid height; TER.h is pushed 0.6 m under the rock so map ground never shows through.
+  Posture on rock: sitters lie along the slope (colSlope) and are lifted out of hollows; standers keep legs upright on the higher foot.
+  Nests: nestGeo (3 naurulokki makes: scanty/usual/bulky, plus a big-gull heap), laid along the slope (colLay), tinted per nest;
+  2-3 speckled eggs (eggTex) in each, seen when a sitter stands.
+  All birds on water (colony floaters, cormorants, the gulls in the bird block): swellAt (3 swell trains to the NE, size from
+  cur.wave), rideSwell (pitch/roll with the slope, eased), swimStep (rest head-to-wind and drift, paddle, slow turns, keep off land).
+  Disturbance: threat from distance to the islet, approach speed, running, being in the water or on the islet, plus contagion
+  (fraction already up); each bird has its own tolerance (sitters highest, some never leave), alarm rises fast and settles slowly.
+  Next: terns, ducks, article counts, then the shore and water birds Jouko listed (see project memory).
 - 2026-12-13: Seabirds at Korkeasaari and new shore stones (code in tools/src/blk_CO.js, marker //@CO, plus small changes in the template).
   Korkeasaarenluoto (OSM way 1064075592, COLONY in the template): a black-headed gull colony (225 pairs in 2016 per the city's
   nature-reserve decision; common terns up to 90 pairs, 1-3 pairs each of herring, lesser and great black-backed gull). The islet is

@@ -437,7 +437,7 @@ const T_MAIN=(x,z)=>T(x,z);let ITER=null;function TI(x,z){const E=ITER;if(!E)ret
 let ISTEP=1;const IVC=new Map();function IV(i,j){const E=ITER,k=j*100000+i;let r=IVC.get(k);if(r===undefined){const cs=E.cs*ISTEP,x=E.x0+i*cs,z=E.z0+j*cs;r=onIsland(x,z)?Math.max(SEA+.25,TI(x,z)):Math.min(SEA-1.2,TI(x,z));IVC.set(k,r)}return r}
 function TIM(x,z){const E=ITER;if(!E)return SEA+1.6;const cs=E.cs*ISTEP;let fi=(x-E.x0)/cs,fj=(z-E.z0)/cs;const i=Math.floor(fi),j=Math.floor(fj),a=fi-i,b=fj-j,h00=IV(i,j),h10=IV(i+1,j),h01=IV(i,j+1),h11=IV(i+1,j+1);
   return a+b<1?h00+(h10-h00)*a+(h01-h00)*b:h11+(h01-h11)*(1-a)+(h10-h11)*(1-b)}
-function Hground(x,z){if(z>Z1&&onIsland(x,z))return ITER?Math.max(SEA+.25,TIM(x,z)):SEA+1.6;return isWater(x,z)?SEA-.5:T(x,z)}
+function Hground(x,z){if(x>89&&x<137&&z>1157&&z<1237){const f=colIslF(x,z);if(f>.03)return SEA+f}if(z>Z1&&onIsland(x,z))return ITER?Math.max(SEA+.25,TIM(x,z)):SEA+1.6;return isWater(x,z)?SEA-.5:T(x,z)}
 /* bridge decks: polylines with heights, in a spatial hash */
 const DECKS=[],DH=new Map(),DC=16;let DECKALL=null;
 function dkey(i,j){return i*100003+j}
@@ -686,7 +686,7 @@ function conditionTerrain(ways,HW,isTunnel){const{nx,nz,cs,x0,z0}=TER,H=TER.h;
       const x=x0+i*cs,z=z0+j*cs;if(isWater(x,z)&&Math.hypot(x-ax,z-az)>10)continue;const[aw,ah2]=ancW(x,z);if(aw<=0)continue;const k=j*nx+i;H[k]+=(ah2-H[k])*aw}}   /* abutments: solid right at the bridge end even on the water mask */
   flattenKorkeasaari(ways);
   /* the gull islet: the terrain data has it as a flat shelf with steep sides; its ground follows the granite dome drawn over it (colRockH), and drops away round it */
-  {const{nx,nz,cs,x0,z0}=TER,H=TER.h;for(let j=Math.max(0,Math.floor((COLONY.c[1]-45-z0)/cs));j<=Math.min(nz-1,Math.ceil((COLONY.c[1]+45-z0)/cs));j++)for(let i=Math.max(0,Math.floor((COLONY.c[0]-30-x0)/cs));i<=Math.min(nx-1,Math.ceil((COLONY.c[0]+30-x0)/cs));i++){const x=x0+i*cs,z=z0+j*cs,h=colRockH(x,z);H[j*nx+i]=h>-8?h-.12:Math.min(H[j*nx+i],colSkirt(x,z))}}
+  {const{nx,nz,cs,x0,z0}=TER,H=TER.h;for(let j=Math.max(0,Math.floor((COLONY.c[1]-45-z0)/cs));j<=Math.min(nz-1,Math.ceil((COLONY.c[1]+45-z0)/cs));j++)for(let i=Math.max(0,Math.floor((COLONY.c[0]-30-x0)/cs));i<=Math.min(nx-1,Math.ceil((COLONY.c[0]+30-x0)/cs));i++){const x=x0+i*cs,z=z0+j*cs,h=colRockH(x,z);H[j*nx+i]=h>-8?h-.6:Math.min(H[j*nx+i],colSkirt(x,z)-.3)}}
   {const R0=15,R1=25,step=Math.ceil(R1/cs);for(let j=0;j<nz;j++){const z=z0+j*cs;for(let i=0;i<nx;i++){const x=x0+i*cs;if(!inQuayZone(x,z))continue;const k=j*nx+i;if(isWater(x,z))continue;
      let d=1e9;for(let b=-step;b<=step;b++)for(let a=-step;a<=step;a++){if(a*a+b*b>step*step)continue;if(isWater(x+a*cs,z+b*cs))d=Math.min(d,Math.hypot(a,b)*cs)}if(d>R1)continue;
      const w=d<=R0?1:1-(d-R0)/(R1-R0),q=Math.max(H[k],SEA+2.6);H[k]+=(q-H[k])*w*w*(3-2*w)}}
@@ -2819,8 +2819,8 @@ function crowsUpdate(dt){if(state!=='play'&&state!=='pause')return;const qi=qual
     /* too close: a couple of quick hops away */
     if(!c.perch&&!c.float&&!c.hop&&d<(B.shy||3.5)&&Math.abs(Pl.v)>.3){const a=Math.atan2(dz,dx)+(Math.random()-.5)*.8,L=1.6+Math.random()*1.4,nx=c.x+Math.cos(a)*L,nz=c.z+Math.sin(a)*L;if(!isWater(nx,nz)&&!blocked(nx,nz)){c.hop={x0:c.x,z0:c.z,x1:nx,z1:nz,t:0};c.yaw=-a}}
     let hy=0;if(c.hop){const H=c.hop;H.t+=dt/.55;const u=Math.min(1,H.t),n=3,ph=(u*n)%1;c.x=lerp(H.x0,H.x1,u);c.z=lerp(H.z0,H.z1,u);hy=Math.sin(ph*Math.PI)*.09*(c.m.spec?c.m.spec.k*1.5:1);if(u>=1)c.hop=null}
-    if(c.float){/* afloat: riding low, bobbing on the swell, drifting slowly, turning into the wind */const k=c.m.spec?c.m.spec.k:1,tt=performance.now()/1000,w=cur&&cur.wind||3;c.x+=Math.cos(tt*.05+c.z)*dt*.05;c.z+=Math.sin(tt*.04+c.x)*dt*.05;
-      c.m.g.rotation.order='YXZ';c.m.g.position.set(c.x,SEA-.112*k+Math.sin(tt*1.3+c.x)*.02*Math.min(3,w/3),c.z);c.m.g.rotation.set(Math.sin(tt*1.1+c.z)*.05,c.yaw,Math.sin(tt*1.3+c.x+1)*.06);c.yaw+=Math.sin(tt*.2+c.x)*dt*.05}
+    if(c.float){/* afloat: riding low on the swell (swellAt, sized by the weather), pitched and rolled with it; rests head to wind and drifts, paddles off, turns to look about (swimStep) */const k=c.m.spec?c.m.spec.k:1,tt=performance.now()/1000;swimStep(c,dt,{v:.3,rest:.55});
+      c.m.g.rotation.order='YXZ';c.m.g.position.set(c.x,SEA-.112*k+rideSwell(c,tt,dt),c.z);c.m.g.rotation.set(c.rr,c.yaw,c.rp)}
     else if(c.perch){c.m.g.rotation.order='YXZ';c.m.g.position.set(c.x,c.perch[1],c.z);c.m.g.rotation.set(0,c.yaw,0)}else{/* feet on the ground: the ground under both feet and ahead and behind; across the slope the bird stands with both feet down, along it it leans a little into the slope */
       const fx=Math.cos(c.yaw),fz=-Math.sin(c.yaw),lx=Math.sin(c.yaw),lz=Math.cos(c.yaw),y0=Pl.y+3,gF=G(c.x+fx*.07,c.z+fz*.07,y0),gB=G(c.x-fx*.07,c.z-fz*.07,y0),gL=G(c.x+lx*.05,c.z+lz*.05,y0),gR=G(c.x-lx*.05,c.z-lz*.05,y0);
       const pS=clamp(Math.atan2(gF-gB,.14),-.6,.6),rS=clamp(Math.atan2(gL-gR,.1),-.6,.6);const gc=(gF+gB+gL+gR)/4;if(!c.hop&&(c.gk!==c.x+','+c.z)){c.gk=c.x+','+c.z;c.goff=Math.max(0,groundTop(c.x,c.z)-G(c.x,c.z,y0))}   /* the drawn ground top, found once per spot */
@@ -3073,6 +3073,8 @@ async function buildWorld(D){
    for(let j=0;j<RH;j++){const z=Z0+(j+.5)*RS;for(let i=0;i<RW;i++){const x=X0+(i+.5)*RS;if(!inQuayZone(x,z))continue;const L=BIN.get(bk(Math.floor(x/bs),Math.floor(z/bs)));if(!L)continue;
      let best=1e9,sd=0;for(const[a,b]of L){const vx=b[0]-a[0],vz=b[1]-a[1],l2=vx*vx+vz*vz,t=clamp(((x-a[0])*vx+(z-a[1])*vz)/l2,0,1),d=Math.hypot(x-a[0]-vx*t,z-a[1]-vz*t);if(d<best-1e-6){best=d;const side=(-vz*(x-a[0])+vx*(z-a[1]));sd=side>=0?d:-d}}   /* water on the right of a coastline */
      if(best>8)continue;const p=j*RW+i;if(WMASK[p]&&sd<-4)continue;QF[p]=clamp(.5+sd/(2*RS),0,1);WMASK[p]=sd>0?1:0}}}   /* (inner water areas mapped as polygons stay water) */
+  /* the gull islet: land and water from its own height grid (colIslF), not the map outline */
+  for(let j=0;j<RH;j++){const z=Z0+(j+.5)*RS;if(z<1157||z>1237)continue;for(let i=0;i<RW;i++){const x=X0+(i+.5)*RS;if(x<89||x>137)continue;WMASK[j*RW+i]=colIslF(x,z)<.03?1:0}}
   if(TER)conditionTerrain(ways,HW,isTunnel);
   /* buildings into the block layer */
   status('Raising buildings…',.72);
@@ -3220,7 +3222,7 @@ async function buildWorld(D){
     const V=RSEED.length,lists=Array.from({length:V},()=>[]),tints=Array.from({length:V},()=>[]),dm=new THREE.Object3D(),N=Math.min(cells.length,7000);
     const TINT=[[1.06,.97,.93],[.95,.97,1],[1.03,1,.9],[1,1,1],[1.08,.94,.9]];   /* pinkish, grey, warm, neutral, rosy */
     const pick=()=>{const r=Math.random();return r<.3?0:r<.48?1:r<.6?2:r<.72?3:r<.86?4:5};   /* rounded boulders are the commonest */
-    const addStone=(x,z,y,s)=>{const v=pick(),sh=.75+Math.random()*.6;dm.position.set(x,y-s*RSEED[v].sq*.3,z);dm.rotation.set((Math.random()-.5)*.35,Math.random()*6.3,(Math.random()-.5)*.35);dm.scale.set(s*(.8+Math.random()*.5),s*sh,s*(.8+Math.random()*.5));dm.updateMatrix();lists[v].push(dm.matrix.clone());
+    const addStone=(x,z,y,s)=>{if(colInBox(x,z))return;const v=pick(),sh=.75+Math.random()*.6;dm.position.set(x,y-s*RSEED[v].sq*.3,z);dm.rotation.set((Math.random()-.5)*.35,Math.random()*6.3,(Math.random()-.5)*.35);dm.scale.set(s*(.8+Math.random()*.5),s*sh,s*(.8+Math.random()*.5));dm.updateMatrix();lists[v].push(dm.matrix.clone());
       const T0=TINT[(Math.random()*TINT.length)|0],br=.72+Math.random()*.42,gu=Math.abs(x-COLONY.c[0])<20&&Math.abs(z-COLONY.c[1])<36&&(inPoly(x,z,COLONY.poly)||Math.random()<.5)?.4+Math.random()*.6:0;   /* on the gull islet the rocks are streaked white */
       tints[v].push([T0[0]*br+gu*.6,T0[1]*br+gu*.6,T0[2]*br+gu*.55,Math.random()*7,Math.random()*7])};
     for(let n=0;n<N;n++){const[x0,z0]=cells[(Math.random()*cells.length)|0];if(Math.random()>.55)continue;const x=x0+(Math.random()-.5)*3,z=z0+(Math.random()-.5)*3,s=.18+Math.pow(Math.random(),3.2)*1.7,w=isWater(x,z);

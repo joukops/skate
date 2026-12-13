@@ -7,7 +7,7 @@ for sp,r in M.items():
     n=r['near'][0];k=K.get(sp,[1]*6)
     for j,lod in enumerate(['mid','far']):
         x=r[lod][0]
-        for c in range(3): k[j*3+c]=round(max(.3,min(3,k[j*3+c]*(n[c]/max(1,x[c]))**1.2)),3)
+        for c in range(3): k[j*3+c]=round(max(.3,min(3,k[j*3+c]*(n[c]/max(1,x[c]))**2)),3)
     K[sp]=k
 txt='{'+','.join(f"{a}:[{','.join(str(v) for v in b)}]" for a,b in K.items())+'}'
 s=s[:m.start(1)]+txt+s[m.end(1):];open(p,'w').write(s);print(txt)

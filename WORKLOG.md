@@ -132,6 +132,10 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
 ---
 
 ## 3. Done recently (newest first)
+- 2026-12-13: Spruces darker at every distance (owner's Mustikkamaa screenshot: far spruce cones pale mint, lighter than the
+  broadleaves). The full spruce itself was too light (lighter than alder in the lab), mostly from sky reflection on the up-facing
+  sprays: spruce cards roughness 1, envMapIntensity .45, colour (.55,.62,.55) (was 1.05,1.08,1.05); far crown factor 3 -> 1.6 and
+  LODK refitted. Now spruce near ~(32,57,41) vs alder (30,49,36) in the lab, far within ~15%.
 - 2026-12-13 (islet 5): Shore birds (blk_CO.js: BSPEC.wader + WCOL, BSPEC.wheat from the robin, SHORE, shoreUpdate): meriharakka pair
 - 2026-12-13 (islet 6): Water birds (blk_CO.js WATER/waterUpdate, BSPEC.lneck): haahka drake party + ducks with a duckling creche (months 4-6), telkkä pair, silkkiuikku pair with head-shaking courtship, kyhmyjoutsen pair upending (thicker neck). Ground birds livelier: standing/sitting gulls and terns turn now and then, partners and loafers walk short hops and peck (b.wk, b.peck), shore birds look about (head saccades). Bobbing toned down: the sea mesh is flat, so rideSwell heaves at most +4 mm / -18 mm and tilts at 45% of the swell slope. swimStep now takes a species profile (SWIMSP: gull, duck, goo, eider, grebe, swan, corm, chick): eased arcs (slow turns for swans), weave while paddling, zig-zag foraging, stroke surge (swan glides), loafing spells per species, personal spacing via SWIMMERS (eiders raft close, swans keep apart), ducklings dart and bunch on the mother. Tested headless in WebGPU (swiftshader): no errors.
   on the islet, rantasipi (teeters, flicker-and-glide flight), punajalkaviklo (bobs when uneasy, flees first), kivitasku pair (upright,

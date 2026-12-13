@@ -81,6 +81,11 @@ Map bounding box (same in the template, osm.mjs, city.mjs, tiles.mjs, ortho.mjs)
   The full real map takes 10 to 25 minutes headless and often crashes, so **don't wait on it**; push and ask the
   owner for a screenshot (with `#fps` when frame rate matters).
 - Playwright works in the workspace for real-time checks of the synthetic map (see the loading test pattern).
+- **WebGPU Ultra headless (default for checks, Jouko 2026-12-13):** chromium flags `--enable-unsafe-webgpu --enable-features=Vulkan
+  --use-vulkan=swiftshader --use-webgpu-adapter=swiftshader`; route three.webgpu.js to a local `npm pack three@0.170.0` copy whose
+  `Renderer.render` draws into `self.__RT` (HalfFloat RenderTarget; Float32 is not blendable) when `self.__OFF` and no target is set;
+  read it back with `readRenderTargetPixelsAsync`, apply ACES + exposure + sRGB in JS for a PNG. `#test&real&q=ultra` loads in ~110 s;
+  set `window.__CAM`, hide `#menu`, wait ~20 s per view. One view per browser launch (memory).
 - **Tree lab:** `python3 tools/treelab.py` writes `treelab.html` (repo root, also live at joukops.github.io/skate/treelab.html) from
   the game's own tree code (tools/src, from `let treeMeshes` to `treeXf`) plus `tools/treelab_tpl.html` (WebGL, orbit camera).
   `treelab.html?sp=kuusi&v=0` one tree, `&row=1` all variants, `&far=2` near and far versions, `?all=1` every species,
@@ -166,6 +171,25 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
   Tris: spruce near ~7.3k / mid ~2k / far 48; pine 5.4k / 0.8k; birch 3.7k / 0.43k; oak 5.1k / 0.55k. Trees re-placed every
   FULLD*0.3 m of movement (was 28 m). Far crowns slightly smaller (x1.12 instead of 1.32) and far trunks lighter to match. Tree lab:
   `&far=3` shows near / mid / far. Not yet measured on the tablet.
+- 2026-12-13 (5): Shores all over the map more varied (tools/src/blk_SH.js, marker //@SH; hooks in the template after SHT,
+  in the stones section, orthoMat, the sea shader and distCull). References: Commons photos of Suomenlinna rocks, Mustikkamaa,
+  Kruunuvuorenranta (riprap by the oil silos, Varisluodonlahti), Tullisaari, Kaivopuisto (project files shores/shore_refs.jpg).
+  shoreTypes() picks a kind per ~4 m pixel of the GMASK grid: OSM wetland=reedbed (75), natural=bare_rock (665), beach/sand,
+  else from slope (rise from the waterline), shelter (land share within 70 m) and slow noise. Kind goes to SHT.a (2 m grid, also
+  under the water from the nearest land): 0 mud/reed litter, .33 sand, .67 cobbles, 1 smooth granite. Shore strength (natural
+  soft ground near the water only; no paths, quays, Korkeasaarenluoto) goes to GMASK.b. Ground shader (shoreGround, inside an
+  If so inland ground costs nothing): four shore tiles in the right half of the rock-cover atlas (now 4x2, no new texture
+  binding), plus Baltic zonation by height: green film at the waterline, black lichen band 0.15-0.9 m on rock, orange lichen
+  spots higher, a driftline of reed litter on soft shores, wet darkening. Sea shallows: bottom tinted by kind (dark stony,
+  pale sand, brown silt), the wandering waterline coloured by kind. Common reed (Phragmites) belts: 25k clumps of two crossed
+  alpha-tested cards (4 tris), only the nearest <=6500 (ultra) within 240 m drawn, refilled like the stones (reedsUpdate),
+  no shadows cast. Riprap: grey blocky stones piled against built non-quay shore walls and up the bank (~2400, existing stone
+  instancing). Flat apron quads (Rk/Sd in buildShores) are no longer made when the elevation model exists (the ground slopes
+  in and is drawn as shore); raised natural shore faces use the Poly Haven granite photo with wet foot and black band.
+  Cost: shoreTypes ~1.6 s at load; triangles +<30k (headless WebGPU Ultra view at Korkeasaari ~9.7M either way).
+  Debug: #noshore turns the ground shore shading off; window.SHORE has cls/zone/reed/riprap.
+  Headless WebGPU test (Jouko's rule: test like his setup, WebGPU Ultra): see section 1 Testing; one view per browser launch
+  (a second far view runs out of memory at ~13 GB).
 - 2026-12-13 (4): Red and green lateral sea marks redone after Finnish photos (Commons: "2 lateral and 2 cardinal marks in front
   of Helsinki in winter", "Lateral mark system A green starboard"; Jouko: the regular ones have no cone, a cylinder with
   reflectors near the top). Lateral spars are now the plastic viitta: a plain ~31 cm tube 2.4 m out of the water, rounded

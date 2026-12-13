@@ -569,7 +569,8 @@ function buildShores(lines,beaches){const Q={p:[],u:[]},C={p:[],u:[]},Rk={p:[],u
       const mx=(a[0]+b[0])/2,mz=(a[1]+b[1])/2;const wR=isWater(mx+nx*3,mz+nz*3),wL=isWater(mx-nx*3,mz-nz*3);if(wR===wL){dist+=l;continue}if(wL){nx=-nx;nz=-nz}   /* n points to the water */
       const lx=mx-nx*4,lz=mz-nz*4,inland=surf(lx,lz),u0=dist/4,u1=(dist+l)/4;dist+=l;
       const built=!inMusti(lx,lz)&&(inland===4||inland===2||inland===5||veg(lx,lz)===0&&inland!==0);
-      if(onBeach(mx-nx*2,mz-nz*2)||onBeach(mx+nx*2,mz+nz*2)){const o=9;quad(Sd,[a[0]-nx*1.5,T(a[0]-nx*1.5,a[1]-nz*1.5)+.02,a[1]-nz*1.5],[b[0]-nx*1.5,T(b[0]-nx*1.5,b[1]-nz*1.5)+.02,b[1]-nz*1.5],[b[0]+nx*o,SEA-.7,b[1]+nz*o],[a[0]+nx*o,SEA-.7,a[1]+nz*o],u0,u1,0,1)}
+      if(TER&&WF){dist+=0}   /* with the elevation model the ground itself slopes into the sea and is drawn as shore (blk_SH.js): no flat aprons */
+      else if(onBeach(mx-nx*2,mz-nz*2)||onBeach(mx+nx*2,mz+nz*2)){const o=9;quad(Sd,[a[0]-nx*1.5,T(a[0]-nx*1.5,a[1]-nz*1.5)+.02,a[1]-nz*1.5],[b[0]-nx*1.5,T(b[0]-nx*1.5,b[1]-nz*1.5)+.02,b[1]-nz*1.5],[b[0]+nx*o,SEA-.7,b[1]+nz*o],[a[0]+nx*o,SEA-.7,a[1]+nz*o],u0,u1,0,1)}
       else if(built){if(TER&&WF)continue;const ta=Math.max(SEA+.4,T(a[0]-nx*.8,a[1]-nz*.8))+.15,tb=Math.max(SEA+.4,T(b[0]-nx*.8,b[1]-nz*.8))+.15;quad(Q,[a[0],ta,a[1]],[b[0],tb,b[1]],[b[0],SEA-1.2,b[1]],[a[0],SEA-1.2,a[1]],u0,u1,0,(ta-SEA+1.2)/4);
         quad(C,[a[0]-nx*1.1,ta,a[1]-nz*1.1],[b[0]-nx*1.1,tb,b[1]-nz*1.1],[b[0]+nx*.35,tb,b[1]+nz*.35],[a[0]+nx*.35,ta,a[1]+nz*.35],u0,u1,0,.3);
         quad(C,[a[0]+nx*.25,ta,a[1]+nz*.25],[b[0]+nx*.25,tb,b[1]+nz*.25],[b[0]+nx*.25,ta-.4,b[1]+nz*.25],[a[0]+nx*.25,ta-.4,a[1]+nz*.25],u0,u1,0,.1)}
@@ -608,7 +609,8 @@ function buildShores(lines,beaches){const Q={p:[],u:[]},C={p:[],u:[]},Rk={p:[],u
     BI.castShadow=BI.receiveShadow=FI.receiveShadow=true;scene.add(BI,FI)}
   const mkM=(A,mat)=>{if(!A.p.length)return;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(A.p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(A.u,2));g.computeVertexNormals();const m=new THREE.Mesh(g,mat);m.receiveShadow=true;m.castShadow=true;scene.add(m)};
   mkM(Q,wet(M({map:tex(graniteCanvas()),roughness:.8,side:THREE.DoubleSide}),.3));mkM(C,wet(M({color:lin('#a3a098'),roughness:.7,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}),.3));
-  mkM(Rk,wet(M({map:tex(rockCanvas()),roughness:.9,side:THREE.DoubleSide}),.4));mkM(Sd,wet(M({map:tex(sandCanvas()),roughness:1,side:THREE.DoubleSide}),.3))}
+  {const ld=new THREE.TextureLoader(),rc=ld.load('data/tex/rocks/r1_c.jpg'),rn=ld.load('data/tex/rocks/r1_n.jpg');for(const t of [rc,rn]){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4}rc.colorSpace=THREE.SRGBColorSpace;   /* raised natural shore faces: photo granite (Poly Haven CC0), wet and dark at the foot, the black lichen band above */
+   const rm=M({map:rc,normalMap:rn,roughness:.88,side:THREE.DoubleSide}),y=positionWorld.y;mulColor(rm,mix(float(.45),float(1),smoothstep(SEA-.1,SEA+.3,y)).mul(mix(float(1),float(.35),smoothstep(SEA+.15,SEA+.3,y).mul(float(1).sub(smoothstep(SEA+.75,SEA+1.05,y))))));mkM(Rk,wet(rm,.4))}mkM(Sd,wet(M({map:tex(sandCanvas()),roughness:1,side:THREE.DoubleSide}),.3))}
 function isRound(r){if(r.length<13)return false;const[cx,cz]=[r.reduce((a,p)=>a+p[0],0)/r.length,r.reduce((a,p)=>a+p[1],0)/r.length];const d=r.map(p=>Math.hypot(p[0]-cx,p[1]-cz));const m=d.reduce((a,b)=>a+b,0)/d.length;return m>1&&d.every(v=>Math.abs(v-m)<m*.12)}
 /* ---------------- Hanasaari B power plant (Timo Penttilä, 1974) ----------------
    Massing from the OSM building parts (floor counts x 3.7 m, which matches the city's measured
@@ -3221,6 +3223,8 @@ async function buildWorld(D){
      const blur=(A,r,hz)=>{const B=new Float32Array(N);for(let j=0;j<RH;j++)for(let i=0;i<RW;i++){let s=0,c=0;for(let q=-r;q<=r;q++){const ii=hz?i+q:i,jj=hz?j:j+q;if(ii<0||jj<0||ii>=RW||jj>=RH)continue;s+=A[jj*RW+ii];c++}B[j*RW+i]=s/c}return B};
      for(let p=0;p<N;p++)F[p]=F[p]?1:0;let A=blur(blur(F,3,1),3,0);for(let p=0;p<N;p++)d[p*4+2]=Math.round(clamp(A[p]*3-.3,0,1)*255)}
     const tx=new THREE.DataTexture(d,RW,RH,THREE.RGBAFormat,THREE.UnsignedByteType);tx.magFilter=tx.minFilter=THREE.LinearFilter;tx.needsUpdate=true;tx.D=D;return tx})();window.SHT=SHT;
+  /* shore types all over the map (blk_SH.js): OSM bare rock, beaches and reedbeds, else from slope and shelter */
+  {const rock=[],sand=[],reed=[];for(const e of D.land.elements){if(e.type!=='way')continue;const t=tags(e),L=t.wetland==='reedbed'?reed:t.natural==='bare_rock'?rock:(t.natural==='beach'||t.natural==='sand')?sand:null;if(L)L.push(wayPts(e))}try{shoreTypes({rock,sand,reed})}catch(e){console.warn('shore types',e)}}
   const shoreS=pw=>texture(SHT,vec2(pw.x.sub(X0).div(RW*RS),pw.y.sub(Z0).div(RH*RS)));
   const landH=pw=>shoreS(pw).r.mul(8).sub(2),shoreDist=pw=>shoreS(pw).g.mul(40);   /* metres */
   /* natural shores (no quay, no paving): granite stones and boulders scattered along the waterline, some half in the water, a few
@@ -3261,8 +3265,8 @@ async function buildWorld(D){
     const V=RSEED.length,lists=Array.from({length:V},()=>[]),tints=Array.from({length:V},()=>[]),dm=new THREE.Object3D(),N=Math.min(cells.length,7000);
     const TINT=[[1.06,.97,.93],[.95,.97,1],[1.03,1,.9],[1,1,1],[1.08,.94,.9]];   /* pinkish, grey, warm, neutral, rosy */
     const pick=()=>{const r=Math.random();return r<.3?0:r<.48?1:r<.6?2:r<.72?3:r<.86?4:5};   /* rounded boulders are the commonest */
-    const addStone=(x,z,y,s)=>{if(colInBox(x,z))return;const v=pick(),sh=.75+Math.random()*.6;dm.position.set(x,y-s*RSEED[v].sq*.3,z);dm.rotation.set((Math.random()-.5)*.35,Math.random()*6.3,(Math.random()-.5)*.35);dm.scale.set(s*(.8+Math.random()*.5),s*sh,s*(.8+Math.random()*.5));dm.updateMatrix();lists[v].push(dm.matrix.clone());
-      const T0=TINT[(Math.random()*TINT.length)|0],br=.72+Math.random()*.42,gu=Math.abs(x-COLONY.c[0])<20&&Math.abs(z-COLONY.c[1])<36&&(inPoly(x,z,COLONY.poly)||Math.random()<.5)?.4+Math.random()*.6:0;   /* on the gull islet the rocks are streaked white */
+    const addStone=(x,z,y,s,vf,tf)=>{if(colInBox(x,z))return;const v=vf>=0?vf:pick(),sh=.75+Math.random()*.6;dm.position.set(x,y-s*RSEED[v].sq*.3,z);dm.rotation.set((Math.random()-.5)*.35,Math.random()*6.3,(Math.random()-.5)*.35);dm.scale.set(s*(.8+Math.random()*.5),s*sh,s*(.8+Math.random()*.5));dm.updateMatrix();lists[v].push(dm.matrix.clone());
+      const T0=tf||TINT[(Math.random()*TINT.length)|0],br=.72+Math.random()*.42,gu=Math.abs(x-COLONY.c[0])<20&&Math.abs(z-COLONY.c[1])<36&&(inPoly(x,z,COLONY.poly)||Math.random()<.5)?.4+Math.random()*.6:0;   /* on the gull islet the rocks are streaked white */
       tints[v].push([T0[0]*br+gu*.6,T0[1]*br+gu*.6,T0[2]*br+gu*.55,Math.random()*7,Math.random()*7])};
     for(let n=0;n<N;n++){const[x0,z0]=cells[(Math.random()*cells.length)|0];if(Math.random()>.55)continue;const x=x0+(Math.random()-.5)*3,z=z0+(Math.random()-.5)*3,s=.18+Math.pow(Math.random(),3.2)*1.7,w=isWater(x,z);
       addStone(x,z,w?SEA-.25-Math.min(2,(D[Math.floor(RZ(z))*RW+Math.floor(RX(x))]||0)*.15):T(x,z),s)}
@@ -3272,6 +3276,12 @@ async function buildWorld(D){
         const up=Math.max(T(x0-wx*8,z0-wz*8),h)-SEA,gentle=clamp(1-(up-.6)/2.4,0,1);if(Math.random()>gentle*.8)continue;   /* steep: land climbs >3 m within 8 m */
         const k=1+((gentle*4+Math.random()*3)|0);for(let i=0;i<k;i++){const out=1+Math.pow(Math.random(),1.4)*(5+gentle*9),side=(Math.random()-.5)*6,x=x0+wx*out-wz*side,z=z0+wz*out+wx*side;if(!isWater(x,z))continue;
           const sb=seabed(x,z);if(!sb.low||sb.y<SEA-1.6)continue;const s=.12+Math.pow(Math.random(),2.6)*(sb.y<SEA-.8?1.5:1.0);addStone(x,z,sb.y+.05,s);nw++}}}catch(e){}
+    /* riprap at the foot of built (not quay) shores: rough grey blasted blocks, half out of the water (blk_SH.js finds the places) */
+    try{let nr=0;const keep=Math.min(1,1100/Math.max(1,SHORE.riprap.length));for(const[lx,lz,nx,nz,wx,wz]of SHORE.riprap){if(Math.random()>keep)continue;   /* an even share over the whole map */
+      const lh=Math.max(SEA+.2,T(lx,lz));let ex=wx,ez=wz;for(let k=0;k<12&&isWater(ex-nx*.5,ez-nz*.5);k++){ex-=nx*.5;ez-=nz*.5}   /* the water's edge, walking back toward the land */
+      for(let q=0;q<4;q++){const out=q<2?.2+Math.random()*.7:1+Math.random()*2.2,sd=(Math.random()-.5)*4.5,x=ex+nx*out-nz*sd,z=ez+nz*out+nx*sd;if(!isWater(x,z))continue;   /* big blocks against the wall up to near its top, smaller ones further out at the waterline */
+        const s=q<2?.65+Math.random()*.55:.45+Math.random()*.45,y=q<2?Math.min(lh-.3,SEA+.1+Math.random()*(lh-SEA)*.8)-s*.15:SEA-.2+Math.random()*.3;addStone(x,z,y,s,Math.random()<.75?1:4,[.78,.79,.82]);nr++}
+      if(Math.random()<.5){const up=.3+Math.random()*1.6,sd=(Math.random()-.5)*4,x=ex-nx*up-nz*sd,z=ez-nz*up+nx*sd;if(!isWater(x,z)&&T(x,z)<SEA+3.2){addStone(x,z,T(x,z),.4+Math.random()*.5,1,[.76,.77,.8]);nr++}}}console.log('riprap stones',nr)}catch(e){console.warn('riprap',e)}
     /* in 250 m blocks, so the ones out of sight or far away are not drawn */
     const chunked=(g,mat,L,id,maxD,cast,minD)=>{const B=new Map();for(const M4 of L){const k=Math.floor(M4.elements[12]/250)+','+Math.floor(M4.elements[14]/250);(B.get(k)||B.set(k,[]).get(k)).push(M4)}let n=0;
       for(const arr of B.values()){const m=mat.clone();{const key=id+(n++),base=m.customProgramCacheKey.bind(m);m.customProgramCacheKey=()=>base()+'|'+key}const im=new THREE.InstancedMesh(g,m,arr.length);arr.forEach((M4,i)=>im.setMatrixAt(i,M4));im.computeBoundingSphere();im.castShadow=!!cast;im.receiveShadow=true;im.userData.maxD=maxD;if(minD)im.userData.minD=minD;scene.add(im)}};
@@ -3292,6 +3302,7 @@ async function buildWorld(D){
     const stemMat=new THREE.MeshStandardMaterial({color:lin('#7d9156'),roughness:.7});mulColor(stemMat,mix(float(.55),float(1.05),TSL.smoothstep(SEA-.2,SEA+1.2,positionWorld.y)));
     mkR(stem,stemMat,sm.slice(0,24000),'reed');mkR(spk,new THREE.MeshStandardMaterial({color:lin('#6b4a2a'),roughness:.9}),kl.slice(0,11000),'reedtop');
     console.log('shore stones',lists.reduce((a,l)=>a+l.length,0),'club-rush stems',sm.length)}catch(e){console.warn('shore props',e)}
+  try{reedsInit()}catch(e){console.warn('reeds',e)}
   const groundMat=wet(new THREE.MeshStandardMaterial({map:groundTex,roughness:.95}),.6);
   {const hA=landH(positionWorld.xz),sw=TSL.sin(TSL.time.mul(.9).add(positionWorld.x.mul(.21)).add(positionWorld.z.mul(.17))).mul(.08).add(.22);
    mulColor(groundMat,float(1).sub(float(1).sub(TSL.smoothstep(0,sw,hA)).mul(.38)))}   /* the wet band at the waterline, the swash running up and back */mulColor(groundMat,window.cloudShade);
@@ -3349,7 +3360,10 @@ async function buildWorld(D){
         moving caustics on the bottom, swash lines running in, and lacy foam where the water meets the land */
      {const sd=shoreDist(p),cl=float(1).sub(smoothstep(70,200,dist)),nz=texture(WN,p.div(2.3).add(vec2(t.mul(.013),t.mul(-.011)))).r,nz2=texture(WN,p.div(.9).sub(vec2(t.mul(.03),0))).g,nb=texture(WN,p.div(23)).b;
       const depth=sd.mul(nb.mul(.12).add(.11)).add(.05),ey=max(E.y,.12),bp=p.sub(E.xz.div(ey).mul(depth.mul(.72))).add(N.xz.mul(depth.mul(.35)));   /* where the eye meets the bottom, bent by refraction and the waves */
-      const bed=texture(SBED,bp.div(5.5)).rgb.mul(.9),bed2=texture(SBED,bp.div(17).add(.31)).rgb,bc=mix(bed,bed2,.35);
+      const bed=texture(SBED,bp.div(5.5)).rgb.mul(.9),bed2=texture(SBED,bp.div(17).add(.31)).rgb;let bc=mix(bed,bed2,.35);
+      /* the bottom follows the shore's kind (blk_SH.js): dark stony with wrack off rock, pale sand off beaches, brown silt in reedy bays */
+      const sk=shoreS(p).a,kR=smoothstep(.62,.9,sk),kS=smoothstep(.2,.3,sk).mul(float(1).sub(smoothstep(.42,.55,sk))),kM=float(1).sub(smoothstep(.1,.22,sk));
+      bc=mix(bc,bc.mul(vec3(.6,.6,.5)),kR.mul(.55));bc=mix(bc,vec3(.74,.68,.52),kS.mul(.55));bc=mix(bc,bc.mul(vec3(.5,.46,.36)),kM.mul(.6));
       const caus=pow(texture(WN,bp.div(1.6).add(vec2(t.mul(.05),t.mul(.035)))).r.mul(texture(WN,bp.div(1.1).sub(vec2(t.mul(.04),t.mul(-.03)))).g).mul(2.4),float(3)).mul(sunUp).mul(float(1).sub(smoothstep(.5,3,depth)));
       const L=depth.mul(float(1).add(float(1).div(ey))),tr=TSL.exp(vec3(.62,.2,.34).mul(L).negate()),wat=vec3(.035,.085,.065).mul(lit);
       const under=bc.mul(lit).mul(caus.mul(.6).add(1)).mul(tr).add(wat.mul(float(1).sub(tr)));
@@ -3365,7 +3379,7 @@ async function buildWorld(D){
        const ed=sd.sub(th).add(sw),ex=float(1).sub(smoothstep(-.12,.12,ed)).mul(smoothstep(.05,.3,th)).mul(cl);
        /* wet sand and pebbles with pink-grey granite showing through, darker where the swash keeps it wet */
        const dry=smoothstep(.1,.9,sw.negate().add(sd.negate().add(th))),gr=smoothstep(.45,.7,nm.add(nf.mul(.4)).sub(.2)),sp2=nx.mul(.18).add(.91);
-       const base=mix(vec3(.6,.55,.46),vec3(.56,.5,.48),gr).mul(sp2),shore=base.mul(mix(float(.58),float(.92),dry)).mul(lit).add(spec.mul(float(1).sub(dry).mul(.4)));
+       const sk2=shoreS(p).a,base=mix(mix(vec3(.6,.55,.46),vec3(.56,.5,.48),gr),mix(mix(vec3(.36,.32,.25),vec3(.66,.6,.48),smoothstep(.1,.3,sk2)),vec3(.6,.53,.5),smoothstep(.55,.9,sk2)),float(.6)).mul(sp2),shore=base.mul(mix(float(.58),float(.92),dry)).mul(lit).add(spec.mul(float(1).sub(dry).mul(.4)));
        col=mix(col,shore,ex);const lf=float(1).sub(smoothstep(0,.55,ed)).mul(smoothstep(0,.02,ed)).mul(smoothstep(.05,.3,th)).mul(lace.mul(.7).add(.3)).mul(cl);
        col=mix(col,vec3(.86,.89,.9).mul(lit),lf.mul(.75))}}
      const dd=TSL.positionView.z.negate().mul(FOGD),k=float(1).sub(TSL.exp(dd.mul(dd).negate()));
@@ -4272,8 +4286,9 @@ function coverTex(kind,v=0){const S=512,c=document.createElement('canvas');c.wid
     if(v===2){blob(10,GR,15,45);blade(6500,GRASS,5,13);dot(1100,FL,1.3,2.8);dot(200,['#f0e060','#fff8e0'],2,3.5)}   /* meadow in bloom */
     if(v===3){blob(30,GR,20,60);blob(45,['#4f6a35','#5a7a3a','#3f5a2e'],10,35,.9);dot(1400,['#3a4a2e','#2f3f26','#4a5a30'],1.2,3);dot(260,['#1a1a22','#2a2030'],1,2);dot(500,LICH,1.5,4,.5);blade(1200,GRASS,3,8)}}   /* moss and crowberry */
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=maxAniso;return t}
-function coverAtlas(kind){const S=512,c=document.createElement('canvas');c.width=c.height=S*2;const g=c.getContext('2d');   /* the four variants in one 2x2 texture: a shader may only bind so many textures */
+function coverAtlas(kind,extra){const S=512,c=document.createElement('canvas');c.width=S*(extra?4:2);c.height=S*2;const g=c.getContext('2d');   /* the four variants in one 2x2 texture: a shader may only bind so many textures */
   for(let v=0;v<4;v++){const t=coverTex(kind,v);g.drawImage(t.image,(v&1)*S,(v>>1)*S);t.dispose()}
+  if(extra)extra.forEach((e,v)=>g.drawImage(e,2*S+(v&1)*S,(v>>1)*S));   /* the shore surfaces ride along in the right half (blk_SH.js) */
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=maxAniso;return t}
 function noiseTex(){const S=128,c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d'),img=g.createImageData(S,S),d=img.data,L=[];   /* smooth tileable value noise, two channels */
   for(let ch=0;ch<2;ch++){const G=8,v=[];for(let k=0;k<G*G;k++)v.push(Math.random());L.push((x,y)=>{const fx=x/S*G,fy=y/S*G,i=Math.floor(fx),j=Math.floor(fy),a=fx-i,b=fy-j,s=t=>t*t*(3-2*t),q=(ii,jj)=>v[(jj%G)*G+(ii%G)];return (q(i,j)*(1-s(a))+q(i+1,j)*s(a))*(1-s(b))+(q(i,j+1)*(1-s(a))+q(i+1,j+1)*s(a))*s(b)})}
@@ -4289,9 +4304,11 @@ function orthoMat(m,detTex,detScale,detAvg,dk){if(!m||m.userData.ortho)return;m.
       const sat=TSL.max(TSL.max(photo.r,photo.g),photo.b).sub(TSL.min(TSL.min(photo.r,photo.g),photo.b)),grey=smoothstep(.09,.03,sat);
       const nz=texture(GM.noise,wp.div(140)).rg.add(texture(GM.noise,wp.div(37).add(.37)).rg.sub(.5).mul(.35)),wa=smoothstep(.32,.68,nz.x),wb=smoothstep(.32,.68,nz.y);   /* which variant where: patches tens of metres across with ragged edges */
       const cell=(A,u,v)=>{const uu=u.mul(.5),q=TSL.fract(u).mul(.5).mul(.996).add(.001).add(vec2(v&1?.5:0,v>>1?.5:0));return texture(A,q).grad(TSL.dFdx(uu),TSL.dFdy(uu)).rgb};   /* one variant from the atlas, wrapping without seams */
-      const four=(A,sc)=>mix(mix(cell(A,wp.div(sc),0),cell(A,wp.div(sc*1.13).add(.31),1),wa),mix(cell(A,wp.div(sc*.91).add(.57),2),cell(A,wp.div(sc*1.07).add(.79),3),wa),wb);
-      out=mix(out,four(GM.kun,2.6).mul(sh),mk.r.mul(near).mul(.85));   /* kuntta on the forest floor */
-      out=mix(out,four(GM.rock,3.2).mul(sh),TSL.max(mk.g.mul(.55),mk.g.mul(grey)).mul(near).mul(.8))}   /* rock meadow on open rocky ground, strongest where the photo is grey */
+      const cell2=(A,u,v,half)=>{const sc=vec2(.25,.5),uu=u.mul(sc),q=TSL.fract(u).mul(.996).add(.002).mul(sc).add(vec2((v&1?.25:0)+(half?.5:0),v>>1?.5:0));return texture(A,q).grad(TSL.dFdx(uu),TSL.dFdy(uu)).rgb};   /* the rock atlas is 4x2: rock covers left, shore surfaces right */
+      const four=(A,sc,cf)=>mix(mix(cf(A,wp.div(sc),0),cf(A,wp.div(sc*1.13).add(.31),1),wa),mix(cf(A,wp.div(sc*.91).add(.57),2),cf(A,wp.div(sc*1.07).add(.79),3),wa),wb);
+      out=mix(out,four(GM.kun,2.6,cell).mul(sh),mk.r.mul(near).mul(.85));   /* kuntta on the forest floor */
+      out=mix(out,four(GM.rock,3.2,(A,u,v)=>cell2(A,u,v,0)).mul(sh),TSL.max(mk.g.mul(.55),mk.g.mul(grey)).mul(near).mul(.8));   /* rock meadow on open rocky ground, strongest where the photo is grey */
+      out=shoreGround(out,wp,dist,mk,sh,cell2,GM.rock,GM.noise)}   /* rock meadow on open rocky ground, strongest where the photo is grey */
     return vec4(out,prev.a)})();m.needsUpdate=true}
 async function groundPhotos(){if(!ORTHO.on)return;let idx,cidx=null;try{idx=await (await fetch('data/ortho/index.json')).json()}catch(e){return}try{cidx=await (await fetch('data/tex/cc0/index.json')).json()}catch(e){}
   if(!idx||!idx.coarse||!idx.tiles)return;ORTHO.idx=idx;const ld=src=>new Promise(r=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>r(im);im.onerror=()=>r(null);im.src=src});
@@ -4303,7 +4320,7 @@ async function groundPhotos(){if(!ORTHO.on)return;let idx,cidx=null;try{idx=awai
     const t=new THREE.Texture(im);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=maxAniso;t.needsUpdate=true;det[k]={t,avg:Math.max(.05,avg)}}
   const D=(k,s,amt)=>det[k]?[det[k].t,s,det[k].avg,amt]:[null,1,1,0];
   if(window.GMASK&&!window.GMASK.t){const GM=window.GMASK;try{if(typeof RD!=='undefined'){GM.g.fillStyle='rgba(255,0,0,.9)';for(const t of RD){const sp=TREEDEF[t[3]];if(!sp||/jalava|pihlaja|poppeli|tammi/.test(sp.k))continue;GM.g.beginPath();GM.g.arc((t[0]-X0)*GM.k,(t[1]-Z0)*GM.k,7*GM.k*Math.max(.6,t[2]),0,7);GM.g.fill()}}}catch(e){}
-    GM.t=new THREE.CanvasTexture(GM.c);GM.t.flipY=true;GM.kun=coverAtlas('kuntta');GM.rock=coverAtlas('rock');GM.noise=noiseTex()}
+    shoreMaskB();GM.t=new THREE.CanvasTexture(GM.c);GM.t.flipY=true;GM.kun=coverAtlas('kuntta');GM.rock=coverAtlas('rock',shoreTiles());GM.noise=noiseTex()}
   orthoMat(window.GROUNDMAT,...D('grass',2.2,.55));const R=window.RMATS||{};
   for(const k in R){const kind=/stone|tile|paving|sett|steps/.test(k)?'tiles':/gravel|dirt|sand|track/.test(k)?'gravel':'road';orthoMat(R[k],...D(kind,kind==='road'?1.6:2.4,kind==='road'?.75:.6))}
   ORTHO.U.k.value=1;ORTHO.ready=true}
@@ -4513,6 +4530,7 @@ function tileProxyStep(){try{tileLoStep()}catch(e){}if(!TILEM.length)return;cons
 const SIV={rc:new THREE.Vector3(),d:new THREE.Vector3()};function seaInView(){const cp=camera.position,h=cp.y-SEA;if(h<=0)return true;camera.updateMatrixWorld();
   for(let j=0;j<9;j++)for(let i=0;i<14;i++){const v=SIV.d.set(-1+2*(i+.5)/14,-1+2*(j+.5)/9,.5).unproject(camera).sub(cp);if(v.y>=-1e-4)continue;const t=h/-v.y,x=cp.x+v.x*t,z=cp.z+v.z*t;
     if((x-cp.x)**2+(z-cp.z)**2>810000)continue;if(isWater(x,z))return true}return false}
+//@SH
 const STONES=[];let STONEC=null;   /* shore stones: {L: matrices, P: x,z pairs, near, far} */
 function stonesUpdate(){if(!STONES.length)return;const cp=camera.position,d=new THREE.Vector3();camera.getWorldDirection(d);const dl=Math.hypot(d.x,d.z)||1,fx=d.x/dl,fz=d.z/dl;
   if(STONEC&&Math.hypot(cp.x-STONEC[0],cp.z-STONEC[1])<6&&fx*STONEC[2]+fz*STONEC[3]>.966&&STONEC[4]===BINO.on)return;STONEC=[cp.x,cp.z,fx,fz,BINO.on];
@@ -4534,7 +4552,7 @@ function reflAway(){const L=[];for(const k of CARS)if(k!==CAR.cur&&k.g)L.push(k.
    near you cost a draw call each in the view, the shadow map and the reflection. They are hidden while empty. */
 const EINST={list:[],t:0};function emptyInst(){const now=performance.now();if(now-EINST.t>2000){EINST.t=now;const L=[];scene.traverse(o=>{if(o.isInstancedMesh)L.push(o)});EINST.list=L}
   for(const o of EINST.list){if(o.count===0){if(o.visible){o.visible=false;o.__ez=true}}else if(o.__ez){o.__ez=false;if(!o.visible)o.visible=true}}}
-function distCull(dt){if((cullT-=dt)>0)return;cullT=BINO.on?.2:.4;try{lodUpdate();groundLod();tileProxyStep();bigLoSwitch();stonesUpdate()}catch(e){}const VIS=(quality==='ultra'?3200:quality==='high'?2000:1300)*(window.VIEWK||1),cx=camera.position.x,cz=camera.position.z;
+function distCull(dt){if((cullT-=dt)>0)return;cullT=BINO.on?.2:.4;try{lodUpdate();groundLod();tileProxyStep();bigLoSwitch();stonesUpdate();reedsUpdate()}catch(e){}const VIS=(quality==='ultra'?3200:quality==='high'?2000:1300)*(window.VIEWK||1),cx=camera.position.x,cz=camera.position.z;
   if((cullScan-=1)<=0){cullScan=10;for(const o of scene.children){if(CULLSEEN.has(o))continue;CULLSEEN.add(o);if(!(o.isMesh||o.userData.cull)||o===clouds||o===sky||o===water||o===groundMesh||o===rain||o.isInstancedMesh&&!o.frustumCulled||o.userData.moves)continue;
       const b=new THREE.Box3().setFromObject(o);if(b.isEmpty())continue;const c=b.getCenter(new THREE.Vector3()),r=b.getSize(new THREE.Vector3()).length()/2;if(r>350)continue;CULL.push({o,x:c.x,z:c.z,r,h:b.max.y,y0:b.min.y});if(r<12&&!o.userData.maxD)o.userData.maxD=600   /* small pieces: not beyond 600 m */}}
   const PXD=(quality==='ultra'?650:quality==='high'?450:320)*(window.VIEWK>.7?1:.8);

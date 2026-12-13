@@ -138,6 +138,11 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
 ---
 
 ## 3. Done recently (newest first)
+- 2026-12-13 (5): Bird quiz in binoculars/scope (Jouko): 'Tell answer' now marks the answer bird in the view (pulsing amber
+  ring + Finnish/English name, 3 s, follows the bird: birdMark/birdMarkUpdate, drawn right after the render while the narrow
+  camera is set). The button then reads 'Next bird in view' (or 'Show it again' with one species): each press names and marks
+  the next species seen in the view. binoSaw() now also takes the bird's position (crows/pigeons etc., colony centre, cormorants).
+  Checked headless in WebGPU Ultra (two fake sightings: second press switched to the second species, ring at its spot).
 - 2026-12-13 (4): Spotting scope round 2 (Jouko, tablet feedback): on foot no slope force (you no longer slide down a slope
   standing still; Pl.v snaps to 0 under .05 m/s). Tripod now carried folded on the back (scope tipped up along the column).
   Two buttons beside the binoculars: set up / pack up (tripod icon, Y) and look (scope icon, T). Set-up animation (TSET 6.1 s,

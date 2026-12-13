@@ -478,7 +478,7 @@ function colSound(dt,D){if(!AC||!SND||!SNDON||!BIRD.list||D>380)return;const sp=
   if((COL.sndT-=dt)>0||COL.playing.length>=4)return;COL.sndT=lerp(1.8,.25,clamp(1-D/300,0,1)*.5+COL.alarm*.5)*(.5+Math.random());
   const L=COL.birds,b=L[(Math.random()*L.length)|0],cl=birdNext(sp),buf=ambBuf('birds/'+cl.file);if(!buf)return;if(s3Play(buf,{pos:[b.x,(b.y||SEA)+.2,b.z],vol:.8,ref:7}))COL.playing.push(now+buf.duration)}
 function colBino(D){if(!BINO.on||!BIRD.list)return;const v=new THREE.Vector3(COLONY.c[0],SEA+2,COLONY.c[1]).sub(camera.position),L=v.length(),f=camera.getWorldDirection(new THREE.Vector3());if(L>1500||v.dot(f)/L<Math.cos(camera.fov*Math.PI/360*1.4))return;
-  for(const code of ['bhgul','hergul']){const sp=BIRD.list.find(s=>s.code===code);if(sp)binoSaw(sp,null,L)}}
+  for(const code of ['bhgul','hergul']){const sp=BIRD.list.find(s=>s.code===code);if(sp)binoSaw(sp,null,L,COLONY.c[0],SEA+2,COLONY.c[1])}}
 
 /* ================= great cormorants ================= */
 const CORM={list:[],built:false,perches:[],t:0};
@@ -726,7 +726,7 @@ const BSFX={playing:[]};
 function birdCall(code,x,y,z,vol,ref){if(typeof AC==='undefined'||!AC||!SND||!SNDON||!BIRD.list)return false;const now=AC.currentTime;BSFX.playing=BSFX.playing.filter(t=>t>now);if(BSFX.playing.length>=6)return false;
   const cp=camera.position;if(Math.hypot(x-cp.x,z-cp.z)>400)return false;const sp=BIRD.list.find(s=>s.code===code);if(!sp||!sp.clips||!sp.clips.length)return false;const cl=birdNext(sp),buf=ambBuf('birds/'+cl.file);if(!buf)return false;
   if(s3Play(buf,{pos:[x,y,z],vol:vol??.8,ref:ref??6})){BSFX.playing.push(now+buf.duration);return true}return false}
-function birdBino(code,x,y,z){if(!BINO.on||!BIRD.list)return;const v=new THREE.Vector3(x,y,z).sub(camera.position),L=v.length(),f=camera.getWorldDirection(new THREE.Vector3());if(L>900||v.dot(f)/L<Math.cos(camera.fov*Math.PI/360*1.1))return;const sp=BIRD.list.find(s=>s.code===code);if(sp)binoSaw(sp,null,L)}
+function birdBino(code,x,y,z){if(!BINO.on||!BIRD.list)return;const v=new THREE.Vector3(x,y,z).sub(camera.position),L=v.length(),f=camera.getWorldDirection(new THREE.Vector3());if(L>900||v.dot(f)/L<Math.cos(camera.fov*Math.PI/360*1.1))return;const sp=BIRD.list.find(s=>s.code===code);if(sp)binoSaw(sp,null,L,x,y,z)}
 /* how often each calls (seconds): [calm, alarmed or flying] */
 const BVOICE={comter:[9,1.6],goosan:[150,40],tufduc:[200,60],oyster:[35,1.8],comsan:[60,2.5],redsha:[60,1.6],wheate:[14,5],cormor:[400,400],eider:[30,30],golden:[120,40],grcgre:[90,40],mutswa:[300,120]};
 function voiceTick(b,code,dt,hot,x,y,z){const V=BVOICE[code]||[60,10];if(b.vT===undefined)b.vT=Math.random()*V[0];if((b.vT-=dt)>0)return;b.vT=(hot?V[1]:V[0])*(.6+Math.random()*.8);birdCall(code,x,y,z,hot?.9:.7,code==='mutswa'||code==='eider'?9:6)}

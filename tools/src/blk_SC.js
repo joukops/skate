@@ -109,6 +109,7 @@ function scopeBuild(){if(SCOPE.root)return;const R=new THREE.Group();R.userData.
   R.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
   if(typeof mergeGroup==='function'){mergeGroup(R);mergeGroup(pan);mergeGroup(tilt);for(const L of SCOPE.legs){mergeGroup(L.up);mergeGroup(L.mid);mergeGroup(L.lo)}}   /* ~40 draws instead of ~150 */
   scene.add(R);SCOPE.root=R;
+  try{SCOPE.harness=scHarness();torso.add(SCOPE.harness);if(typeof mergeGroup==='function')mergeGroup(SCOPE.harness)}catch(e){console.warn('harness',e)}
   /* how high the eye at the eyepiece is above the hinge, and how far behind it (head level) */
   R.position.set(0,0,0);R.quaternion.identity();pan.rotation.set(0,0,0);tilt.rotation.set(0,0,0);for(const L of SCOPE.legs)scLegSet(L,0,PHF);R.updateMatrixWorld(true);
   const e=SCOPE.eyeOf(new THREE.Vector3());SCOPE.eyeUp=e.y;SCOPE.eyeBack=e.z;scCarryHead()}
@@ -117,18 +118,51 @@ function scopeAim(y,p){if(!SCOPE.pan||!SCOPE.S)return;SCOPE.pan.rotation.y=y-SCO
 function scopeEye(){scopeAim(BINO.yaw,BINO.pitch);SCOPE.root.updateMatrixWorld(true);return SCOPE.eyeOf(new THREE.Vector3())}
 /* ---- on your back: the folded tripod across the back, head up by the right shoulder ---- */
 const _scQ=new THREE.Quaternion(),_scQ2=new THREE.Quaternion(),_scV=new THREE.Vector3(),_scV2=new THREE.Vector3(),_scE=new THREE.Euler(),UPY=new THREE.Vector3(0,1,0);
-const SCCARRY={p:new THREE.Vector3(.02,.34,.2),q:new THREE.Quaternion().setFromEuler(new THREE.Euler(.12,0,-.38))};
-function scCarryXf(p,q){torso.updateWorldMatrix(true,false);torso.localToWorld(p.copy(SCCARRY.p));torso.getWorldQuaternion(q).multiply(SCCARRY.q)}
+const SCCARRY={p:new THREE.Vector3(.01,.36,.172),q:new THREE.Quaternion().setFromEuler(new THREE.Euler(.06,0,-.14))};   /* close to the back, nearly upright, head by the right shoulder */
+/* the carrying harness (a scope backpack): padded shoulder straps over both shoulders and down the chest, a chest strap with a buckle,
+   webbing round the waist to the bottom of the legs, cradles where it holds the tripod. Built in the torso's frame (face to -z), shown
+   while the tripod is on your back. */
+const SCHX=1.1,SCHZB=1.14,SCHZF=1.2;   /* over the shirt (the guy's overshirt is wider than the torso) */
+function scRibbon(pts,w,th,mat,cx){const C=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(p[0]*SCHX,p[1],p[2]*(p[2]>0?SCHZB:SCHZF))));const N=Math.max(16,pts.length*8),P=[],I=[];
+  for(let i=0;i<=N;i++){const u=i/N,p=C.getPointAt(u),t=C.getTangentAt(u),n=new THREE.Vector3(p.x-(cx||0),0,p.z/.66/.66).normalize(),sd=new THREE.Vector3().crossVectors(t,n).normalize(),wi=typeof w==='function'?w(u):w,tk=typeof th==='function'?th(u):th;
+    for(const[a,b]of [[-1,0],[1,0],[1,1],[-1,1]]){const q=p.clone().addScaledVector(sd,a*wi/2).addScaledVector(n,b*tk);P.push(q.x,q.y,q.z)}}
+  for(let i=0;i<N;i++)for(let k=0;k<4;k++){const a=i*4+k,b=i*4+(k+1)%4,c=a+4,d=b+4;I.push(a,c,b,b,c,d)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();const m=new THREE.Mesh(g,mat);m.castShadow=true;m.receiveShadow=true;return m}
+function scHarness(){const H=new THREE.Group();H.name='scopeHarness';const web=SCM.grip,pad=SCM.armD,buck=SCM.metal;
+  const hL=new THREE.Group(),hR=new THREE.Group(),hC=new THREE.Group();for(const g of [hL,hR,hC]){g.userData.moves=true;H.add(g)}SCOPE.hL=hL;SCOPE.hR=hR;SCOPE.hC=hC;
+  for(const s of [-1,1]){const HS=s<0?hL:hR;
+    /* shoulder strap: from the tripod's upper cradle, up the back, over the shoulder (padded), down the chest to the waist */
+    HS.add(scRibbon([[s*.035,.40,.172],[s*.08,.49,.142],[s*.105,.575,.075],[s*.112,.607,-.005],[s*.112,.565,-.088],[s*.116,.46,-.118],[s*.12,.33,-.116],[s*.128,.2,-.108],[s*.14,.11,-.098]],u=>u>.15&&u<.62?.056:.04,u=>u>.15&&u<.62?.014:.006,pad));
+    /* waist webbing: round the side to the bottom of the legs at the back */
+    HS.add(scRibbon([[s*.14,.11,-.098],[s*.165,.085,-.035],[s*.162,.075,.045],[s*.12,.075,.12],[s*.04,.09,.178]],.034,.005,web));
+    /* the strap's ladder buckle on the chest */
+    const b=scMesh(new THREE.BoxGeometry(.044,.026,.008),buck);b.position.set(s*.126*SCHX,.24,-.122*SCHZF-.004);b.rotation.y=s*.25;HS.add(b)}
+  /* chest strap with a side-release buckle */
+  hC.add(scRibbon([[-.116,.43,-.12],[-.06,.435,-.133],[0,.436,-.136],[.06,.435,-.133],[.116,.43,-.12]],.022,.004,web,0));
+  {const b=scMesh(new THREE.BoxGeometry(.04,.024,.012),SCM.rub);b.position.set(0,.436,-.14*SCHZF);hC.add(b)}
+  /* cradles round the folded legs (upper and lower) */
+  for(const y of [.4,.1]){const c=scMesh(new THREE.TorusGeometry(.05,.009,6,18),web);c.rotation.x=Math.PI/2;c.position.set(.01+(y-.36)*-.14,y,.176);c.scale.set(1,.8,1);H.add(c)}
+  H.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});if(typeof mergeGroup==='function')for(const g of [hL,hR,hC])mergeGroup(g);return H}
+/* taking the pack off: the chest strap unclipped, the left strap slipped off, then the pack swings round the right shoulder to the front */
+const SCPIV=new THREE.Vector3(.17,.5,.02),SCPIVL=new THREE.Vector3(-.08,.49,.142),_scQs=new THREE.Quaternion(),_scVs=new THREE.Vector3(),ZAX=new THREE.Vector3(0,0,1);
+const scSwing=t=>Math.PI*.95*smt(.9,TSA,t),scSlip=t=>.95*smt(.45,.9,t);
+function scSwingLocal(th,p,q){_scQs.setFromAxisAngle(UPY,th);p.copy(SCCARRY.p).sub(SCPIV).applyQuaternion(_scQs).add(SCPIV);p.y+=Math.sin(th)*.06;q.copy(_scQs).multiply(SCCARRY.q)}
+function scCarryXf(p,q,th){torso.updateWorldMatrix(true,false);scSwingLocal(th||0,p,q);torso.localToWorld(p);torso.getWorldQuaternion(_scQ2).multiply(q);q.copy(_scQ2)}
+/* the harness follows: the whole of it swings with the pack, the left strap first slips off its shoulder (turned outward about a point at the top of the back) */
+function scHarnessAt(t){const H=SCOPE.harness;if(!H)return;const th=scSwing(t),f=scSlip(t);
+  H.quaternion.setFromAxisAngle(UPY,th);H.position.copy(SCPIV).sub(_scVs.copy(SCPIV).applyQuaternion(H.quaternion));H.position.y+=Math.sin(th)*.06;
+  const L=SCOPE.hL;L.quaternion.setFromAxisAngle(ZAX,f);L.position.copy(SCPIVL).sub(_scVs.copy(SCPIVL).applyQuaternion(L.quaternion));
+  SCOPE.hC.visible=t<.42}
 const smt=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
 /* ---- the set-up, as a function of time t (0..TSET); the pack-up plays it backwards ---- */
-const TSET=6.1;
+const TSA=1.5,TSB=2.1,TSC=TSB+2.7,TSD=TSC+.9,TSE=TSD+.6,TSET=TSE+.45;   /* off the back | lift to the front | legs out | set down | head | let go */
 function scTripodAt(t){const S=SCOPE.S,R=SCOPE.root;if(!S)return;
-  const kB=smt(.55,1.45,t),kD=smt(4.15,5.05,t),kE=smt(5.05,5.65,t),phi=PHF+(S.phi-PHF)*kD;
-  for(let k=0;k<3;k++){const L=SCOPE.legs[k],u=clamp((t-(1.45+.9*k))/.9,0,1),e1=Math.min(S.e[k],.42),e2=S.e[k]-e1;
+  const kB=smt(TSA,TSB,t),kD=smt(TSC,TSD,t),kE=smt(TSD,TSE,t),phi=PHF+(S.phi-PHF)*kD;scHarnessAt(t);
+  for(let k=0;k<3;k++){const L=SCOPE.legs[k],u=clamp((t-(TSB+.9*k))/.9,0,1),e1=Math.min(S.e[k],.42),e2=S.e[k]-e1;
     scLegSet(L,e1*smt(.25,.5,u)+e2*smt(.5,.8,u),phi,.9*(smt(.1,.25,u)-smt(.85,1,u)),.9*(smt(.42,.5,u)-smt(.8,.9,u)))}
   SCOPE.pan.rotation.set(0,0,0);SCOPE.tilt.rotation.set(1.45*(1-kE),0,0);
   const qU=_scQ2.setFromAxisAngle(UPY,S.Y);
-  if(kB<1){scCarryXf(_scV,_scQ);const hp=_scV2.set(S.hc[0],S.hold,S.hc[1]);R.position.lerpVectors(_scV,hp,kB);const sw=Math.sin(Math.PI*kB);R.position.y+=sw*.22;R.position.x+=Math.cos(S.Y)*sw*.42;R.position.z-=Math.sin(S.Y)*sw*.42;R.quaternion.copy(_scQ).slerp(qU,kB)}
+  if(kB<1){scCarryXf(_scV,_scQ,scSwing(t));const hp=_scV2.set(S.hc[0],S.hold,S.hc[1]);R.position.lerpVectors(_scV,hp,kB);R.position.y+=Math.sin(Math.PI*kB)*.08;R.quaternion.copy(_scQ).slerp(qU,kB)}
   else{const x=S.hc[0]+(S.c[0]-S.hc[0])*kD,z=S.hc[1]+(S.c[1]-S.hc[1])*kD;let y=S.hold+(S.H-S.hold)*kD;
     for(let k=0;k<3;k++)y=Math.max(y,S.gk[k]+.012+(LEG0+S.e[k])*Math.cos(phi));   /* never a foot into the ground while the legs spread */
     R.position.set(x,y,z);R.quaternion.copy(qU)}}
@@ -136,13 +170,17 @@ function scTripodAt(t){const S=SCOPE.S,R=SCOPE.root;if(!S)return;
 const _scH=[new THREE.Vector3(),new THREE.Vector3()],_scA=new THREE.Vector3(),_scB=new THREE.Vector3();
 function scRootPt(x,y,z,o){return SCOPE.root.localToWorld(o.set(x,y,z))}
 function scHandsAt(t){const R=SCOPE.root;R.updateMatrixWorld(true);const[hl,hr]=_scH;let w=1;
-  if(t<.55){const L=SCOPE.legs[2];L.g.localToWorld(hl.set(0,-.3,0));scRootPt(.03,-.03,0,hr);w=smt(0,.45,t)}
-  else if(t<1.45){scRootPt(-.05,-.22,.05,hl);scRootPt(.05,0,.06,hr)}
-  else if(t<4.15){scRootPt(-.06,-.02,.06,hl);const k=Math.min(2,Math.floor((t-1.45)/.9)),u=(t-1.45-.9*k)/.9,L=SCOPE.legs[k];
+  if(t<TSA){const Hn=SCOPE.harness;Hn.updateWorldMatrix(true,true);w=smt(0,.3,t);
+    if(t<.45){torso.localToWorld(hl.set(-.03,.436,-.16));torso.localToWorld(hr.set(.03,.436,-.16))}   /* unclip the chest strap */
+    else{SCOPE.hR.localToWorld(hr.set(.13,.43,-.14));
+      if(t<.9){const u=smt(.45,.62,t);SCOPE.hL.localToWorld(_scA.set(-.13,.5,-.14));torso.localToWorld(_scB.set(-.03,.436,-.16));hl.lerpVectors(_scB,_scA,u)}   /* thumb under the left strap, push it off the shoulder */
+      else{const L=SCOPE.legs[2];L.g.localToWorld(_scA.set(0,-.28,0));SCOPE.hL.localToWorld(_scB.set(-.16,.42,-.06));hl.lerpVectors(_scB,_scA,smt(.9,1.3,t))}}}   /* reach round for the pack as it comes */
+  else if(t<TSB){scRootPt(-.05,-.22,.05,hl);scRootPt(.05,0,.06,hr)}
+  else if(t<TSC){scRootPt(-.06,-.02,.06,hl);const k=Math.min(2,Math.floor((t-TSB)/.9)),u=(t-TSB-.9*k)/.9,L=SCOPE.legs[k];
     const p1=L.g.localToWorld(_scA.set(0,-.488,0)),p2=L.mid.localToWorld(_scB.set(0,-.448,0)),hold=scRootPt(.05,0,.06,hr.clone());
     hr.copy(p1).lerp(p2,smt(.38,.46,u));if(u<.12)hr.lerpVectors(hold,p1,smt(0,.12,u));else if(u>.9)hr.lerp(hold,smt(.9,1,u))}
-  else if(t<5.05){scRootPt(-.06,0,.05,hl);scRootPt(.06,0,.05,hr)}
-  else{SCOPE.focusM.getWorldPosition(hl);SCOPE.gripM.getWorldPosition(hr);w=1-smt(5.65,6.1,t)}
+  else if(t<TSD){scRootPt(-.06,0,.05,hl);scRootPt(.06,0,.05,hr)}
+  else{SCOPE.focusM.getWorldPosition(hl);SCOPE.gripM.getWorldPosition(hr);w=1-smt(TSE,TSET,t)}
   return w}
 /* ---- the body: stoop (torso forward), crouch (hips and knees), head; then the arms by IK ---- */
 const LS=-1;   /* torso.rotation.x below zero leans forward (the face looks to -z) */
@@ -213,7 +251,7 @@ function scopeView(on){if(on)scopeLook();else scopeUnlook()}
 function scCircle(f){const o=$('binoOv');if(!o)return;if(SCOPE.ov0===null)SCOPE.ov0=o.style.background;if(f>=1){o.style.background=SCOPE.ov0;return}
   const R=Math.min(innerWidth,innerHeight)*.46*Math.max(.02,f);o.style.background=`radial-gradient(circle at 50% 50%,rgba(0,0,0,0) 0,rgba(0,0,0,0) ${Math.max(0,R-14*f-2)}px,rgba(0,0,0,.55) ${Math.max(.5,R-4*f-1)}px,#000 ${R}px)`;o.style.display='block'}
 /* the tripod on the ground is solid: you cannot walk through its legs, column or scope (the hit test of blocked()) */
-function scopeHit(x,z){const R=SCOPE.root,S=SCOPE.S;if(!R||!S||SCOPE.st==='carried'||SCOPE.st==='eye')return false;const an=SCOPE.an;if(an&&an.k==='setup'&&an.t<4.15||an&&an.k==='pack'&&an.ph!=='walk'&&an.t<4.15)return false;
+function scopeHit(x,z){const R=SCOPE.root,S=SCOPE.S;if(!R||!S||SCOPE.st==='carried'||SCOPE.st==='eye')return false;const an=SCOPE.an;if(an&&an.k==='setup'&&an.t<TSC||an&&an.k==='pack'&&an.ph!=='walk'&&an.t<TSC)return false;
   const cx=R.position.x,cz=R.position.z,dc=Math.hypot(x-cx,z-cz);if(dc>1.6)return false;if(dc<.2)return true;
   R.updateMatrixWorld(true);for(const L of SCOPE.legs){L.lo.localToWorld(_scA.set(0,-.47,0));const ax=_scA.x-cx,az=_scA.z-cz,l2=ax*ax+az*az||1,t=clamp(((x-cx)*ax+(z-cz)*az)/l2,0,1);if(Math.hypot(x-cx-ax*t,z-cz-az*t)<.17)return true}
   const e=SCOPE.eyeOf(_scA);if(Math.hypot(x-e.x,z-e.z)<.14)return true;return false}
@@ -233,9 +271,10 @@ function scopePre(dt){if(SCOPE.poseSave){scRestore(SCOPE.poseSave);SCOPE.poseSav
   const busy=SCOPE.st==='anim'||SCOPE.st==='eye';SCIN=busy?(SCIN||{f:0,raw:0}):null;if(busy){inp.jump=false;if(!(SCOPE.an&&SCOPE.an.ph==='walk'))SCIN.f=0}}
 /* ---- every frame, after the body is posed and the camera placed ---- */
 function scopeUpdate(dt){const R=SCOPE.root;if(!R)return;const an=SCOPE.an;
-  if(SCOPE.st==='carried'){scCarryHead();for(const L of SCOPE.legs)scLegSet(L,0,PHF);scCarryXf(R.position,R.quaternion);R.visible=sk.visible&&!Pl.swim;return}
+  if(SCOPE.harness){const on=SCOPE.st==='carried'||!!an&&(an.k==='setup'||an.k==='pack')&&an.t<TSA;if(SCOPE.harness.visible!==on)SCOPE.harness.visible=on}   /* the straps go with the tripod */
+  if(SCOPE.st==='carried'){scCarryHead();scHarnessAt(0);for(const L of SCOPE.legs)scLegSet(L,0,PHF);scCarryXf(R.position,R.quaternion);R.visible=sk.visible&&!Pl.swim;return}
   R.visible=true;if(SCOPE.st==='anim'&&!SCOPE.poseSave)SCOPE.poseSave=scSave();
-  if((SCOPE.st==='anim'||SCOPE.st==='eye')&&scopeCan()){const k=an&&an.k;scopeQuit();if(k==='setup'||k==='pack'){SCOPE.an=null;SCIN=null;if(k==='pack'||SCOPE.st==='anim'&&an.t<4.15)SCOPE.st='carried';else{scTripodAt(TSET);SCOPE.st='standing'}}return}
+  if((SCOPE.st==='anim'||SCOPE.st==='eye')&&scopeCan()){const k=an&&an.k;scopeQuit();if(k==='setup'||k==='pack'){SCOPE.an=null;SCIN=null;if(k==='pack'||SCOPE.st==='anim'&&an.t<TSC)SCOPE.st='carried';else{scTripodAt(TSET);SCOPE.st='standing'}}return}
   if(SCOPE.st==='standing'){const S=SCOPE.S;if(Math.hypot(Pl.x-S.c[0],Pl.z-S.c[1])>150){SCOPE.st='carried'}return}   /* left far behind: it is back on your back (packed by a helper) */
   if(SCOPE.st==='eye'){if(SCIN&&SCIN.raw>.5){scopeUnlook();return}const sp=scStandSpot(BINO.yaw);Pl.x=sp[0];Pl.z=sp[1];Pl.yaw=BINO.yaw;Pl.v=0;SCOPE.yaw=BINO.yaw;SCOPE.pitch=BINO.pitch;BINO.pitch=clamp(BINO.pitch,-.55,.6);scCamSave();return}
   if(!an)return;
@@ -293,7 +332,7 @@ function scLookPress(){if(SCOPE.st==='eye')scopeUnlook();else if(SCOPE.st==='sta
   addEventListener('wheel',e=>{if(BINO.on&&BINO.scope){scopeZoomSet(SCOPE.mag-Math.sign(e.deltaY)*(e.shiftKey?5:1));e.preventDefault();e.stopPropagation()}},{passive:false,capture:true});
   addEventListener('keydown',e=>{if(e.repeat||state!=='play'||document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;const k=e.key.toLowerCase();if(k==='t'){scLookPress();e.preventDefault()}else if(k==='y'){scSetupPress();e.preventDefault()}});
   setInterval(()=>{const on=state==='play'||state==='pause',d=on?'flex':'none';for(const b of [bl,bs])if(b.style.display!==d)b.style.display=d;if(!on&&z.style.display!=='none')z.style.display='none';
-    const lk=SCOPE.st==='eye'||SCOPE.an&&(SCOPE.an.k==='look'||SCOPE.an.k==='unlook'),st=SCOPE.st!=='carried'&&!(SCOPE.an&&SCOPE.an.k==='setup'&&SCOPE.an.t<4.15);
+    const lk=SCOPE.st==='eye'||SCOPE.an&&(SCOPE.an.k==='look'||SCOPE.an.k==='unlook'),st=SCOPE.st!=='carried'&&!(SCOPE.an&&SCOPE.an.k==='setup'&&SCOPE.an.t<TSC);
     const c1=lk?'#1d4ed8':'rgba(255,255,255,.92)',c2=st?'#cfe0ff':'rgba(255,255,255,.92)';if(bl.style.background!==c1)bl.style.background=c1;if(bs.style.background!==c2)bs.style.background=c2},250);
   scopeZoomShow()}
 window.__SC={get rig(){return{sk,pelvis,torso,head,hipL,knL,shR,elR,camera}},SCOPE,scopeSetup,scopePack,scopeLook,scopeUnlook,scopeZoomSet,scTripodAt,TSET};   /* for tests */

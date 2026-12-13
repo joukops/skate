@@ -142,6 +142,14 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
 ---
 
 ## 3. Done recently (newest first)
+- 2026-12-13 (6): Scope backpack (Jouko): harness on the torso (scHarness: padded shoulder straps over the shoulders and down the
+  chest, chest strap with buckle, waist webbing to the bottom of the legs, two cradles), pushed out over the overshirt (SCHX/SCHZ*).
+  Tripod sits closer and straighter on the back. Take-off is now part of the set-up timeline (TSA=1.5): unclip the chest strap
+  (both hands, 0-.45 s), slip the left strap off (hL turned about the top of the back), swing the pack round the right shoulder
+  (scSwing, pivot SCPIV) while the left hand reaches for it; then the old sequence (lift, legs, set down, head). Pack-up runs it
+  backwards, so the pack goes back on. Checked in WebGPU Ultra: carried view with straps OK; take-off frames shot but not yet
+  reviewed when pushed. Open: check the swing on the tablet (pack may brush the arm), strap colours look light in the headless
+  read-back only (tone mapping of the harness, not the game).
 - 2026-12-13 (5): Bird quiz in binoculars/scope (Jouko): 'Tell answer' now marks the answer bird in the view (pulsing amber
   ring + Finnish/English name, 3 s, follows the bird: birdMark/birdMarkUpdate, drawn right after the render while the narrow
   camera is set). The button then reads 'Next bird in view' (or 'Show it again' with one species): each press names and marks

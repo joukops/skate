@@ -19,7 +19,7 @@ Last updated: 2026-12-13.
 - `tools/src/skate_tpl.html`: the whole game, except five blocks pasted in at build time.
 - `tools/src/blk_TR.js` (`//@TR`), `blk_RA.js` (`//@RA`), `blk_SK2.js` (`//@SK`, the player rider, ride types,
   looks guy/girl, pedestrian `person()`), `blk_W.js` (`//@W`, renderer, sky, clouds, weather, clock, sunset),
-  `blk_T.js` (`//@T`).
+  `blk_T.js` (`//@T`), `blk_CO.js` (`//@CO`, seabirds), `blk_SC.js` (`//@SC`, spotting scope and tripod).
 - **Everything else is inside `skate_tpl.html`**: trams and stops, passengers, trees, Öljysäiliö 468 (the tank),
   pedestrians, walking, car, sound, crossings and traffic lights, lamps, loading, quality, culling.
 - `tools/src/old/`: stale copies kept for history. **Do not edit or build from them.**
@@ -127,6 +127,17 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
 ---
 
 ## 3. Done recently (newest first)
+- 2026-12-13 (3): Spotting scope (Jouko): button beside the binoculars (tripod icon) and key T. A high-end angled scope, 25-60x85
+  (olive armour, domed coated 85 mm lens, pulled-out sunshade, knurled focus ring, rotating collar with Arca rail, 45-degree
+  eyepiece with zoom ring and twist-up eyecup, peep sight) on a 3-section carbon tripod (twist locks, rubber feet, spider, centre
+  column, fluid video head with pan handle). Set up 0.6 m in front of you (falls back closer if that spot is water or a step);
+  each leg reaches the drawn ground top (groundTop) at its own length so the head stays level on slopes. It stays standing:
+  press again within 2.6 m to look again, farther away to carry it; packed away when you are 150 m off. You leave the eyepiece
+  if you move 1.2 m. View = binocular machinery with BINO.scope and BINO.mag (25-60): round field, apparent 64 deg, drag speed
+  scales 1/mag, viewD() and bird spotting range scale with mag, tiny tremor, slight dimming above 40x. Vertical zoom slider on
+  the right (60x top, 25x bottom, saved in localStorage 'skh-scopemag'), mouse wheel zooms. Test hook window.__SC.
+  Model checked headless in a small three.js lab (lab page not kept in the repo); in-game only checked that it sets up and the
+  slider works (SwiftShader is too slow to screenshot the narrow view). Not yet seen on the tablet.
 - 2026-12-13 (2): Soundscape round 2 (Jouko): city bed x0.55 more within 520 m of Korkeasaari (KORKEA). Loud Spanish speech:
   crowd_1 (Market environment, Oscar de Ávila) and crowd_2 (Mexico City fair) dropped by Freesound id in ambInit and banned in
   sounds.mjs (`used` seeded with 139981, 623605, 537332); crowd/city queries Nordic first and avoid Spanish/Latin American

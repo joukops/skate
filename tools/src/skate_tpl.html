@@ -164,7 +164,7 @@ button.pri{background:var(--yel);border-color:var(--yel);color:var(--ink);font-s
     <button data-q="ultra">Ultra</button><button data-q="high">Realistic</button><button data-q="fast">Fast</button></div>
   <p class="small" id="gpuInfo" style="margin-top:-4px"></p>
   <div class="row"><button class="pri" id="goBtn" disabled>Start skating</button><button id="woltBtn">Ride: skateboard</button><button id="reloadBtn">Re-download map</button></div>
-  <p class="small">Buildings: <a href="https://hel.fi/3d">Helsinki 3D city model</a>, City of Helsinki, CC BY 4.0. Facade photos © Mapillary contributors, CC BY-SA 4.0. Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, ODbL (downloaded via the Overpass API and stored on this device). Bridge heights from published clearances; building heights from OSM height and floor tags. Keyboard: arrows/WASD, space jump, B rewind, R binoculars, P pause.</p>
+  <p class="small">Buildings: <a href="https://hel.fi/3d">Helsinki 3D city model</a>, City of Helsinki, CC BY 4.0. Facade photos © Mapillary contributors, CC BY-SA 4.0. Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, ODbL (downloaded via the Overpass API and stored on this device). Bridge heights from published clearances; building heights from OSM height and floor tags. Keyboard: arrows/WASD, space jump, B rewind, R binoculars, T spotting scope (zoom slider on the right), P pause.</p>
 </div></div></div>
 
 <div id="pause" class="ov center"><div class="panel">
@@ -2831,26 +2831,28 @@ function crowsUpdate(dt){if(state!=='play'&&state!=='pause')return;const qi=qual
       if(b){const hp=()=>{if(!c.m.g.visible)return null;const v=new THREE.Vector3(...B.voice);c.m.headG.localToWorld(v);return[v.x,v.y,v.z]};if(s3Play(b,{pos:hp,vol:1,ref:9}))c.voice={t0:AC.currentTime,env:crowEnv(b)}}}
     /* spotted through the binoculars: held near the middle of the view for a moment, it calls, and the quiz asks which bird it is */
     if(BINO.on&&sp){const v=new THREE.Vector3(c.x,c.m.g.position.y+.2,c.z).sub(camera.position),L=v.length(),f=camera.getWorldDirection(new THREE.Vector3());
-      const ca=v.dot(f)/L,half=camera.fov*Math.PI/360*.9;if(L<260&&ca>Math.cos(half)&&c.lodS!==false&&binoClear(c,v,L)){binoSaw(sp,c.clip,L);if(ca>Math.cos(.06)){c.spot=(c.spot||0)+dt;if(c.spot>.3&&!c.called&&c.callT>1.2&&!c.voice){c.callT=.2;c.called=true}}else c.spot=0}else c.spot=0}else{c.spot=0;c.called=false}
+      const ca=v.dot(f)/L,half=camera.fov*Math.PI/360*.9;if(L<26*BINO.mag&&ca>Math.cos(half)&&c.lodS!==false&&binoClear(c,v,L)){binoSaw(sp,c.clip,L);if(ca>Math.cos(.06)){c.spot=(c.spot||0)+dt;if(c.spot>.3&&!c.called&&c.callT>1.2&&!c.voice){c.callT=.2;c.called=true}}else c.spot=0}else c.spot=0}else{c.spot=0;c.called=false}
     crowAnim(c,dt,env)}binoSeenUi()}
 //@CO
 /* ---------------- binoculars: 10×42, ten times magnified, a round field of view of about 6°, held a little unsteadily ---------------- */
-const BINO={on:false,yaw:0,pitch:0,f0:60,t:0};
-function binoToggle(on){BINO.on=on;const o=$('binoOv');if(o)o.style.display=on?'block':'none';$('binoBtn').style.background=on?'#1d4ed8':'rgba(255,255,255,.92)';
+const BINO={on:false,yaw:0,pitch:0,f0:60,t:0,mag:10,scope:false};   /* mag: 10 for the binoculars, 25–60 through the spotting scope (BINO.scope) */
+function binoToggle(on){if(!on&&BINO.scope){BINO.scope=false;BINO.mag=10;try{scopeUi(false)}catch(e){}}if(on&&!BINO.scope)BINO.mag=10;BINO.on=on;const o=$('binoOv');if(o)o.style.display=on?'block':'none';$('binoBtn').style.background=on&&!BINO.scope?'#1d4ed8':'rgba(255,255,255,.92)';
   if(on){const d=camera.getWorldDirection(new THREE.Vector3());BINO.yaw=Math.atan2(-d.x,-d.z);BINO.pitch=Math.asin(clamp(d.y,-1,1))}else sk.visible=!(CAR.on||RIDE_T)&&!PFP;try{bqPlace()}catch(e){}const te=$('tele');if(te)te.style.visibility=on?'hidden':'';cullT=0}
 function binoCam(dt){if(!BINO.on)return;BINO.t+=dt;let e;
   if(CAR.on&&CAR.cur){CAR.cur.g.updateMatrixWorld(true);e=CAR.cur.bodyG.localToWorld(new THREE.Vector3(-.3,1.3,.24))}else if(RIDE_T||FERRY.state==='helm')e=camera.position.clone();
+  else if(BINO.scope){const s=scopeCam();e=s.e;sk.visible=false;BINO.sh=s.sh}   /* through the spotting scope: the eye at its eyepiece, on a steady tripod */
   else{const vy=Pl.visY===null?Pl.y:Pl.visY;e=new THREE.Vector3(Pl.x,vy+(RIDE==='walk'?1.62:1.7),Pl.z);sk.visible=false}
-  const sh=.0009,y=BINO.yaw+Math.sin(BINO.t*1.3)*sh+Math.sin(BINO.t*3.7)*sh*.5,p=BINO.pitch+Math.sin(BINO.t*1.7+1)*sh+Math.sin(BINO.t*4.3)*sh*.4;   /* hands are never quite still */
+  const sh=BINO.scope?BINO.sh:.0009,y=BINO.yaw+Math.sin(BINO.t*1.3)*sh+Math.sin(BINO.t*3.7)*sh*.5,p=BINO.pitch+Math.sin(BINO.t*1.7+1)*sh+Math.sin(BINO.t*4.3)*sh*.4;   /* hands are never quite still */
   camera.position.copy(e);camera.lookAt(e.x-Math.sin(y)*Math.cos(p)*10,e.y+Math.sin(p)*10,e.z-Math.cos(y)*Math.cos(p)*10);
-  BINO.f0=camera.fov;camera.fov=2*Math.atan(Math.tan(THREE.MathUtils.degToRad(62)/2)/10)*180/Math.PI;camera.updateProjectionMatrix()}
+  BINO.f0=camera.fov;camera.fov=2*Math.atan(Math.tan(THREE.MathUtils.degToRad(BINO.scope?64:62)/2)/BINO.mag)*180/Math.PI;camera.updateProjectionMatrix()}
 function binoAfter(){if(BINO.on){camera.fov=BINO.f0;camera.updateProjectionMatrix()}}
 /* what the binoculars look at is drawn as if ten times closer */
-function viewD(x,z,d){if(!BINO.on)return d;const fx=-Math.sin(BINO.yaw),fz=-Math.cos(BINO.yaw),dx=x-camera.position.x,dz=z-camera.position.z,l=Math.hypot(dx,dz)||1;return (dx*fx+dz*fz)/l>Math.cos(.14)||l<60?d/10:d}
+function viewD(x,z,d){if(!BINO.on)return d;const fx=-Math.sin(BINO.yaw),fz=-Math.cos(BINO.yaw),dx=x-camera.position.x,dz=z-camera.position.z,l=Math.hypot(dx,dz)||1;const m=BINO.mag;return (dx*fx+dz*fz)/l>Math.cos(Math.max(.04,1.4/m))||l<60?d/m:d}
 {const b=document.createElement('button');b.id='binoBtn';b.innerHTML='<svg width="34" height="34" aria-hidden="true" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><g fill="#1f2937"><rect x="4.6" y="2.6" width="4.2" height="4.4" rx="1"/><rect x="15.2" y="2.6" width="4.2" height="4.4" rx="1"/><path d="M4 6.4h5.4l.9 10.8a4.2 4.2 0 0 1-8.4.4z"/><path d="M14.6 6.4H20l1.1 11.2a4.2 4.2 0 0 1-8.4-.4z"/><rect x="9" y="8.2" width="6" height="3.6" rx="1.2"/><circle cx="12" cy="10" r="2.1"/></g><g fill="#9fb4d4"><circle cx="6.1" cy="17.4" r="2.5"/><circle cx="17.9" cy="17.4" r="2.5"/></g><circle cx="12" cy="10" r=".8" fill="#9aa3ad"/></svg>';b.title='Binoculars (10×42) · R';b.setAttribute('aria-label','Binoculars');
   b.style.cssText='position:fixed;left:max(12px,env(safe-area-inset-left));bottom:calc(max(12px,env(safe-area-inset-bottom)) + '+(innerWidth<=600?226:286)+'px);z-index:100;display:flex;align-items:center;justify-content:center;width:52px;height:52px;min-height:0;padding:0;border-radius:26px;border:0;font-size:26px;background:rgba(255,255,255,.92);box-shadow:0 2px 6px rgba(0,0,0,.3);cursor:pointer';
   const o=document.createElement('div');o.id='binoOv';o.style.cssText='display:none;position:fixed;inset:0;z-index:5;pointer-events:none;background:radial-gradient(circle at 50% 50%,rgba(0,0,0,0) 0,rgba(0,0,0,0) calc(min(46vw,46vh) - 14px),rgba(0,0,0,.55) calc(min(46vw,46vh) - 4px),#000 min(46vw,46vh))';
-  document.body.appendChild(o);document.body.appendChild(b);b.addEventListener('pointerdown',e=>e.stopPropagation());b.onclick=e=>{e.stopPropagation();binoToggle(!BINO.on)}}
+  document.body.appendChild(o);document.body.appendChild(b);b.addEventListener('pointerdown',e=>e.stopPropagation());b.onclick=e=>{e.stopPropagation();if(BINO.scope){binoToggle(false);binoToggle(true)}else binoToggle(!BINO.on)}}
+//@SC
 /* ---------------- the bird quiz: listen, name it in Finnish or English, progress kept on this device ---------------- */
 const BQ={st:null,q:null,audio:null};
 function bqLoad(){try{BQ.st=JSON.parse(localStorage.getItem('skh-birdquiz')||'null')}catch(e){}if(!BQ.st)BQ.st={sp:{},tries:0,ok:0,cur:null};return BQ.st}
@@ -4061,14 +4063,14 @@ const cv0=$('c');let locked=false;
 function showCtrls(){if(state!=='play')return;joy.style.display='block';$('mouseHint').style.display=!mobile&&!locked?'block':'none'}
 cv0.addEventListener('click',e=>{if(RIDE_T&&locked){tramPick(innerWidth/2,innerHeight/2);return}if(state==='play'&&!locked&&(e.pointerType==='mouse'||!mobile)){try{const r=cv0.requestPointerLock();if(r&&r.catch)r.catch(()=>{})}catch(e){}}});
 document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===cv0;showCtrls()});
-document.addEventListener('mousemove',e=>{if(!locked)return;const dx=e.movementX||0,dy=e.movementY||0;if(Math.abs(dx)>300||Math.abs(dy)>300)return;if(BINO.on){BINO.yaw-=dx*.0004;BINO.pitch=clamp(BINO.pitch-dy*.0004,-1.2,1.2);return}   /* ignore pointer-lock spikes */
+document.addEventListener('mousemove',e=>{if(!locked)return;const dx=e.movementX||0,dy=e.movementY||0;if(Math.abs(dx)>300||Math.abs(dy)>300)return;if(BINO.on){const k=.004/BINO.mag;BINO.yaw-=dx*k;BINO.pitch=clamp(BINO.pitch-dy*k,-1.2,1.2);return}   /* ignore pointer-lock spikes */
   if(FERRY.state==='helm'){FERRY.lookY=clamp((FERRY.lookY||0)-dx*.003,-2.6,2.6);FERRY.lookP=clamp((FERRY.lookP||0)-dy*.003,-.7,.6);return}
   if(CAR.on&&CAR.fp){CAR.ly-=dx*.003;CAR.lp=clamp(CAR.lp-dy*.003,-.8,.6);return}
   if(RIDE_T){RIDE_T.lookY-=dx*.003;RIDE_T.lookP=clamp(RIDE_T.lookP-dy*.003,-1.2,1.2);return}
   Pl.mYaw=(Pl.mYaw??Pl.yaw)-clamp(dx,-80,80)*.0028;Pl.camPitch=clamp(Pl.camPitch+clamp(dy,-80,80)*.0018,-.75,1.25)});
 /* touch: drag anywhere outside the joystick and buttons to look around; the camera swings back behind after a moment */
 let drag=null;cv0.addEventListener('pointerdown',e=>{if(state!=='play'||locked||e.pointerType==='mouse'&&FERRY.state!=='helm'&&!RIDE_T&&!(CAR.on&&CAR.fp))return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,m:0}});
-addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;drag.m+=Math.abs(dx)+Math.abs(dy);if(BINO.on){BINO.yaw-=dx*.00064;BINO.pitch=clamp(BINO.pitch-dy*.00064,-1.2,1.2);return}if(CAR.on&&CAR.fp){CAR.ly-=dx*.005;CAR.lp=clamp(CAR.lp-dy*.004,-.8,.6);return}if(RIDE_T){RIDE_T.lookY-=dx*.005;RIDE_T.lookP=clamp(RIDE_T.lookP-dy*.004,-1.2,1.2);return}if(FERRY.state==='helm'){FERRY.lookY=clamp((FERRY.lookY||0)-dx*.005,-2.6,2.6);FERRY.lookP=clamp((FERRY.lookP||0)-dy*.004,-.7,.6);return}Pl.camYaw-=dx*.006;Pl.camPitch=clamp(Pl.camPitch+dy*.004,-.75,1.25);Pl.lookT=0});
+addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;drag.m+=Math.abs(dx)+Math.abs(dy);if(BINO.on){const k=.0064/BINO.mag;BINO.yaw-=dx*k;BINO.pitch=clamp(BINO.pitch-dy*k,-1.2,1.2);return}if(CAR.on&&CAR.fp){CAR.ly-=dx*.005;CAR.lp=clamp(CAR.lp-dy*.004,-.8,.6);return}if(RIDE_T){RIDE_T.lookY-=dx*.005;RIDE_T.lookP=clamp(RIDE_T.lookP-dy*.004,-1.2,1.2);return}if(FERRY.state==='helm'){FERRY.lookY=clamp((FERRY.lookY||0)-dx*.005,-2.6,2.6);FERRY.lookP=clamp((FERRY.lookP||0)-dy*.004,-.7,.6);return}Pl.camYaw-=dx*.006;Pl.camPitch=clamp(Pl.camPitch+dy*.004,-.75,1.25);Pl.lookT=0});
 addEventListener('pointerup',e=>{if(drag&&e.pointerId===drag.id){if(RIDE_T&&drag.m<8)tramPick(e.clientX,e.clientY);drag=null}});addEventListener('pointercancel',e=>{if(drag&&e.pointerId===drag.id)drag=null});
 const joy=$('joy'),knob=$('knob');let jp=null,lastTap=0;
 function moveJoy(e){const r=joy.getBoundingClientRect(),R=r.width/2;let dx=(e.clientX-r.left-R)/R,dy=(e.clientY-r.top-R)/R;const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m}
@@ -4637,7 +4639,7 @@ function stepMove(dx,dz,fx,fz){const nx=Pl.x+dx,nz=Pl.z+dz;if(inPoly(Pl.x,Pl.z,S
    - heel brake 3.5 m/s^2; backwards C-cuts at lower power, max ~5.5 m/s
    - inline skates roll only along their heading: turning curvature is limited by grip/lean
      (lateral accel <= g*tan(50°)) and by geometry (radius >= 3 m, pivoting allowed at walking pace); lean = atan(v*omega/g) */
-addEventListener('keydown',e=>{if((e.key==='r'||e.key==='R')&&!e.repeat&&state==='play'&&!(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName))){binoToggle(!BINO.on);e.preventDefault()}});   /* R: binoculars */
+addEventListener('keydown',e=>{if((e.key==='r'||e.key==='R')&&!e.repeat&&state==='play'&&!(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName))){if(BINO.scope){binoToggle(false);binoToggle(true)}else binoToggle(!BINO.on);e.preventDefault()}});   /* R: binoculars */
 const RUNK={shift:false,fwdKey:false};addEventListener('keydown',e=>{if(e.key==='Shift')RUNK.shift=true;if(/^(w|arrowup)$/i.test(e.key))RUNK.fwdKey=true});addEventListener('keyup',e=>{if(e.key==='Shift')RUNK.shift=false;if(/^(w|arrowup)$/i.test(e.key))RUNK.fwdKey=false});addEventListener('blur',()=>{RUNK.shift=RUNK.fwdKey=false});
 const SK={m:83,P:4200,F:520,vmax:20.8,brake:8.5,cda:.45,rho:1.2,maxLean:.78,rmin:1.5,pivot:2.4,vback:9};   /* rider + powered board: 3.8 kW belt drive, 75 km/h, regenerative brake, slow reverse */
 function updatePlayer(dt){
@@ -4809,7 +4811,7 @@ function frame(now){
     if(window.__CAM){const c=window.__CAM;camera.position.set(c[0],c[1],c[2]);camera.lookAt(c[3],c[4],c[5]);camera.fov=c[6]||50;camera.updateProjectionMatrix()}
     /* shadows are redrawn every second frame (every frame when moving fast): the shadow pass draws every caster again, so this saves a good share of the frame */
     /* (redrawing shadows only every other frame made WebGPU free the shadow map while still in use: the 'destroyed texture' error) */
-    try{crowsUpdate(dt)}catch(e){}try{colonyUpdate(dt)}catch(e){if(!window.__colE){window.__colE=1;console.warn(e);report('colony: '+e.message)}}try{cormUpdate(dt)}catch(e){if(!window.__corE){window.__corE=1;console.warn(e);report('cormorants: '+e.message)}}if(window.HORIZ){const H=window.HORIZ,cp=camera.position;H.position.set(cp.x,SEA-.35,cp.z);H.scale.set(1,1,Math.max(.3,cp.y-SEA+.15))}try{const cp=camera.position;if(Math.hypot(cp.x-treeC[0],cp.z-treeC[1])>40||BINO.on&&(Math.abs(Math.atan2(Math.sin(BINO.yaw-(treeC.by||0)),Math.cos(BINO.yaw-(treeC.by||0))))>.08||!treeC.bo)||!BINO.on&&treeC.bo){placeTrees(cp.x,cp.z);treeC.by=BINO.yaw;treeC.bo=BINO.on}}catch(e){}   /* on the ferry or a tram (and through binoculars) the trees follow the view, not the skater's last spot */try{buoysUpdate(dt)}catch(e){}binoCam(dt);
+    try{crowsUpdate(dt)}catch(e){}try{colonyUpdate(dt)}catch(e){if(!window.__colE){window.__colE=1;console.warn(e);report('colony: '+e.message)}}try{cormUpdate(dt)}catch(e){if(!window.__corE){window.__corE=1;console.warn(e);report('cormorants: '+e.message)}}if(window.HORIZ){const H=window.HORIZ,cp=camera.position;H.position.set(cp.x,SEA-.35,cp.z);H.scale.set(1,1,Math.max(.3,cp.y-SEA+.15))}try{const cp=camera.position;if(Math.hypot(cp.x-treeC[0],cp.z-treeC[1])>40||BINO.on&&(Math.abs(Math.atan2(Math.sin(BINO.yaw-(treeC.by||0)),Math.cos(BINO.yaw-(treeC.by||0))))>.08||!treeC.bo)||!BINO.on&&treeC.bo){placeTrees(cp.x,cp.z);treeC.by=BINO.yaw;treeC.bo=BINO.on}}catch(e){}   /* on the ferry or a tram (and through binoculars) the trees follow the view, not the skater's last spot */try{buoysUpdate(dt)}catch(e){}try{scopeUpdate(dt)}catch(e){if(!window.__scE){window.__scE=1;console.warn(e);report('scope: '+e.message)}}binoCam(dt);
     resize();emptyInst();FRAMEN++;sun.shadow.autoUpdate=true;if(DBG('noshadow'))sun.castShadow=false;renderer.render(scene,camera);binoAfter();{const I=renderer.info.render;window.__DC=[I.drawCalls??I.calls,I.triangles,I.frameCalls]}try{mirrorsUpdate()}catch(e){}   /* after the main frame, so its shadow map is fresh */
   }catch(e){report(e.message)}
 }

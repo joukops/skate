@@ -12,7 +12,7 @@ VER = 'v0.%d · %s' % (_n, datetime.datetime.now(zoneinfo.ZoneInfo('Europe/Helsi
 R = os.path.dirname(os.path.abspath(__file__)); S = os.path.join(R, 'src')
 s = open(os.path.join(S, 'skate_tpl.html')).read()
 W = open(os.path.join(S, 'blk_W.js')).read().replace("localStorage.setItem('olp2-w',w)", "localStorage.setItem('skh-w',w)")
-for k, f in [('//@TR', 'TR'), ('//@RA', 'RA'), ('//@SK', 'SK2'), ('//@W', 'W'), ('//@T', 'T'), ('//@CO', 'CO')]:
+for k, f in [('//@TR', 'TR'), ('//@RA', 'RA'), ('//@SK', 'SK2'), ('//@W', 'W'), ('//@T', 'T'), ('//@CO', 'CO'), ('//@SC', 'SC')]:
     s = s.replace(k, W if f == 'W' else open(os.path.join(S, f'blk_{f}.js')).read())
 s = s.replace('__VER__', VER)
 open(os.path.join(R, '..', 'index.html'), 'w').write(s)

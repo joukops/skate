@@ -62,6 +62,68 @@ const sun=new THREE.DirectionalLight(0xffffff,3);
 sun.shadow.mapSize.set(2048,2048);
 Object.assign(sun.shadow.camera,{left:-42,right:42,top:42,bottom:-42,near:1,far:500});   /* a smaller shadow area: less to draw into it, and sharper shadows from the same map */
 sun.shadow.bias=-.0004;sun.shadow.normalBias=.04;scene.add(sun,sun.target);
+/* SUN SHADOWS (v0.342, Jouko chose 2026-12-19): three shadow maps instead of one.
+   near:  a 40 m box reaching ahead of you, 2048 texels -> 2 cm each; everything; redrawn every frame.
+   still: a 160 m box, still things only; redrawn only after you have moved 8 m, the sun has stepped, something still changed, or every ~5 s.
+   moving: the same 160 m box at 1024; only things that move (their world matrix keeps changing from frame to frame); every frame.
+   Shading: inside the near box (blended out at its edge) the near map, elsewhere the darker of still and moving. Each map is read
+   with 4 (1 for moving) hardware-filtered compare taps (linear comparison sampler: each tap is already a 2x2 blend), cheaper than PCFSoft's 16.
+   #oneshadow: the old single map (A/B). */
+const SUNS={on:!/[#&]oneshadow\b/.test(location.hash),f:0,sid:0,nid:0,nreq:false,req:false,block:false,ahead:12};window.__SUNS=SUNS;
+function shMv(o){const f=SUNS.f;if(o.__ck===f)return o.__mv;o.__ck=f;if(o.isSkinnedMesh)return o.__mv=true;const e=o.matrixWorld.elements;let c=o.__mw,ch=false;
+  if(!c){c=o.__mw=new Float32Array(16);c.set(e);o.__iv=o.isInstancedMesh?o.instanceMatrix.version:0;o.__mc=0;o.__lc=-99;return o.__mv=false}
+  for(let i=0;i<16;i++)if(c[i]!==e[i]){ch=true;c.set(e);break}
+  let ich=false;if(o.isInstancedMesh&&o.instanceMatrix.version!==o.__iv){o.__iv=o.instanceMatrix.version;ich=true}
+  /* a still-map caster moved: redraw the still map soon. Instance refills alone don't ask for that (stones, reeds and trees are refilled
+     every few tenths of a second as you go, mostly unchanged; the 8 m / 5 s redraws cover them); refilled frame after frame they count as moving */
+  if(ch||ich){o.__mc=f-o.__lc<=3?o.__mc+1:1;o.__lc=f;if(ch&&o.__inS===SUNS.sid){SUNS.req=true;SUNS.reqBy=o}if(ch&&o.__inN===SUNS.nid)SUNS.nreq=true}
+  const mv=o.__mc>=3&&f-o.__lc<90;if(o.__mv&&!mv&&!o.isInstancedMesh){SUNS.req=SUNS.nreq=true;SUNS.reqBy=o}   /* came to rest: it belongs in the still map now */return o.__mv=mv}
+if(SUNS.on){
+  class SunPart extends THREE.ShadowNode{constructor(L,sh,filt,kind){super(L,sh);this.filt=filt;this.kind=kind}
+    /* our own, lighter setupShadow: depth only (three's also samples the map's colour texture for coloured shadows: two textures per map,
+       and three maps took some materials past WebGPU's 16 textures per shader) */
+    setupShadow(b){const {object,renderer}=b,sh=this.shadow,W=sh.mapSize.width,H=sh.mapSize.height,d=new THREE.DepthTexture(W,H,THREE.FloatType);d.compareFunction=THREE.LessCompare;d.minFilter=d.magFilter=THREE.LinearFilter;
+      const sm=b.createRenderTarget(W,H);sm.depthTexture=d;sh.camera.updateProjectionMatrix();const G=TSL.renderGroup,bias=TSL.reference('bias','float',sh).setGroup(G),nb=TSL.reference('normalBias','float',sh).setGroup(G);
+      let c=TSL.uniform(sh.matrix).setGroup(G).mul((object.material.shadowPositionNode||TSL.positionWorld).add(TSL.transformedNormalWorld.mul(nb)));c=c.xyz.div(c.w);
+      let z=c.z;if(renderer.coordinateSystem===THREE.WebGPUCoordinateSystem)z=z.mul(2).sub(1);c=TSL.vec3(c.x,c.y.oneMinus(),z.add(bias));
+      const ft=c.x.greaterThanEqual(0).and(c.x.lessThanEqual(1)).and(c.y.greaterThanEqual(0)).and(c.y.lessThanEqual(1)).and(c.z.lessThanEqual(1));
+      this.shadowMap=sm;sh.map=sm;return ft.select(sh.filterNode({depthTexture:d,shadowCoord:c,shadow:sh}),TSL.float(1))}
+    updateBefore(frame){if(this.kind==='still'&&SUNS.block)return;super.updateBefore(frame)}   /* never during the reflection or mirrors (they hide things) */
+    /* one shadow draw into rt: the casters that pass filt, all with the plain shadow material (or the material's own shadowNode: leaf holes) */
+    drawWith(frame,rt,filt,clear){const r=frame.renderer,sc=frame.scene,sh=this.shadow,om=sc.overrideMaterial,crt=r.getRenderTarget(),cof=r.getRenderObjectFunction(),ac=r.autoClear;
+      sc.overrideMaterial=SUNS.ovm;sh.updateMatrices(this.light);sh.camera.layers.mask=frame.camera.layers.mask;
+      r.setRenderObjectFunction((o,...a)=>{if(o.castShadow&&filt(o))r.renderObject(o,...a)});r.autoClear=clear;r.setRenderTarget(rt);
+      try{r.render(sc,sh.camera)}finally{r.autoClear=ac;r.setRenderObjectFunction(cof);r.setRenderTarget(crt);sc.overrideMaterial=om}}
+    updateShadow(frame){this._depthVersionCached=this.shadowMap.depthTexture.version;
+      if(this.kind!=='near'){this.drawWith(frame,this.shadowMap,this.filt,true);return}
+      /* near map: its still casters are drawn into a cache (NC) only when the box has moved; each frame the cache is copied in and the moving things drawn over it */
+      const NC=SUNS.nc;if(!this._init){this._init=true;this.drawWith(frame,this.shadowMap,()=>false,true)}
+      if(NC.dirty){NC.dirty=false;SUNS.nid++;SUNS.ncRedraws=(SUNS.ncRedraws||0)+1;this.drawWith(frame,NC.rt,o=>{if(shMv(o))return false;if(!(o.frustumCulled||o.isInstancedMesh||SUNS.lsIn(o,SUNS.near,0)>=0))return false;o.__inN=SUNS.nid;return true},true)}
+      frame.renderer.copyTextureToTexture(NC.rt.depthTexture,this.shadowMap.depthTexture);this.drawWith(frame,this.shadowMap,o=>shMv(o),false)}}
+  {const m=new THREE.NodeMaterial();m.fragmentNode=TSL.vec4(0,0,0,1);m.isShadowNodeMaterial=true;m.name='ShadowMaterial';SUNS.ovm=m}   /* the same plain material three's own shadow pass uses */
+  {const rt=new THREE.RenderTarget(2048,2048);rt.depthTexture=new THREE.DepthTexture(2048,2048,THREE.FloatType);SUNS.nc={rt,dirty:true}}
+  const taps=(k,size)=>TSL.Fn(({depthTexture,shadowCoord})=>{const c=(dx,dy)=>TSL.texture(depthTexture,shadowCoord.xy.add(TSL.vec2(dx/size,dy/size))).compare(shadowCoord.z);
+    return k?c(-k,-k).add(c(k,-k)).add(c(-k,k)).add(c(k,k)).mul(.25):c(0,0)});
+  const part=(kind,size,r,nb,k,filt)=>{const L=new THREE.Object3D();L.target=new THREE.Object3D();scene.add(L,L.target);const sh=sun.shadow.clone();sh.mapSize.set(size,size);
+    Object.assign(sh.camera,{left:-r,right:r,top:r,bottom:-r,near:1,far:500});sh.camera.updateProjectionMatrix();sh.normalBias=nb;sh.filterNode=taps(k,size);sh.autoUpdate=kind!=='still';
+    const n=new SunPart(L,sh,filt,kind);return{L,sh,n,kind}};
+  /* where an object sits in a map's light space: an object and its shadow share the same light-space x/y, so 'inside the near box' there means
+     its shadow is in the near map too. in(o,P,m): >0 the whole bounding sphere is inside (with m metres to spare), <0 it is entirely outside */
+  const V3=new THREE.Vector3();
+  SUNS.lsIn=(o,P,m)=>{const g=o.geometry;if(!g)return 0;if(!g.boundingSphere)g.computeBoundingSphere();const bs=g.boundingSphere,e=o.matrixWorld.elements;
+    V3.copy(bs.center).applyMatrix4(o.matrixWorld);const sc=Math.sqrt(Math.max(e[0]*e[0]+e[1]*e[1]+e[2]*e[2],e[4]*e[4]+e[5]*e[5]+e[6]*e[6],e[8]*e[8]+e[9]*e[9]+e[10]*e[10])),r=bs.radius*sc;
+    const X=P.ax,Y=P.ay,du=Math.abs(V3.x*X.x+V3.y*X.y+V3.z*X.z-P.u),dv=Math.abs(V3.x*Y.x+V3.y*Y.y+V3.z*Y.z-P.v),d=Math.max(du,dv),R=P.r;
+    return d+r+m<R?1:d-r>R?-1:0};
+  SUNS.near=part('near',2048,20,.012,.6,o=>o.frustumCulled||o.isInstancedMesh||SUNS.lsIn(o,SUNS.near,0)>=0);   /* three skips culling for frustumCulled=false meshes: test them against the small box here */
+  SUNS.near.r=20;
+  SUNS.still=part('still',mobile?2048:4096,80,.03,.8,o=>{if(shMv(o))return false;o.__inS=SUNS.sid;return true});
+  SUNS.mov=part('mov',1024,80,.05,0,o=>shMv(o)&&(o.isInstancedMesh||SUNS.lsIn(o,SUNS.near,1.5)<1));   /* moving things whose shadow is wholly in the near map (you, mostly) are not drawn again here */
+  class SunShadow extends THREE.Node{setup(b){const N=TSL.nodeObject(SUNS.near.n),S=TSL.nodeObject(SUNS.still.n),M=TSL.nodeObject(SUNS.mov.n);
+    const sc=TSL.uniform(SUNS.near.sh.matrix).setGroup(TSL.renderGroup).mul(TSL.positionWorld),e=TSL.max(sc.x.sub(.5).abs(),sc.y.sub(.5).abs()).mul(2);
+    return TSL.mix(N,TSL.min(S,M),TSL.smoothstep(.8,.96,e))}}
+  sun.shadow.shadowNode=new SunShadow();
+  /* the game turns sun.shadow.autoUpdate on at the start of a frame and off after the first shadow draw (the reflection reuses it): pass that on to the per-frame maps */
+  let au=true;Object.defineProperty(sun.shadow,'autoUpdate',{configurable:true,get:()=>au,set:v=>{au=v;SUNS.near.sh.autoUpdate=SUNS.mov.sh.autoUpdate=v}})}
 const pmrem=new THREE.PMREMGenerator(renderer);let envRT=null;
 scene.environmentIntensity=2.2;   /* the old engine scaled sky light by pi internally; physical lighting does not */
 function updateEnv(){try{paintEnvSky();const es=new THREE.Scene();es.add(envSky);const rt=pmrem.fromScene(es,0,.1,1000);scene.environment=rt.texture;envRT=rt}   /* old sky-light targets are kept: a material that hasn't been drawn for a while may still point at one, and a freed one renders black */   /* free the old sky light only after the materials have moved over */catch(e){report('sky lighting: '+e.message)}}

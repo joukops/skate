@@ -59,7 +59,7 @@ Map bounding box (same in the template, osm.mjs, city.mjs, tiles.mjs, ortho.mjs)
 - Owner's working rules: build, commit and push after each item; README play line shows only
   `Play: https://joukops.github.io/skate/ (v0.NNN)` (build.py writes it); keep this WORKLOG updated with every push.
 - Birds: no new bird models; refine the existing ones only. Feet of birds and every object must never sink into the ground.
-- Shadows option 2 (separate static and moving-object shadow maps): only after asking the owner first.
+- Shadows option 2 (separate static and moving-object shadow maps): owner chose it 2026-12-19 (built in v0.342, SUNS). Moving things must always cast shadows.
 - Credits shown in the game: OpenStreetMap contributors; Helsinki 3D and aerial photos © City of Helsinki, CC BY 4.0;
   textures ambientCG (CC0).
 
@@ -69,7 +69,7 @@ Map bounding box (same in the template, osm.mjs, city.mjs, tiles.mjs, ortho.mjs)
 - `gl=webgl`: force WebGL.
 - `q=fast|high|ultra`: quality preset.
 - `test`, `real`: test harness modes (synthetic map / real data).
-- GPU A/B switches (v0.30x, shown on the fps panel): `nologz` (no logarithmic depth buffer, near plane .3; lets mobile GPUs do early-Z), `pcf` (plain PCF shadows instead of PCFSoft), `noshadow`, `noleafsh` (leaf/needle cards cast solid shadows again, as before v0.341), `norefl` (no sea reflection), `res=1` (fixed render scale).
+- GPU A/B switches (v0.30x, shown on the fps panel): `nologz` (no logarithmic depth buffer, near plane .3; lets mobile GPUs do early-Z), `pcf` (plain PCF shadows instead of PCFSoft), `noshadow`, `noleafsh` (leaf/needle cards cast solid shadows again, as before v0.341), `oneshadow` (the old single 160 m shadow map instead of the three-map SUNS set, v0.342), `norefl` (no sea reflection), `res=1` (fixed render scale).
 
 ### Testing
 - **Headless profiling that works:** serve the repo (`python3 -m http.server 8777`), route `cdn.jsdelivr.net/npm/three@0.170.0/*`
@@ -142,6 +142,18 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
 ---
 
 ## 3. Done recently (newest first)
+- 2026-12-19 (v0.342): Sun shadows from three maps (SUNS in blk_W.js; owner chose 'near cascade + cache' = shadow option 2).
+  near: 40 m box reaching 12 m ahead of the view, 2048 -> 2 cm texels. Its still casters go into a cache RT (NC) redrawn only when the
+  box has moved 3 m / the view turned / the sun stepped / a cached caster moved / every 150 frames; each frame the cache depth is copied
+  in (renderer.copyTextureToTexture, depth32float) and the moving things are drawn over it. still: 160 m box (2048 mobile, 4096
+  desktop), still things only, redrawn after 8 m / sun step / a still caster moved / every 150 frames; still things now cast shadows to
+  70 m (was 42). mov: 160 m box at 1024, moving things whose shadow is not wholly inside the near box, every frame. 'Moving' = world
+  matrix (or instance matrices) changed on 3 checks in a row (shMv); single changes only ask for a redraw. Shading: near map inside
+  its box (smoothstep blend at 80-96% of the half-size), else min(still, mov); 4 hardware-filtered compare taps (1 for mov) instead of
+  PCFSoft's 16. Own SunPart.setupShadow samples depth only (three's samples a colour texture too: 3 maps went past WebGPU's 16
+  textures per shader). Own drawWith() replaces three's updateShadow (its module-level shadow material is made in its setupShadow).
+  Headless WebGPU Ultra (#test, Korkeasaari start): shadow work per frame 171 draws / 260k tris vs 227 / 514k with #oneshadow; of the
+  near map's ~137 draws, ~110 are the player rig (next cheap win: a merged shadow proxy for the player). SUNS.why/ncRedraws count redraws.
 - 2026-12-19 (v0.341): Shadows, two fixes (thread 'Research sharper, smoother shadows'). (1) Leaf and needle cards now cast shadows
   through their texture holes (leafShadows(): material.shadowNode that discards texels under alphaTest). three r170's WebGPU shadow
   pass draws every caster with one plain override material that ignores alphaTest, so each card shadowed as a solid rectangle and

@@ -82,12 +82,12 @@ function birdEyesToBill(m){const M=birdMats();m.g.traverse(o=>{if(o.isMesh&&!o.m
 
 /* ---------- baking a bird into plain geometry (for instancing): feather, flight-feather and bare-part (bill, eyes, legs) groups ---------- */
 const SBM={bare:null};
-const CLV={a:new THREE.Vector3(),b:new THREE.Vector3(),m:new THREE.Matrix4(),t:new THREE.Matrix4(),s:new THREE.Matrix4(),o:new THREE.Matrix4(),h:new THREE.Matrix4(),r:new THREE.Matrix4(),k:new THREE.Matrix4(),f:new THREE.Vector3(),cl:0,sl:{}};   /* scratch for the colony legs */
+const CLV={i:new THREE.Matrix4(),up:new THREE.Matrix4(),lo:new THREE.Matrix4(),ft:new THREE.Matrix4(),x:new THREE.Matrix4(),a:new THREE.Vector3(),b:new THREE.Vector3(),m:new THREE.Matrix4(),t:new THREE.Matrix4(),s:new THREE.Matrix4(),o:new THREE.Matrix4(),h:new THREE.Matrix4(),r:new THREE.Matrix4(),k:new THREE.Matrix4(),f:new THREE.Vector3(),cl:0,sl:{}};   /* scratch for the colony legs */
 function birdBake(m,opt={}){const M=birdMats();if(!SBM.bare)SBM.bare=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.45});
   m.g.updateMatrixWorld(true);const inv=m.g.matrixWorld.clone().invert(),hinv=m.headG.matrixWorld.clone().invert();
   const out={body:{fe:[],fl:[],ba:[]},head:{fe:[],fl:[],ba:[]}};
   const under=(o,a)=>{let p=o;while(p){if(p===a)return true;p=p.parent}return false},vis=o=>{let p=o;while(p){if(!p.visible)return false;p=p.parent}return true};
-  m.g.traverse(o=>{if(!o.isMesh||!vis(o))return;if(opt.leg!==undefined&&!under(o,m.legs[opt.leg]))return;if((opt.noLegs||opt.far)&&m.legs.some(l=>under(o,l)))return;if(opt.far&&o.material!==M.feather&&o.material!==M.flight&&o.material!==M.bill)return;   /* far: no eyes, simple legs */
+  m.g.traverse(o=>{if(!o.isMesh||!vis(o))return;if(opt.leg!==undefined&&!under(o,m.legs[opt.leg]))return;if(opt.lp&&(o.userData.lp||'ft')!==opt.lp)return;if((opt.noLegs||opt.far)&&m.legs.some(l=>under(o,l)))return;if(opt.far&&o.material!==M.feather&&o.material!==M.flight&&o.material!==M.bill)return;   /* far: no eyes, simple legs */
 const inHead=opt.head&&under(o,m.headG);
     const g=o.geometry.clone();g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inHead?hinv:inv,o.matrixWorld));const key=o.material===M.feather?'fe':o.material===M.flight?'fl':'ba';
     if(!g.attributes.color){const n=g.attributes.position.count,c=o.material.color||new THREE.Color(1,1,1),C=new Float32Array(n*3);for(let i=0;i<n;i++){C[i*3]=c.r;C[i*3+1]=c.g;C[i*3+2]=c.b}g.setAttribute('color',new THREE.BufferAttribute(C,3))}
@@ -257,6 +257,49 @@ function colSigns(grp){const cv=(w,h,draw)=>{const c=document.createElement('can
     const d=plate(.42,.42,t);d.position.y=1.62;d.rotation.z=Math.PI/4;g.add(d);const tp=plate(.5,.25,t2);tp.position.y=1.15;g.add(tp);
     g.position.set(x,y-.05,z);g.rotation.y=Math.PI*.3;grp.add(g)}
   grp.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}})}
+/* A bird's two legs as jointed pieces for instancing (after video of a walking black-headed gull, 2026-12-19): the feathered thigh and
+   bare tibia ('up', turning about the knee hidden in the belly feathers), the tarsus ('lo', turning about the heel, the joint that bends
+   backward) and the foot ('ft', turning about the ankle, flat on the ground in the stance, toes folded and trailing in the swing). */
+function colLegBuild(mkS,legH){return [0,1].map(i=>{const S=mkS();S.jointed=true;const m=birdModel(S),Lb=birdBake(m,{leg:i}),geo={};
+    for(const lp of ['up','lo','ft'])geo[lp]=birdBake(m,{leg:i,lp}).body;
+    m.g.updateMatrixWorld(true);const mt=new THREE.Matrix4().copy(m.g.matrixWorld).invert().multiply(m.legs[i].matrixWorld),J=m.legs[i].userData.leg,pt=q=>new THREE.Vector3(q[0],q[1],0).applyMatrix4(mt),A=pt(J.A),H=pt(J.H),K=pt(J.K);
+    /* a small ball in the heel, inside the skin while the leg is straight: it fills the joint when the leg bends */
+    {const r=J.r*mt.getMaxScaleOnAxis()*1.02,sg=new THREE.SphereGeometry(r,8,6);sg.deleteAttribute('uv');sg.scale(1.05,1.1,.95);sg.translate(H.x,H.y,H.z);const n=sg.attributes.position.count,C=new Float32Array(n*3);for(let q=0;q<n;q++){C[q*3]=J.col[0];C[q*3+1]=J.col[1];C[q*3+2]=J.col[2]}sg.setAttribute('color',new THREE.BufferAttribute(C,3));
+      const g0=geo.lo.ba,nm=Object.keys(g0.attributes);for(const k of Object.keys(sg.attributes))if(!nm.includes(k))sg.deleteAttribute(k);geo.lo.ba=birdBake.mergeList([g0,sg])}
+    let top=0,hx=0,hz=0,n=0;
+    {const P=Lb.body.ba.attributes.position;for(let j=0;j<P.count;j++)top=Math.max(top,P.getY(j))}   /* the bare leg's top: the hip end of the tarsus */
+    {const P=Lb.body.ba.attributes.position;for(let j=0;j<P.count;j++)if(P.getY(j)>top*.75){hx+=P.getX(j);hz+=P.getZ(j);n++}}
+    for(const k of ['fe','fl']){const g=Lb.body[k];if(!g)continue;const P=g.attributes.position;let t2=0;for(let j=0;j<P.count;j++)t2=Math.max(t2,P.getY(j));legH&&legH(t2)}
+    /* the toes' reach round the foot (for keeping every toe above the rock) */const tp=[];{const P=Lb.body.ba.attributes.position;let a0=0,a1=0,b0=0,b1=0;for(let j=0;j<P.count;j++)if(P.getY(j)<top*.15){const x=P.getX(j)-hx/n,z=P.getZ(j)-hz/n;a0=Math.min(a0,x);a1=Math.max(a1,x);b0=Math.min(b0,z);b1=Math.max(b1,z)}
+      for(const[x,z]of [[a1,0],[a1*.75,b0],[a1*.75,b1],[a0,0],[a1*.4,b0*.6],[a1*.4,b1*.6],[0,0]])tp.push([x,z])}
+    return{geo,top,hx:hx/n,hz:hz/n,tp,A,H,K,Ls:Math.hypot(H.x-A.x,H.y-A.y),Lt:Math.hypot(K.x-H.x,K.y-H.y),Lf:Math.max(...tp.map(q=>q[0])),g0:Math.atan2(H.y-A.y,H.x-A.x),t0:Math.atan2(K.y-H.y,K.x-H.x)}})}
+/* Pose one leg (L from colLegBuild) of bird b into CLV.up/lo/ft. base: the body's matrix; gnd(x,z): ground height (< -8: none);
+   slp(x,z,out): ground slope {gx,gz}. The gait, measured frame by frame from video: a foot stays planted for 60 % of the cycle while the
+   body walks over it (the tarsus sweeps from about 30 degrees ahead to 30 behind, the heel flexing a little in mid-stance); then the heel
+   rises and the toes peel off and fold, the heel flexes hard and the foot swings through high (up to ~45 % of the tarsus length) and
+   forward, the tarsus reaching far ahead of vertical, and it stretches down to land with the toes spread again. */
+function colLegPose(L,b,j,base,gnd,slp){const yw=b.yaw,cy=Math.cos(yw),sy0=Math.sin(yw),A0=L.A,H0=L.H,K=L.K,T=L.Ls,inv=CLV.i.copy(base).invert();
+  let ax,ay,az=A0.z,fp=0,fold=0,w=0,lift=0,sl=null,kx=0;
+  const ik=()=>{const dy=Math.max(1e-4,K.y-ay),dz=az-K.z,Lv=Math.hypot(dy,dz),vx=K.x+kx-ax,d0=Math.hypot(vx,Lv),Lt=clamp((d0-T)*1.012,L.Lt,L.Lt*1.2),d=clamp(d0,Math.abs(Lt-T)+.002,(Lt+T)*.999),be=Math.atan2(Lv,vx),al=Math.acos(clamp((T*T+d*d-Lt*Lt)/(2*T*d),-1,1)),   /* the knee, hidden in the feathers, gives the reach a straight leg needs at the ends of a step */
+      a2x=K.x+kx-Math.cos(be)*d,a2y=K.y-Math.sin(be)*d,hx=a2x+Math.cos(be+al)*T,hy=a2y+Math.sin(be+al)*T;return{dy,dz,Lv,a2x,a2y,hx,hy,th:Math.atan2(a2x-hx,hy-a2y)}};
+  let q;
+  if(b.slp>0&&b.slLeg===j){/* asleep on the other leg: this one drawn up into the belly feathers, only the feathered thigh showing */
+    CLV.up.makeTranslation(K.x,K.y,K.z).premultiply(base).multiply(CLV.t.makeRotationZ(-.3)).multiply(CLV.s.makeScale(1,.5,1)).multiply(CLV.t.makeTranslation(-K.x,-K.y,-K.z));CLV.lo.makeScale(0,0,0);CLV.ft.makeScale(0,0,0);return}
+  else{const wa=b.wa||0,pv=CLV.a.set(A0.x,0,A0.z).applyMatrix4(base);let d=0;
+    if(wa>.01){const sk=b.wm==='seek',S=(sk?.09/1.25:.15/1.7)*.6,p=((((b.wph||0)/6.2832+j*.5)%1)+1)%1;
+      if(p<.6)d=S*(.5-p/.6);else{const u=(p-.6)/.4,e=u*u*(3-2*u),s1=Math.sin(Math.PI*u);d=S*(e-.5)+.5*T*s1*s1;lift=.5*T*Math.sin(Math.PI*Math.pow(u,.85));kx=.3*T*s1*wa;   /* the hidden knee comes forward as the thigh swings */w=clamp(u/.18,0,1)*clamp((1-u)/.2,0,1)}
+      d=(d+.15*T)*wa;lift*=wa;w*=wa}   /* the steps fall a little ahead of the standing spot, under the knee */
+    const fx=pv.x+cy*d,fz=pv.z-sy0*d;let g=gnd(fx,fz);if(g<-8)g=pv.y;sl=slp(fx,fz,CLV.sl);
+    /* no toe may go into the ground: lift the foot by the most any toe tip would sink below the surface under it */let up=0;for(const[tx,tz]of L.tp){const wx=cy*tx+sy0*tz,wz=-sy0*tx+cy*tz,gh=gnd(fx+wx,fz+wz);if(gh>-8)up=Math.max(up,gh-(g+sl.gx*wx+sl.gz*wz))}g+=up;
+    const P=CLV.b.set(fx,g+.002+(A0.y)+lift,fz).applyMatrix4(inv);ax=P.x;ay=P.y;az=P.z;q=ik();
+    if(w>0){/* the swinging foot hangs from the tarsus, toes trailing; the ankle is carried high enough that the toe tips clear the ground */
+      fp=w*clamp(q.th-1.05,-.9,0);const ex=L.Lf*(1-.4*w)*1.15*Math.sin(-fp)+.004*w-lift;if(ex>0){ay+=ex;q=ik()}fold=w}}
+  const tl=-Math.atan2(q.dz,q.dy),R=CLV.x.makeTranslation(K.x+kx,K.y,K.z).premultiply(base).multiply(CLV.t.makeRotationX(tl));
+  CLV.up.copy(R).multiply(CLV.t.makeTranslation(q.hx-K.x-kx,q.hy-K.y,0)).multiply(CLV.t.makeRotationZ(Math.atan2(K.y-q.hy,K.x+kx-q.hx)-L.t0)).multiply(CLV.t.makeTranslation(-H0.x,-H0.y,-H0.z));
+  CLV.lo.copy(R).multiply(CLV.t.makeTranslation(q.hx-K.x-kx,q.hy-K.y,0)).multiply(CLV.t.makeRotationZ(Math.atan2(q.hy-q.a2y,q.hx-q.a2x)-L.g0)).multiply(CLV.t.makeTranslation(-H0.x,-H0.y,-H0.z));
+  /* the foot: at the ankle the leg really reaches; flat on the slope in the stance */const Aw=CLV.a.set(q.a2x-K.x-kx,q.a2y-K.y,0).applyMatrix4(R.multiply(CLV.t.makeTranslation(0,0,0))),k=sl?1-w:0;
+  CLV.ft.makeTranslation(Aw.x,Aw.y,Aw.z);if(k>0)CLV.ft.multiply(CLV.h.set(1,0,0,0,sl.gx*k,1,sl.gz*k,0,0,0,1,0,0,0,0,1));
+  CLV.ft.multiply(CLV.r.makeRotationY(yw)).multiply(CLV.t.makeRotationZ(fp)).multiply(CLV.s.makeScale(1-.4*fold,1,1-.5*fold)).multiply(CLV.o.makeTranslation(-A0.x,-A0.y,-A0.z))}
 function colBuild(){if(COL.built)return;COL.built=true;try{
   /* the season (MONTH: the real date or #month=N): the colony is on the islet April to July (eggs from late April, young fledged by late
      July). From August the black-headed gulls loaf there in winter dress, fewer and fewer; in winter only a few, with the big gulls. */
@@ -264,30 +307,24 @@ function colBuild(){if(COL.built)return;COL.built=true;try{
   const grp=COL.grp=new THREE.Group();grp.userData.noGround=true;scene.add(grp);grp.add(colRock());colBoulders(grp);colSigns(grp);
   const lo=.42,bake=(S,opt)=>{const m=birdModel(S);return birdBake(m,opt)};
   /* naurulokki in breeding dress (the chocolate hood), whatever the month: the colony is there for the nesting */
-  const B=bake(BSPEC.bhgul({summer:COL.breed,lo}),{head:true}),Fy=bake(BSPEC.bhgul({summer:COL.breed,lo:.22,noWings:true}),{noLegs:true,far:true});
+  const B=bake(BSPEC.bhgul({summer:COL.breed,lo}),{head:true}),Fy=bake(BSPEC.bhgul({summer:COL.breed,lo:.22,noWings:true}),{noLegs:true,far:true}),FyR=flyLevel(BSPEC.bhgul({noWings:true}));for(const k of ['fe','fl','ba'])if(Fy.body[k])Fy.body[k].applyMatrix4(FyR);
   /* sitting: the same bird with its legs folded under, the belly down in the nest cup */
-  const Bs=bake(BSPEC.bhgul({summer:COL.breed,lo}),{head:true,noLegs:true});let minY=1e9;{const p=Bs.body.fe.attributes.position;for(let i=0;i<p.count;i++)minY=Math.min(minY,p.getY(i))}const sitDy=.012-minY;
-  for(const k of ['fe','fl'])if(Bs.body[k])Bs.body[k].translate(0,sitDy,0);COL.sitDy=sitDy;COL.flY=floatY(Bs.body.fe,.28);COL.neck=B.neck;
+  const Bs=bake(BSPEC.bhgul({summer:COL.breed,lo,level:true}),{head:true,noLegs:true});let minY=1e9;{const p=Bs.body.fe.attributes.position;for(let i=0;i<p.count;i++)minY=Math.min(minY,p.getY(i))}const sitDy=.012-minY;
+  for(const k of ['fe','fl'])if(Bs.body[k])Bs.body[k].translate(0,sitDy,0);COL.sitDy=sitDy;COL.flY=floatY(Bs.body.fe,.28);COL.neck=B.neck;COL.neckS=Bs.neck;   /* sitters and swimmers lie level: their own neck point */
   const NMAX=420,mk=(g,mat,n)=>{if(!g)return null;const im=new THREE.InstancedMesh(g,mat,n);im.count=0;im.frustumCulled=false;im.castShadow=true;im.receiveShadow=true;im.userData.keep=true;grp.add(im);return im};
   /* two levels of detail: up to 30 birds within 16 m in full (with turning heads), the rest of the colony as low-poly birds (about a tenth of the
      triangles) that look the same from a few tens of metres; ~250 pairs in full detail would be ~2.5 M triangles */
   /* near standing birds: the body without legs, and each leg its own instance, so a foot can lie on the slope under an upright body
      (sheared to the rock, the leg stretched or bent to reach it) and a sleeper can draw one leg up into its belly feathers */
-  const Bn=bake(BSPEC.bhgul({summer:COL.breed,lo}),{head:true,noLegs:true});COL.legG=[0,1].map(i=>{const Lb=bake(BSPEC.bhgul({summer:COL.breed,lo}),{leg:i}),ims={};let top=0,hx=0,hz=0,n=0;
-    {const P=Lb.body.ba.attributes.position;for(let j=0;j<P.count;j++)top=Math.max(top,P.getY(j))}   /* the bare leg's top: the hip end of the tarsus */
-    {const P=Lb.body.ba.attributes.position;for(let j=0;j<P.count;j++)if(P.getY(j)>top*.75){hx+=P.getX(j);hz+=P.getZ(j);n++}}
-    for(const k of ['fe','fl']){const g=Lb.body[k];if(!g)continue;const P=g.attributes.position;let t2=0;for(let j=0;j<P.count;j++)t2=Math.max(t2,P.getY(j));COL.legH=Math.max(COL.legH||0,t2*.92)}
-    /* the toes' reach round the foot (for keeping every toe above the rock) */const tp=[];{const P=Lb.body.ba.attributes.position;let a0=0,a1=0,b0=0,b1=0;for(let j=0;j<P.count;j++)if(P.getY(j)<top*.15){const x=P.getX(j)-hx/n,z=P.getZ(j)-hz/n;a0=Math.min(a0,x);a1=Math.max(a1,x);b0=Math.min(b0,z);b1=Math.max(b1,z)}
-      for(const[x,z]of [[a1,0],[a1*.75,b0],[a1*.75,b1],[a0,0],[a1*.4,b0*.6],[a1*.4,b1*.6],[0,0]])tp.push([x,z])}
-    return{Lb,top,hx:hx/n,hz:hz/n,tp}});
-  const lf=.15,SF=BSPEC.bhgul({summer:COL.breed,lo:lf,noWings:true}),BF=bake(SF,{far:true,S:SF,legH:COL.legH}),BsF=bake(BSPEC.bhgul({summer:COL.breed,lo:lf,noWings:true}),{noLegs:true,far:true});{let mY=1e9;const p=BsF.body.fe.attributes.position;for(let i=0;i<p.count;i++)mY=Math.min(mY,p.getY(i));for(const k of ['fe','fl','ba'])if(BsF.body[k])BsF.body[k].translate(0,.012-mY,0)}
+  const Bn=bake(BSPEC.bhgul({summer:COL.breed,lo}),{head:true,noLegs:true});COL.legG=colLegBuild(()=>BSPEC.bhgul({summer:COL.breed,lo}),t2=>{COL.legH=Math.max(COL.legH||0,t2*.92)});
+  const lf=.15,SF=BSPEC.bhgul({summer:COL.breed,lo:lf,noWings:true,stand:true}),BF=bake(SF,{far:true,S:SF,legH:COL.legH}),BsF=bake(BSPEC.bhgul({summer:COL.breed,lo:lf,noWings:true,level:true}),{noLegs:true,far:true});{let mY=1e9;const p=BsF.body.fe.attributes.position;for(let i=0;i<p.count;i++)mY=Math.min(mY,p.getY(i));for(const k of ['fe','fl','ba'])if(BsF.body[k])BsF.body[k].translate(0,.012-mY,0)}
   const M=B.mats,NN=30;COL.mesh={sfe:mk(Bn.body.fe,M.fe,NN),sfl:mk(Bn.body.fl,M.fl,NN),sba:mk(Bn.body.ba,M.ba,NN),
     tfe:mk(Bs.body.fe,M.fe,NN),tfl:mk(Bs.body.fl,M.fl,NN),hfe:mk(B.head.fe,M.fe,NN*2),hba:mk(B.head.ba,M.ba,NN*2),
     sfeF:mk(BF.body.fe,M.fe,NMAX),sflF:mk(BF.body.fl,M.fl,NMAX),sbaF:mk(BF.body.ba,M.ba,NMAX),tfeF:mk(BsF.body.fe,M.fe,NMAX),tflF:mk(BsF.body.fl,M.fl,NMAX),tbaF:mk(BsF.body.ba,M.ba,NMAX),
     ffe:mk(Fy.body.fe,M.fe,60),ffl:mk(Fy.body.fl,M.fl,60),fba:mk(Fy.body.ba,M.ba,60)};
-  COL.legG.forEach((L,i)=>{L.ims=[];for(const k of ['fe','fl','ba'])if(L.Lb.body[k]){const im=mk(L.Lb.body[k],M[k],NN);L.ims.push(im);COL.mesh['lg'+i+k]=im}delete L.Lb});
+  COL.legG.forEach((L,i)=>{L.ims=[];L.pim={up:[],lo:[],ft:[]};for(const lp of ['up','lo','ft'])for(const k of ['fe','fl','ba'])if(L.geo[lp][k]){const im=mk(L.geo[lp][k],M[k],NN);L.ims.push(im);L.pim[lp].push(im);COL.mesh['lg'+i+lp+k]=im}delete L.geo});
   for(const sd of [-1,1]){const w=wingGeo(WINGS.bhgul,sd);COL.mesh['wa'+sd]=mk(w.arm,M.fl,60);COL.mesh['wh'+sd]=mk(w.hand,M.fl,60);COL['wrist'+sd]=w.wrist}
-  COL.shoulder=[.03*.86,.17*.86,.034*.86];
+  COL.shoulder=new THREE.Vector3(.03*.86,.17*.86,.034*.86).applyMatrix4(FyR).toArray();
   /* nests: three makes of naurulokki nest (scanty, usual, bulky) and the big gulls' heaps; eggs in them, seen when a sitter stands up */
   {const nm=new THREE.MeshStandardMaterial({vertexColors:true,roughness:1});COL.nestKinds=[[.1,.028],[.11,.042],[.12,.058]].map(([R,t],i)=>{const m=mk(nestGeo(R,t,i+1,false),nm,260);m.castShadow=false;return m});
     COL.mesh.nestB=mk(nestGeo(.2,.09,7,true),nm,20);COL.mesh.nestB.castShadow=false;
@@ -328,14 +365,14 @@ birdBake.mergeList=L=>{const names=Object.keys(L[0].attributes),A={},I=[];let ba
 const TERN={on:false,birds:[],mesh:{},shore:[],dm:new THREE.Object3D()};
 function ternSeason(){const m=MONTH();return m>=4&&m<=7}
 function ternBuild(grp){if(!ternSeason())return;try{
-  const S0=BSPEC.comter({lo:.42}),bake=(S,o)=>birdBake(birdModel(S),o),St=bake(S0,{}),Ss=bake(BSPEC.comter({lo:.42}),{noLegs:true}),Sf=bake(BSPEC.comter({lo:.22,noWings:true}),{noLegs:true,far:true});
+  const S0=BSPEC.comter({lo:.42}),bake=(S,o)=>birdBake(birdModel(S),o),St=bake(S0,{}),Ss=bake(BSPEC.comter({lo:.42}),{noLegs:true}),Sf=bake(BSPEC.comter({lo:.22,noWings:true}),{noLegs:true,far:true}),SfR=flyLevel(S0);for(const k of ['fe','fl','ba'])if(Sf.body[k])Sf.body[k].applyMatrix4(SfR);
   let minY=1e9;{const p=Ss.body.fe.attributes.position;for(let i=0;i<p.count;i++)minY=Math.min(minY,p.getY(i))}for(const k of ['fe','fl','ba'])if(Ss.body[k])Ss.body[k].translate(0,.006-minY,0);
   const M=St.mats,mk=(g,mat,n)=>{if(!g)return null;const im=new THREE.InstancedMesh(g,mat,n);im.count=0;im.frustumCulled=false;im.castShadow=true;im.receiveShadow=true;im.userData.keep=true;grp.add(im);return im};
   const set3=(B,n)=>['fe','fl','ba'].map(k=>mk(B.body[k],M[k],n)).filter(Boolean);
   const STF=BSPEC.comter({lo:.15,noWings:true}),StF=bake(STF,{far:true,S:STF}),SsF=bake(BSPEC.comter({lo:.15,noWings:true}),{noLegs:true,far:true});{let mY=1e9;const p=SsF.body.fe.attributes.position;for(let i=0;i<p.count;i++)mY=Math.min(mY,p.getY(i));for(const k of ['fe','fl','ba'])if(SsF.body[k])SsF.body[k].translate(0,.006-mY,0)}
   TERN.mesh={st:set3(St,16),si:set3(Ss,16),stF:set3(StF,120),siF:set3(SsF,100),fl:set3(Sf,48)};
   for(const sd of [-1,1]){const w=wingGeo(WINGS.comter,sd);TERN.mesh['wa'+sd]=mk(w.arm,M.fl,48);TERN.mesh['wh'+sd]=mk(w.hand,M.fl,48);TERN['wrist'+sd]=w.wrist}
-  const dy=S0.under.p[1]-.118*.72;TERN.shoulder=[.022,.17*.72+dy,.022];
+  const dy=S0.under.p[1]-.118*.72;TERN.shoulder=new THREE.Vector3(.022,.17*.72+dy,.022).applyMatrix4(SfR).toArray();
   /* the fish held crosswise at the bill tip: a small silvery herring or stickleback, ~7 cm */
   {const g=new THREE.SphereGeometry(1,8,5);g.scale(.032,.0075,.005);const t=new THREE.ConeGeometry(.008,.012,4);t.rotateZ(Math.PI/2);t.translate(-.036,0,0);t.scale(1,1,.3);
     const fg=birdBake.mergeList([g.toNonIndexed(),t.toNonIndexed()].map(q=>{q.deleteAttribute('uv');return q}));fg.computeVertexNormals();fg.rotateY(Math.PI/2);
@@ -378,32 +415,32 @@ function ternUpdate(h,A,D,tt){if(!TERN.on)return;const M=TERN.mesh,dm=TERN.dm,e=
       const cp=camera.position,nr=BINO.on?(()=>{const vx=b.px-cp.x,vy=b.gy-cp.y,vz=b.pz-cp.z,L=Math.hypot(vx,vy,vz);return L<300&&(vx*CLV.f.x+vy*CLV.f.y+vz*CLV.f.z)/L>CLV.cl})():Math.hypot(cp.x-b.px,cp.z-b.pz)<14;
       if(b.pose==='sit'){if(nr&&cnt.si<16)put(M.si,cnt.si++,m4);else if(cnt.siF<100)put(M.siF,cnt.siF++,m4)}else if(nr&&cnt.st<16||cnt.stF<120){if(nr&&cnt.st<16)put(M.st,cnt.st++,m4);else put(M.stF,cnt.stF++,m4);if(b.fish&&cnt.fi<48){ternFish(m4,cnt.fi++);if((b.ft-=h)<=0)b.fish=0}}continue}
     /* in the air */
-    let flapHz=3.1,amp=.55,glide=false;
+    let tmode='flap';
     switch(b.st){
       case'patrol':{steer(b,1.4);b.v+=(6.5-b.v)*Math.min(1,h);if(Math.hypot(b.tx-b.x,b.tz-b.z)<6)ternNext(b);b.pitch+=((-.12)-b.pitch)*Math.min(1,h*2);
-        /* the bouncing flight: up a little on each downstroke */b.y+=((b.ty+Math.sin(tt*3.1*6.283+b.flap)*.12)-b.y)*Math.min(1,h*.9);
+        /* the bouncing flight: the heave of each downstroke comes from flapPose (FLAP.comter.bob) */b.y+=(b.ty-b.y)*Math.min(1,h*.9);if(flapGlide('comter',b,h))tmode='glide';
         if(!b.fish&&Math.random()<h*.07&&isWater(b.x,b.z)){b.st='hover';b.hx=b.x+Math.cos(b.yaw)*3;b.hz=b.z-Math.sin(b.yaw)*3;b.hy=SEA+5+Math.random()*5;b.ht=1.5+Math.random()*3;b.steps=Math.random()<.5?1:0}
         if(b.t<=0&&b.nest!==undefined){b.st='home';const n=TERN.nests[b.nest];b.tx=n.x;b.tz=n.z;b.ty=n.y+3}
         if(A>b.tol+.1&&(COL.prox||0)>.2){b.st='mob';b.t=6+Math.random()*8}break}
       case'hover':{/* hanging in the air over the fish, facing into the wind, fast shallow beats, tail spread */b.v+=(0-b.v)*Math.min(1,h*2.5);b.x+=(b.hx-b.x)*Math.min(1,h*1.5);b.z+=(b.hz-b.z)*Math.min(1,h*1.5);b.y+=(b.hy-b.y)*Math.min(1,h*1.8);
-        const dy=((WINDYAW-b.yaw+Math.PI*3)%(Math.PI*2))-Math.PI;b.yaw+=clamp(dy,-1.5*h,1.5*h);b.roll*=1-Math.min(1,h*3);b.pitch+=(.55-b.pitch)*Math.min(1,h*3);flapHz=5.2;amp=.42;
+        const dy=((WINDYAW-b.yaw+Math.PI*3)%(Math.PI*2))-Math.PI;b.yaw+=clamp(dy,-1.5*h,1.5*h);b.roll*=1-Math.min(1,h*3);b.pitch+=(.55-b.pitch)*Math.min(1,h*3);tmode='hover';
         if((b.ht-=h)<=0){if(Math.random()<.3){b.st='patrol';ternNext(b)}else if(b.steps>0){b.steps--;b.hy=Math.max(SEA+4,b.hy-1.5-Math.random()*2);b.ht=1+Math.random()*2}else{b.st='plunge';b.vy=-2}}break}
-      case'plunge':{/* wings swept back, headlong into the water */b.vy-=h*18;b.y+=b.vy*h;b.pitch+=(-1.25-b.pitch)*Math.min(1,h*6);flapHz=0;amp=0;glide=true;b.fold=1;
+      case'plunge':{/* wings swept back, headlong into the water */b.vy-=h*18;b.y+=b.vy*h;b.pitch+=(-1.25-b.pitch)*Math.min(1,h*6);tmode='dive';b.fold=1;
         if(b.y<=SEA){b.st='under';b.ut=.5+Math.random()*.4;b.y=SEA-.15;try{if(!RIP.m.length)ripInit();ripAdd(b.x,b.z,.1,.7,1.1,.4);ripAdd(b.x,b.z,.12,.5,.8,.3,true)}catch(e){}}break}
       case'under':{b.fold=1;if((b.ut-=h)<=0){b.st='rise';b.vy=3;b.y=SEA+.05;if(Math.random()<.33){b.fish=1;b.ft=b.nest!==undefined&&Math.random()<.6?999:1.5+Math.random()*2}}break}
-      case'rise':{/* hard beats up out of the water, a shake, and on */b.fold=0;b.y+=b.vy*h;b.vy+=(1.5-b.vy)*h;b.v+=(5-b.v)*Math.min(1,h*2);flapHz=4.2;amp=.62;b.roll=Math.sin(tt*30)*.25*Math.max(0,1-(b.y-SEA)/1.5);
+      case'rise':{/* hard beats up out of the water, a shake, and on */b.fold=0;b.y+=b.vy*h;b.vy+=(1.5-b.vy)*h;b.v+=(5-b.v)*Math.min(1,h*2);tmode='take';b.roll=Math.sin(tt*30)*.25*Math.max(0,1-(b.y-SEA)/1.5);
         if(b.y>SEA+3){b.st=b.fish&&b.ft>100?'home':'patrol';if(b.st==='home'){const n=TERN.nests[b.nest];b.tx=n.x;b.tz=n.z;b.ty=n.y+3}else ternNext(b)}break}
-      case'home':{const n=TERN.nests[b.nest],d=Math.hypot(n.x-b.x,n.z-b.z);steer(b,2.2);b.v+=((d<8?3:7)-b.v)*Math.min(1,h*1.5);b.ty=n.y+Math.min(3,d*.3);b.y+=(b.ty-b.y)*Math.min(1,h*1.5);b.pitch+=((d<5?.4:-.05)-b.pitch)*Math.min(1,h*2);
+      case'home':{const n=TERN.nests[b.nest],d=Math.hypot(n.x-b.x,n.z-b.z);steer(b,2.2);b.v+=((d<8?3:7)-b.v)*Math.min(1,h*1.5);b.ty=n.y+Math.min(3,d*.3);b.y+=(b.ty-b.y)*Math.min(1,h*1.5);b.pitch+=((d<5?.2:-.05)-b.pitch)*Math.min(1,h*2);tmode=d<3?'land':'flap';
         if(d<.6&&A<b.tol){/* lands by the nest; a carried fish goes to the partner */const a=Math.random()*6.3;Object.assign(b,{pose:'stand',x:n.x+Math.cos(a)*.35,z:n.z+Math.sin(a)*.35,t:15+Math.random()*60,ft:b.fish?3+Math.random()*3:0});b.y=colRockH(b.x,b.z);b.gk=null;continue}break}
-      case'mob':{/* at the intruder: climb, then a dive at the head, pulling up at the last moment */const hx=Pl.x,hz=Pl.z,hy=(Pl.visY??Pl.y)+1.8;b.tx=hx;b.tz=hz;steer(b,2.6);b.v+=(8-b.v)*Math.min(1,h*2);const d=Math.hypot(hx-b.x,hz-b.z);b.ty=d<6?hy+.6:hy+5;b.y+=(b.ty-b.y)*Math.min(1,h*(d<6?3:1.2));flapHz=3.8;
+      case'mob':{/* at the intruder: climb, then a dive at the head, pulling up at the last moment */const hx=Pl.x,hz=Pl.z,hy=(Pl.visY??Pl.y)+1.8;b.tx=hx;b.tz=hz;steer(b,2.6);b.v+=(8-b.v)*Math.min(1,h*2);const d=Math.hypot(hx-b.x,hz-b.z);b.ty=d<6?hy+.6:hy+5;b.y+=(b.ty-b.y)*Math.min(1,h*(d<6?3:1.2));tmode=d<6?'climb':'flap';
         if(d<1.5){b.yaw+=Math.PI*(.6+Math.random()*.5)}if(b.t<=0||A<.15){b.st='home';const n=TERN.nests[b.nest]||TERN.nests[0];b.tx=n.x;b.tz=n.z;b.ty=n.y+3}break}}
     if(b.st!=='hover'){b.x+=Math.cos(b.yaw)*b.v*h;b.z-=Math.sin(b.yaw)*b.v*h}if(b.st!=='under'&&b.st!=='plunge'&&b.y<SEA+.4)b.y=SEA+.4;
     if(b.fish&&b.ft<100&&(b.ft-=h)<=0)b.fish=0;
     if(cnt.fl>=48||b.st==='under')continue;
-    b.flap=(b.flap||0)+h*flapHz;const fa=b.fold?-.05:glide?.15:Math.sin(b.flap*6.283)*amp+.12;
-    e.set(b.roll,b.yaw,b.pitch);q.setFromEuler(e);m4.compose(v3.set(b.x,b.y,b.z),q,sc);put(M.fl,cnt.fl,m4);
-    for(const sd of [-1,1]){const S=TERN.shoulder;e.set(-sd*fa,b.fold?-sd*.9:0,0);q.setFromEuler(e);m5.compose(v3.set(S[0],S[1],S[2]*sd),q,sc).premultiply(m4);M['wa'+sd].setMatrixAt(cnt.fl,m5);
-      const W=TERN['wrist'+sd];e.set(-sd*fa*.5,b.fold?-sd*.8:sd*.12*Math.cos(b.flap*6.283),0);q.setFromEuler(e);const m6=new THREE.Matrix4().compose(v3.set(W[0],W[1],W[2]),q,sc).premultiply(m5);M['wh'+sd].setMatrixAt(cnt.fl,m6)}
+    const P=flapPose('comter',b,h,b.fold?'dive':tmode),bp=tmode==='hover'||tmode==='land'?0:P.bp;   /* the hover and landing already pitch the body up */
+    e.set(b.roll,b.yaw,b.pitch+bp);q.setFromEuler(e);m4.compose(v3.set(b.x,b.y+P.y,b.z),q,sc);put(M.fl,cnt.fl,m4);
+    for(const sd of [-1,1]){const S=TERN.shoulder,qh=TERN.qh||(TERN.qh=new THREE.Quaternion());wingQ(P,sd,q,qh);m5.compose(v3.set(S[0],S[1],S[2]*sd),q,sc).premultiply(m4);M['wa'+sd].setMatrixAt(cnt.fl,m5);
+      const W=TERN['wrist'+sd];const m6=(TERN.m6||(TERN.m6=new THREE.Matrix4())).compose(v3.set(W[0],W[1],W[2]),qh,sc).premultiply(m5);M['wh'+sd].setMatrixAt(cnt.fl,m6)}
     if(b.fish&&cnt.fi<48)ternFish(m4,cnt.fi++);cnt.fl++}
   const fin=(im,n)=>{if(!im)return;im.count=n;im.instanceMatrix.needsUpdate=true;im.visible=n>0};
   for(const im of M.st)fin(im,cnt.st);for(const im of M.si)fin(im,cnt.si);for(const im of M.stF)fin(im,cnt.stF);for(const im of M.siF)fin(im,cnt.siF);for(const im of M.fl)fin(im,cnt.fl);for(const sd of [-1,1]){fin(M['wa'+sd],cnt.fl);fin(M['wh'+sd],cnt.fl)}fin(M.fish,cnt.fi);
@@ -428,32 +465,27 @@ function colonyUpdate(dt){if(!COL.built){if(!TER||!WMASK)return;const d=Math.hyp
   const sh=D<70;if(COL.sh!==sh){COL.sh=sh;for(const k in COL.mesh)if(COL.mesh[k]&&k!=='nestB'&&k!=='egg')COL.mesh[k].castShadow=sh}
   COL.t+=dt;const step=D<160||BINO.on?0:D<400?.08:.2;if((COL.acc=(COL.acc||0)+dt)<step)return;const h=COL.acc;COL.acc=0;
   const M=COL.mesh,cnt={s:0,t:0,h:0,f:0,sF:0,tF:0},dm=COL.dummy,m4=COL.m4,m5=COL.m5,e=COL.e,q=COL.q,v3=new THREE.Vector3(),sc=new THREE.Vector3(1,1,1),neck=COL.neck,tt=performance.now()/1000;
-  const colLegs=(b,base,i)=>{const yw=b.yaw;COL.legG.forEach((L,j)=>{const pv=CLV.a.set(L.hx,0,L.hz).applyMatrix4(base),hp=CLV.b.set(L.hx,L.top,L.hz).applyMatrix4(base);let g=colRockH(pv.x,pv.z);if(g<-8)g=pv.y;
-      const M4=CLV.m;if(b.slp>0&&b.slLeg===j){/* drawn up into the belly feathers */const k=.22;M4.makeRotationY(yw).premultiply(CLV.t.makeTranslation(pv.x,hp.y-L.top*k-.006,pv.z)).multiply(CLV.s.makeScale(1,k,.8)).multiply(CLV.o.makeTranslation(-L.hx,0,-L.hz))}
-      else{/* stepping: the foot swings fore and aft under the hip (the leg skewed about the hip), lifted on the way forward and set down flat on the rock where it lands */
-        const wa=b.wa||0,pj=(b.wph||0)+j*Math.PI,st=b.wm==='seek'?.016:.019,d=-Math.cos(pj)*st*wa,lift=Math.max(0,Math.sin(pj))*.024*wa,cy=Math.cos(yw),sy0=Math.sin(yw),fx=pv.x+cy*d,fz=pv.z-sy0*d;
-        if(wa>.01){const g2=colRockH(fx,fz);if(g2>-8)g=g2}const sl=colSlope(fx,fz,CLV.sl);
-        /* no toe may go into the rock: lift the foot by the most any toe tip would sink below the surface under it */let up=0;for(const[tx,tz]of L.tp){const wx=cy*tx+sy0*tz,wz=-sy0*tx+cy*tz,gh=colRockH(fx+wx,fz+wz);if(gh>-8)up=Math.max(up,gh-(g+sl.gx*wx+sl.gz*wz))}g+=up;const sy=clamp((hp.y-g-lift)/L.top,.5,1.5);
-        M4.makeTranslation(pv.x,g+lift+.002-(sl.gx*cy*d-sl.gz*sy0*d),pv.z).multiply(CLV.h.set(1,0,0,0,sl.gx,1,sl.gz,0,0,0,1,0,0,0,0,1)).multiply(CLV.r.makeRotationY(yw)).multiply(CLV.s.makeScale(1,sy,1)).multiply(CLV.k.set(1,-d/L.top,0,d,0,1,0,0,0,0,1,0,0,0,0,1)).multiply(CLV.o.makeTranslation(-L.hx,0,-L.hz))}
-      for(const im of L.ims)im.setMatrixAt(i,M4)})};
+  const colLegs=(b,base,i)=>{COL.legG.forEach((L,j)=>{colLegPose(L,b,j,base,colRockH,colSlope);for(const lp of ['up','lo','ft'])for(const im of L.pim[lp])im.setMatrixAt(i,CLV[lp])})};
   const putHead=(b,base)=>{/* head: quick saccades, now and then a long call (thrust forward and up) */if((b.ht-=h)<=0){b.ht=.3+Math.random()*2;b.ty=(Math.random()-.5)*2;b.tp=(Math.random()-.5)*.5;if(Math.random()<.05+A*.15)b.call=1.2}
     /* preening: the head round to the back, down into the breast, or under the wing, nibbling at the feathers */if(b.prs>0){const sd=b.prSide||1;if(b.prMode==='back'){b.ty=sd*2.5;b.tp=-.35}else if(b.prMode==='breast'){b.ty=sd*.35;b.tp=-1.05}else{b.ty=sd*1.75;b.tp=-.6}}
     /* asleep: head turned round onto the back, bill tucked into the scapulars */if(b.slp>0){b.ty=(b.slLeg?-1:1)*2.75;b.tp=-.3;b.call=0}else if(b.wa>.3&&b.wm==='seek'){b.ty*=.5;b.tp=-.4}   /* searching the ground ahead as it walks */
     const k=1-Math.exp(-h*20);b.hy+=(b.ty-b.hy)*k;b.hp+=(b.tp-b.hp)*k;let pp=b.hp,ny=0;if(b.prs>0)pp+=.12*Math.sin(tt*15+b.x*9)*Math.sin(tt*2.3+b.z);if(b.call>0){b.call-=h;const s=Math.sin(Math.min(1,1.2-b.call)*Math.PI);pp=-.5*s+.6*Math.max(0,1-b.call*2);ny=.01*s}
     let hb=0;if(b.wa>.01&&b.wm==='seek'){const f=((b.wph||0)/Math.PI)%1,A=.016*b.wa;hb=f<.25?-A+2*A*f/.25:A-2*A*(f-.25)/.75}
-    e.set(0,b.hy,pp);q.setFromEuler(e);m5.compose(v3.set(neck.x+.006*Math.abs(pp)+hb,neck.y+ny+(b.pose==='sit'?COL.sitDy:0),0),q,sc);m5.premultiply(base);M.hfe.setMatrixAt(cnt.h,m5);M.hba.setMatrixAt(cnt.h,m5);cnt.h++};
+    const nk=b.pose==='stand'?neck:COL.neckS;e.set(0,b.hy,pp);q.setFromEuler(e);m5.compose(v3.set(nk.x+.006*Math.abs(pp)+hb,nk.y+ny+(b.pose==='sit'?COL.sitDy:0),0),q,sc);m5.premultiply(base);M.hfe.setMatrixAt(cnt.h,m5);M.hba.setMatrixAt(cnt.h,m5);cnt.h++};
   if(BINO.on){camera.getWorldDirection(CLV.f);CLV.cl=Math.cos(Math.min(1.4,camera.fov*Math.PI/360*Math.max(1,camera.aspect)*1.15))}
   for(const b of COL.birds){b.t-=h;
     if(b.pose==='fly'){/* steer toward a target point; flap or glide; bank into turns */if((b.tt-=h)<=0)colPick(b);const dx=b.tx-b.x,dz=b.tz-b.z,want=Math.atan2(-dz,dx);let dy=((want-b.yaw+Math.PI*3)%(Math.PI*2))-Math.PI;const turn=clamp(dy,-1.6*h,1.6*h);b.yaw+=turn;b.roll+=(-clamp(dy*1.2,-.7,.7)-b.roll)*Math.min(1,h*3);
       const v=b.swoop?11:b.v;b.x+=Math.cos(b.yaw)*v*h;b.z-=Math.sin(b.yaw)*v*h;const vy=clamp((b.ty-b.y)*.6,-3,2.5);b.y+=vy*h;b.pitch=clamp(vy*.08,-.4,.3);if(b.y<SEA+.6)b.y=SEA+.6;
       if(b.swoop&&Math.hypot(dx,dz)<3)b.swoop=false;
-      if(b.glide>0){b.glide-=h;b.fa=.18}else{b.flap+=h*(vy>.5?3.6:3);b.fa=Math.sin(b.flap*Math.PI*2)*.62+.1;if(Math.random()<h*.25)b.glide=1+Math.random()*2.5}
+      /* the wingbeat (flapPose): climbing, flap-gliding and soaring when calm, hanging on big beats over an intruder, braking in to the nest */
+      {const hn=b.home!==undefined&&COL.nests[b.home],nd=hn?Math.hypot(hn.x-b.x,hn.z-b.z):99,dPl=Math.hypot(Pl.x-b.x,Pl.z-b.z);
+       const mode=nd<4&&b.t<=0&&A<(b.tol??.3)*.6?'land':A>.3&&dPl<7&&!b.swoop?'hover':vy>.6?'climb':b.swoop?'flex':vy<-1.2?'glide':flapGlide('bhgul',b,h)?(A<.2&&b.y>SEA+12?'soar':'glide'):'flap';b.fp=flapPose('bhgul',b,h,mode)}
       /* back to the nest now and then, when the colony is calm */
       if(b.t<=0&&A<(b.tol??.3)*.6&&b.home!==undefined){const n=COL.nests[b.home];if(Math.hypot(n.x-b.x,n.z-b.z)<2&&b.y<n.y+1.2){Object.assign(b,{pose:'stand',x:n.x+.5,z:n.z,y:colRockH(n.x+.5,n.z)+.004,t:20+Math.random()*60});}else{b.tx=n.x;b.tz=n.z;b.ty=n.y+.5;b.tt=1}}
       else if(b.t<=0&&b.home===undefined&&A<.2&&COL.nests.length){b.home=(Math.random()*COL.nests.length)|0;if(COL.nests[b.home].big)b.home=undefined;b.t=0}
-      if(cnt.f>=60)continue;e.set(b.roll,b.yaw,b.pitch);q.setFromEuler(e);m4.compose(v3.set(b.x,b.y,b.z),q,sc);M.ffe.setMatrixAt(cnt.f,m4);if(M.ffl)M.ffl.setMatrixAt(cnt.f,m4);if(M.fba)M.fba.setMatrixAt(cnt.f,m4);
-      for(const sd of [-1,1]){const S=COL.shoulder;e.set(-sd*b.fa,0,0);q.setFromEuler(e);m5.compose(v3.set(S[0],S[1],S[2]*sd),q,sc).premultiply(m4);M['wa'+sd].setMatrixAt(cnt.f,m5);
-        const W=COL['wrist'+sd];e.set(-sd*b.fa*.6,b.glide>0?0:sd*.15*Math.cos(b.flap*Math.PI*2),0);q.setFromEuler(e);const m6=new THREE.Matrix4().compose(v3.set(W[0],W[1],W[2]),q,sc).premultiply(m5);M['wh'+sd].setMatrixAt(cnt.f,m6)}
+      if(cnt.f>=60)continue;const P=b.fp;e.set(b.roll,b.yaw,b.pitch+P.bp);q.setFromEuler(e);m4.compose(v3.set(b.x,b.y+P.y,b.z),q,sc);M.ffe.setMatrixAt(cnt.f,m4);if(M.ffl)M.ffl.setMatrixAt(cnt.f,m4);if(M.fba)M.fba.setMatrixAt(cnt.f,m4);
+      for(const sd of [-1,1]){const S=COL.shoulder,qh=CLV.qh||(CLV.qh=new THREE.Quaternion());wingQ(P,sd,q,qh);m5.compose(v3.set(S[0],S[1],S[2]*sd),q,sc).premultiply(m4);M['wa'+sd].setMatrixAt(cnt.f,m5);
+        const W=COL['wrist'+sd];const m6=(CLV.m6||(CLV.m6=new THREE.Matrix4())).compose(v3.set(W[0],W[1],W[2]),qh,sc).premultiply(m5);M['wh'+sd].setMatrixAt(cnt.f,m6)}
       cnt.f++;continue}
     /* on the rock or the water: alarm sends birds up; calm brings sitters back down */
     if(b.tol===undefined)b.tol=b.pose==='sit'?.4+Math.random()*.65:b.pose==='float'?.2+Math.random()*.5:.08+Math.random()*.55;   /* some sitters (tol>1) never leave the eggs */
@@ -470,8 +502,8 @@ function colonyUpdate(dt){if(!COL.built){if(!TER||!WMASK)return;const d=Math.hyp
       if(b.pose==='stand'&&(b.mate||b.nest===undefined)&&!(b.prs>0)){if(b.wk){const dx=b.wk[0]-b.x,dz=b.wk[1]-b.z,d=Math.hypot(dx,dz);if(d<.04){b.wk=null;b.mv=0;b.peck=1.5+Math.random()*3}else if(!(b.peck>0)){b.tyw=Math.atan2(-dz,dx);const off=Math.abs(((b.tyw-b.yaw+Math.PI*3)%(Math.PI*2))-Math.PI);
           /* it turns on the spot first, then walks along its heading; a forager stops now and then to pick at something */b.mv=off<.6?1:0;if(b.mv){const st=Math.min(d,(b.wm==='seek'?.09:.15)*h);b.x+=Math.cos(b.yaw)*st;b.z-=Math.sin(b.yaw)*st;if(b.wm==='seek'&&Math.random()<h*.35)b.peck=.4+Math.random()*.5}}}
         else if(!(b.peck>0)&&Math.random()<h*.06){const a=Math.random()*6.3,r=.5+Math.random()*1.5,x=b.x+Math.cos(a)*r,z=b.z+Math.sin(a)*r,hh=colRockH(x,z);if(hh>SEA+.3&&!COL.boulders.some(o=>Math.hypot(o.x-x,o.z-z)<o.r+.2)&&!COL.nests.some(n=>Math.hypot(n.x-x,n.z-z)<.35)){b.wk=[x,z];b.wm=Math.random()<.4?'seek':'walk'}}}
-      /* the gait: a cycle of two steps (~2 Hz walking, ~1.4 Hz in the slow seeking walk), fading in and out as it starts and stops */
-      b.wa=(b.wa||0)+((b.wk&&b.mv&&!(b.peck>0)?1:0)-(b.wa||0))*Math.min(1,h*8);if(b.wa>.02)b.wph=(b.wph||0)+h*6.283*(b.wm==='seek'?1.4:2)}
+      /* the gait: a cycle of two steps (1.7 a second walking, 1.25 in the slow seeking walk; colLegPose plants the feet to match), fading in and out as it starts and stops */
+      b.wa=(b.wa||0)+((b.wk&&b.mv&&!(b.peck>0)?1:0)-(b.wa||0))*Math.min(1,h*8);if(b.wa>.02)b.wph=(b.wph||0)+h*6.283*(b.wm==='seek'?1.25:1.7)}
     let y=b.y,ex=0,ez=0;if(b.pose==='float'){swimStep(b,h,{v:.25,home:COLONY.c,r:85,sp:'gull'});y=SEA-COL.flY+rideSwell(b,tt,h);ex=b.rr;ez=b.rp;
       /* bathing now and then: dipping the head and breast and rolling side to side with splashes, then a shake */if(b.bt>0){b.bt-=h;const w=Math.sin(tt*8.5+b.x);y-=.035*Math.abs(w);ex+=.35*w;ez-=.25*Math.max(0,w);if(Math.random()<h*2&&D<120){try{if(!RIP.m.length)ripInit();ripAdd(b.x,b.z,.05,.35,.6,.25)}catch(e){}}if(b.bt<=0){b.shk=.8;b.prT=1;}}else if(A<.2&&Math.random()<h*.004)b.bt=3+Math.random()*4}
     else{/* on the rock: a sitter lies along the slope (and no part of it sinks into a hollow); a stander keeps its legs upright, both feet
@@ -482,7 +514,7 @@ function colonyUpdate(dt){if(!COL.built){if(!TER||!WMASK)return;const d=Math.hyp
         if(g0<-8){b.gy=b.y;b.gp=b.gr=0}else if(b.pose==='sit'){let gy=g0;for(const d of [-.17,0,.17])for(const l of [-.08,.08]){const gh=colRockH(b.px+c*d+sn*l,b.pz-sn*d+c*l);if(gh>-8)gy=Math.max(gy,g0+gh-(g0+.35*(sf*d+ss*l)))}b.gy=gy+.004;b.gp=Math.atan(sf*.35);b.gr=-Math.atan(ss*.35)}
         else{let gy=0,ng=0;for(const L of COL.legG){const gh=colRockH(b.px+c*L.hx+sn*L.hz,b.pz-sn*L.hx+c*L.hz);if(gh>-8){gy+=gh;ng++}}gy=ng?gy/ng:g0;b.gy=gy+.004;b.gp=Math.atan(sf)*.08;b.gr=0;b.g0=g0;
           /* a far bird's flat stick feet: stand on the highest rock under the toes, so no foot sinks */let gf=-1e9;for(const L of COL.legG)for(const d of [-.025,0,.05])for(const l of [-.02,.02]){const gh=colRockH(b.px+c*(L.hx+d)+sn*(L.hz+l),b.pz-sn*(L.hx+d)+c*(L.hz+l));if(gh>-8)gf=Math.max(gf,gh)}b.gyF=(gf>-1e9?gf:g0)+.004}}
-      y=b.gy;ex=b.gr;ez=b.gp;if(b.peck>0){b.peck-=h;ez-=.5*Math.max(0,Math.sin(tt*5+b.z*7))}if(b.wa>.01){const sp=Math.sin(b.wph);ex+=.1*b.wa*sp;y+=.004*b.wa*(Math.abs(sp)-.5)}}
+      y=b.gy;ex=b.gr;ez=b.gp;if(b.peck>0){b.peck-=h;ez-=.5*Math.max(0,Math.sin(tt*5+b.z*7))}if(b.wa>.01){/* walking: a little crouched (the legs need the slack to reach fore and aft), highest over the standing foot, rolling a little side to side */const sp=Math.sin(b.wph);ex+=.07*b.wa*sp;y+=b.wa*(.003*(Math.abs(sp)-.5)-.06*COL.legG[0].Ls)}}
     /* feather care: now and then a spell of preening (4-12 s), ending in a shake (a quick shiver from tail to head, the feathers fluffed) */
     if(b.prT===undefined)b.prT=5+Math.random()*60;if(b.prs>0){b.prs-=h;if(b.prs<=0)b.shk=.7}else if((b.prT-=h)<=0){b.prT=25+Math.random()*90;if(A<.2){b.prs=4+Math.random()*8;b.prSide=Math.random()<.5?-1:1;const r=Math.random();b.prMode=r<.5?'back':r<.75?'breast':'wing'}}
     let fl=1;if(b.shk>0){b.shk-=h;const a=Math.min(1,b.shk*3);ex+=Math.sin(b.shk*48)*.2*a;fl=1+.06*a}sc.set(fl,fl*(2-fl),fl);
@@ -555,9 +587,10 @@ function cormUpdate(dt){if(!CORM.built){if(!STONES.length||!TER)return;cormBuild
     /* drawing */
     const flying=c.st==='fly'||c.st==='takeoff';m.g.visible=vis&&!flying&&c.st!=='under';F.g.visible=vis&&flying;if(!vis)continue;
     const near=d<35;if(c.sh!==near){c.sh=near;m.g.traverse(o=>{if(o.isMesh)o.castShadow=near});F.g.traverse(o=>{if(o.isMesh)o.castShadow=near})}
-    if(flying){const g=F.g;g.rotation.order='YXZ';const y=c.st==='takeoff'?SEA-.12+(2.2-c.t)*.15:c.y;g.position.set(c.x,y,c.z);g.rotation.set(c.roll||0,c.yaw,c.st==='takeoff'?.18:0);
-      const ph=tt*(c.st==='takeoff'?4.6:3.6)+c.x,gl=c.land&&Math.hypot(c.fx-c.x,c.fz-c.z)<10,a=gl?.25+.1*Math.sin(ph*1.5):Math.sin(ph*Math.PI*2)*.55+.1;
-      F.wings.forEach((w,i)=>{const sd=i?1:-1;w.rotation.set(-sd*a,0,0);w.userData.hand.rotation.set(-sd*a*.5,sd*(gl?.1:.12*Math.cos(ph*Math.PI*2)),0)});continue}
+    if(flying){const g=F.g;g.rotation.order='YXZ';const y=c.st==='takeoff'?SEA-.12+(2.2-c.t)*.15:c.y;/* the wingbeat (flapPose): fast steady beats with hardly a pause, a running take-off on big strokes, a short glide in to the water
+         or to the rock and a braking flare onto it */
+      const Lc=Math.hypot(c.fx-c.x,c.fz-c.z),md=c.st==='takeoff'?'take':c.land?(Lc<3?'land':Lc<9?'glide':'flap'):Lc<7?'glide':'flap',P=flapPose('cormor',c,dt,md);
+      g.position.set(c.x,y+P.y,c.z);g.rotation.set(c.roll||0,c.yaw,(c.st==='takeoff'?.18:0)+P.bp*.6);wingSet(F.wings,P);continue}
     const g=m.g;g.rotation.order='YXZ';let pitch=0,head=.28,y=c.y,wingsOut=false;
     if(c.st==='swim'||c.st==='surface'){if(c.wl===undefined)c.wl=floatY(m,.6);y=SEA-c.wl+rideSwell(c,tt,dt,.7);if(c.st==='surface')y-=c.t*.5;pitch=-.04+c.rp;head=.3;g.rotation.set(c.rr,c.yaw,0);for(const l of m.legs)l.visible=false}
     else if(c.st==='dive'){const u=1-c.t/.75;y=SEA-(c.wl||.2)+Math.sin(u*Math.PI)*.16-u*u*.6;pitch=-1.4*u;head=.3-u*.6;g.rotation.set(0,c.yaw,0);for(const l of m.legs)l.visible=false}
@@ -734,11 +767,11 @@ function shoreUpdate(dt){if(!SHORE.built){if(!TER||!WMASK||!STONES||!STONES.leng
     for(const L of b.legs)L.l.visible=b.st!=='fly'&&b.st!=='flut';
     if((b.hT=(b.hT??0)-dt)<=0){b.hT=.4+Math.random()*2.2;b.hY=(Math.random()-.5)*(b.st==='stand'?2:.8);b.hP=(Math.random()-.5)*.4}b.m.headG.rotation.y+=(((b.st==='feed'||b.st==='fly')?0:b.hY||0)-b.m.headG.rotation.y)*Math.min(1,dt*18);b.m.headG.rotation.z+=(headP+(b.st==='stand'?(b.hP||0):0)-b.m.headG.rotation.z)*Math.min(1,dt*14);if(b.m.tailG)b.m.tailG.rotation.z=2.5+(b.S.tail.rest-2.5)-tailT;
     if(b.st==='fly'||b.st==='flut'){/* wingbeats: sandpiper stiff flickers with glides on down-bowed wings; oystercatcher fast shallow beats; redshank jerky */for(const w of b.wings)w.visible=true;if(b.m.wingsG)b.m.wingsG.visible=false;
-      let a;if(b.kind==='sand'){const gl=Math.sin(tt*1.3+b.ph)>.3;a=gl?-.3:Math.sin(tt*45)*.35-.1}else if(b.kind==='oyst')a=Math.sin(tt*24)*.4+.05;else if(wheat)a=Math.sin(tt*55)*.75;else a=Math.sin(tt*20+Math.sin(tt*7)*1.5)*.6;
-      b.wings.forEach((w,i)=>{const sd=i?1:-1;w.rotation.set(-sd*a,0,0);w.userData.hand.rotation.set(-sd*a*.4,0,0)})}
+      const fk=wheat?'wheat':b.kind,dT=Math.hypot(b.tx-b.x,b.tz-b.z),md=b.st==='flut'?'hover':dT<2.5?'land':Math.hypot(b.x-b.lx0,b.z-b.lz0)<1.5?'take':flapGlide(fk,b,dt)?'glide':'flap';
+      const P=flapPose(fk,b,dt,md);g.position.y+=P.y;wingSet(b.wings,P)}
     else{for(const w of b.wings)w.visible=false;if(b.m.wingsG)b.m.wingsG.visible=true}}}
-function shoreFlyTo(b,r0,r1){const P=b.pts;let best=null;for(let n=0;n<20;n++){const p=P[(Math.random()*P.length)|0];const d=Math.hypot(p[0]-b.x,p[1]-b.z);if(d>=r0&&d<=r1){best=p;break}}if(!best)best=P[(Math.random()*P.length)|0];b.tx=best[0];b.tz=best[1];b.st='fly'}
-function shoreFlee(b){/* off along the shore away from you; the oystercatchers and redshanks calling */const P=b.pts;let best=null,bs=-1;for(let n=0;n<25;n++){const p=P[(Math.random()*P.length)|0];const s=Math.hypot(p[0]-Pl.x,p[1]-Pl.z);if(s>bs&&Math.hypot(p[0]-b.x,p[1]-b.z)<160){bs=s;best=p}}if(best){b.tx=best[0];b.tz=best[1];b.st='fly'}}
+function shoreFlyTo(b,r0,r1){const P=b.pts;let best=null;for(let n=0;n<20;n++){const p=P[(Math.random()*P.length)|0];const d=Math.hypot(p[0]-b.x,p[1]-b.z);if(d>=r0&&d<=r1){best=p;break}}if(!best)best=P[(Math.random()*P.length)|0];b.tx=best[0];b.tz=best[1];b.st='fly';b.lx0=b.x;b.lz0=b.z}
+function shoreFlee(b){/* off along the shore away from you; the oystercatchers and redshanks calling */const P=b.pts;let best=null,bs=-1;for(let n=0;n<25;n++){const p=P[(Math.random()*P.length)|0];const s=Math.hypot(p[0]-Pl.x,p[1]-Pl.z);if(s>bs&&Math.hypot(p[0]-b.x,p[1]-b.z)<160){bs=s;best=p}}if(best){b.tx=best[0];b.tz=best[1];b.st='fly';b.lx0=b.x;b.lz0=b.z}}
 if(/test/.test(location.hash))window.__SH=SHORE;
 /* ================= the new birds' voices =================
    Xeno-canto clips (data/birds, tools/birds.mjs) played as 3D sound from the bird itself (s3Play), at most a few at once; each bird has

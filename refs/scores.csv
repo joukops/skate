@@ -1,0 +1,13 @@
+date,version,species,season,score,shape,outline,colour,ai,photos,tris_near,tris_mid,tris_far,draws,note
+2026-12-19,v0.340,koivu,summer,63,54,86,26,75,13,4092,432,92,4,"baseline, crowns only"
+2026-12-19,v0.340,koivu,summer,71,50,88,46,90,13,4064,384,92,4,"trial (not shipped): wider crown, greyer green, inside the budget"
+2026-12-19,v0.340,bhgul,summer,78,20,100,91,100,15,16904,,,16,baseline
+2026-12-19,v0.344,bhgul,summer,79,24,100,91,100,15,16892,,,16,"legs: one continuous skin, subtle heel, white feather cuff"
+2026-12-19,v0.345,bhgul,summer,78,19,100,91,100,15,16892,,,16,"legs v2: more bare tibia, small feather tuft"
+2026-12-19,v0.346,koivu,summer,63,51,78,23,88,13,2044,406,92,4,"new crown builder: hanging curtains, try 1"
+2026-12-19,v0.346,koivu,summer,72,61,81,51,87,13,3144,532,92,4,"new crown builder, try 2: finer denser curtains, greyer green"
+2026-12-19,v0.346,koivu,summer,72,50,84,66,84,13,3168,470,92,4,"new crown builder, try 3: wider"
+2026-12-19,v0.346,koivu,summer,77,57,86,66,93,13,3788,456,92,4,"new crown builder, try 4"
+2026-12-19,v0.346,koivu,summer,76,58,87,58,92,13,3824,440,92,4,"new crown builder (hanging-twig curtains), v0.346"
+2026-12-19,v0.346,koivu,summer,76,58,87,58,92,13,3824,440,92,4,"new crown builder (hanging-twig curtains), v0.346"
+2026-12-19,v0.350,bhgul,summer,93,80,100,89,100,15,16892,,,16,"body: plumper, tilted standing posture, shorter bare tibia"

@@ -4,7 +4,7 @@ This file is the memory between work sessions. Anyone (or any new Claude session
 first, then `git log --oneline | head -40` for the latest changes. Keep it up to date: when an item is finished, move it
 to "Done recently"; when something new is asked, add it to "Open".
 
-Last updated: 2026-12-13.
+Last updated: 2026-12-19.
 
 ---
 
@@ -43,6 +43,7 @@ source of truth. Copy changes back into `tools/src` before every commit.)
 | `tiles.yml` | `tools/tiles.mjs` | `data/terrain.bin`, `data/tiles/` textured LOD2 buildings, `data/bridges/` |
 | `facades.yml` | `tools/facades.mjs` | `data/facades/` (Mapillary street photos; needs repo secret `MAPILLARY_TOKEN`) |
 | `textures.yml` | `tools/ortho.mjs`, `tools/cc0.mjs` | `data/ortho/` aerial photos, `data/tex/cc0/` CC0 textures |
+| (local, no workflow) | `tools/ortholab/*.py` | `data/orthohd/` 5 cm island ground, patched `data/ortho/t_*` + `coarse.jpg`, `data/islandtrees.json`, `data/ortholab/` (see Done 2026-12-19 'Island ground'). A `textures.yml` rerun overwrites the patched `data/ortho` tiles: re-run `tools/ortholab/export.py` after it. |
 | `mesh.yml`, `colmap.yml`, `mvs.yml`, `mapillary.yml` | experiments | photogrammetry mesh (opt-in `#mesh`) |
 
 Dispatch by REST (the GraphQL `gh workflow run` does not work in the Claude workspace):
@@ -66,10 +67,12 @@ Map bounding box (same in the template, osm.mjs, city.mjs, tiles.mjs, ortho.mjs)
 ### Debug switches (add to the URL after `#`, combine with `&`)
 - `fps`: frame rate, draw calls, triangles, resolution, view range, plus the heaviest visible object groups.
 - `noortho`: turn the aerial photos off.
+- `nohd`: turn the 5 cm island ground layer (data/orthohd) off.
 - `gl=webgl`: force WebGL.
 - `q=fast|high|ultra`: quality preset.
 - `test`, `real`: test harness modes (synthetic map / real data).
 - GPU A/B switches (v0.30x, shown on the fps panel): `nologz` (no logarithmic depth buffer, near plane .3; lets mobile GPUs do early-Z), `pcf` (plain PCF shadows instead of PCFSoft), `noshadow`, `noleafsh` (leaf/needle cards cast solid shadows again, as before v0.341), `oneshadow` (the old single 160 m shadow map instead of the three-map SUNS set, v0.342), `norefl` (no sea reflection), `res=1` (fixed render scale).
+- `bench`: frame benchmark on the device: after Start the camera visits four fixed spots (Korkeasaari, Kalasatama, islet, Mustikkamaa; 12 s each) and a table of fps (average and slowest 5%), draw calls, triangles, resolution and view range stays on screen. Same spots as `tools/bench/bench.js` (headless: draw calls and triangles only).
 
 ### Testing
 - **Headless profiling that works:** serve the repo (`python3 -m http.server 8777`), route `cdn.jsdelivr.net/npm/three@0.170.0/*`
@@ -92,6 +95,14 @@ Map bounding box (same in the template, osm.mjs, city.mjs, tiles.mjs, ortho.mjs)
   `Renderer.render` draws into `self.__RT` (HalfFloat RenderTarget; Float32 is not blendable) when `self.__OFF` and no target is set;
   read it back with `readRenderTargetPixelsAsync`, apply ACES + exposure + sRGB in JS for a PNG. `#test&real&q=ultra` loads in ~110 s;
   set `window.__CAM`, hide `#menu`, wait ~20 s per view. One view per browser launch (memory).
+- **Species workflow (2026-12-19, owner's request: maximum realism at a usable tablet frame rate):** every plant and bird goes
+  photos -> model -> report -> budget check -> benchmark -> push. Read `refs/README.md`. Tools: `tools/lab/fetch.py` (reference
+  photos per species per season into `refs/<key>.json`, photos cached outside git), `tools/treelab.py` (the lab page now holds
+  trees, plants AND birds: the template bird block + all of blk_CO.js; `treelab.html?one=<key>` shows one individual),
+  `tools/lab/render.js` (WebGPU specimens with see-through background + triangle/draw counts), `tools/lab/report.py` (realism
+  score against the photos; exit code 2 when over `refs/budgets.json`), `tools/lab/budgets.py`, `tools/bench/bench.js`
+  (real map, WebGPU Ultra, fixed spots korkeasaari / kalasatama / islet / mustikkamaa -> `bench/log.csv`).
+  Models (CLIP ViT-B/32 ONNX, IS-Net) download to /opt/labmodels via `python3 tools/lab/models.py`; needs `pip install scipy regex`.
 - **Tree lab:** `python3 tools/treelab.py` writes `treelab.html` (repo root, also live at joukops.github.io/skate/treelab.html) from
   the game's own tree code (tools/src, from `let treeMeshes` to `treeXf`) plus `tools/treelab_tpl.html` (WebGPU, orbit camera).
   `treelab.html?sp=kuusi&v=0` one tree, `&row=1` all variants, `&far=2` near and far versions, `?all=1` every species,
@@ -110,6 +121,14 @@ Map bounding box (same in the template, osm.mjs, city.mjs, tiles.mjs, ortho.mjs)
 Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
 
 ## 2. Open (in priority order, as of 2026-12-11 evening)
+
+0. **Rebuild every species with the species workflow** (thread 'Rebuild all species from reference photos', 2026-12-19). Owner: 50
+   reference photos per species per season, rebuild all plants, trees and birds from scratch (more per-plant variety, less for
+   animals), stay inside the triangle budgets, show the trial first. New species asked for: mustikka and puolukka (placed
+   realistically, with the island-ground thread's vegetation map), plus räyskä, tylli, tervapääsky, haarapääsky (behaviour
+   drafts on branch claude/new-species-draft, never rendered). State: tools built; photos fetched for koivu and bhgul (summer);
+   trial on birch in the lab only (score 63 -> 71, see refs/scores.csv; not shipped); gull baseline 78 (too long and level, no individual variety).
+   Waiting for the owner's view on the trial before the full rebuild. Known limits are in refs/README.md.
 
 1. **Check on the tablet** (none of it seen on the real map; headless real-map runs lose the emulated GPU):
    the frame-rate changes below (ask for a `#fps` screenshot and compare with 7 to 11 fps / ~6.6k draws), the lighter, denser
@@ -154,6 +173,73 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
   textures per shader). Own drawWith() replaces three's updateShadow (its module-level shadow material is made in its setupShadow).
   Headless WebGPU Ultra (#test, Korkeasaari start): shadow work per frame 171 draws / 260k tris vs 227 / 514k with #oneshadow; of the
   near map's ~137 draws, ~110 are the player rig (next cheap win: a merged shadow proxy for the player). SUNS.why/ncRedraws count redraws.
+- 2026-12-19: Island ground (thread 'Island ground photos'). Korkeasaari, Hylkysaari, Mustikkamaa ground redone from the City of
+  Helsinki orthophotos (kartta.hel.fi WMS Ortoilmakuva_<year>_5cm, CC BY 4.0) without trees, tree shadows or building shadows.
+  Lab in `tools/ortholab/` (fetch.py -> landmask.py -> lab.py -> export.py; showcase.py (sample tiles + whole-island mosaics `name:@area`) + `ortholab.html` before/after viewer;
+  gameshot.js = WebGPU Ultra headless screenshot). Work files in $OLAB (default /tmp/olab, re-fetch ~10 min, 1300 photos).
+  Method: the leaf-off 2026 photo is the only picture (newest bridge landings, paths visible under bare trees); 2019, 2021-2025
+  only help find crowns and shadows. Shadows must attach to a caster toward the sun (game model buildings, crowns); lifted in
+  linear light with one sun/sky ratio per photo measured across shadow edges, capped at the local sunlit level. Evergreen
+  crowns (green in 2026 and crowned in 2+ summers), model buildings and deep forest shadow are filled from nearby sunlit ground
+  (smooth colour + high-pass texture patches). 'summer_look' greens vegetated ground toward the 2021 lawn colour. Water kept.
+  Game: blk_OH.js (//@OH) keeps a 4096 px canvas of 204.8 m round the player from data/orthohd (Korkeasaari 2048 px per 102.4 m
+  tile = 5 cm, others 10 cm) and orthoMat blends it over the 0.5 m photo (less procedural grain/cover there). data/islandtrees.json
+  (9.6k crowns: evergreen/leafy/bush, radius) replaces the random trees inside the three island boxes. Tested WebGPU Ultra headless:
+  0 errors, 5453 photo trees planted. Known limits: filled ground under spruces is soft, some bare deciduous branch lines remain,
+  teal artificial turf patch at Mustikkamaa, fill stripes inside building footprints (hidden by the buildings).
+- 2026-12-19 (black-headed gull body, species workflow): the report said the standing gull was too long, flat and leggy (shape 19/100).
+  gull() takes two new options, used by BSPEC.bhgul so far: `deep:[side,top,bottom]` (plumper middle body sections, all variants) and
+  `posture:{pitch,drop,tib}` (standing carriage: body, wings, tail and under-tail rotated up at the breast about the hip, lowered on the
+  legs, shorter bare tibia; the head stays level on the moved neck point). Posture is skipped for `noWings` (flying, far) unless
+  `stand:true`, and for `level:true` (sitting and swimming colony birds; COL.neckS is their neck point). City gulls afloat are levelled
+  by rotation (spec.pitchUp). Score 78 -> 93 (shape 80), same triangles. Individuals are still identical (variety is the next step);
+  comgul/hergul/comter do not use the options yet.
+- 2026-12-19 (walking legs; Jouko: "make sure it bends naturally when the bird walks... analyze video"): the gait was read frame by frame
+  (25 fps) from a Commons video of a black-headed gull walking side-on ("Juveniele kokmeeuw-4961784.webm"). One step takes ~0.3 s; a foot
+  is planted ~60 % of the cycle while the tarsus sweeps from ~30 degrees ahead to ~30 behind with the leg straight; at lift-off the heel
+  rises and the toes peel off and fold; the heel flexes hard and the foot swings through lifted (up to ~45 % of the tarsus length) and far
+  forward, the tarsus near horizontal; then it stretches down and the toes spread just before landing. In the game: birdModel's leg skin
+  is two pieces meeting on a ring at the heel (userData.lp 'lo'/'up', toes 'ft'; merged as before unless S.jointed) and it records the
+  joints in legs[i].userData.leg (ankle A, heel H, hidden knee K). blk_CO.js: colLegBuild() bakes the three pieces per leg (plus a ball
+  in the heel) and colLegPose() poses them by two-bone IK from the knee (heel bends backward, the hidden knee gives up to 20 % extra
+  reach and comes forward in the swing), feet planted with no slip (stride = speed x stance time; walk 1.7 cycles/s, seek 1.25), toes
+  kept above the rock. The sleeping bird's tucked leg now only shows its feathered thigh. Colony gulls only so far (8 leg draws instead
+  of 4); the shore birds' legs still slide (blk_CO ~line 733) and should move to colLegPose when those species are rebuilt.
+  Lab: `WALK(phase,{wm,sleep,az,size,c,r})` in treelab.html?one=bhgul renders the colony gull at any phase of the step (same code).
+- 2026-12-19 (v0.346): Silver birch rebuilt with the species workflow (birchCrown, birchTex in the template, before clumps()). The stem
+  runs to the top (trunk h 19), 13-15 steep branches arch out and droop, and the leaves are hanging-twig curtain cards (a drawn
+  256x512 texture of pendulous twigs with small leaves) instead of round leaf blobs; no solid core (two slivers inside the stem keep
+  the core mesh alive), `env` returned for the far crown. Score 63 -> 76 (photos against photos 82-91); near 3080-3824 tris
+  (budget 4100), mid 440, far 92. Leaf colour '#7f8c70' (the old green was far too vivid against the photos). TREEDEF fields new:
+  cardTex, midKeep, midSc, midScY (midCards can now scale width and height separately). LODK.koivu refitted by eye and by average
+  crown colour in the lab (near 55,86,50 / mid 53,77,43 / far 52,85,54). TREEDEF_EXTRA's multi-stem birch still uses clumps().
+  FIX found on the way: medium-detail trees had NO TRUNK whenever near trees of the same species were on screen (all species):
+  mid.wood shared the near trunk's material, so WebGPU drew it with the near mesh's instance buffer. It has its own material now.
+  In-game: bench at Mustikkamaa, no errors; not yet seen on the tablet. Still to do for birch: seasons (bare in winter, yellow in
+  autumn, light green in May), downy birch form for wet ground.
+- 2026-12-19: Bird flight redone + city fliers (Jouko: redo the flying animations after video; flying crows and gulls elsewhere
+  without tanking fps). New `tools/src/blk_FL.js` (`//@FL`): one wingbeat model for every flying bird, `flapPose(sp,b,h,mode)` with
+  per-species `FLAP` numbers from radar/field studies (Bruderer et al. 2010; Pennycuick) and a slow-motion Commons film of Helsinki gulls:
+  gulls 2.8-3.4 Hz, tern 3.3, cormorant 5.1, crow 3.9, waders 5-11; downstroke ~55 % of the cycle, the hand lagging the arm (a wave out
+  along the wing), wrist flexed and hand swept back on the upstroke (hard in crows), twist, body heave (big in terns); modes flap,
+  climb, take, land, hover, glide, soar, flex (fast glide, hands back), dive; flap-gliding spells per species (`flapGlide`). `wingQ`/`wingSet`
+  turn a pose into arm/hand rotations. Colony gulls, terns, cormorants (take-off run, glide in, braking flare) and shore birds use it; the
+  colony and tern flying bodies are levelled (`flyLevel`: body axis tail-to-breast horizontal, they flew 14 degrees nose-up).
+  City fliers: a pool round the player (ultra 6 crows, 5 herring, 4 common, 5 black-headed gulls; fewer on lower quality), each species
+  one instanced body (noLegs far bake) + 4 instanced wing parts (<=28 draw calls, a few thousand triangles). Gulls keep to water and
+  shores, flap-glide, circle up soaring, black-headed gulls in loose groups; crows cross land on steady beats, sometimes pairs. They keep
+  above a 12 m grid of building tops (`flyGrid`, from BLD) and trees. Sitting crows/gulls you come at fast (or walk right up to) fly up and
+  away (`flyLaunch` from crowsUpdate); when a sitter is placed, sometimes a flier comes in and lands there (`flyMaybeLand`). Flying hooded
+  crow: `BSPEC.corvid` (exposed for this) with grey/black colours. Lab: `node tools/lab/flight.js SPECIES "mode:phase,..." out.png az el`
+  draws pose sheets in WebGPU (treelab.html now also holds blk_FL.js; `window.FLIGHT`). Debug: `window.__FLY`.
+- 2026-12-19 (v0.344-345): Bird legs (Jouko: the kink at the gull's "knee" looked unnatural; check the other birds). Photos of standing
+  gulls show one nearly straight stalk with a small knob at the heel; ours was three mismatched cylinders bent 40 degrees. birdModel
+  legs are now one continuous skin along a curve (foot -> heel -> bare tibia -> inside the belly), tarsus 3.5 degrees back
+  (LG.back, default .06 of its length), tibia 11 degrees forward (LG.fwd, default .2 rad), heel swelling x1.34, same triangles.
+  The feathered thigh lies along the tibia round the skin; gulls show more bare red tibia (tib .03) and a small white belly-feather tuft (was a leg-coloured tube). Crow (own
+  model): leg feathers taper onto the tarsus, small heel knob. Checked in the lab in WebGPU for bhgul, hergul, comter, oyster,
+  cormor, robin, rocpig, hoocro; in-game at the islet no errors (bench). Not yet seen in-game close up: colony gulls' sheared legs
+  (colLegs) and walking, where the heel should flex more than standing.
 - 2026-12-19 (v0.341): Shadows, two fixes (thread 'Research sharper, smoother shadows'). (1) Leaf and needle cards now cast shadows
   through their texture holes (leafShadows(): material.shadowNode that discards texels under alphaTest). three r170's WebGPU shadow
   pass draws every caster with one plain override material that ignores alphaTest, so each card shadowed as a solid rectangle and
@@ -161,6 +247,10 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
   snapping used a fixed 84 m / map size; on Ultra the box is 160 m, so it moved in half texels and edges still crawled. Now one real
   texel. Checked in WebGPU Ultra headless (mobile emulation, 2048 map): 65 materials get the node, no errors, dappled shadows seen.
   Bigger options (near cascade, cached static map = option 2) reported to Jouko, waiting on his choice.
+- 2026-12-19: Species workflow built (see Testing and refs/README.md). Only game change: the `#bench` device benchmark (BENCH, benchStep). Trial on silver birch in the
+  lab only (not shipped): crown clumps widened and leaf colour greyed ('#8a9f63'), same triangles: score 63 -> 71, but it looks
+  patchy; the clump builder cannot reach the photos (hanging branchlets, one continuous crown), so birch needs a new builder.
+  Baselines: birch 63, black-headed gull 78 (shape 20: too long and level, wing tips far past the tail, every bird identical).
 - 2026-12-13 (6): Scope backpack (Jouko): harness on the torso (scHarness: padded shoulder straps over the shoulders and down the
   chest, chest strap with buckle, waist webbing to the bottom of the legs, two cradles), pushed out over the overshirt (SCHX/SCHZ*).
   Tripod sits closer and straighter on the back. Take-off is now part of the set-up timeline (TSA=1.5): unclip the chest strap

@@ -392,6 +392,7 @@
     "summer",
     "autumn"
    ],
+      "lab": {"mode": "plant", "k": 3},
    "note": "new (Jouko 2026-12-19): build and place realistically (spruce and mixed woods, with the island-ground vegetation map)"
   },
   {
@@ -406,6 +407,7 @@
     "summer",
     "autumn"
    ],
+      "lab": {"mode": "plant", "k": 4},
    "note": "new (Jouko 2026-12-19): build and place realistically (dry pine woods, rock edges)"
   },
   {

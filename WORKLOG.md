@@ -197,6 +197,17 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
   (9.6k crowns: evergreen/leafy/bush, radius) replaces the random trees inside the three island boxes. Tested WebGPU Ultra headless:
   0 errors, 5453 photo trees planted. Known limits: filled ground under spruces is soft, some bare deciduous branch lines remain,
   teal artificial turf patch at Mustikkamaa, fill stripes inside building footprints (hidden by the buildings).
+- 2026-12-19 (mustikka and puolukka, Jouko: "build plant models for mustikka and lingonberry and place them in realistic manner"):
+  blk_PL.js kinds 3 and 4 (PLK), ground plants like the ferns (leaves only, near + medium detail, nothing far: beyond ~58 m the ground
+  texture carries it). A patch (berryModel) is a few flat canopy tiles plus upright sprig cards, 116 / 96 triangles near, 32 medium;
+  texture plBerryShrubC is painted in the month's own colours (plSeason: bilberry fresh green in May, berries July-August, red in
+  September-October, bare green twigs in winter; lingonberry evergreen, pink bells in June, red berries August-October).
+  Placement in plantsPlace by tree species from the tree hash (woods only: 3+ trees within 9 m): bilberry under spruces (and some under
+  birches and pines), lingonberry under pines and dead pines; ~1300 + ~1600 patches on the map. The island-ground thread has no
+  vegetation-class map (its data are ground photos and crown positions), so the trees decide. Reports are weak (56 and 49): the
+  reference photos are close-ups of sprigs, the model is a carpet patch seen from standing height; only 24 and 40 summer photos passed.
+  Seen in the game only in two rough headless shots (Mustikkamaa wood): needs Jouko's eyes on the tablet.
+  Test hook: `__benchGo([x,y,z,lookx,looky,lookz,fov])` now also takes a custom camera (teleports the player there).
 - 2026-12-19 (gulls, continued): the same `deep` + `posture` body for kalalokki (score 75 -> 93) and harmaalokki (76 -> 94; lbbgul and
   gbbgul inherit it, no photos fetched for those yet). `vary:n` in gull() makes individuals differ (size +-6 %, plumpness, how upright,
   neck drawn in or stretched, mantle tone); used by the city gulls, the islet's big gulls and the lab (species.json make uses `vary:i+1`).

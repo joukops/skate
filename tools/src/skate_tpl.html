@@ -4695,7 +4695,7 @@ function lodUpdate(){const cx=camera.position.x,cz=camera.position.z,V=new THREE
    also uses, 4 s to settle and 8 s measured at each, then a table of fps, draw calls and triangles per spot stays on screen.
    Adaptive resolution and view range keep working as in normal play; their values are shown per spot. */
 const BENCH={spots:[['Korkeasaari',351,14,881,700,4,650,60],['Kalasatama',330,12,420,430,50,60,55],['Islet',62,5,1150,112,2,1198,50],['Mustikkamaa',880,30,430,1100,5,380,60]],i:-1,t:0,n:0,ms:0,dc:0,tr:0,slow:0,res:[],done:false,box:null};
-function benchGo(i){const s=BENCH.spots[i];try{teleport(s[1],s[3])}catch(e){}window.__CAM=s.slice(1)}window.__benchGo=benchGo;window.__tp=(x,z)=>teleport(x,z);   /* headless tests: put the player (and the 5 cm ground round it) under a fixed camera */
+function benchGo(i){const s=Array.isArray(i)?['',...i]:BENCH.spots[i];   /* a spot number, or [x,y,z,lookx,looky,lookz,fov] for tests */try{teleport(s[1],s[3])}catch(e){}window.__CAM=s.slice(1)}window.__benchGo=benchGo;window.__tp=(x,z)=>teleport(x,z);   /* headless tests: put the player (and the 5 cm ground round it) under a fixed camera */
 function benchStep(raw){const B=BENCH;if(B.done||!(raw>0))return;
   if(!B.box){B.box=document.createElement('div');B.box.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:120;background:rgba(0,0,20,.82);color:#fff;font:15px/1.5 ui-monospace,monospace;padding:14px 18px;border-radius:10px;white-space:pre;pointer-events:none';document.body.appendChild(B.box)}
   const line=r=>r[0].padEnd(12)+String(r[1]).padStart(5)+' fps'+String(r[2]).padStart(6)+' low'+String(r[3]).padStart(7)+' draws'+String(r[4]).padStart(6)+'k tris  res '+r[5]+'  view '+r[6]+'%';

@@ -218,5 +218,21 @@
   "draws_mid": 1,
   "far": 0,
   "draws_far": 0
+ },
+ "mustikka": {
+  "near": 116,
+  "draws_near": 1,
+  "mid": 32,
+  "draws_mid": 1,
+  "far": 0,
+  "draws_far": 0
+ },
+ "puolukka": {
+  "near": 96,
+  "draws_near": 1,
+  "mid": 32,
+  "draws_mid": 1,
+  "far": 0,
+  "draws_far": 0
  }
 }

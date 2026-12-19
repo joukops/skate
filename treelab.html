@@ -682,7 +682,7 @@ const BSPEC={};
  const gull=(o)=>{const k=o.k,K=(a)=>a.map(v=>v*k),W=()=>!o.summer&&winter();
   const streak=(x,y,z)=>{const s=Math.pow(.5+.5*Math.sin(z*1400+Math.sin(x*260)*3+y*300),4)*(.6+.4*Math.sin(x*900));return s};
   const hood=o.hood;
-  return{k,lo:o.lo,noWings:o.noWings,sepWings:o.sepWings,neck:K([.072,.205]),ex:2.2,hex:2.2,uvK:27/k,
+  const S={k,lo:o.lo,noWings:o.noWings,sepWings:o.sepWings,neck:K([.072,.205]),ex:2.2,hex:2.2,uvK:27/k,
    body:[[-.105,.125,.010,.010,.010],[-.090,.128,.028,.022,.024],[-.065,.133,.045,.036,.042],[-.035,.140,.054,.044,.052],[-.005,.146,.056,.046,.058],[.025,.152,.053,.044,.058],
      [.050,.164,.044,.038,.048],[.066,.182,.034,.031,.035],[.074,.200,.030,.028,.030],[.080,.216,.027,.026,.027]].map(K),
    bodyCol:(t,ca,sa,x,y,z)=>{let c=WHITE;if(ca>.25&&t>.18&&t<.86)c=mixc(WHITE,o.mantle,sm(.25,.45,ca)*sm(.18,.26,t)*(1-sm(.66,.74,t)));
@@ -707,7 +707,17 @@ const BSPEC={};
    tail:{at:K([-.098,.128]),rest:1.746,n:12,len:.118*k,w:.036*k,round:.03,spread:.014*k,stack:.0012*k,col:()=>WHITE},
    under:{col:WHITE,s:K([.03,.012,.02]),p:K([-.104,.118,0]),r:.2},
    legs:{x:-.002*k,z:.026*k,tars:.05*k,tib:.03*k,r0:.0026*k,r1:.0032*k,col:o.legCol,tr:.0021*k,claw:.006*k,clawCol:[.04,.035,.03],toes:[[.42,.042*k],[0,.047*k],[.42,.04*k],[0,.009*k]],web:o.legCol.map(v=>v*.85),
-     thigh:{r0:.0085*k,r1:.0042*k,h:.012*k,col:WHITE,tilt:.12}}}};   /* gulls: white belly feathers close round the top of the red leg */
+     thigh:{r0:.0085*k,r1:.0042*k,h:.012*k,col:WHITE,tilt:.12}}};   /* gulls: white belly feathers close round the top of the red leg */
+  /* o.deep [side,top,bottom]: a plumper body (middle sections; all variants, flying too). o.posture {pitch,drop,tib}: the standing bird's
+     carriage after photos: the body tilted up at the breast about the hip (tail and wingtips lower), sitting lower on the legs, the head
+     kept level on the raised neck. Not for flying or sitting birds (noWings without stand, or level). */
+  if(o.deep){const n=S.body.length;S.body=S.body.map((r,i)=>{const w=Math.sin(Math.PI*clamp(i/(n-3.5),0,1))**.7;return[r[0],r[1],r[2]*(1+(o.deep[0]-1)*w),r[3]*(1+(o.deep[1]-1)*w),r[4]*(1+(o.deep[2]-1)*w)]})}
+  const P=o.posture&&(!o.noWings||o.stand)&&!o.level?o.posture:null;
+  if(P){const c=Math.cos(P.pitch),sn=Math.sin(P.pitch),px=S.legs.x,py=.13*k,dr=(P.drop||0)*k,rot=q=>{const x=q[0]-px,y=q[1]-py,r=q.slice();r[0]=px+x*c-y*sn;r[1]=py+x*sn+y*c-dr;return r};
+    S.body=S.body.map(rot);S.wing.top=S.wing.top.map(rot);S.wing.bot=S.wing.bot.map(rot);S.tail.at=rot(S.tail.at);S.tail.rest+=P.pitch*.55;S.under.p=rot(S.under.p);S.under.r=(S.under.r||0)+P.pitch;
+    const n0=S.neck,n1=rot(n0),dx=n1[0]-n0[0],dy=n1[1]-n0[1];S.neck=n1;S.head=S.head.map(r=>[r[0]+dx,r[1]+dy,r[2],r[3],r[4]]);S.bill.x0+=dx;S.bill.rictus+=dx;const g0=S.bill.gape;S.bill.gape=t=>g0(t)+dy;S.eye.x+=dx;S.eye.y+=dy;
+    const hc=S.headCol;S.headCol=(t,ca,sa,x,y,z)=>hc(t,ca,sa,x-dx,y-dy,z);if(P.tib)S.legs.tib=P.tib*k;S.pitchUp=P.pitch}
+  return S};
  /* kalalokki, common gull (Larus canus): 40-46 cm, mid-grey mantle, yellow-green bill and legs, red orbital ring; winter head streaked grey-brown */
  BSPEC.comgul=(O)=>gull({k:1,mantle:[.29,.32,.36],billL:.040,billD:1,billCol:(t)=>winter()&&t>.66&&t<.8?[.30,.30,.08]:[.62,.60,.12],legCol:[.52,.53,.15],ring:[.45,.05,.04],
    blackFrom:.38,winterHead:true,streakC:[.40,.37,.34],...(O||{})});
@@ -718,7 +728,7 @@ const BSPEC={};
  BSPEC.hergul=(O)=>gull({k:1.3,mantle:[.42,.45,.50],billL:.043,billD:1.2,billCol:(t,up)=>!up&&t>.62&&t<.8?[.62,.05,.03]:[.78,.60,.08],legCol:[.64,.42,.40],ring:[.75,.45,.08],iris:0xd9cf86,
    blackFrom:.5,winterHead:true,streakC:[.46,.40,.34],...(O||{})});
  BSPEC.bhgul=(O)=>gull({k:.86,mantle:[.47,.50,.55],billL:.044,billD:.78,billCol:(t)=>t>.8?[.05,.02,.02]:[.42,.03,.03],legCol:[.55,.04,.04],ring:[.35,.03,.03],
-   blackFrom:.55,earSpot:true,hood:[.08,.045,.03],...(O||{})});
+   blackFrom:.55,earSpot:true,hood:[.08,.045,.03],deep:[1.14,1.1,1.3],posture:{pitch:.2,drop:.02,tib:.017},...(O||{})});
  /* kalatiira, common tern (Sterna hirundo): 31-35 cm with the tail streamers, 110-140 g, span 77-98 cm. Slimmer and lower than a gull:
     very short red legs (tarsus ~2 cm, the belly almost on the ground), a slender orange-red bill with a black tip, a full black cap from the
     bill to the nape covering the eye, white cheeks; pale grey above, a faint grey wash below; long narrow wings, the outer primaries darker
@@ -1154,15 +1164,15 @@ function colBuild(){if(COL.built)return;COL.built=true;try{
   /* naurulokki in breeding dress (the chocolate hood), whatever the month: the colony is there for the nesting */
   const B=bake(BSPEC.bhgul({summer:COL.breed,lo}),{head:true}),Fy=bake(BSPEC.bhgul({summer:COL.breed,lo:.22,noWings:true}),{noLegs:true,far:true}),FyR=flyLevel(BSPEC.bhgul({noWings:true}));for(const k of ['fe','fl','ba'])if(Fy.body[k])Fy.body[k].applyMatrix4(FyR);
   /* sitting: the same bird with its legs folded under, the belly down in the nest cup */
-  const Bs=bake(BSPEC.bhgul({summer:COL.breed,lo}),{head:true,noLegs:true});let minY=1e9;{const p=Bs.body.fe.attributes.position;for(let i=0;i<p.count;i++)minY=Math.min(minY,p.getY(i))}const sitDy=.012-minY;
-  for(const k of ['fe','fl'])if(Bs.body[k])Bs.body[k].translate(0,sitDy,0);COL.sitDy=sitDy;COL.flY=floatY(Bs.body.fe,.28);COL.neck=B.neck;
+  const Bs=bake(BSPEC.bhgul({summer:COL.breed,lo,level:true}),{head:true,noLegs:true});let minY=1e9;{const p=Bs.body.fe.attributes.position;for(let i=0;i<p.count;i++)minY=Math.min(minY,p.getY(i))}const sitDy=.012-minY;
+  for(const k of ['fe','fl'])if(Bs.body[k])Bs.body[k].translate(0,sitDy,0);COL.sitDy=sitDy;COL.flY=floatY(Bs.body.fe,.28);COL.neck=B.neck;COL.neckS=Bs.neck;   /* sitters and swimmers lie level: their own neck point */
   const NMAX=420,mk=(g,mat,n)=>{if(!g)return null;const im=new THREE.InstancedMesh(g,mat,n);im.count=0;im.frustumCulled=false;im.castShadow=true;im.receiveShadow=true;im.userData.keep=true;grp.add(im);return im};
   /* two levels of detail: up to 30 birds within 16 m in full (with turning heads), the rest of the colony as low-poly birds (about a tenth of the
      triangles) that look the same from a few tens of metres; ~250 pairs in full detail would be ~2.5 M triangles */
   /* near standing birds: the body without legs, and each leg its own instance, so a foot can lie on the slope under an upright body
      (sheared to the rock, the leg stretched or bent to reach it) and a sleeper can draw one leg up into its belly feathers */
   const Bn=bake(BSPEC.bhgul({summer:COL.breed,lo}),{head:true,noLegs:true});COL.legG=colLegBuild(()=>BSPEC.bhgul({summer:COL.breed,lo}),t2=>{COL.legH=Math.max(COL.legH||0,t2*.92)});
-  const lf=.15,SF=BSPEC.bhgul({summer:COL.breed,lo:lf,noWings:true}),BF=bake(SF,{far:true,S:SF,legH:COL.legH}),BsF=bake(BSPEC.bhgul({summer:COL.breed,lo:lf,noWings:true}),{noLegs:true,far:true});{let mY=1e9;const p=BsF.body.fe.attributes.position;for(let i=0;i<p.count;i++)mY=Math.min(mY,p.getY(i));for(const k of ['fe','fl','ba'])if(BsF.body[k])BsF.body[k].translate(0,.012-mY,0)}
+  const lf=.15,SF=BSPEC.bhgul({summer:COL.breed,lo:lf,noWings:true,stand:true}),BF=bake(SF,{far:true,S:SF,legH:COL.legH}),BsF=bake(BSPEC.bhgul({summer:COL.breed,lo:lf,noWings:true,level:true}),{noLegs:true,far:true});{let mY=1e9;const p=BsF.body.fe.attributes.position;for(let i=0;i<p.count;i++)mY=Math.min(mY,p.getY(i));for(const k of ['fe','fl','ba'])if(BsF.body[k])BsF.body[k].translate(0,.012-mY,0)}
   const M=B.mats,NN=30;COL.mesh={sfe:mk(Bn.body.fe,M.fe,NN),sfl:mk(Bn.body.fl,M.fl,NN),sba:mk(Bn.body.ba,M.ba,NN),
     tfe:mk(Bs.body.fe,M.fe,NN),tfl:mk(Bs.body.fl,M.fl,NN),hfe:mk(B.head.fe,M.fe,NN*2),hba:mk(B.head.ba,M.ba,NN*2),
     sfeF:mk(BF.body.fe,M.fe,NMAX),sflF:mk(BF.body.fl,M.fl,NMAX),sbaF:mk(BF.body.ba,M.ba,NMAX),tfeF:mk(BsF.body.fe,M.fe,NMAX),tflF:mk(BsF.body.fl,M.fl,NMAX),tbaF:mk(BsF.body.ba,M.ba,NMAX),
@@ -1316,7 +1326,7 @@ function colonyUpdate(dt){if(!COL.built){if(!TER||!WMASK)return;const d=Math.hyp
     /* asleep: head turned round onto the back, bill tucked into the scapulars */if(b.slp>0){b.ty=(b.slLeg?-1:1)*2.75;b.tp=-.3;b.call=0}else if(b.wa>.3&&b.wm==='seek'){b.ty*=.5;b.tp=-.4}   /* searching the ground ahead as it walks */
     const k=1-Math.exp(-h*20);b.hy+=(b.ty-b.hy)*k;b.hp+=(b.tp-b.hp)*k;let pp=b.hp,ny=0;if(b.prs>0)pp+=.12*Math.sin(tt*15+b.x*9)*Math.sin(tt*2.3+b.z);if(b.call>0){b.call-=h;const s=Math.sin(Math.min(1,1.2-b.call)*Math.PI);pp=-.5*s+.6*Math.max(0,1-b.call*2);ny=.01*s}
     let hb=0;if(b.wa>.01&&b.wm==='seek'){const f=((b.wph||0)/Math.PI)%1,A=.016*b.wa;hb=f<.25?-A+2*A*f/.25:A-2*A*(f-.25)/.75}
-    e.set(0,b.hy,pp);q.setFromEuler(e);m5.compose(v3.set(neck.x+.006*Math.abs(pp)+hb,neck.y+ny+(b.pose==='sit'?COL.sitDy:0),0),q,sc);m5.premultiply(base);M.hfe.setMatrixAt(cnt.h,m5);M.hba.setMatrixAt(cnt.h,m5);cnt.h++};
+    const nk=b.pose==='stand'?neck:COL.neckS;e.set(0,b.hy,pp);q.setFromEuler(e);m5.compose(v3.set(nk.x+.006*Math.abs(pp)+hb,nk.y+ny+(b.pose==='sit'?COL.sitDy:0),0),q,sc);m5.premultiply(base);M.hfe.setMatrixAt(cnt.h,m5);M.hba.setMatrixAt(cnt.h,m5);cnt.h++};
   if(BINO.on){camera.getWorldDirection(CLV.f);CLV.cl=Math.cos(Math.min(1.4,camera.fov*Math.PI/360*Math.max(1,camera.aspect)*1.15))}
   for(const b of COL.birds){b.t-=h;
     if(b.pose==='fly'){/* steer toward a target point; flap or glide; bank into turns */if((b.tt-=h)<=0)colPick(b);const dx=b.tx-b.x,dz=b.tz-b.z,want=Math.atan2(-dz,dx);let dy=((want-b.yaw+Math.PI*3)%(Math.PI*2))-Math.PI;const turn=clamp(dy,-1.6*h,1.6*h);b.yaw+=turn;b.roll+=(-clamp(dy*1.2,-.7,.7)-b.roll)*Math.min(1,h*3);

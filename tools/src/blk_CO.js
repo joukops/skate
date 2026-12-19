@@ -309,15 +309,15 @@ function colBuild(){if(COL.built)return;COL.built=true;try{
   /* naurulokki in breeding dress (the chocolate hood), whatever the month: the colony is there for the nesting */
   const B=bake(BSPEC.bhgul({summer:COL.breed,lo}),{head:true}),Fy=bake(BSPEC.bhgul({summer:COL.breed,lo:.22,noWings:true}),{noLegs:true,far:true}),FyR=flyLevel(BSPEC.bhgul({noWings:true}));for(const k of ['fe','fl','ba'])if(Fy.body[k])Fy.body[k].applyMatrix4(FyR);
   /* sitting: the same bird with its legs folded under, the belly down in the nest cup */
-  const Bs=bake(BSPEC.bhgul({summer:COL.breed,lo}),{head:true,noLegs:true});let minY=1e9;{const p=Bs.body.fe.attributes.position;for(let i=0;i<p.count;i++)minY=Math.min(minY,p.getY(i))}const sitDy=.012-minY;
-  for(const k of ['fe','fl'])if(Bs.body[k])Bs.body[k].translate(0,sitDy,0);COL.sitDy=sitDy;COL.flY=floatY(Bs.body.fe,.28);COL.neck=B.neck;
+  const Bs=bake(BSPEC.bhgul({summer:COL.breed,lo,level:true}),{head:true,noLegs:true});let minY=1e9;{const p=Bs.body.fe.attributes.position;for(let i=0;i<p.count;i++)minY=Math.min(minY,p.getY(i))}const sitDy=.012-minY;
+  for(const k of ['fe','fl'])if(Bs.body[k])Bs.body[k].translate(0,sitDy,0);COL.sitDy=sitDy;COL.flY=floatY(Bs.body.fe,.28);COL.neck=B.neck;COL.neckS=Bs.neck;   /* sitters and swimmers lie level: their own neck point */
   const NMAX=420,mk=(g,mat,n)=>{if(!g)return null;const im=new THREE.InstancedMesh(g,mat,n);im.count=0;im.frustumCulled=false;im.castShadow=true;im.receiveShadow=true;im.userData.keep=true;grp.add(im);return im};
   /* two levels of detail: up to 30 birds within 16 m in full (with turning heads), the rest of the colony as low-poly birds (about a tenth of the
      triangles) that look the same from a few tens of metres; ~250 pairs in full detail would be ~2.5 M triangles */
   /* near standing birds: the body without legs, and each leg its own instance, so a foot can lie on the slope under an upright body
      (sheared to the rock, the leg stretched or bent to reach it) and a sleeper can draw one leg up into its belly feathers */
   const Bn=bake(BSPEC.bhgul({summer:COL.breed,lo}),{head:true,noLegs:true});COL.legG=colLegBuild(()=>BSPEC.bhgul({summer:COL.breed,lo}),t2=>{COL.legH=Math.max(COL.legH||0,t2*.92)});
-  const lf=.15,SF=BSPEC.bhgul({summer:COL.breed,lo:lf,noWings:true}),BF=bake(SF,{far:true,S:SF,legH:COL.legH}),BsF=bake(BSPEC.bhgul({summer:COL.breed,lo:lf,noWings:true}),{noLegs:true,far:true});{let mY=1e9;const p=BsF.body.fe.attributes.position;for(let i=0;i<p.count;i++)mY=Math.min(mY,p.getY(i));for(const k of ['fe','fl','ba'])if(BsF.body[k])BsF.body[k].translate(0,.012-mY,0)}
+  const lf=.15,SF=BSPEC.bhgul({summer:COL.breed,lo:lf,noWings:true,stand:true}),BF=bake(SF,{far:true,S:SF,legH:COL.legH}),BsF=bake(BSPEC.bhgul({summer:COL.breed,lo:lf,noWings:true,level:true}),{noLegs:true,far:true});{let mY=1e9;const p=BsF.body.fe.attributes.position;for(let i=0;i<p.count;i++)mY=Math.min(mY,p.getY(i));for(const k of ['fe','fl','ba'])if(BsF.body[k])BsF.body[k].translate(0,.012-mY,0)}
   const M=B.mats,NN=30;COL.mesh={sfe:mk(Bn.body.fe,M.fe,NN),sfl:mk(Bn.body.fl,M.fl,NN),sba:mk(Bn.body.ba,M.ba,NN),
     tfe:mk(Bs.body.fe,M.fe,NN),tfl:mk(Bs.body.fl,M.fl,NN),hfe:mk(B.head.fe,M.fe,NN*2),hba:mk(B.head.ba,M.ba,NN*2),
     sfeF:mk(BF.body.fe,M.fe,NMAX),sflF:mk(BF.body.fl,M.fl,NMAX),sbaF:mk(BF.body.ba,M.ba,NMAX),tfeF:mk(BsF.body.fe,M.fe,NMAX),tflF:mk(BsF.body.fl,M.fl,NMAX),tbaF:mk(BsF.body.ba,M.ba,NMAX),
@@ -471,7 +471,7 @@ function colonyUpdate(dt){if(!COL.built){if(!TER||!WMASK)return;const d=Math.hyp
     /* asleep: head turned round onto the back, bill tucked into the scapulars */if(b.slp>0){b.ty=(b.slLeg?-1:1)*2.75;b.tp=-.3;b.call=0}else if(b.wa>.3&&b.wm==='seek'){b.ty*=.5;b.tp=-.4}   /* searching the ground ahead as it walks */
     const k=1-Math.exp(-h*20);b.hy+=(b.ty-b.hy)*k;b.hp+=(b.tp-b.hp)*k;let pp=b.hp,ny=0;if(b.prs>0)pp+=.12*Math.sin(tt*15+b.x*9)*Math.sin(tt*2.3+b.z);if(b.call>0){b.call-=h;const s=Math.sin(Math.min(1,1.2-b.call)*Math.PI);pp=-.5*s+.6*Math.max(0,1-b.call*2);ny=.01*s}
     let hb=0;if(b.wa>.01&&b.wm==='seek'){const f=((b.wph||0)/Math.PI)%1,A=.016*b.wa;hb=f<.25?-A+2*A*f/.25:A-2*A*(f-.25)/.75}
-    e.set(0,b.hy,pp);q.setFromEuler(e);m5.compose(v3.set(neck.x+.006*Math.abs(pp)+hb,neck.y+ny+(b.pose==='sit'?COL.sitDy:0),0),q,sc);m5.premultiply(base);M.hfe.setMatrixAt(cnt.h,m5);M.hba.setMatrixAt(cnt.h,m5);cnt.h++};
+    const nk=b.pose==='stand'?neck:COL.neckS;e.set(0,b.hy,pp);q.setFromEuler(e);m5.compose(v3.set(nk.x+.006*Math.abs(pp)+hb,nk.y+ny+(b.pose==='sit'?COL.sitDy:0),0),q,sc);m5.premultiply(base);M.hfe.setMatrixAt(cnt.h,m5);M.hba.setMatrixAt(cnt.h,m5);cnt.h++};
   if(BINO.on){camera.getWorldDirection(CLV.f);CLV.cl=Math.cos(Math.min(1.4,camera.fov*Math.PI/360*Math.max(1,camera.aspect)*1.15))}
   for(const b of COL.birds){b.t-=h;
     if(b.pose==='fly'){/* steer toward a target point; flap or glide; bank into turns */if((b.tt-=h)<=0)colPick(b);const dx=b.tx-b.x,dz=b.tz-b.z,want=Math.atan2(-dz,dx);let dy=((want-b.yaw+Math.PI*3)%(Math.PI*2))-Math.PI;const turn=clamp(dy,-1.6*h,1.6*h);b.yaw+=turn;b.roll+=(-clamp(dy*1.2,-.7,.7)-b.roll)*Math.min(1,h*3);

@@ -176,6 +176,13 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
   (9.6k crowns: evergreen/leafy/bush, radius) replaces the random trees inside the three island boxes. Tested WebGPU Ultra headless:
   0 errors, 5453 photo trees planted. Known limits: filled ground under spruces is soft, some bare deciduous branch lines remain,
   teal artificial turf patch at Mustikkamaa, fill stripes inside building footprints (hidden by the buildings).
+- 2026-12-19 (black-headed gull body, species workflow): the report said the standing gull was too long, flat and leggy (shape 19/100).
+  gull() takes two new options, used by BSPEC.bhgul so far: `deep:[side,top,bottom]` (plumper middle body sections, all variants) and
+  `posture:{pitch,drop,tib}` (standing carriage: body, wings, tail and under-tail rotated up at the breast about the hip, lowered on the
+  legs, shorter bare tibia; the head stays level on the moved neck point). Posture is skipped for `noWings` (flying, far) unless
+  `stand:true`, and for `level:true` (sitting and swimming colony birds; COL.neckS is their neck point). City gulls afloat are levelled
+  by rotation (spec.pitchUp). Score 78 -> 93 (shape 80), same triangles. Individuals are still identical (variety is the next step);
+  comgul/hergul/comter do not use the options yet.
 - 2026-12-19 (walking legs; Jouko: "make sure it bends naturally when the bird walks... analyze video"): the gait was read frame by frame
   (25 fps) from a Commons video of a black-headed gull walking side-on ("Juveniele kokmeeuw-4961784.webm"). One step takes ~0.3 s; a foot
   is planted ~60 % of the cycle while the tarsus sweeps from ~30 degrees ahead to ~30 behind with the leg straight; at lift-off the heel

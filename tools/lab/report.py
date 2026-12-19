@@ -76,6 +76,15 @@ def subject_mask(path, kind):
         if c is None: continue
         pr = models.zero_shot(models.embed_images([cutimg(rgb, c)]), CUTP[kind])[0]
         ok = pr.argmax() == 0 or (i == 1 and pr.argmax() in (0, 2, 3))   # a sky cut-out of a free-standing tree may read as 'several trees'
+        if kind == 'bird':   # CLIP files most cut-outs of dark birds under 'head', so for birds it only vetoes objects and groups; the photo's view label and the shape test below do the rest
+            ok = pr[3] < .25 and pr[1] < .3
+        if ok and kind == 'bird':
+            # a bird cut out together with its perch (post, fence, bicycle rack) or with spread wings is no outline reference: a standing
+            # bird alone is a compact blob (fills most of its convex hull) and not much taller than long
+            ys, xs = np.nonzero(c); hh = ys.max() - ys.min() + 1; ww = xs.max() - xs.min() + 1
+            from scipy.spatial import ConvexHull
+            pts = np.stack([xs, ys], 1)[::max(1, len(xs) // 4000)]; hull = ConvexHull(pts).volume
+            ok = c.sum() / max(hull, 1) > .52 and .3 < hh / ww < 1.45
         if ok and pr[0] + i > bp: best, bp = c, float(pr[0]) + i
     Image.fromarray(((best if best is not None else np.zeros(rgb.shape[:2], bool)) * 255).astype(np.uint8)).save(mp)
     return best

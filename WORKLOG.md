@@ -197,6 +197,16 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
   (9.6k crowns: evergreen/leafy/bush, radius) replaces the random trees inside the three island boxes. Tested WebGPU Ultra headless:
   0 errors, 5453 photo trees planted. Known limits: filled ground under spruces is soft, some bare deciduous branch lines remain,
   teal artificial turf patch at Mustikkamaa, fill stripes inside building footprints (hidden by the buildings).
+- 2026-12-19 (birds first, Jouko: trees and plants after the birds). Hooded crow (crowModel): the report's photos showed a bulkier bird
+  held tilted with long black wings; body sections deepened, GREY darker, folded wing outline stretched to near the tail tip and lower
+  on the flank, tail tented, stouter tarsi, and at the end of crowModel everything on bodyG is turned .26 rad about the hip (head kept
+  level, tail rest angle kept in tI). Score 72 -> 83. Great black-backed gull heavier/blacker/pinker legs (84), lesser black-backed 82.
+  Shore birds (oystercatcher, redshank, sandpiper, wheatear) walk with bending legs: legRig()/legRigPose() in blk_CO.js give a live
+  birdModel (S.jointed) the same heel joint and gait as the colony gulls; lab `RIGWALK(kind,phase)`.
+  Workflow fix (tools/lab): bird reference photos were often cut out with their perch (bike racks, fences, posts) and CLIP files dark
+  birds' cut-outs under "head". Now whole-bird candidates are ranked by the side-view probability, and a bird cut-out must be a
+  compact blob (area/convex hull > .52, height/length .3-1.45) and not read as an object or a group. Crow: 30 usable photos, was 5 bad
+  ones. The five gull sets were fetched with the old rule (some perches in them); refetch when next touched.
 - 2026-12-19 (mustikka and puolukka, Jouko: "build plant models for mustikka and lingonberry and place them in realistic manner"):
   blk_PL.js kinds 3 and 4 (PLK), ground plants like the ferns (leaves only, near + medium detail, nothing far: beyond ~58 m the ground
   texture carries it). A patch (berryModel) is a few flat canopy tiles plus upright sprig cards, 116 / 96 triangles near, 32 medium;

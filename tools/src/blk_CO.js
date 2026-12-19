@@ -39,7 +39,7 @@ const WINGS={
 /* selkälokki, lesser black-backed gull (Larus fuscus fuscus, the Baltic race): 48-56 cm, slim, black mantle, yellow legs, yellow bill with red spot */
 BSPEC.lbbgul=o=>BSPEC.hergul({k:1.12,mantle:[.022,.022,.027],legCol:[.72,.56,.06],ring:[.6,.08,.05],blackFrom:.25,...(o||{})});
 /* merilokki, great black-backed gull (Larus marinus): 64-78 cm, the largest gull, blackish mantle, heavy bill, pale pink legs */
-BSPEC.gbbgul=o=>BSPEC.hergul({k:1.5,mantle:[.04,.044,.05],billL:.05,billD:1.4,legCol:[.70,.58,.57],ring:[.62,.1,.06],blackFrom:.35,...(o||{})});
+BSPEC.gbbgul=o=>BSPEC.hergul({k:1.5,mantle:[.03,.033,.038],billL:.05,billD:1.4,legCol:[.74,.56,.55],deep:[1.24,1.15,1.4],posture:{pitch:.2,drop:.012,tib:.024},ring:[.62,.1,.06],blackFrom:.35,...(o||{})});
 
 /* merimetso, great cormorant (Phalacrocorax carbo sinensis): 80-100 cm bill to tail, wingspan 1.3-1.5 m, 2-2.5 kg. Glossy black with a
    bronze-brown back and wings scaled with black, a white cheek and throat round bare yellow skin at the base of the long hooked bill,
@@ -300,6 +300,22 @@ function colLegPose(L,b,j,base,gnd,slp){const yw=b.yaw,cy=Math.cos(yw),sy0=Math.
   /* the foot: at the ankle the leg really reaches; flat on the slope in the stance */const Aw=CLV.a.set(q.a2x-K.x-kx,q.a2y-K.y,0).applyMatrix4(R.multiply(CLV.t.makeTranslation(0,0,0))),k=sl?1-w:0;
   CLV.ft.makeTranslation(Aw.x,Aw.y,Aw.z);if(k>0)CLV.ft.multiply(CLV.h.set(1,0,0,0,sl.gx*k,1,sl.gz*k,0,0,0,1,0,0,0,0,1));
   CLV.ft.multiply(CLV.r.makeRotationY(yw)).multiply(CLV.t.makeRotationZ(fp)).multiply(CLV.s.makeScale(1-.4*fold,1,1-.5*fold)).multiply(CLV.o.makeTranslation(-A0.x,-A0.y,-A0.z))}
+/* The same jointed leg for a bird that is a live model (birdModel with S.jointed): legRig() hangs each leg's thigh+tibia, tarsus and
+   foot on their own pivots; legRigPose() sets one leg from the phase p (0..1) of its step cycle, the walking speed v (m/s) and the
+   cadence f (cycles a second), in the leg's own frame (the bird upright on level ground). wa fades the gait in and out. */
+function legRig(m){const M=birdMats();m.rig=m.legs.map(lg=>{const J=lg.userData.leg,up=new THREE.Group(),lo=new THREE.Group(),ft=new THREE.Group();up.position.set(J.H[0],J.H[1],0);lo.position.set(J.H[0],J.H[1],0);ft.position.set(J.A[0],J.A[1],0);
+    for(const o of [...lg.children]){const lp=o.userData.lp||'ft',G=lp==='up'?up:lp==='lo'?lo:ft;lg.remove(o);o.position.sub(G.position);G.add(o)}
+    {const sg=new THREE.SphereGeometry(J.r*1.02,8,6),n=sg.attributes.position.count,C=new Float32Array(n*3);for(let q=0;q<n;q++){C[q*3]=J.col[0];C[q*3+1]=J.col[1];C[q*3+2]=J.col[2]}sg.setAttribute('color',new THREE.BufferAttribute(C,3));const b=new THREE.Mesh(sg,M.leg);b.castShadow=true;lo.add(b)}
+    lg.add(up,lo,ft);const A=J.A,H=J.H,K=J.K,T=Math.hypot(H[0]-A[0],H[1]-A[1]),Lt=Math.hypot(K[0]-H[0],K[1]-H[1]);
+    let Lf=0;ft.traverse(o=>{if(o.isMesh){const P=o.geometry.attributes.position;for(let i=0;i<P.count;i++)Lf=Math.max(Lf,P.getX(i)+o.position.x)}});
+    return{up,lo,ft,A,H,K,T,Lt,Lf,g0:Math.atan2(H[1]-A[1],H[0]-A[0]),t0:Math.atan2(K[1]-H[1],K[0]-H[0])}});return m}
+function legRigPose(R,p,v,f,wa){const T=R.T,S=Math.min(1.5*T,v*.6/f);let d=0,lift=0,w=0,kx=0,fp=0;p=((p%1)+1)%1;
+  if(wa>.01){if(p<.6)d=S*(.5-p/.6);else{const u=(p-.6)/.4,e=u*u*(3-2*u),s1=Math.sin(Math.PI*u);d=S*(e-.5)+.5*T*s1*s1;lift=.5*T*Math.sin(Math.PI*Math.pow(u,.85));w=clamp(u/.18,0,1)*clamp((1-u)/.2,0,1);kx=.3*T*s1*wa}d=(d+.15*T)*wa;lift*=wa;w*=wa}
+  let ax=R.A[0]+d,ay=R.A[1]+lift,q;const ik=()=>{const vx=R.K[0]+kx-ax,vy=Math.max(1e-4,R.K[1]-ay),d0=Math.hypot(vx,vy),Lt=clamp((d0-T)*1.012,R.Lt,R.Lt*1.2),dd=clamp(d0,Math.abs(Lt-T)+.001,(Lt+T)*.999),be=Math.atan2(vy,vx),al=Math.acos(clamp((T*T+dd*dd-Lt*Lt)/(2*T*dd),-1,1)),
+      a2x=R.K[0]+kx-Math.cos(be)*dd,a2y=R.K[1]-Math.sin(be)*dd,hx=a2x+Math.cos(be+al)*T,hy=a2y+Math.sin(be+al)*T;return{a2x,a2y,hx,hy,th:Math.atan2(a2x-hx,hy-a2y)}};q=ik();
+  if(w>0){fp=w*clamp(q.th-1.05,-.9,0);const ex=R.Lf*(1-.4*w)*1.15*Math.sin(-fp)+.08*T*w-lift;if(ex>0){ay+=ex;q=ik()}}
+  R.up.position.set(q.hx,q.hy,0);R.up.rotation.z=Math.atan2(R.K[1]-q.hy,R.K[0]+kx-q.hx)-R.t0;R.lo.position.set(q.hx,q.hy,0);R.lo.rotation.z=Math.atan2(q.hy-q.a2y,q.hx-q.a2x)-R.g0;
+  R.ft.position.set(q.a2x,q.a2y,0);R.ft.rotation.z=fp;R.ft.scale.set(1-.4*w,1,1-.5*w)}
 function colBuild(){if(COL.built)return;COL.built=true;try{
   /* the season (MONTH: the real date or #month=N): the colony is on the islet April to July (eggs from late April, young fledged by late
      July). From August the black-headed gulls loaf there in winter dress, fewer and fewer; in winter only a few, with the big gulls. */
@@ -726,7 +742,7 @@ function shorePoints(cx,cz,R,n){/* the water's edge on natural shores (where the
 function shoreMake(kind){const S=kind==='oyst'?BSPEC.wader({k:1.5,legS:.62,legT:1.6,fat:1.12,billL:.05,billH:.0034,billW:.0026,iris:0xc81810,ring:[.85,.3,.05],col:WCOL.oyst,tailL:.05,lo:.7}):
     kind==='sand'?BSPEC.wader({k:.72,legS:.55,billL:.034,billH:.0026,billW:.0024,col:WCOL.sand,tailL:.065,lo:.7}):
     kind==='redsh'?BSPEC.wader({k:1,legS:1,billL:.043,col:WCOL.redsh,lo:.7}):BSPEC.wheat({female:kind==='wheatF',lo:.8});
-  const m=birdEyesToBill(birdModel(S)),wk=kind.startsWith('wheat')?'wheat':kind,wings=[];
+  S.jointed=true;const m=legRig(birdEyesToBill(birdModel(S))),wk=kind.startsWith('wheat')?'wheat':kind,wings=[];
   for(const sd of [-1,1]){const w=wingGeo(WINGS[wk],sd),root=new THREE.Group(),hand=new THREE.Group(),M=birdMats(),ky=S.wing.top[1]?S.wing.top[1][1]:.1;root.position.set(S.wing.top[0][0]*.6,ky,(S.body[4][2]*.8)*sd);root.add(new THREE.Mesh(w.arm,M.flight));hand.position.set(...w.wrist);hand.add(new THREE.Mesh(w.hand,M.flight));root.add(hand);root.userData.hand=hand;root.visible=false;m.bodyG.add(root);wings.push(root)}
   m.g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(m.g);
   return{m,S,kind,wings,x:0,z:0,y:SEA,yaw:Math.random()*6.3,st:'stand',t:Math.random()*5,ph:Math.random()*6,legs:m.legs.map(l=>({l,x:l.position.x}))}}
@@ -761,9 +777,10 @@ function shoreUpdate(dt){if(!SHORE.built){if(!TER||!WMASK||!STONES||!STONES.leng
       case'fly':{const dx=b.tx-b.x,dz=b.tz-b.z,d=Math.hypot(dx,dz),want=Math.atan2(-dz,dx);let dd=((want-b.yaw+Math.PI*3)%(Math.PI*2))-Math.PI;b.yaw+=clamp(dd,-2.5*dt,2.5*dt);
         const v=wheat?6:b.kind==='oyst'?11:9;b.x+=Math.cos(b.yaw)*v*dt;b.z-=Math.sin(b.yaw)*v*dt;const gy=shoreGround(b.x,b.z);b.fy=Math.max(SEA+.6,gy+.6)+Math.min(1,d*.1)*(wheat?.8:1.5);b.y+=(b.fy-b.y)*Math.min(1,dt*3);
         if(d<.4){b.st='stand';b.t=1+Math.random()*4;b.y=shoreGround(b.x,b.z);for(const w of b.wings)w.visible=false}break}}
-    if(b.st!=='fly'&&b.st!=='flut'){const gy=shoreGround(b.x,b.z);b.y=gy;if(b.st!=='walk')for(const L of b.legs){L.l.position.x=L.x;L.l.position.y=0}}
+    if(b.st!=='fly'&&b.st!=='flut'){const gy=shoreGround(b.x,b.z);b.y=gy;}
     if(!vis)continue;g.rotation.order='YXZ';g.position.set(b.x,b.y+dy,b.z);g.rotation.set(0,b.yaw,pitch+(b.st==='fly'?-.05:0));
-    if(walking){const sp=(wheat?14:9);b.legs.forEach((L,i)=>{const ph=tt*sp+i*Math.PI;L.l.position.x=L.x+Math.cos(ph)*.012*k;L.l.position.y=Math.max(0,Math.sin(ph))*.01*k})}
+    /* walking: the legs bend and the feet stay planted (legRigPose; stride from the speed, a quick cadence for the small birds) */
+    {b.wa=(b.wa||0)+((walking?1:0)-(b.wa||0))*Math.min(1,dt*8);const v=wheat?.6:b.kind==='sand'?.45:b.kind==='oyst'?.28:.35,T=m.rig[0].T,f=Math.max(1.2,v*.6/(1.15*T));if(b.wa>.01)b.wph=(b.wph||0)+dt*f;m.rig.forEach((R,i)=>legRigPose(R,(b.wph||0)+i*.5,v,f,b.wa))}
     for(const L of b.legs)L.l.visible=b.st!=='fly'&&b.st!=='flut';
     if((b.hT=(b.hT??0)-dt)<=0){b.hT=.4+Math.random()*2.2;b.hY=(Math.random()-.5)*(b.st==='stand'?2:.8);b.hP=(Math.random()-.5)*.4}b.m.headG.rotation.y+=(((b.st==='feed'||b.st==='fly')?0:b.hY||0)-b.m.headG.rotation.y)*Math.min(1,dt*18);b.m.headG.rotation.z+=(headP+(b.st==='stand'?(b.hP||0):0)-b.m.headG.rotation.z)*Math.min(1,dt*14);if(b.m.tailG)b.m.tailG.rotation.z=2.5+(b.S.tail.rest-2.5)-tailT;
     if(b.st==='fly'||b.st==='flut'){/* wingbeats: sandpiper stiff flickers with glides on down-bowed wings; oystercatcher fast shallow beats; redshank jerky */for(const w of b.wings)w.visible=true;if(b.m.wingsG)b.m.wingsG.visible=false;

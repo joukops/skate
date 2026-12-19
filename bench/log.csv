@@ -36,3 +36,7 @@ date,version,spot,draw_calls,triangles,load_s,backend,errors,note
 2026-12-19,v0.355,islet,1709,5847500,149,webgpu,0,""
 2026-12-19,v0.355,mustikkamaa,1403,6849676,149,webgpu,0,""
 2026-12-19,v0.356,islet,1633,5653200,113,webgpu,0,""
+2026-12-19,v0.358,korkeasaari,1552,6885350,209,webgpu,0,""
+2026-12-19,v0.358,kalasatama,1833,7569657,170,webgpu,0,""
+2026-12-19,v0.358,islet,904,3462481,129,webgpu,0,""
+2026-12-19,v0.358,mustikkamaa,966,3925395,125,webgpu,0,""

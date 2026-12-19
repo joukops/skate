@@ -18,3 +18,12 @@ date,version,species,season,score,shape,outline,colour,ai,photos,tris_near,tris_
 2026-12-19,v0.352,hergul,summer,94,76,100,100,99,10,16892,,,16,"body: plumper, tilted standing posture, shorter bare tibia"
 2026-12-19,v0.355,mustikka,summer,56,37,61,87,46,13,116,,,1,first model: patch of canopy tiles and sprig cards
 2026-12-19,v0.355,puolukka,summer,49,61,33,71,39,30,96,,,1,first model: patch of canopy tiles and sprig cards
+2026-12-19,v0.358,lbbgul,summer,82,35,100,93,100,8,16892,,,16,"inherits the herring gull body (deep, posture, vary)"
+2026-12-19,v0.358,gbbgul,summer,81,43,100,83,96,9,16892,,,16,"inherits the herring gull body (deep, posture, vary)"
+2026-12-19,v0.358,gbbgul,summer,84,52,100,85,98,9,16892,,,16,"heavier body, more upright, blacker mantle, pinker legs"
+2026-12-19,v0.358,hoocro,summer,76,43,60,100,100,5,21684,,,16,baseline
+2026-12-19,v0.358,hoocro,summer,72,33,81,100,77,30,21684,,,16,"baseline, cleaner photo set"
+2026-12-19,v0.358,hoocro,summer,70,33,85,100,67,30,21684,,,16,"bulkier body, wingtips near the tail tip, broader tail"
+2026-12-19,v0.358,hoocro,summer,71,26,86,100,77,30,21684,,,16,"bulkier body, darker grey, bigger wing reaching near the tail tip"
+2026-12-19,v0.358,hoocro,summer,69,22,85,100,74,30,21684,,,16,"bulkier, darker grey, bigger wing, tented tail, stouter tarsi"
+2026-12-19,v0.358,hoocro,summer,83,56,95,100,86,30,21684,,,16,"tilted carriage, bulkier, darker grey, bigger wing, tented tail"

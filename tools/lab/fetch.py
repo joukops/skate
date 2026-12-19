@@ -120,12 +120,14 @@ def build(s, only=None, n=None, pool=None):
     for season in s['seasons']:
         if only and season != only: continue
         tmp = os.path.join(CACHE, key, season, 'pool'); C = candidates(tid, SP['seasons'][season], pool); C = fetch_many(C, tmp, 'small'); C = label(tmp, kind, C)
-        whole = sorted([p for p in C if p['view'] == VIEWS[kind][0][0]], key=lambda p: -p['_w']); P = []; nw = int(n * .6)
+        # whole-subject candidates: every photo that reads at least partly as the whole subject, best first (the top label alone
+        # leaves too few for dark birds, which CLIP often files under other views)
+        whole = sorted([p for p in C if p['view'] == VIEWS[kind][0][0] or p['_w'] > .15], key=lambda p: -p['_w'])[:240]; P = []; nw = int(n * .6)
         for i in range(0, len(whole), 16):   # whole-subject photos: the best-looking first, kept only when the cut-out works
             for p in download(key, season, whole[i:i + 16]):
                 if len(P) < nw and usable(key, season, kind, p): p['usable'] = True; P.append(p)
             if len(P) >= nw: break
-        rest = choose(kind, [p for p in C if p['view'] not in (VIEWS[kind][0][0], 'other')], n - len(P)); P += download(key, season, rest)
+        got = {p['id'] for p in P}; rest = choose(kind, [p for p in C if p['view'] not in (VIEWS[kind][0][0], 'other') and p['id'] not in got], n - len(P)); P += download(key, season, rest)
         for p in P: p.pop('_w', None)
         P.sort(key=lambda p: (not p.get('usable'), p['view'], -p['view_p']))
         keep = {'%d.jpg' % p['id'] for p in P} | {'%d.mask.png' % p['id'] for p in P}; d = os.path.join(CACHE, key, season)

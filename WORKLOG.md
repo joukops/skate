@@ -167,7 +167,7 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
   snapping used a fixed 84 m / map size; on Ultra the box is 160 m, so it moved in half texels and edges still crawled. Now one real
   texel. Checked in WebGPU Ultra headless (mobile emulation, 2048 map): 65 materials get the node, no errors, dappled shadows seen.
   Bigger options (near cascade, cached static map = option 2) reported to Jouko, waiting on his choice.
-- 2026-12-19: Species workflow built (see Testing and refs/README.md); no game change in this push. Trial on silver birch in the
+- 2026-12-19: Species workflow built (see Testing and refs/README.md). Only game change: the `#bench` device benchmark (BENCH, benchStep). Trial on silver birch in the
   lab only (not shipped): crown clumps widened and leaf colour greyed ('#8a9f63'), same triangles: score 63 -> 71, but it looks
   patchy; the clump builder cannot reach the photos (hanging branchlets, one continuous crown), so birch needs a new builder.
   Baselines: birch 63, black-headed gull 78 (shape 20: too long and level, wing tips far past the tail, every bird identical).

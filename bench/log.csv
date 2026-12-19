@@ -58,3 +58,7 @@ date,version,spot,draw_calls,triangles,load_s,backend,errors,note
 2026-12-19,v0.362,kalasatama,1668,7335579,129,webgpu,0,"grebe and swan reshaped"
 2026-12-19,v0.362,islet,929,3460878,130,webgpu,0,"grebe and swan reshaped"
 2026-12-19,v0.362,mustikkamaa,894,3766658,137,webgpu,0,"grebe and swan reshaped"
+2026-12-19,v0.363,korkeasaari,1375,6406967,143,webgpu,0,"cormorant, tern, wheatear; new: ringed plover, Caspian tern, swift, swallow"
+2026-12-19,v0.363,kalasatama,1087,4472507,123,webgpu,0,"cormorant, tern, wheatear; new: ringed plover, Caspian tern, swift, swallow"
+2026-12-19,v0.363,islet,996,3611309,122,webgpu,0,"cormorant, tern, wheatear; new: ringed plover, Caspian tern, swift, swallow"
+2026-12-19,v0.363,mustikkamaa,1406,6861434,128,webgpu,0,"cormorant, tern, wheatear; new: ringed plover, Caspian tern, swift, swallow"

@@ -161,6 +161,15 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
 ---
 
 ## 3. Done recently (newest first)
+- 2026-12-19: Cormorant, tern, wheatear; four new birds (thread 'Rebuild all species'). Cormorant: the lab now renders the standing
+  pose the game uses (piv .72), 86; thighs run up into the belly, thicker tented tail. Common tern 76 -> 86: deep + posture
+  (plumper, breast a little raised, low on short legs; cap line follows S.hshift); the colony's flying tern takes flyLevel/shoulder/fish
+  tip from its own spec SF0. Wheatear 84 -> 85 (shape 65 -> 85): small-bird carriage. Oystercatcher 92, sandpiper 88, redshank 89
+  left as they are; shore-bird draw budgets raised to 19 (jointed walking legs). New, from the islet thread's draft
+  (claude/new-species-draft), reworked on today's main: tylli (shore kind 'rinplo': run, stop dead, quick peck), räyskä (CASP: standing
+  and flying model, patrol/hover/plunge/rest, flapPose with FLAP.caster), tervapääsky and haarapääsky (AIR: instanced, three baked wing
+  poses; shorter notched swift tail, thin swallow streamers; airModel(sp,pose) for the lab). Voices via BVOICE (recordings exist).
+  Workflow: lab.pose "fly" picks flying photos (report.POSE relaxes the compact-outline rule), lab.el sets the camera elevation.
 - 2026-12-19: Grebe and mute swan after photos of swimming birds (thread 'Rebuild all species'). waterMake: grebe with a higher,
   rounder back, thicker lower neck, browner back, floating higher (waterline .42); swan with a high rounded back rising to the rear,
   wings arched over it, cocked tail (lneck tailRest), slimmer upper neck, a shorter head with the bill as long as the rest of the

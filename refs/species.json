@@ -661,7 +661,7 @@
    ],
    "lab": {
     "mode": "bird",
-    "make": "cormMake()"
+    "make": "(()=>{const c=cormMake();c.m.piv.rotation.z=.72;c.m.headG.rotation.z=-.6;c.m.tailG.rotation.z=2.14;return c})()"
    }
   },
   {
@@ -827,7 +827,7 @@
    ],
    "lab": {
     "mode": "bird",
-    "make": "shoreMake(\"wheatM\")"
+    "make": "shoreMake(i%3===2?\"wheatF\":\"wheatM\")"
    }
   },
   {
@@ -840,7 +840,10 @@
     "spring",
     "summer"
    ],
-   "note": "not built yet"
+   "lab": {
+    "mode": "bird",
+    "make": "caspMake()"
+   }
   },
   {
    "key": "rinplo",
@@ -853,7 +856,10 @@
     "summer",
     "autumn"
    ],
-   "note": "not built yet"
+   "lab": {
+    "mode": "bird",
+    "make": "shoreMake(\"rinplo\")"
+   }
   },
   {
    "key": "comswi",
@@ -864,7 +870,12 @@
    "seasons": [
     "summer"
    ],
-   "note": "not built yet"
+   "lab": {
+    "mode": "bird",
+    "make": "airModel(\"comswi\",i%3)",
+    "pose": "fly",
+    "el": -65
+   }
   },
   {
    "key": "barswa",
@@ -876,7 +887,12 @@
     "spring",
     "summer"
    ],
-   "note": "not built yet"
+   "lab": {
+    "mode": "bird",
+    "make": "airModel(\"barswa\",i%3)",
+    "pose": "fly",
+    "el": -65
+   }
   }
  ]
 }

@@ -77,3 +77,26 @@ date,version,species,season,score,shape,outline,colour,ai,photos,tris_near,tris_
 2026-12-19,v0.362,swan,spring,86,63,100,75,100,30,6426,,,9,"higher rounded back, floats higher, full-size orange bill"
 2026-12-19,v0.362,swan,spring,83,54,100,74,100,30,6426,,,9,"higher rounded back, floats higher, slimmer neck and head, full-size orange bill"
 2026-12-19,v0.362,swan,spring,84,57,100,74,100,30,6426,,,9,"higher rounded back, floats higher, shorter head, full-size orange bill"
+2026-12-19,v0.363,cormor,summer,67,26,55,90,96,30,8835,,,14,baseline
+2026-12-19,v0.363,comter,summer,76,48,77,81,97,30,16892,,,16,baseline
+2026-12-19,v0.363,cormor,summer,86,68,94,78,99,30,8835,,,14,baseline in the standing pose the game uses
+2026-12-19,v0.363,cormor,summer,86,70,94,78,99,30,8835,,,14,"standing pose; thighs run into the belly, thicker tail"
+2026-12-19,v0.363,cormor,summer,86,70,94,78,99,30,8835,,,14,"standing pose; thighs run into the belly, thicker tail"
+2026-12-19,v0.363,comter,summer,80,50,93,81,95,30,16892,,,16,"plumper, breast a little raised"
+2026-12-19,v0.363,comter,summer,79,50,93,80,90,30,16892,,,16,"plumper, breast a little raised"
+2026-12-19,v0.363,comter,summer,82,52,100,80,94,30,16892,,,16,"plumper, breast a little raised, lower on the legs"
+2026-12-19,v0.363,comter,summer,86,65,100,80,97,30,16892,,,16,"plumper, breast a little raised, lower on short legs"
+2026-12-19,v0.363,oyster,summer,92,78,99,96,96,30,9555,,,19,baseline
+2026-12-19,v0.363,comsan,summer,88,76,100,96,83,30,8851,,,18,baseline
+2026-12-19,v0.363,redsha,summer,89,70,97,96,93,30,8851,,,18,baseline
+2026-12-19,v0.363,wheate,summer,84,65,96,96,83,30,11839,,,19,baseline
+2026-12-19,v0.363,wheate,summer,85,85,98,97,67,30,11839,,,19,"lower on bent legs, plumper, tented tail"
+2026-12-19,v0.363,wheate,summer,85,85,98,100,65,30,11839,,,19,"lower on bent legs, plumper, tented tail; two males to one female"
+2026-12-19,v0.363,rinplo,summer,80,78,99,88,60,30,8851,,,18,first build
+2026-12-19,v0.363,caster,summer,84,56,100,76,100,30,11807,,,14,first build
+2026-12-19,v0.363,rinplo,summer,88,98,100,100,63,30,8851,,,18,"darker, mask and frontal bar / longer legs, heavier bill"
+2026-12-19,v0.363,caster,summer,86,65,100,76,99,30,11807,,,14,"darker, mask and frontal bar / longer legs, heavier bill"
+2026-12-19,v0.363,comswi,summer,71,46,87,90,67,30,4570,,,3,"first build, flying, seen from below"
+2026-12-19,v0.363,barswa,summer,65,33,76,100,59,30,4570,,,3,"first build, flying, seen from below"
+2026-12-19,v0.363,comswi,summer,78,48,96,73,90,30,4570,,,3,"sickle wings, slim body, seen from below"
+2026-12-19,v0.363,barswa,summer,71,44,93,96,57,30,4570,,,3,"sickle wings, slim body, seen from below"

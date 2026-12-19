@@ -63,6 +63,9 @@ CUTP = {'tree': ['one whole tree with its crown and trunk', 'a bare tree trunk o
 CUTP['shrub'] = ['one whole bush'] + CUTP['tree'][1:]
 
 
+POSE = None   # the species' lab.pose ('swim', 'fly'); set by fetch.py and by main()
+
+
 def subject_mask(path, kind):
     """the photo's subject as a boolean mask, or None when no clean whole subject can be cut out. Tries IS-Net and, for
     trees and bushes, the sky method; CLIP then has to read the cut-out as the whole subject. Result cached beside the photo."""
@@ -84,7 +87,7 @@ def subject_mask(path, kind):
             ys, xs = np.nonzero(c); hh = ys.max() - ys.min() + 1; ww = xs.max() - xs.min() + 1
             from scipy.spatial import ConvexHull
             pts = np.stack([xs, ys], 1)[::max(1, len(xs) // 4000)]; hull = ConvexHull(pts).volume
-            ok = c.sum() / max(hull, 1) > .52 and .3 < hh / ww < 1.45
+            ok = c.sum() / max(hull, 1) > .52 and .3 < hh / ww < 1.45 if POSE != 'fly' else c.sum() / max(hull, 1) > .18   # flying birds: spread wings wanted
         if ok and pr[0] + i > bp: best, bp = c, float(pr[0]) + i
     Image.fromarray(((best if best is not None else np.zeros(rgb.shape[:2], bool)) * 255).astype(np.uint8)).save(mp)
     return best
@@ -262,6 +265,7 @@ def sheet(key, s, season, Ph, Rn, rep, bud, path, note):
 
 if __name__ == '__main__':
     a = sys.argv[1:]; key = a[0]; s = BYKEY[key]; season = a[a.index('--season') + 1] if '--season' in a else 'summer'; note = a[a.index('--note') + 1] if '--note' in a else ''
+    POSE = s.get('lab', {}).get('pose')
     Ph, nwhole = load_photos(key, season, s['kind']); Rn, J = load_renders(key)
     if len(Ph) < 4: print('only %d usable whole-subject photos of %d for %s %s: fetch more' % (len(Ph), nwhole, key, season)); sys.exit(1)
     measure(Ph, s['kind']); measure(Rn, s['kind']); rep = compare(Rn, Ph, s); bud = budget(key, J); rep.update({'key': key, 'season': season, 'photos_used': len(Ph), 'photos_whole': nwhole, 'renders': len(Rn), 'budget': bud, 'note': note})

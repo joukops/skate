@@ -162,6 +162,11 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
 ---
 
 ## 3. Done recently (newest first)
+- 2026-12-19 (v0.366): Jouko's second review. Gull necks: the body loft's end ring was wider than the head and stood out as a jagged
+  collar at the nape and throat; the last neck section in `gull()` now tucks inside the head (all gulls and both terns). Rule for
+  every bird: the last body section must be smaller than the head around it. Blackbird male: `eye.ringFit` lays the orbital ring on
+  the head surface (normal from HEAD.zAt), so the yellow ring shows all the way round. Swan eye: r .006, sink .6 (was sunk out of sight).
+  Lab note: a blocky dark stripe down the breast in close-ups is the head's shadow at lab shadow-map resolution, not geometry.
 - 2026-12-19 (v0.365): four birds reshaped after Jouko's review of the all-birds sheet, each checked against the reference photos.
   Mustarastas (85): one flowing thrush shape; `pass({shape:R=>...})` hook edits the robin sections before scaling (thick neck sections
   run into a smaller, flatter head; longer rear body; deeper orange bill; full eye ring via eye sink .62). Kyhmyjoutsen (86): black knob

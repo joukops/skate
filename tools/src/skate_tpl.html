@@ -2602,7 +2602,8 @@ function birdModel(S){const R=n=>Math.max(3,Math.round(n*(S.lo||1))),M=birdMats(
   {const g=new THREE.PlaneGeometry(BL*.8,B.wu(0)*1.4);g.rotateX(-Math.PI/2);g.translate(BL*.45,.0003,0);const m=new THREE.Mesh(g,M.mouth);m.visible=false;jaw.add(m);jaw.userData.mouth=m}
   /* eyes, with the orbital ring */
   const E=S.eye;for(const z of [-1,1]){const hz=HEAD.zAt(E.x,E.y);const e=new THREE.Mesh(new THREE.SphereGeometry(E.r,R(16),R(12)),new THREE.MeshStandardMaterial({color:E.iris,roughness:.05}));e.position.set(E.x-NECK.x,E.y-NECK.y,z*(hz-E.r*(E.sink||.68)));headG.add(e);
-    if(E.ring){const g=solid(new THREE.TorusGeometry(E.r*.88,E.ringW||E.r*.2,8,22),E.ring);const l=new THREE.Mesh(g,M.ring||(M.ring=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.9})));l.position.set(E.x-NECK.x,E.y-NECK.y,z*(hz-E.r*(E.sink||.68)+E.r*.47));headG.add(l)}   /* the lid ring hugs the eyeball where it meets the feathers */}
+    if(E.ring){const g=solid(new THREE.TorusGeometry(E.r*(E.ringFit?.97:.88),E.ringW||E.r*.2,8,22),E.ring);const l=new THREE.Mesh(g,M.ring||(M.ring=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.9})));l.position.set(E.x-NECK.x,E.y-NECK.y,z*(E.ringFit?hz+(E.ringW||E.r*.2)*.35:hz-E.r*(E.sink||.68)+E.r*.47));headG.add(l)
+      if(E.ringFit){/* lay the ring on the head's surface, so it shows all the way round where the head narrows toward the bill */const d=E.r*.9,nx=-(HEAD.zAt(E.x+d,E.y)-HEAD.zAt(E.x-d,E.y))/(2*d),ny=-(HEAD.zAt(E.x,E.y+d)-HEAD.zAt(E.x,E.y-d))/(2*d);if(isFinite(nx)&&isFinite(ny))l.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),new THREE.Vector3(nx,ny,z).normalize().multiplyScalar(1));if(z<0)l.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,-1),new THREE.Vector3(nx,ny,-1).normalize())}}   /* the lid ring hugs the eyeball where it meets the feathers */}
   /* folded wings */
   const wingP=S.sepWings?new THREE.Group():bodyG;if(S.sepWings)bodyG.add(wingP);const W=S.wing,tC=new THREE.CatmullRomCurve3(W.top.map(p=>new THREE.Vector3(p[0],p[1],0))),bC=new THREE.CatmullRomCurve3(W.bot.map(p=>new THREE.Vector3(p[0],p[1],0)));
   const wz=(x,y,u,v,sd,lift)=>{let z=BODY.zAt(x,y,.96);const over=sm(W.cross||.55,(W.cross||.55)+.3,u);return Math.max(z+W.gap+lift,W.gap*1.4+over*W.gap*(sd>0?1:0)+lift)+W.bulge*Math.sin(Math.PI*v)*(1-u*.7)};
@@ -2693,7 +2694,7 @@ const BSPEC={},ROBC={deep:[1.12,1.06,1.22],wst:1.12,posture:{pitch:0,crouch:.4,p
   const hood=o.hood;
   const S={k,lo:o.lo,noWings:o.noWings,sepWings:o.sepWings,neck:K([.072,.205]),ex:2.2,hex:2.2,uvK:27/k,
    body:[[-.105,.125,.010,.010,.010],[-.090,.128,.028,.022,.024],[-.065,.133,.045,.036,.042],[-.035,.140,.054,.044,.052],[-.005,.146,.056,.046,.058],[.025,.152,.053,.044,.058],
-     [.050,.164,.044,.038,.048],[.066,.182,.034,.031,.035],[.074,.200,.030,.028,.030],[.080,.216,.027,.026,.027]].map(K),
+     [.050,.164,.044,.038,.048],[.066,.182,.034,.031,.035],[.074,.200,.029,.028,.0275],[.0805,.2165,.0205,.022,.0185]].map(K),   /* the neck's end ring tucks inside the head: no collar edge at the nape or throat */
    bodyCol:(t,ca,sa,x,y,z)=>{let c=WHITE;if(ca>.25&&t>.18&&t<.86)c=mixc(WHITE,o.mantle,sm(.25,.45,ca)*sm(.18,.26,t)*(1-sm(.66,.74,t)));
      if(o.winterHead&&W()&&t>.78&&ca>-.3)c=mixc(c,o.streakC,streak(x/k,y/k,z/k)*.5*sm(.78,.9,t));return c},
    head:[[.054,.184,.013,.013,.013],[.063,.202,.022,.022,.025],[.075,.219,.025,.0245,.028],[.092,.229,.025,.0245,.025],[.106,.229,.0215,.021,.020],[.118,.226,.0155,.016,.0135],[.1255,.2228,.0095,.0105,.0083]].map(K),
@@ -2858,10 +2859,10 @@ const BSPEC={},ROBC={deep:[1.12,1.06,1.22],wst:1.12,posture:{pitch:0,crouch:.4,p
  /* mustarastas, blackbird: 25 cm; male all black with an orange-yellow bill and eye-ring, female dark brown with a dull bill */
  BSPEC.blackb=(O)=>{const male=O&&O.male!==undefined?O.male:Math.random()<.6,P=male?[.018,.018,.021]:[.14,.095,.06];return pass({car:{deep:[1.08,1.04,1.14],wst:1.08,crouch:.25,pitch:-.3,tail:.8},k:1.72,slim:.9,tl:1.05,tailLift:.1,
    /* a thrush is one long shape: the neck is as thick as the head, so the nape and throat run into the back and breast without a step (photos), and the head is small with a flat crown */
-   shape:R=>{R.body=R.body.map(q=>q[0]<0?[q[0]*1.14,q[1],q[2],q[3],q[4]]:q);const n=R.body.length;R.body[n-4]=[.011,.071,.021,.0185,.0235];R.body[n-3]=[.018,.079,.0192,.0175,.0205];R.body[n-2]=[.0225,.087,.0165,.0156,.0168];R.body[n-1]=[.0262,.0935,.0134,.0138,.0122];R.body.push([.0292,.0968,.0102,.0108,.0082]);R.eye={...R.eye,sink:.62};
+   shape:R=>{R.body=R.body.map(q=>q[0]<0?[q[0]*1.14,q[1],q[2],q[3],q[4]]:q);const n=R.body.length;R.body[n-4]=[.011,.071,.021,.0185,.0235];R.body[n-3]=[.018,.079,.0192,.0175,.0205];R.body[n-2]=[.0225,.087,.0165,.0156,.0168];R.body[n-1]=[.0262,.0935,.0134,.0138,.0122];R.body.push([.0292,.0968,.0102,.0108,.0082]);R.eye={...R.eye,sink:.62,ringFit:true};
     R.head=R.head.map(q=>[.031+(q[0]-.031)*.96,.097+(q[1]-.097)*.9,q[2]*.93,q[3]*.88,q[4]*.93])},
    bill:{len:.0138,d:.0064,w:.0029,p:.75,col:()=>male?[.9,.29,.012]:[.36,.27,.15]},legCol:[.10,.07,.05],thigh:P,under:P,
-   ring:male?[.85,.6,.05]:[.2,.15,.1],ringK:male?2.4:1,
+   ring:male?[.88,.58,.04]:[.2,.15,.1],ringK:male?1.9:1,
    headCol:(h)=>male?P:mixc(P,[.32,.25,.17],h.throat*.6),bodyCol:(t,ca,sa)=>male?P:mixc(P,[.22,.15,.09],sm(-.2,-.6,ca)*.6*(Math.sin(sa*30+t*20)>0?1:.6)),
    wingCol:()=>male?[.015,.015,.019]:[.12,.08,.05],covCol:()=>P,scapCol:()=>P,tailCol:()=>male?[.012,.012,.015]:[.10,.07,.045]})};
 }

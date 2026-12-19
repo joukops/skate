@@ -54,3 +54,7 @@ date,version,spot,draw_calls,triangles,load_s,backend,errors,note
 2026-12-19,v0.361,islet,910,3477912,149,webgpu,0,"ducks reshaped"
 2026-12-19,v0.361,mustikkamaa,862,3803645,139,webgpu,0,"ducks reshaped"
 2026-12-19,v0.361,korkeasaari,1038,4239307,131,webgpu,0,"ducks reshaped"
+2026-12-19,v0.362,korkeasaari,975,4203834,125,webgpu,0,"grebe and swan reshaped"
+2026-12-19,v0.362,kalasatama,1668,7335579,129,webgpu,0,"grebe and swan reshaped"
+2026-12-19,v0.362,islet,929,3460878,130,webgpu,0,"grebe and swan reshaped"
+2026-12-19,v0.362,mustikkamaa,894,3766658,137,webgpu,0,"grebe and swan reshaped"

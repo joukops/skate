@@ -827,7 +827,7 @@ BSPEC.lneck=(o={})=>{const k=o.k||1,K=a=>a.map(v=>v*k),C=o.col,sm=(e0,e1,x)=>{co
    bill:{x0:o.bx*k,len:o.bl*k,rictus:(o.bx-.006)*k,pu:.5,pl:.6,gape:t=>(o.by-o.bdrop*t)*k,hu:t=>o.hu(t)*k+.0003,hl:t=>o.hl(t)*k+.0003,wu:t=>o.wu(t)*k+.0003,wl:t=>o.wu(t)*.95*k+.0003,col:(t,up)=>C.bill(t,up)},
    eye:{x:o.eye[0]*k,y:o.eye[1]*k,r:o.eye[2]*k,iris:o.iris||0x1a1008},
    wing:{top:o.wtop.map(K),bot:o.wbot.map(K),gap:.004*k,bulge:.006*k,panel:.6,p0:.42,stag:.05,np:6,fw:.009*k,cross:.58,col:(u,v,i,f)=>C.wing(u,v,i,f),covCol:(u,v)=>C.cov(u,v),scapCol:(u,v)=>C.cov(u,v)},
-   tail:{at:K(o.tailAt),rest:1.62,n:o.tailN||16,len:o.tailL*k,w:o.tailW*k,round:.3,spread:.02*k,stack:.0015*k,keel:.05,col:()=>C.tail},
+   tail:{at:K(o.tailAt),rest:o.tailRest||1.62,n:o.tailN||16,len:o.tailL*k,w:o.tailW*k,round:.3,spread:.02*k,stack:.0015*k,keel:.05,col:()=>C.tail},
    under:{col:C.under,s:K([.03,.015,.02]),p:K([o.tailAt[0]+.005,o.tailAt[1]-.012,0]),r:.1},
    legs:{x:o.legX*k,z:.035*k,tars:.04*k,r0:.005*k,r1:.006*k,col:C.leg,tr:.0035*k,claw:.006*k,clawCol:[.05,.05,.05],toes:[[.45,.06*k],[.05,.07*k],[.4,.055*k],[0,.015*k]],web:C.leg,thigh:{r0:.01*k,r1:.009*k,h:.02*k,col:C.under,tilt:.1}}}};
 const W2={
@@ -849,26 +849,26 @@ const W2={
     wing:(u,v,i,f)=>i<0?(v>.55&&v<.75?[.85,.85,.83]:[.16,.16,.18]):[.04,.04,.045],cov:()=>[.18,.18,.2]},
   grebe:{bill:(t,up)=>up?[.25,.12,.1]:[.55,.28,.24],leg:[.25,.3,.2],tail:[.1,.08,.06],under:[.85,.85,.84],
     head:(t,ca,sa,x,y,z)=>{if(y>.26&&ca>-.1)return[.012,.012,.014];if(x>.145&&Math.abs(sa)>.4&&y<.258)return[.86,.86,.85];if(x<.15&&Math.abs(sa)>.3&&y<.255)return[.42,.13,.035];return ca>.3?[.03,.03,.03]:[.86,.86,.85]},
-    body:(t,ca,sa,x,y,z,sm,mixc)=>{if(y>.13)return ca>.35?[.06,.05,.04]:[.86,.86,.85];if(ca>.3)return[.07,.06,.05];if(ca>-.3)return[.32,.2,.12];return[.86,.86,.85]},
-    wing:(u,v,i,f)=>i<0?[.07,.06,.05]:[.05,.045,.04],cov:()=>[.07,.06,.05]},
-  swan:{bill:(t,up)=>t<.24||(t<.3&&up)?[.012,.012,.014]:t>.93?[.05,.04,.03]:[.85,.32,.04],leg:[.02,.02,.022],tail:[.88,.88,.86],under:[.86,.86,.84],
+    body:(t,ca,sa,x,y,z,sm,mixc)=>{if(y>.14)return ca>.35?[.06,.05,.04]:[.86,.86,.85];if(ca>.3)return[.09,.07,.055];if(ca>-.3)return[.30,.18,.10];return[.86,.86,.85]},
+    wing:(u,v,i,f)=>i<0?[.10,.075,.055]:[.06,.05,.04],cov:()=>[.09,.07,.055]},
+  swan:{bill:(t,up)=>t<.1||(t<.2&&up)?[.012,.012,.014]:t>.93?[.05,.04,.03]:[.85,.24,.03],leg:[.02,.02,.022],tail:[.88,.88,.86],under:[.86,.86,.84],
     head:()=>[.9,.9,.88],body:()=>[.88,.88,.86],wing:()=>[.86,.86,.84],cov:()=>[.88,.88,.86]}};
 function waterMake(kind){let S;
   if(kind==='eidM'||kind==='eidF'||kind==='eidD')S=BSPEC.duck({k:kind==='eidD'?.36:1.22,col:kind==='eidD'?{...W2.eidF,body:()=>[.05,.045,.04],head:()=>[.06,.05,.045]}:W2[kind],...(kind==='eidD'?{}:{headS:1.15,len:.9,deep:[1.05,1.4,1]}),billL:.056,billH:.0085,billW:.0085,billTaper:.4,gapeY:.208,lo:kind==='eidD'?.35:.6,
     head:[[.158,.198,.021,.021,.021],[.170,.212,.026,.026,.025],[.188,.220,.027,.025,.026],[.208,.218,.024,.019,.023],[.224,.212,.018,.014,.017],[.234,.208,.013,.011,.012]]});
   else if(kind==='gldM'||kind==='gldF')S=BSPEC.duck({k:.86,col:W2[kind],headS:1.2,len:.85,deep:[1.05,1.4,1],billL:.036,billH:.007,billW:.008,billTaper:.35,headH:1.32,headW:.95,iris:0xf0d020,lo:.6});
   else if(kind==='grebe')S=BSPEC.lneck({k:1,col:W2.grebe,lo:.6,
-    body:[[-.17,.09,.01,.01,.01],[-.15,.092,.035,.025,.03],[-.11,.094,.055,.038,.048],[-.05,.096,.062,.042,.055],[.01,.098,.06,.042,.054],[.06,.102,.05,.038,.046],[.09,.11,.036,.03,.033],[.105,.125,.026,.024,.024]],
-    neck:[[.112,.15,.02,.019,.019],[.115,.18,.017,.017,.017],[.116,.21,.016,.016,.016],[.118,.235,.016,.016,.016]],neckP:[.118,.238],
+    body:[[-.17,.09,.01,.01,.01],[-.15,.095,.035,.032,.03],[-.11,.1,.055,.05,.048],[-.05,.103,.062,.056,.055],[.01,.104,.06,.054,.054],[.06,.106,.05,.046,.046],[.09,.112,.036,.034,.033],[.105,.125,.026,.024,.024]],   /* higher, rounder back after photos of swimming birds */
+    neck:[[.112,.15,.024,.023,.023],[.115,.18,.02,.02,.02],[.116,.21,.018,.018,.018],[.118,.235,.017,.017,.017]],neckP:[.118,.238],
     head:[[.112,.238,.016,.016,.016],[.124,.25,.019,.021,.018],[.14,.255,.02,.021,.017],[.155,.253,.016,.016,.014],[.165,.25,.011,.011,.01],[.171,.248,.007,.007,.006]],
     bx:.172,bl:.05,by:.247,bdrop:.003,hu:t=>.0045*(1-.75*t),hl:t=>.0035*(1-.8*t),wu:t=>.0035*(1-.75*t),eye:[.152,.258,.0035],iris:0xc01010,
-    wtop:[[.05,.13],[.02,.135],[-.03,.136],[-.08,.132],[-.12,.125],[-.15,.115]],wbot:[[.055,.1],[.04,.09],[0,.082],[-.05,.08],[-.1,.085],[-.145,.095]],tailAt:[-.165,.092],tailL:.02,tailW:.01,tailN:8,legX:-.13});
+    wtop:[[.05,.142],[.02,.149],[-.03,.151],[-.08,.147],[-.12,.138],[-.15,.124]],wbot:[[.055,.1],[.04,.09],[0,.082],[-.05,.08],[-.1,.085],[-.145,.095]],tailAt:[-.165,.092],tailL:.02,tailW:.01,tailN:8,legX:-.13});
   else S=BSPEC.lneck({k:1,col:W2.swan,lo:.55,
-    body:[[-.42,.2,.02,.02,.02],[-.39,.21,.09,.08,.07],[-.32,.215,.16,.13,.14],[-.2,.22,.2,.16,.17],[-.06,.225,.21,.17,.18],[.08,.23,.2,.16,.17],[.18,.24,.17,.14,.15],[.26,.26,.12,.11,.11],[.31,.29,.08,.075,.075]],
-    neck:[[.34,.33,.075,.07,.07],[.37,.39,.062,.06,.06],[.375,.45,.055,.055,.055],[.355,.51,.05,.05,.05],[.32,.57,.048,.048,.048],[.305,.63,.047,.047,.047],[.315,.69,.046,.046,.046],[.345,.735,.046,.046,.046]],neckP:[.35,.742],
-    head:[[.345,.738,.046,.046,.046],[.375,.755,.056,.058,.052],[.415,.762,.058,.058,.052],[.455,.756,.052,.048,.044],[.485,.745,.04,.036,.034],[.503,.736,.028,.025,.023]],
-    bx:.505,bl:.1,by:.733,bdrop:.012,hu:t=>.036*Math.exp(-(((t-.05)/.11)**2))+.011*(1-.5*t),hl:t=>.009*(1-.6*t),wu:t=>.017*(1-.35*t)+.006*Math.exp(-(((t-.05)/.1)**2)),eye:[.44,.772,.0065],
-    wtop:[[.07,.38],[.02,.395],[-.06,.4],[-.16,.395],[-.26,.375],[-.34,.34],[-.4,.3]],wbot:[[.08,.3],[.06,.25],[0,.22],[-.1,.21],[-.2,.22],[-.3,.24],[-.39,.27]],tailAt:[-.41,.21],tailL:.14,tailW:.04,tailN:18,legX:-.08});
+    body:[[-.44,.26,.02,.02,.02],[-.41,.27,.09,.1,.09],[-.34,.26,.16,.2,.16],[-.22,.245,.2,.235,.19],[-.07,.235,.21,.22,.18],[.08,.235,.2,.19,.17],[.18,.24,.17,.15,.15],[.26,.26,.12,.11,.11],[.31,.29,.08,.075,.075]],   /* high rounded back rising to the rear, the wings arched over it, tail cocked */
+    neck:[[.34,.33,.075,.07,.07],[.37,.39,.06,.058,.058],[.375,.45,.05,.05,.05],[.355,.51,.047,.047,.047],[.32,.57,.044,.044,.044],[.305,.63,.042,.042,.042],[.315,.69,.04,.04,.04],[.345,.735,.039,.039,.039]],neckP:[.35,.742],   /* neck about 7-8 cm thick, head 8 cm deep: the bill as long as the rest of the head */
+    head:[[.345,.738,.039,.039,.039],[.368,.752,.043,.045,.041],[.396,.757,.044,.045,.041],[.424,.752,.04,.039,.036],[.445,.743,.033,.032,.03],[.458,.736,.026,.025,.023]],
+    bx:.46,bl:.095,by:.733,bdrop:.012,hu:t=>.02*Math.exp(-(((t-.06)/.1)**2))+.02*(1-.5*t),hl:t=>.014*(1-.5*t),wu:t=>.02*(1-.3*t)+.004*Math.exp(-(((t-.05)/.1)**2)),eye:[.415,.768,.0055],
+    wtop:[[.07,.39],[.02,.415],[-.06,.435],[-.16,.448],[-.26,.448],[-.35,.425],[-.43,.385]],wbot:[[.08,.3],[.06,.25],[0,.22],[-.1,.21],[-.2,.22],[-.3,.25],[-.41,.3]],tailAt:[-.43,.27],tailRest:1.3,tailL:.14,tailW:.04,tailN:18,legX:-.08});
   if(kind==='eidD'){const m=birdModel(S);return birdBake(m,{noLegs:true,far:true})}
   const m=birdEyesToBill(birdModel(S));
   if(kind==='swan'){/* the base of the neck: a mute swan's neck swells into the breast with no seam; a feathered collar over the bend */
@@ -880,7 +880,7 @@ function waterMake(kind){let S;
       const r=new THREE.Mesh(new THREE.SphereGeometry(.026,10,6,0,Math.PI*2,0,Math.PI/2),ch);r.scale.set(.9,1,.25);r.rotation.x=-sd*Math.PI/2;r.position.set(.132,.24,.012*sd);g0.add(r)}
     g0.position.sub(m.headG.position);m.headG.add(g0)}
   for(const l of m.legs)l.visible=false;m.g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(m.g);
-  const wl=floatY(m,{eidM:.3,eidF:.3,gldM:.32,gldF:.32,grebe:.5,swan:.3}[kind]??.36);
+  const wl=floatY(m,{eidM:.3,eidF:.3,gldM:.32,gldF:.32,grebe:.42,swan:.27}[kind]??.36);
   return{m,S,kind,goo:false,x:0,z:0,yaw:Math.random()*6.3,st:'swim',t:5+Math.random()*30,y:SEA,wl}}
 const WATER={list:[],built:false,brood:[]};
 function waterBuild(){WATER.built=true;try{const mo=MONTH(),c=COLONY.c,spot=(r0,r1,shallow)=>{for(let n=0;n<300;n++){const a=Math.random()*6.3,r=r0+Math.random()*(r1-r0),x=c[0]+Math.cos(a)*r,z=c[1]+Math.sin(a)*r*1.2;const sb=isWater(x,z)?seabed(x,z).y:0;if(isWater(x,z)&&colIslF(x,z)<-.6&&sb<SEA-.8&&(!shallow||sb>SEA-5))return[x,z]}return[c[0]-50,c[1]+20]};

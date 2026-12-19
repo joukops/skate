@@ -161,6 +161,10 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
 ---
 
 ## 3. Done recently (newest first)
+- 2026-12-19: Grebe and mute swan after photos of swimming birds (thread 'Rebuild all species'). waterMake: grebe with a higher,
+  rounder back, thicker lower neck, browner back, floating higher (waterline .42); swan with a high rounded back rising to the rear,
+  wings arched over it, cocked tail (lneck tailRest), slimmer upper neck, a shorter head with the bill as long as the rest of the
+  head, orange-red bill with a smaller black knob, waterline .27. Reports (spring, swimming): grebe 76 -> 83, swan 82 -> 84.
 - 2026-12-19: Ducks after photos of swimming birds (thread 'Rebuild all species'). Workflow: a species with lab.pose "swim" in
   refs/species.json gets its whole-subject photos from the "swim" view (fetch.py), and the lab cuts the render at the maker's waterline
   (r.wl; SPECIMEN(i,{whole:true}) keeps the underwater part), so report.py compares like with like; spring photos (breeding

@@ -43,6 +43,7 @@ source of truth. Copy changes back into `tools/src` before every commit.)
 | `tiles.yml` | `tools/tiles.mjs` | `data/terrain.bin`, `data/tiles/` textured LOD2 buildings, `data/bridges/` |
 | `facades.yml` | `tools/facades.mjs` | `data/facades/` (Mapillary street photos; needs repo secret `MAPILLARY_TOKEN`) |
 | `textures.yml` | `tools/ortho.mjs`, `tools/cc0.mjs` | `data/ortho/` aerial photos, `data/tex/cc0/` CC0 textures |
+| (local, no workflow) | `tools/ortholab/*.py` | `data/orthohd/` 5 cm island ground, patched `data/ortho/t_*` + `coarse.jpg`, `data/islandtrees.json`, `data/ortholab/` (see Done 2026-12-19 'Island ground'). A `textures.yml` rerun overwrites the patched `data/ortho` tiles: re-run `tools/ortholab/export.py` after it. |
 | `mesh.yml`, `colmap.yml`, `mvs.yml`, `mapillary.yml` | experiments | photogrammetry mesh (opt-in `#mesh`) |
 
 Dispatch by REST (the GraphQL `gh workflow run` does not work in the Claude workspace):
@@ -66,6 +67,7 @@ Map bounding box (same in the template, osm.mjs, city.mjs, tiles.mjs, ortho.mjs)
 ### Debug switches (add to the URL after `#`, combine with `&`)
 - `fps`: frame rate, draw calls, triangles, resolution, view range, plus the heaviest visible object groups.
 - `noortho`: turn the aerial photos off.
+- `nohd`: turn the 5 cm island ground layer (data/orthohd) off.
 - `gl=webgl`: force WebGL.
 - `q=fast|high|ultra`: quality preset.
 - `test`, `real`: test harness modes (synthetic map / real data).
@@ -160,6 +162,20 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
 ---
 
 ## 3. Done recently (newest first)
+- 2026-12-19: Island ground (thread 'Island ground photos'). Korkeasaari, Hylkysaari, Mustikkamaa ground redone from the City of
+  Helsinki orthophotos (kartta.hel.fi WMS Ortoilmakuva_<year>_5cm, CC BY 4.0) without trees, tree shadows or building shadows.
+  Lab in `tools/ortholab/` (fetch.py -> landmask.py -> lab.py -> export.py; showcase.py + `ortholab.html` before/after viewer;
+  gameshot.js = WebGPU Ultra headless screenshot). Work files in $OLAB (default /tmp/olab, re-fetch ~10 min, 1300 photos).
+  Method: the leaf-off 2026 photo is the only picture (newest bridge landings, paths visible under bare trees); 2019, 2021-2025
+  only help find crowns and shadows. Shadows must attach to a caster toward the sun (game model buildings, crowns); lifted in
+  linear light with one sun/sky ratio per photo measured across shadow edges, capped at the local sunlit level. Evergreen
+  crowns (green in 2026 and crowned in 2+ summers), model buildings and deep forest shadow are filled from nearby sunlit ground
+  (smooth colour + high-pass texture patches). 'summer_look' greens vegetated ground toward the 2021 lawn colour. Water kept.
+  Game: blk_OH.js (//@OH) keeps a 4096 px canvas of 204.8 m round the player from data/orthohd (Korkeasaari 2048 px per 102.4 m
+  tile = 5 cm, others 10 cm) and orthoMat blends it over the 0.5 m photo (less procedural grain/cover there). data/islandtrees.json
+  (9.6k crowns: evergreen/leafy/bush, radius) replaces the random trees inside the three island boxes. Tested WebGPU Ultra headless:
+  0 errors, 5453 photo trees planted. Known limits: filled ground under spruces is soft, some bare deciduous branch lines remain,
+  teal artificial turf patch at Mustikkamaa, fill stripes inside building footprints (hidden by the buildings).
 - 2026-12-19 (v0.346): Silver birch rebuilt with the species workflow (birchCrown, birchTex in the template, before clumps()). The stem
   runs to the top (trunk h 19), 13-15 steep branches arch out and droop, and the leaves are hanging-twig curtain cards (a drawn
   256x512 texture of pendulous twigs with small leaves) instead of round leaf blobs; no solid core (two slivers inside the stem keep

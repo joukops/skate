@@ -3750,23 +3750,34 @@ async function buildWorld(D){
       if(dir&&bd>1.2){const ex=x+dir[0]*bd,ez=z+dir[1]*bd;let k=0;while(k<10&&surf(ex-dir[0]*k*.1,ez-dir[1]*k*.1)===4)k++;const nx2=ex-dir[0]*(k*.1+.9),nz2=ez-dir[1]*(k*.1+.9);if(surf(nx2,nz2)!==2&&surf(nx2,nz2)!==4&&surf(nx2,nz2)!==1){x=nx2;z=nz2}}}
     if(surf(x,z)===4){let best=null;for(let r2=.5;r2<=5&&!best;r2+=.5)for(let a=0;a<16;a++){const qx=x+Math.cos(a/16*6.283)*r2,qz=z+Math.sin(a/16*6.283)*r2,q=surf(qx,qz);if(q===5||q===0){best=[qx+(qx-x)/r2*.6,qz+(qz-z)/r2*.6];break}}if(!best)continue;[x,z]=best}   /* street trees stand at the kerb, not in the carriageway */
     if(surf(x,z)!==2&&surf(x,z)!==1&&surf(x,z)!==4&&diyAt(x,z)===null)RD.push([x,z,rnd(.55,1.3),pickSpecies(x,z,'urban')])}}
+  /* the three islands: trees where the aerial photos show crowns (tools/ortholab: evergreens from the leaf-off 2026 photo, leafy
+     trees from crowns seen in 3+ summers; crown size sets the tree size). Without that file: the random woods below. */
+  let ISLT=null;try{const r=await fetch('data/islandtrees.json');if(r.ok)ISLT=await r.json()}catch(e){}
+  const inIslBox=(x,z)=>(x>360&&x<1150&&z>290&&z<790)||(x>250&&x<1010&&z>780&&z<1120)||(x>470&&x<850&&z>1380&&z<1640);
+  if(ISLT){let n=0;{let w=0;for(const t of RD)if(!inIslBox(t[0],t[1]))RD[w++]=t;RD.length=w}   /* mapped trees there are in the photos too */
+    const dec=()=>{for(let k=0;k<6;k++){const sp=pickSpecies(0,0,'natural');if(sp!==SPN.manty&&sp!==SPN.kuusi&&sp!==SPN.kelo)return sp}return SPN.koivu};
+    for(const[x,z,r,kind,lum]of ISLT.trees){if(!inIslBox(x,z))continue;const s0=surf(x,z);if(s0===2||s0===4||isWater(x,z)||diyAt(x,z)!==null||inHylky(x,z,2))continue;
+      if(kind===2){BU.push([x,z,clamp(r/1.1,.6,1.8),(Math.random()*BUSHDEF.length)|0]);continue}
+      const sp=kind===0?(lum<.27?SPN.kuusi:SPN.manty):dec(),R=sp===SPN.kuusi?4.2:sp===SPN.manty?3.6:3;RD.push([x,z,clamp(r/R*rnd(.9,1.1),.3,1.5),sp]);n++;
+      if(Math.random()<.45)BU.push([x+rnd(-4,4),z+rnd(-4,4),rnd(.6,1.5),(Math.random()*BUSHDEF.length)|0])}   /* undergrowth: unseen from above */
+    console.log('island trees from the photos: '+n)}
   /* Mustikkamaa: mostly forest with natural glades, except the sports park */
-  {const SP=[];for(const e of D.land.elements){const t=tags(e);if(e.type==='way'&&/pitch|sports_centre|track|playground|dog_park/.test(t.leisure||'')){const P=wayPts(e);if(P.length>2&&inMusti(P[0][0],P[0][1]))SP.push(P)}}
+  if(!ISLT){const SP=[];for(const e of D.land.elements){const t=tags(e);if(e.type==='way'&&/pitch|sports_centre|track|playground|dog_park/.test(t.leisure||'')){const P=wayPts(e);if(P.length>2&&inMusti(P[0][0],P[0][1]))SP.push(P)}}
    for(let k=0;k<7200;k++){const x=rnd(360,1150),z=rnd(290,790);if(surf(x,z)!==0||isWater(x,z)||SP.some(P=>inRing(x,z,P)))continue;const g=Math.sin(x*.021)*Math.cos(z*.017)+Math.sin(x*.007+z*.009);if(g<-.55)continue;   /* open glades */
      RD.push([x,z,treeSize(),pickSpecies(x,z,'natural')]);for(let b=Math.random()<.85?(Math.random()<.4?2:1):0;b>0;b--)BU.push([x+rnd(-5,5),z+rnd(-5,5),rnd(.6,1.8),(Math.random()*BUSHDEF.length)|0])}}   /* thick undergrowth */
   /* Korkeasaari: a wooded island round the zoo; the plaza, paths and buildings stay clear */
   const shoreD=(x,z,R)=>{for(let r=4;r<=R;r+=4)for(let a=0;a<8;a++)if(isWater(x+Math.cos(a*.785)*r,z+Math.sin(a*.785)*r))return r;return 1e9};
-  for(let k=0;k<8500;k++){const x=rnd(250,1010),z=rnd(780,1120);if(surf(x,z)!==0||isWater(x,z)||diyAt(x,z)!==null)continue;if(x>285&&x<420&&z>830&&z<910)continue;
+  if(!ISLT)for(let k=0;k<8500;k++){const x=rnd(250,1010),z=rnd(780,1120);if(surf(x,z)!==0||isWater(x,z)||diyAt(x,z)!==null)continue;if(x>285&&x<420&&z>830&&z<910)continue;
     const g=Math.sin(x*.025+1)*Math.cos(z*.019)+Math.sin(x*.009-z*.011);if(g<-.75)continue;let near=false;for(let a=0;a<6&&!near;a++){const q=surf(x+Math.cos(a)*3.5,z+Math.sin(a)*3.5);if(q===4||q===2)near=true}if(near)continue;
     let sz=treeSize();const sd=shoreD(x,z,40),dp=Math.hypot(x-352,z-882);
     if(sd<40&&dp<260){if(Math.random()<.45)continue;sz=Math.min(sz,rnd(.25,.62))}else if(sd<16)sz=Math.min(sz,rnd(.4,.85));   /* the shore by the plaza: young birch, alder and scrub, not tall old trees */
     RD.push([x,z,sz,pickSpecies(x,z,'natural')]);for(let b=Math.random()<.8?(Math.random()<.35?2:1):0;b>0;b--)BU.push([x+rnd(-5,5),z+rnd(-5,5),rnd(.6,1.8),(Math.random()*BUSHDEF.length)|0])}
   /* Hylkysaari: thick birch and pine wood over the island, bare granite only round the big building's sea end */
-  {const H=HYLKY,ex=H.x,ez=H.z;for(let k=0;k<1800;k++){const x=rnd(470,850),z=rnd(1380,1620);if(surf(x,z)!==0||isWater(x,z)||diyAt(x,z)!==null||inHylky(x,z,3))continue;
+  if(!ISLT){const H=HYLKY,ex=H.x,ez=H.z;for(let k=0;k<1800;k++){const x=rnd(470,850),z=rnd(1380,1620);if(surf(x,z)!==0||isWater(x,z)||diyAt(x,z)!==null||inHylky(x,z,3))continue;
     const du=(x-ex)*Math.cos(H.ang)+(z-ez)*Math.sin(H.ang),dv=-(x-ex)*Math.sin(H.ang)+(z-ez)*Math.cos(H.ang);if((du/(H.L/2+9))**2+(dv/(H.D/2+9))**2<1&&Math.random()<.85)continue;   /* the rock */
     let near=false;for(let a=0;a<6&&!near;a++){const q=surf(x+Math.cos(a)*2.5,z+Math.sin(a)*2.5);if(q===4||q===2)near=true}if(near)continue;
     const sp=Math.random()<.5?SPN.koivu:pickSpecies(x,z,'natural');RD.push([x,z,treeSize(),sp]);if(Math.random()<.6)BU.push([x+rnd(-4,4),z+rnd(-4,4),rnd(.6,1.6),(Math.random()*BUSHDEF.length)|0])}}
-  for(const v of vegPolys){let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const p of v.P){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);z0=Math.min(z0,p[1]);z1=Math.max(z1,p[1])}
+  for(const v of vegPolys){if(ISLT&&v.P.every(p=>inIslBox(p[0],p[1])))continue;let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const p of v.P){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);z0=Math.min(z0,p[1]);z1=Math.max(z1,p[1])}
     const area=Math.abs(polyArea(v.P)),n=Math.min(600,Math.floor(area/(v.code===2?55:420)));for(let k=0;k<n;k++){const x=rnd(x0,x1),z=rnd(z0,z1);if(!inRing(x,z,v.P))continue;const s=surf(x,z);if(s!==0||diyAt(x,z)!==null)continue;RD.push([x,z,treeSize(),pickSpecies(x,z,v.code===2?'natural':'urban')]);if(Math.random()<(v.code===2?.5:.25))BU.push([x+rnd(-3,3),z+rnd(-3,3),rnd(.5,1.5),(Math.random()*BUSHDEF.length)|0])}}
   /* Korkeasaarenluoto is bare rock: no trees or bushes on the gull islet */
   {const nearI=(x,z)=>Math.abs(x-COLONY.c[0])<24&&Math.abs(z-COLONY.c[1])<40;for(let i=RD.length-1;i>=0;i--)if(nearI(RD[i][0],RD[i][1]))RD.splice(i,1);for(let i=BU.length-1;i>=0;i--)if(nearI(BU[i][0],BU[i][1]))BU.splice(i,1)}
@@ -4317,6 +4328,7 @@ const CULL=[],CULLSEEN=new WeakSet();let cullT=0,cullScan=0;
 const ORTHO={on:!/[#&]noortho\b/.test(location.hash),U:{f:uniform(new THREE.Vector4(0,0,1,0)),c:uniform(new THREE.Vector4(0,0,1,1)),k:uniform(0)},imgs:new Map(),cx:1e9,cz:1e9,t:0};
 {/* the sharp window: a fixed 2048 px canvas with a 2D context (WebGPU can only copy canvases that have one) */
  ORTHO.cv=document.createElement('canvas');ORTHO.cv.width=ORTHO.cv.height=2048;ORTHO.cv.getContext('2d');ORTHO.fTex=new THREE.CanvasTexture(ORTHO.cv);ORTHO.fTex.flipY=false;ORTHO.fTex.colorSpace=THREE.SRGBColorSpace;ORTHO.fTex.wrapS=ORTHO.fTex.wrapT=THREE.ClampToEdgeWrapping;ORTHO.fTex.anisotropy=maxAniso}
+//@OH
 /* ground covers near the camera, four variants of each, blended across the ground by a slow noise so no patch repeats.
    kuntta (forest floor): 0 blueberry, 1 lingonberry with red tints, 2 moss carpet, 3 needle litter with heather
    rock meadow: 0 mixed, 1 bare granite with lichen, 2 grassy with flowers, 3 moss and crowberry in the cracks */
@@ -4364,10 +4376,10 @@ function noiseTex(){const S=128,c=document.createElement('canvas');c.width=c.hei
   for(let y=0;y<S;y++)for(let x=0;x<S;x++){const o=(y*S+x)*4;d[o]=L[0](x,y)*255;d[o+1]=L[1](x,y)*255;d[o+2]=0;d[o+3]=255}g.putImageData(img,0,0);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t}
 function orthoMat(m,detTex,detScale,detAvg,dk){if(!m||m.userData.ortho)return;m.userData.ortho=1;const prev=m.colorNode||materialColor,U=ORTHO.U;
   m.colorNode=Fn(()=>{const wp=positionWorld.xz,uc=wp.sub(U.c.value?U.c.xy:U.c.xy).div(U.c.zw),uf=wp.sub(U.f.xy).div(U.f.z),cs=texture(ORTHO.cTex,uc),fs=texture(ORTHO.fTex,uf);
-    const ed=smoothstep(0,.03,TSL.min(TSL.min(uf.x,float(1).sub(uf.x)),TSL.min(uf.y,float(1).sub(uf.y)))),a=fs.a.mul(ed).mul(U.f.w),photo=mix(cs.rgb,fs.rgb,a);
+    const ed=smoothstep(0,.03,TSL.min(TSL.min(uf.x,float(1).sub(uf.x)),TSL.min(uf.y,float(1).sub(uf.y)))),a=fs.a.mul(ed).mul(U.f.w),HD=ohdSample(wp),ah=HD.a,photo=mix(mix(cs.rgb,fs.rgb,a),HD.rgb,ah);   /* 50 cm photo, then the 5 cm island photo (blk_OH) */
     const cin=TSL.step(0,uc.x).mul(TSL.step(uc.x,1)).mul(TSL.step(0,uc.y)).mul(TSL.step(uc.y,1)),dist=TSL.length(positionWorld.sub(TSL.cameraPosition));
-    let det=float(1);if(detTex){const d=texture(detTex,wp.div(detScale)).rgb,l=TSL.dot(d,vec3(.3,.59,.11)).div(detAvg);det=mix(mix(float(1),l,dk),float(1),smoothstep(25,110,dist))}
-    const k=U.k.mul(cin).mul(mix(float(.55),float(.95),smoothstep(4,70,dist)));
+    let det=float(1);if(detTex){const d=texture(detTex,wp.div(detScale)).rgb,l=TSL.dot(d,vec3(.3,.59,.11)).div(detAvg);det=mix(mix(float(1),l,dk),float(1),smoothstep(25,110,dist));det=mix(det,float(1),ah.mul(.65))}   /* the 5 cm photo has its own grain */
+    const k=U.k.mul(cin).mul(mix(mix(float(.55),float(.88),ah),float(.95),smoothstep(4,70,dist)));   /* sharp island photo: shown more fully near the camera */
     let out=mix(prev.rgb,photo.mul(det).mul(window.cloudShade||float(1)).mul(1.08),k);
     if(m===window.GROUNDMAT&&window.GMASK&&window.GMASK.t){const GM=window.GMASK,mk=texture(GM.t,vec2(wp.x.sub(X0).div(GM.SQ),float(1).sub(wp.y.sub(Z0).div(GM.SQ)))),near=float(1).sub(smoothstep(30,120,dist)),sh=window.cloudShade||float(1);
       const sat=TSL.max(TSL.max(photo.r,photo.g),photo.b).sub(TSL.min(TSL.min(photo.r,photo.g),photo.b)),grey=smoothstep(.09,.03,sat);
@@ -4375,8 +4387,9 @@ function orthoMat(m,detTex,detScale,detAvg,dk){if(!m||m.userData.ortho)return;m.
       const cell=(A,u,v)=>{const uu=u.mul(.5),q=TSL.fract(u).mul(.5).mul(.996).add(.001).add(vec2(v&1?.5:0,v>>1?.5:0));return texture(A,q).grad(TSL.dFdx(uu),TSL.dFdy(uu)).rgb};   /* one variant from the atlas, wrapping without seams */
       const cell2=(A,u,v,half)=>{const sc=vec2(.25,.5),uu=u.mul(sc),q=TSL.fract(u).mul(.996).add(.002).mul(sc).add(vec2((v&1?.25:0)+(half?.5:0),v>>1?.5:0));return texture(A,q).grad(TSL.dFdx(uu),TSL.dFdy(uu)).rgb};   /* the rock atlas is 4x2: rock covers left, shore surfaces right */
       const four=(A,sc,cf)=>mix(mix(cf(A,wp.div(sc),0),cf(A,wp.div(sc*1.13).add(.31),1),wa),mix(cf(A,wp.div(sc*.91).add(.57),2),cf(A,wp.div(sc*1.07).add(.79),3),wa),wb);
-      out=mix(out,four(GM.kun,2.6,cell).mul(sh),mk.r.mul(near).mul(.85));   /* kuntta on the forest floor */
-      out=mix(out,four(GM.rock,3.2,(A,u,v)=>cell2(A,u,v,0)).mul(sh),TSL.max(mk.g.mul(.55),mk.g.mul(grey)).mul(near).mul(.8));   /* rock meadow on open rocky ground, strongest where the photo is grey */
+      const ahk=float(1).sub(ah.mul(.55));   /* less procedural cover over the 5 cm photo */
+      out=mix(out,four(GM.kun,2.6,cell).mul(sh),mk.r.mul(near).mul(.85).mul(ahk));   /* kuntta on the forest floor */
+      out=mix(out,four(GM.rock,3.2,(A,u,v)=>cell2(A,u,v,0)).mul(sh),TSL.max(mk.g.mul(.55),mk.g.mul(grey)).mul(near).mul(.8).mul(ahk));   /* rock meadow on open rocky ground, strongest where the photo is grey */
       out=shoreKindGround(out,wp,dist,mk,sh,cell2,GM.rock,GM.noise)}   /* rock meadow on open rocky ground, strongest where the photo is grey */
     return vec4(out,prev.a)})();m.needsUpdate=true}
 async function groundPhotos(){if(!ORTHO.on)return;let idx,cidx=null;try{idx=await (await fetch('data/ortho/index.json')).json()}catch(e){return}try{cidx=await (await fetch('data/tex/cc0/index.json')).json()}catch(e){}
@@ -4392,7 +4405,7 @@ async function groundPhotos(){if(!ORTHO.on)return;let idx,cidx=null;try{idx=awai
     shoreMaskB();GM.t=new THREE.CanvasTexture(GM.c);GM.t.flipY=true;GM.kun=coverAtlas('kuntta');GM.rock=coverAtlas('rock',shoreTiles());GM.noise=noiseTex()}
   orthoMat(window.GROUNDMAT,...D('grass',2.2,.55));const R=window.RMATS||{};
   for(const k in R){const kind=/stone|tile|paving|sett|steps/.test(k)?'tiles':/gravel|dirt|sand|track/.test(k)?'gravel':'road';orthoMat(R[k],...D(kind,kind==='road'?1.6:2.4,kind==='road'?.75:.6))}
-  ORTHO.U.k.value=1;ORTHO.ready=true}
+  ORTHO.U.k.value=1;ORTHO.ready=true;ohdInit()}
 function orthoUpdate(dt){if(!ORTHO.ready||(ORTHO.t-=dt)>0)return;ORTHO.t=.5;const S=1024,step=128;
   if(Math.hypot(Pl.x-ORTHO.cx,Pl.z-ORTHO.cz)<200&&!ORTHO.dirty)return;ORTHO.dirty=false;
   const cx=Math.round(Pl.x/step)*step,cz=Math.round(Pl.z/step)*step,ox=cx-S/2,oz=cz-S/2,I=ORTHO.idx,TS=I.tile;let pend=0;
@@ -4980,7 +4993,7 @@ function frame(now){
   if(!frame.shown&&(frame.n=(frame.n||0)+(PREW.n>=14?4:1))>8){frame.shown=1;$('c').classList.add('shown')}}
   try{
     try{scopePre(dt)}catch(e){if(!window.__scP){window.__scP=1;console.warn(e);report('scope: '+e.message)}}stepWeather(dt);CLOUDT+=dt*cur.wind;cloudMat.uniforms.uTime.value=CLOUDT;
-    ferryUpdate(dt);tramUpdate(dt);if(TLIGHTS)TLIGHTS.update(dt);distCull(dt);orthoUpdate(dt);pedsUpdate(dt);stopScreens(dt);adsUpdate(dt);switchUpdate(dt);carSwitchUpdate(dt);carsAnimate(dt);carUi();sndUpdate(dt);walkUi();tankUpdate(dt);if(state==='play'&&FERRY.state!=='helm'&&!TRAM.on){if(Pl.knock)knockStep(dt);else{updatePlayer(dt);recordHist(dt)}}
+    ferryUpdate(dt);tramUpdate(dt);if(TLIGHTS)TLIGHTS.update(dt);distCull(dt);orthoUpdate(dt);ohdUpdate(dt);pedsUpdate(dt);stopScreens(dt);adsUpdate(dt);switchUpdate(dt);carSwitchUpdate(dt);carsAnimate(dt);carUi();sndUpdate(dt);walkUi();tankUpdate(dt);if(state==='play'&&FERRY.state!=='helm'&&!TRAM.on){if(Pl.knock)knockStep(dt);else{updatePlayer(dt);recordHist(dt)}}
     if(!isFinite(Pl.x+Pl.z+Pl.y+Pl.v+Pl.yaw))spawn(lastStart);
     animateSkater(state==='pause'?0:dt);try{ripUpdate(state==='pause'?0:dt)}catch(e){if(!window.__ripE){window.__ripE=1;report('ripples: '+e.message)}}updateCamera(dt,state!=='play'&&state!=='pause');ferryCam();tramCam();carCam(dt);if(CAR.on||CAR.sw&&!sk.visible)sk.visible=CAR.sw?sk.visible:false;updateRain(dt);
     if(LAMPPOOL&&LAMPMAT)LAMPPOOL.opacity=clamp((LAMPMAT.emissiveIntensity-.3)/2.3,0,1)*.55*(1-dayK()*.85);

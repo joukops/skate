@@ -1,6 +1,7 @@
 // Frame benchmark from fixed camera spots, real map, WebGPU, Ultra (the owner's tablet setup, here on a software GPU).
 //   python3 tools/build.py && python3 -m http.server 8777 &      (repo root)
 //   node tools/bench/bench.js [spot ...] [--note "text"]         appends to bench/log.csv
+//   --stereo: the side-by-side 3D mode (both eyes, one shared shadow pass): compare with a plain run at the same spot
 // What the numbers mean: draw calls and triangles of the settled view, exact to within a few percent (birds and trams move)
 // and the same on any device. Frame time is NOT logged: the software GPU falls behind the game loop (frames queue up, memory
 // runs out at ~13 GB) so its timing says nothing about the tablet. Frame rate comes from the owner's tablet (#fps) at the
@@ -12,11 +13,11 @@ const SPOTS={korkeasaari:0,kalasatama:1,islet:2,mustikkamaa:3};   // indices int
 const ROOT=path.join(__dirname,'..','..'),T3='/tmp/lab/three/package/build/three.webgpu.js',T3B='/tmp/lab/three.webgpu.bench.js';
 function patched(){if(fs.existsSync(T3B))return;let s=fs.readFileSync(T3,'utf8');const a='\t\tthis._renderScene( scene, camera );\n\n\t}\n\n\t_getFrameBufferTarget() {';if(!s.includes(a))throw new Error('three patch point not found');
   s=s.replace(a,'\t\tif(self.__OFF&&this.getRenderTarget()===null){if(!self.__RT)self.__RT=new RenderTarget(448,336,{type:HalfFloatType});this.setRenderTarget(self.__RT);this._renderScene(scene,camera);this.setRenderTarget(null);self.__FR=(self.__FR||0)+1;return}\n'+a);fs.writeFileSync(T3B,s)}
-async function run(name,idx){const b=await chromium.launch({args:['--enable-unsafe-webgpu','--enable-features=Vulkan','--use-vulkan=swiftshader','--use-webgpu-adapter=swiftshader','--use-angle=swiftshader']});
+async function run(name,idx,extra){const b=await chromium.launch({args:['--enable-unsafe-webgpu','--enable-features=Vulkan','--use-vulkan=swiftshader','--use-webgpu-adapter=swiftshader','--use-angle=swiftshader']});
   const p=await b.newPage({viewport:{width:448,height:336},deviceScaleFactor:1});const errs=[];p.on('console',m=>{if(m.type()==='error')errs.push(m.text().slice(0,200))});p.on('pageerror',e=>errs.push('PAGE '+e.message.slice(0,200)));
   await p.addInitScript(()=>{self.__OFF=1});
   await p.route(/cdn\.jsdelivr\.net\/npm\/three@0\.170\.0\/(.*)/,r=>{const rel=r.request().url().split('three@0.170.0/')[1];r.fulfill({path:rel==='build/three.webgpu.js'?T3B:'/tmp/lab/three/package/'+rel,contentType:'application/javascript'})});
-  const t0=Date.now();await p.goto('http://localhost:8777/index.html#test&real&q=ultra');
+  const t0=Date.now();await p.goto('http://localhost:8777/index.html#test&real&q=ultra'+(extra||''));
   await p.waitForFunction(()=>window.__DC&&window.__DC[1]>300000&&window.__benchGo,null,{timeout:600000,polling:2000});const load=(Date.now()-t0)/1000;
   await p.evaluate(()=>{const m=document.getElementById('menu');if(m)m.style.display='none'});
   /* the game's own spot list (#bench uses the same): moves the player there too, since trees and small things are placed round the
@@ -29,4 +30,4 @@ async function run(name,idx){const b=await chromium.launch({args:['--enable-unsa
   await b.close();return{name,ver,draws:dc[0],tris:dc[1],load:Math.round(load),gpu,errs,settle:waited}}
 (async()=>{patched();const a=process.argv.slice(2),ni=a.indexOf('--note'),note=ni>=0?a[ni+1]:'',names=a.filter((x,i)=>x in SPOTS&&i!==ni+1);const list=names.length?names:Object.keys(SPOTS);
   const f=path.join(ROOT,'bench','log.csv');fs.mkdirSync(path.dirname(f),{recursive:true});if(!fs.existsSync(f))fs.writeFileSync(f,'date,version,spot,draw_calls,triangles,load_s,backend,errors,note\n');
-  for(const n of list){try{const r=await run(n,SPOTS[n]);fs.appendFileSync(f,[new Date().toISOString().slice(0,10),r.ver,n,r.draws,r.tris,r.load,r.gpu?'webgpu':'webgl?',r.errs.length,JSON.stringify(note)].join(',')+'\n');console.log(JSON.stringify(r))}catch(e){console.log(n,'FAILED',e.message.slice(0,300))}}})();
+  for(const n of list){try{const r=await run(n,SPOTS[n],a.includes('--stereo')?'&stereo':'');fs.appendFileSync(f,[new Date().toISOString().slice(0,10),r.ver,n,r.draws,r.tris,r.load,r.gpu?'webgpu':'webgl?',r.errs.length,JSON.stringify(note)].join(',')+'\n');console.log(JSON.stringify(r))}catch(e){console.log(n,'FAILED',e.message.slice(0,300))}}})();

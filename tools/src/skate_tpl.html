@@ -50,6 +50,16 @@ html,body{background:linear-gradient(180deg,#1b2a52 0%,#3b4a7a 45%,#c98f6a 82%,#
 #mapPlus,#mapMinus{display:none;position:absolute;right:max(16px,env(safe-area-inset-right));width:52px;height:52px;min-height:0;padding:0;border-radius:50%;border:0;background:#fff;color:var(--ink);font:800 28px/1 'Inter Tight';z-index:6;pointer-events:auto;place-items:center}#mapPlus{top:calc(max(16px,env(safe-area-inset-top)) + 64px)}#mapMinus{top:calc(max(16px,env(safe-area-inset-top)) + 124px)}
 #mapClose{display:none;place-items:center;position:absolute;right:max(16px,env(safe-area-inset-right));top:max(16px,env(safe-area-inset-top));width:56px;height:56px;box-shadow:0 4px 14px rgba(0,0,0,.3);min-height:0;padding:0;border-radius:50%;border:0;background:#fff;color:var(--ink);font:800 20px 'Inter Tight';z-index:6;pointer-events:auto}
 #osm{position:absolute;left:max(200px,calc(env(safe-area-inset-left) + 200px));bottom:8px;font:600 11px 'Inter Tight';opacity:.85;text-shadow:0 1px 2px #000}
+#stTog{position:absolute;left:calc(50% + 156px);top:calc(max(14px,env(safe-area-inset-top)) + 7px);z-index:6;pointer-events:auto;display:flex;align-items:center;gap:8px;padding:5px 8px 5px 12px;border-radius:18px;background:rgba(0,0,0,.45);color:#fff;font:800 14px 'Inter Tight',sans-serif;cursor:pointer;user-select:none;-webkit-user-select:none}
+#stTog input{position:absolute;opacity:0;width:1px;height:1px}
+#stTog i{position:relative;width:44px;height:24px;border-radius:12px;background:rgba(255,255,255,.35);transition:background .2s}
+#stTog i::after{content:'';position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .2s}
+#stTog input:checked+i{background:#2f9a4a}#stTog input:checked+i::after{transform:translateX(20px)}
+#stTog input:focus-visible+i{outline:2px solid #fff;outline-offset:2px}
+@media(min-width:760px){#stTog{left:calc(max(12px,env(safe-area-inset-left)) + 398px);top:calc(max(12px,env(safe-area-inset-top)) + 11px)}}
+#stDiv{display:none;position:fixed;left:50%;top:0;bottom:0;width:4px;margin-left:-2px;background:#000;z-index:5;pointer-events:none}
+body.stereo #stDiv{display:block}
+body.stereo #hl,body.stereo #hr,body.stereo #where,body.stereo #tele,body.stereo #map,body.stereo #mapZoom,body.stereo #mapHelp,body.stereo #mapPlus,body.stereo #mapMinus,body.stereo #mapClose,body.stereo #osm,body.stereo #wxClk,body.stereo #clkPan,body.stereo #sndBtn,body.stereo #ver,body.stereo #bmark,body.stereo #mouseHint,body.stereo #meshNote{display:none!important}
 #joy{position:fixed;right:max(28px,calc(env(safe-area-inset-right) + 16px));bottom:max(28px,calc(env(safe-area-inset-bottom) + 16px));width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.2);border:3px solid rgba(255,255,255,.85);box-shadow:0 4px 18px rgba(0,0,0,.25);touch-action:none;display:none;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
 #joy::before{content:'';position:absolute;left:50%;top:8px;margin-left:-8px;border:8px solid transparent;border-bottom:11px solid rgba(255,255,255,.85);border-top:0}
 #knob{position:absolute;left:50%;top:50%;width:66px;height:66px;margin:-33px 0 0 -33px;border-radius:50%;background:var(--yel);border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.3);pointer-events:none}
@@ -119,6 +129,7 @@ button.pri{background:var(--yel);border-color:var(--yel);color:var(--ink);font-s
   <button class="tb" id="resetBtn" aria-label="Reset position"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/></svg></button>
   <button class="tb" id="backBtn" aria-label="Rewind a few seconds"><svg viewBox="0 0 24 24"><path d="M11 6 4 12l7 6z"/><path d="M20 6l-7 6 7 6z"/></svg></button>
   <div id="where"></div>
+  <label id="stTog" title="3D stereo for a cardboard divider"><span>3D</span><input type="checkbox" id="stChk" role="switch" aria-label="3D stereo on or off"><i></i></label>
   <button id="helmBtn" style="display:none;position:absolute;right:max(18px,env(safe-area-inset-right));bottom:calc(max(18px,env(safe-area-inset-bottom)) + 230px);pointer-events:auto;padding:12px 18px;border-radius:24px;border:0;background:#1c2d55;color:#fff;font:800 17px 'Inter Tight';z-index:4">⎈ Bridge</button>
   <button id="kickBtn" style="display:none;position:absolute;left:50%;transform:translateX(-50%);bottom:calc(max(18px,env(safe-area-inset-bottom)) + 138px);pointer-events:auto;padding:14px 22px;border-radius:28px;border:0;background:#fff;color:#1c2d55;font:800 18px 'Inter Tight';box-shadow:0 4px 14px rgba(0,0,0,.3);z-index:4">🛴</button>
   <div id="seatBar" style="display:none;flex-wrap:nowrap;justify-content:center;align-items:center;width:min(62vw,720px);position:absolute;left:50%;transform:translateX(-50%);bottom:max(14px,env(safe-area-inset-bottom));gap:8px;pointer-events:auto"><button id="seatPrev" style="order:2;padding:12px 18px;border-radius:24px;border:0;background:#fff;color:#111;font:700 16px 'Inter Tight',sans-serif">◀ Front</button><button id="standF" style="order:1;padding:12px 14px;border-radius:24px;border:0;background:#fff;color:#111;font:700 15px 'Inter Tight',sans-serif">Stand front</button><input id="seatSl" type="range" min="0" max="40" step="1" style="order:3;flex:1;min-width:80px;width:min(46vw,340px);accent-color:#2f9a4a" title="front ↔ back"><button id="standB" style="order:5;padding:12px 14px;border-radius:24px;border:0;background:#fff;color:#111;font:700 15px 'Inter Tight',sans-serif">Stand back</button><button id="seatNext" style="order:4;padding:12px 18px;border-radius:24px;border:0;background:#fff;color:#111;font:700 16px 'Inter Tight',sans-serif">Back ▶</button></div>
@@ -139,6 +150,7 @@ button.pri{background:var(--yel);border-color:var(--yel);color:var(--ink);font-s
 <div id="pops"></div>
 <div id="diag"></div>
 
+<div id="stDiv" aria-hidden="true"></div>
 <div id="ver">__VER__</div>
 <div id="warm">Preparing the view…<br><small>the first moments can be slow</small></div>
 <div id="menu" class="ov" style="display:block"><div class="col"><div class="mL">
@@ -164,6 +176,7 @@ button.pri{background:var(--yel);border-color:var(--yel);color:var(--ink);font-s
   <div class="row seg" role="group" aria-label="Graphics"><span class="lbl">Graphics</span>
     <button data-q="ultra">Ultra</button><button data-q="high">Realistic</button><button data-q="fast">Fast</button></div>
   <p class="small" id="gpuInfo" style="margin-top:-4px"></p>
+  <div class="row seg" role="group" aria-label="3D stereo"><span class="lbl">3D stereo</span><button data-st="0">Off</button><button data-st="1">Cardboard divider</button></div>
   <div class="row"><button class="pri" id="goBtn" disabled>Start skating</button><button id="woltBtn">Ride: skateboard</button><button id="reloadBtn">Re-download map</button></div>
   <p class="small">Buildings: <a href="https://hel.fi/3d">Helsinki 3D city model</a>, City of Helsinki, CC BY 4.0. Facade photos © Mapillary contributors, CC BY-SA 4.0. Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, ODbL (downloaded via the Overpass API and stored on this device). Bridge heights from published clearances; building heights from OSM height and floor tags. Keyboard: arrows/WASD, space jump, B rewind, R binoculars, Y set up / pack up the tripod, T look through the spotting scope (zoom slider on the right), P pause.</p>
 </div></div></div>
@@ -175,6 +188,12 @@ button.pri{background:var(--yel);border-color:var(--yel);color:var(--ink);font-s
   <div class="row seg" id="lookSeg" style="justify-content:center"><span class="lbl">Rider</span><button data-look="girl">Girl</button><button data-look="guy">Guy</button></div>
   <div class="row seg" id="rideSeg" style="justify-content:center"><button data-r="board">Skateboard</button><button data-r="wolt">Wolt scooter</button><button data-r="walk">On foot</button><button data-r="smart">smart car</button></div>
   <label style="display:flex;align-items:center;gap:12px;justify-content:center;font:600 16px 'Inter Tight'">Camera<input type="range" id="camSl" min="1.8" max="8" step="0.1" style="width:220px"><span id="camV"></span></label>
+  <div class="row seg" role="group" aria-label="3D stereo" style="justify-content:center"><span class="lbl">3D stereo</span><button data-st="0">Off</button><button data-st="1">Cardboard divider</button></div>
+  <div id="stOpts" style="display:none;grid-template-columns:auto 220px 64px;gap:6px 12px;align-items:center;justify-content:center;font:600 15px 'Inter Tight'">
+    <span>Eye distance</span><input type="range" id="stIpd" min="5" max="7.6" step="0.1" aria-label="Eye distance"><span id="stIpdV"></span>
+    <span>Depth</span><input type="range" id="stDep" min="0.5" max="4" step="0.1" aria-label="Depth strength"><span id="stDepV"></span>
+    <span>Screen width</span><input type="range" id="stScr" min="10" max="40" step="0.1" aria-label="Screen width in cm"><span id="stScrV"></span>
+    <span style="grid-column:1/-1;font:500 12px Inter;opacity:.7;text-align:center;max-width:420px">Hold a cardboard sheet upright on the centre line, nose to its edge, about 30 cm from the screen. Turn the tablet sideways.</span></div>
   <div id="posInfo" style="text-align:center;font:500 13px Inter;opacity:.7"></div>
   <div class="row" style="justify-content:center"><button class="pri" id="resBtn">Resume</button><button id="menuBtn">Menu</button></div>
 </div></div>
@@ -3465,15 +3484,17 @@ async function buildWorld(D){
       /* the reflection is a second drawing of the scene: normally at a quarter of the screen's resolution, every other frame, and only what is
          within 420 m (the sky colour fills in where nothing was drawn); within 3 m of the water it is drawn sharp every frame */
       {const RB=mirror.reflector,ub=RB.updateBefore.bind(RB);let fc=0;
-       RB.updateBefore=frame=>{const cp=camera.position;let near=cp.y-SEA<3.2;if(near){near=isWater(cp.x,cp.z);for(let k=0;k<8&&!near;k++)near=isWater(cp.x+Math.cos(k*.785)*3,cp.z+Math.sin(k*.785)*3)}
+       const ur=RB._updateResolution.bind(RB);RB._updateResolution=(rt,r)=>{const S=STEREO;if(S.cur&&S.rtL){rt.setSize(Math.max(1,Math.round(S.rtL.width*RB.resolution)),Math.max(1,Math.round(S.rtL.height*RB.resolution)));return}ur(rt,r)};   /* 3D stereo: each eye's mirror at that eye's picture size */
+       RB.updateBefore=frame=>{const cp=camera.position,C=STEREO.cur||camera;let near=cp.y-SEA<3.2;if(near){near=isWater(cp.x,cp.z);for(let k=0;k<8&&!near;k++)near=isWater(cp.x+Math.cos(k*.785)*3,cp.z+Math.sin(k*.785)*3)}
          if(DBG('norefl')||!near&&!BINO.on&&!seaInView()){REFLK.value=0;return}REFLK.value=1;   /* no open water anywhere in the view (in the city streets): the reflection is not drawn at all */
          if(BINO.on)near=true;   /* binoculars: the narrow view draws little, so the reflection is full quality, every frame, to the horizon */
-         RB.resolution=near?.5:.25;{const q=camera.quaternion,L=RB.__lq||(RB.__lq=new THREE.Quaternion()),LP=RB.__lp||(RB.__lp=new THREE.Vector3()),still=Math.abs(q.dot(L))>.99999&&cp.distanceToSquared(LP)<.0004;   /* a still view skips every other frame; turning or moving, it is drawn every frame so it never lags */
-         if(!near&&still&&(fc++%2))return;L.copy(q);LP.copy(cp)}const f0=camera.far,ca=renderer.getClearAlpha();if(!near){camera.far=420;camera.updateProjectionMatrix()}renderer.setClearAlpha(0);
+         RB.resolution=near?.5:.25;{const q=camera.quaternion,L=C.__lq||(C.__lq=new THREE.Quaternion()),LP=C.__lp||(C.__lp=new THREE.Vector3()),still=Math.abs(q.dot(L))>.99999&&cp.distanceToSquared(LP)<.0004;   /* a still view skips every other frame; turning or moving, it is drawn every frame so it never lags */
+         if(STEREO.cur&&!near){L.copy(q);LP.copy(cp);if((FRAMEN+(C===STEREO.R?1:0))%2){const vc=RB.virtualCameras.get(C),rt=vc&&RB.renderTargets.get(vc);if(rt){RB.textureNode.value=rt.texture;return}}}   /* 3D stereo: the two eyes' mirrors take turns (each is redrawn every other frame; under the waves' wobble a one-frame-old mirror does not show), so both cost what one did */
+         else if(!near&&still&&((C.__fc=(C.__fc||0)+1)%2))return;L.copy(q);LP.copy(cp)}const f0=C.far,ca=renderer.getClearAlpha();if(!near){C.far=420;C.updateProjectionMatrix()}renderer.setClearAlpha(0);
          /* the reflection reuses this frame's shadow map (each render() redrew the whole shadow pass again), and small things further than 30 m
             (lamps, signs, benches, bins: a few pixels in a quarter-resolution mirror) are left out of it */
          if(SHF===FRAMEN)sun.shadow.autoUpdate=false;const HID=near?[]:REFLSKIP.concat(reflAway()).filter(o=>o&&o.visible);for(const o of HID)o.visible=false;SUNS.block=true;
-         try{ub(frame)}finally{SUNS.block=false;sun.shadow.autoUpdate=false;for(const o of HID)o.visible=true;   /* autoUpdate stays off until the next frame: the nested render bumps three's render id, so the main pass would redraw the whole shadow map a second time after it */renderer.setClearAlpha(ca);if(!near){camera.far=f0;camera.updateProjectionMatrix()}}}}
+         try{ub(frame)}finally{SUNS.block=false;sun.shadow.autoUpdate=false;for(const o of HID)o.visible=true;   /* autoUpdate stays off until the next frame: the nested render bumps three's render id, so the main pass would redraw the whole shadow map a second time after it */renderer.setClearAlpha(ca);if(!near){C.far=f0;C.updateProjectionMatrix()}}}}
       water.material.fog=false;water.rotation.x=-Math.PI/2;water.position.set((X0+X1)/2,SEA,(Z0+Z1)/2);scene.add(water)}catch(e){water=null;report('water: '+e.message)}}
    {const swm=new THREE.MeshBasicMaterial();swm.fragmentNode=seaFrag(null);swm.fog=false;simpleWater=new THREE.Mesh(wg.clone(),swm)}simpleWater.rotation.x=-Math.PI/2;simpleWater.position.set((X0+X1)/2,SEA,(Z0+Z1)/2);scene.add(simpleWater);
    /* the sea out to the horizon: a ring round you beyond the sea plane, rising imperceptibly to your eye height at its far edge, so no thin strip of
@@ -4674,7 +4695,7 @@ let FRAMEN=0,SHF=-1,MWF=-1;{const R0=renderer.render.bind(renderer);renderer.ren
   /* the frame's own render brings every object's world matrix up to date; the renders after it in the same frame (shadow map, reflection,
      car mirrors) would walk the whole scene again to do the same: they skip it */
   if(s2===scene&&MWF===FRAMEN&&c!==camera){const a=scene.matrixWorldAutoUpdate;scene.matrixWorldAutoUpdate=false;try{return R0(s2,c)}finally{scene.matrixWorldAutoUpdate=a}}
-  if(s2===scene&&c===camera)MWF=FRAMEN;return R0(s2,c)}}
+  if(s2===scene&&(c===camera||c===STEREO.L))MWF=FRAMEN;return R0(s2,c)}}
 let REFLSKIP=[];
 /* also left out of a distant reflection: parked and passing cars (not the one you drive), and you yourself unless you are by the water */
 function reflAway(){const L=[];for(const k of CARS)if(k!==CAR.cur&&k.g)L.push(k.g);let byW=isWater(Pl.x,Pl.z);for(let k=0;k<8&&!byW;k++)byW=isWater(Pl.x+Math.cos(k*.785)*7,Pl.z+Math.sin(k*.785)*7);if(!byW&&!CAR.on)L.push(sk);/* the gull colony and the cormorants only in a close reflection */if(COL.grp&&Math.hypot(camera.position.x-COLONY.c[0],camera.position.z-COLONY.c[1])>90)L.push(COL.grp);for(const c of CORM.list)if(Math.hypot(camera.position.x-c.x,camera.position.z-c.z)>40)L.push(c.m.g,c.F.g);return L}   /* small still things left out of the water reflection (filled by distCull) */
@@ -5038,6 +5059,43 @@ function placeAt(x,z,y){if(y!=null){const du=deckUnder(x,z,y);if(du&&du.d&&du.d.
 function leafShadows(){if(DBG('noleafsh'))return;scene.traverse(o=>{if(!o.isMesh||!o.castShadow)return;const ms=Array.isArray(o.material)?o.material:[o.material];
   for(const m of ms){if(!m||!m.map||!(m.alphaTest>0)||m.__lshMap===m.map)continue;const mp=m.map,at=m.alphaTest;m.__lshMap=mp;
    m.shadowNode=TSL.Fn(()=>{TSL.texture(mp).a.lessThan(at).discard();return TSL.vec4(0,0,0,1)})();m.needsUpdate=true}})}
+/* ---------------- 3D stereo for a cardboard divider (#stereo, or Pause > 3D stereo): a stereoscope without lenses ----------------
+   The screen is treated as a window. Each eye looks straight ahead at its own half: the left eye's picture fills the left half, with its
+   line of sight one half eye distance left of the divider (the right eye's mirrored). Far things then sit exactly one eye distance apart on
+   the glass and the eyes look parallel, as at a real horizon; near things come forward. Each eye camera is the game camera moved ±e/2
+   sideways with an off-axis frustum centred on that line of sight (setViewOffset): no toe-in, so no vertical parallax or keystone.
+   Frame rate: each eye renders half the screen's pixels (same total as normal), sees only half the width (so the per-eye frustum culls
+   about half the scene), and both eyes share one shadow pass and one world-matrix update; the water reflection is drawn per eye
+   (it has to be: its depth is part of the picture) at the eye's own size. Adaptive resolution and view range still guard the fps. */
+function stereoScreenCm(){if(STEREO.scrW)return STEREO.scrW;const d=devicePixelRatio||1,sw=Math.max(screen.width,screen.height),sh=Math.min(screen.width,screen.height),a=sw*d,b=sh*d;
+  if(Math.abs(a-2800)<140&&Math.abs(b-1752)<120)return 26.7;if(Math.abs(a-2960)<140&&Math.abs(b-1848)<120)return 28.6;   /* Tab S10+ / S9+ · Tab S10 Ultra / S9 Ultra (14.6") */
+  return Math.round(sw*2.54/(mobile?130:96)*10)/10}
+const STV=new THREE.Vector3();
+function stereoRender(){const S=STEREO,W=cw||innerWidth,H=ch||innerHeight,pr=renderer.getPixelRatio(),hw=W/2,ew=Math.max(1,Math.round(hw*pr)),eh=Math.max(1,Math.round(H*pr));
+  if(!S.rtL){const o={type:THREE.HalfFloatType,samples:renderer.samples||0,generateMipmaps:false,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter};S.rtL=new THREE.RenderTarget(ew,eh,o);S.rtR=new THREE.RenderTarget(ew,eh,o);
+    S.L=new THREE.PerspectiveCamera();S.R=new THREE.PerspectiveCamera();for(const c of [S.L,S.R])c.matrixAutoUpdate=true;
+    const u=TSL.uv(),l=u.x.lessThan(.5),cL=TSL.texture(S.rtL.texture,vec2(u.x.mul(2),u.y)),cR=TSL.texture(S.rtR.texture,vec2(u.x.mul(2).sub(1),u.y));
+    const m=new THREE.MeshBasicMaterial();m.fragmentNode=TSL.renderOutput(vec4(TSL.select(l,cL,cR).rgb,1),renderer.toneMapping,renderer.outputColorSpace);S.q=new THREE.QuadMesh(m)}
+  if(S.rtL.width!==ew||S.rtL.height!==eh){S.rtL.setSize(ew,eh);S.rtR.setSize(ew,eh)}
+  const pxcm=Math.max(...[screen.width,screen.height])/stereoScreenCm();let ip=Math.min(S.ipd*pxcm,hw*.9);   /* eye distance on the glass, CSS px */
+  const a=hw-ip/2;   /* from a half's outer edge to that eye's line of sight: half the virtual window both eyes' frusta are cut from */
+  camera.updateMatrixWorld();STV.setFromMatrixColumn(camera.matrixWorld,0).normalize();const e=.063*S.depth;
+  for(const [c,s] of [[S.L,-1],[S.R,1]]){c.fov=camera.fov;c.near=camera.near;c.far=camera.far;c.zoom=camera.zoom;c.layers.mask=camera.layers.mask;c.aspect=2*a/H;
+    c.position.copy(camera.position).addScaledVector(STV,s*e/2);c.quaternion.copy(camera.quaternion);c.updateMatrixWorld(true);c.setViewOffset(2*a,H,s<0?0:a-ip/2,0,hw,H)}
+  const rt0=renderer.getRenderTarget();
+  try{S.cur=S.L;renderer.setRenderTarget(S.rtL);renderer.render(scene,S.L);
+    sun.shadow.autoUpdate=false;   /* the right eye reuses this frame's shadow maps */
+    S.cur=S.R;renderer.setRenderTarget(S.rtR);renderer.render(scene,S.R)}
+  finally{S.cur=null;renderer.setRenderTarget(rt0)}
+  const tm=renderer.toneMapping,cs=renderer.outputColorSpace;renderer.toneMapping=THREE.NoToneMapping;renderer.outputColorSpace=THREE.LinearSRGBColorSpace;   /* the quad does tone mapping and sRGB itself, straight onto the canvas */
+  try{S.q.render(renderer)}finally{renderer.toneMapping=tm;renderer.outputColorSpace=cs}}
+function stereoUi(){document.body.classList.toggle('stereo',STEREO.on);document.querySelectorAll('[data-st]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.st==='1')===STEREO.on));
+  {const k=$('stChk');if(k)k.checked=STEREO.on}const o=$('stOpts');if(o)o.style.display=STEREO.on?'grid':'none';
+  const sv=(id,v,t)=>{const i=$(id),x=$(id+'V');if(i&&document.activeElement!==i)i.value=v;if(x)x.textContent=t};
+  sv('stIpd',STEREO.ipd,STEREO.ipd.toFixed(1)+' cm');sv('stDep',STEREO.depth,STEREO.depth.toFixed(1)+'×');const sc=stereoScreenCm();sv('stScr',sc,sc.toFixed(1)+' cm');cw=0;frame.paused=0}
+{const k=$('stChk');k.onchange=()=>{STEREO.on=k.checked;stereoSave();stereoUi()};k.addEventListener('pointerdown',e=>e.stopPropagation());$('stTog').addEventListener('pointerdown',e=>e.stopPropagation())}
+document.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{STEREO.on=b.dataset.st==='1';stereoSave();stereoUi()});
+for(const [id,k] of [['stIpd','ipd'],['stDep','depth'],['stScr','scrW']]){const i=$(id);if(i)i.oninput=()=>{STEREO[k]=+i.value;stereoSave();stereoUi()}}
 const SUNQ=new THREE.Vector3(),SHX=new THREE.Vector3(),SHY=new THREE.Vector3(),SHF3=new THREE.Vector3();let last=performance.now(),hudT=0;const PREW={n:99,t:0};   /* menu prewarm: shaders, textures and geometry reach the GPU while the player picks options */
 const NORENDER=/[#&]norender\b/.test(location.hash);   /* tools: build the world without drawing it */
 function frame(now){
@@ -5062,13 +5120,13 @@ function frame(now){
     /* shadows are redrawn every second frame (every frame when moving fast): the shadow pass draws every caster again, so this saves a good share of the frame */
     /* (redrawing shadows only every other frame made WebGPU free the shadow map while still in use: the 'destroyed texture' error) */
     try{crowsUpdate(dt)}catch(e){}try{flyersUpdate(dt)}catch(e){if(!window.__flyE){window.__flyE=1;console.warn(e);report('fliers: '+e.message)}}try{colonyUpdate(dt)}catch(e){if(!window.__colE){window.__colE=1;console.warn(e);report('colony: '+e.message)}}try{voicesUpdate(dt)}catch(e){if(!window.__vcE){window.__vcE=1;console.warn(e)}}try{waterUpdate(dt)}catch(e){if(!window.__wbE){window.__wbE=1;console.warn(e);report('water birds: '+e.message)}}try{shoreUpdate(dt)}catch(e){if(!window.__shE){window.__shE=1;console.warn(e);report('shore: '+e.message)}}try{ducksUpdate(dt)}catch(e){if(!window.__dkE){window.__dkE=1;console.warn(e);report('ducks: '+e.message)}}try{cormUpdate(dt)}catch(e){if(!window.__corE){window.__corE=1;console.warn(e);report('cormorants: '+e.message)}}if(window.HORIZ){const H=window.HORIZ,cp=camera.position;H.position.set(cp.x,SEA-.35,cp.z);H.scale.set(1,1,Math.max(.3,cp.y-SEA+.15))}try{const cp=camera.position;if(Math.hypot(cp.x-treeC[0],cp.z-treeC[1])>40||BINO.on&&(Math.abs(Math.atan2(Math.sin(BINO.yaw-(treeC.by||0)),Math.cos(BINO.yaw-(treeC.by||0))))>.08||!treeC.bo)||!BINO.on&&treeC.bo){placeTrees(cp.x,cp.z);treeC.by=BINO.yaw;treeC.bo=BINO.on}}catch(e){}   /* on the ferry or a tram (and through binoculars) the trees follow the view, not the skater's last spot */try{buoysUpdate(dt)}catch(e){}try{scopeUpdate(dt)}catch(e){if(!window.__scE){window.__scE=1;console.warn(e);report('scope: '+e.message)}}binoCam(dt);
-    resize();emptyInst();FRAMEN++;sun.shadow.autoUpdate=true;if(DBG('noshadow'))sun.castShadow=false;renderer.render(scene,camera);try{birdMarkUpdate(dt)}catch(e){}binoAfter();{const I=renderer.info.render;window.__DC=[I.drawCalls??I.calls,I.triangles,I.frameCalls]}if(state==='play'&&DBG('bench'))benchStep(raw);try{mirrorsUpdate()}catch(e){}   /* after the main frame, so its shadow map is fresh */
+    resize();emptyInst();FRAMEN++;sun.shadow.autoUpdate=true;if(DBG('noshadow'))sun.castShadow=false;if(STEREO.on)stereoRender();else renderer.render(scene,camera);try{birdMarkUpdate(dt)}catch(e){}binoAfter();{const I=renderer.info.render;window.__DC=[I.drawCalls??I.calls,I.triangles,I.frameCalls]}if(state==='play'&&DBG('bench'))benchStep(raw);try{mirrorsUpdate()}catch(e){}   /* after the main frame, so its shadow map is fresh */
   }catch(e){report(e.message)}
 }
 if(/test/.test(location.hash))window.__MAPBG=()=>mapBg;
 if(/test/.test(location.hash))window.__A={DECKS,decksAt,G,blocked,T,isWater,get DECKALL(){return DECKALL},get SEA(){return SEA},Pl,CAR,wallAt,BRIDGES,deckLat,camera,SPOTS,spawn:id=>spawn(id),makeFr:c=>{const f=new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse));return o=>{if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();return f.intersectsObject(o)}},distCull:()=>{cullScan=0;cullT=0;distCull(1)},scene,setRide:r=>setRide(r),get RIDE(){return RIDE}};
 if(/test/.test(location.hash))window.__T={dbgW:()=>{const g=G(Pl.x,Pl.z),s=seabed(Pl.x,Pl.z);return {y:Pl.y,g,sb:s.y,low:s.low,air:Pl.air,wet:Pl.wet,iw:isWater(Pl.x,Pl.z),pr:pelvis.rotation.x,SWIMY}},ripUpdate:dt=>ripUpdate(dt),set WTEST(f){WTEST=f;SBC.clear()},TSP,seabed,wadeOK,goWalk,SWIMY,scene,renderer,ORTHO,setLook:k=>setLook(k),setWeather:w=>setWeather(w),get CLOCK(){return CLOCK},set CLOCK(v){CLOCK=v},get sk(){return sk},get RIDE(){return RIDE},errs:()=>errs,TANK,tankLight,CARS,CAR,carEnter,carExit,carSwitchUpdate,tramSit,tramPick,tramSeatStep,PARKED,rideSwitch,setRide,TRAMS,TRAM,tramBoard,setWolt,ferryHelm,blocked,stepMove,wallAt,ferryGo,ferryUpdate,ferryLocal,FERRY,scene,renderer,hemi,sun,bridgeTop,T,blocked,decksAt,wallAt,isWater,Pl,camera,inp,G,surf,DECKS,SPOTS,spawn,toWorld,pxU,pxV,PJ,decksAt,updatePlayer,animateSkater,get state(){return state}};
-setWeather(weather);applyQuality();applyWeather();updateEnv();
+setWeather(weather);applyQuality();applyWeather();updateEnv();stereoUi();
 resize();requestAnimationFrame(frame);
 let cityOK=false,cityMsg='';
 (async()=>{

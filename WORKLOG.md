@@ -72,6 +72,7 @@ Map bounding box (same in the template, osm.mjs, city.mjs, tiles.mjs, ortho.mjs)
 - `q=fast|high|ultra`: quality preset.
 - `test`, `real`: test harness modes (synthetic map / real data).
 - GPU A/B switches (v0.30x, shown on the fps panel): `nologz` (no logarithmic depth buffer, near plane .3; lets mobile GPUs do early-Z), `pcf` (plain PCF shadows instead of PCFSoft), `noshadow`, `noleafsh` (leaf/needle cards cast solid shadows again, as before v0.341), `oneshadow` (the old single 160 m shadow map instead of the three-map SUNS set, v0.342), `norefl` (no sea reflection), `res=1` (fixed render scale).
+- `stereo` / `nostereo`: side-by-side 3D for a cardboard divider on or off (also the '3D' switch at the top of the screen).
 - `bench`: frame benchmark on the device: after Start the camera visits four fixed spots (Korkeasaari, Kalasatama, islet, Mustikkamaa; 12 s each) and a table of fps (average and slowest 5%), draw calls, triangles, resolution and view range stays on screen. Same spots as `tools/bench/bench.js` (headless: draw calls and triangles only).
 
 ### Testing
@@ -161,6 +162,18 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
 ---
 
 ## 3. Done recently (newest first)
+- 2026-12-19: 3D stereo for a cardboard divider (thread 'Build stereo cardboard-divider mode'). Switch: the '3D' slider at the top of
+  the game screen, Pause > 3D stereo (with Eye distance 6.3 cm, Depth 2x, Screen width sliders), start menu row, or `#stereo`
+  (`#nostereo` forces off); saved in localStorage `skh-stereo`. Method: the screen is a window; each eye camera = game camera moved
+  ±0.063*depth/2 m sideways with an off-axis frustum (setViewOffset) whose centre sits half an eye distance from the divider, so far
+  things are one eye distance apart on the glass (parallel eyes, no toe-in). Eyes render into two half-width HalfFloat MSAA targets
+  (STEREO.rtL/rtR) and a QuadMesh composites them with renderOutput (ACES + sRGB) straight to the canvas. Screen width: Tab S10+/S9+
+  detected as 26.7 cm (12.4", 2800x1752), Ultra 14.6" as 28.6 cm, else guessed from CSS px. Frame rate: half the width per eye, so each
+  eye's frustum culls ~half the scene; one shadow pass per frame (autoUpdate off for the right eye); world matrices updated once
+  (render wrapper treats STEREO.L like camera); water reflection per eye at the eye target's size (RB._updateResolution patch, its
+  camera.far/still-skip now per camera C). Adaptive resolution/view range still apply. In stereo the HUD texts, map, clock and bird
+  mark are hidden; a black 4 px line marks the centre. Code: STEREO settings in blk_W.js (after resize), stereoRender/stereoUi in the
+  template just before the frame loop. `node tools/bench/bench.js <spot> --stereo` benchmarks it.
 - 2026-12-19: Cormorant, tern, wheatear; four new birds (thread 'Rebuild all species'). Cormorant: the lab now renders the standing
   pose the game uses (piv .72), 86; thighs run up into the belly, thicker tented tail. Common tern 76 -> 86: deep + posture
   (plumper, breast a little raised, low on short legs; cap line follows S.hshift); the colony's flying tern takes flyLevel/shoulder/fish

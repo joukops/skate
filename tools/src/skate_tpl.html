@@ -4629,7 +4629,7 @@ function adaptRes(raw){if(!(raw>0)||raw>400)return;FTA+=(raw-FTA)*.06;if((resT+=
         nm++;const tr=(g.index?g.index.count:g.attributes.position.count)/3*(o.isInstancedMesh?o.count:1),k=(o.isInstancedMesh?'inst ':'')+g.type.replace('Geometry','')+' '+(o.material&&o.material.color?'#'+o.material.color.getHexString():'')+(o.castShadow?' sh':'');const b=by[k]||(by[k]=[0,0]);b[0]++;b[1]+=tr});
       adaptRes.br='visible meshes '+nm+'\n'+Object.entries(by).sort((a,b)=>b[1][1]-a[1][1]).slice(0,8).map(([k,v])=>k+': '+v[0]+' × → '+Math.round(v[1]/1000)+'k tris').join('\n')+'\nmost meshes: '+Object.entries(by).sort((a,b)=>b[1][0]-a[1][0]).slice(0,4).map(([k,v])=>k+' '+v[0]).join(' · ')}
     const ll=[LAT0-Pl.z/KZ,LON0+Pl.x/KX];   /* quality and where you are, so a screenshot says it all */
-    e.textContent=quality.toUpperCase()+' · '+ll[0].toFixed(5)+', '+ll[1].toFixed(5)+' · '+Math.round(1000/FTA)+' fps · '+I[0]+' draws · '+Math.round((I[1]||0)/1000)+'k tris · res '+DPR.toFixed(2)+' · view '+Math.round(100*(window.VIEWK||1))+'%'+(location.hash.match(/(nologz|pcf|noshadow|norefl|res=[\d.]+)/g)||[]).map(k=>' · '+k).join('')+'\n'+(adaptRes.br||'')}}
+    e.textContent=quality.toUpperCase()+' · '+ll[0].toFixed(5)+', '+ll[1].toFixed(5)+' · '+Math.round(1000/FTA)+' fps · '+I[0]+' draws · '+Math.round((I[1]||0)/1000)+'k tris · res '+DPR.toFixed(2)+' · view '+Math.round(100*(window.VIEWK||1))+'%'+(location.hash.match(/(nologz|pcf|noshadow|noleafsh|norefl|res=[\d.]+)/g)||[]).map(k=>' · '+k).join('')+'\n'+(adaptRes.br||'')}}
 function applyQuality(){const ul=quality==='ultra',hi=ul||quality==='high';DPR=null;renderer.setPixelRatio(RESF||Math.min(devicePixelRatio,ul?2:hi?1.5:1));cw=0;
   renderer.shadowMap.enabled=true;sun.castShadow=true;const sm=ul&&!mobile?4096:hi||ul?2048:1024;if(BACKEND!=='WebGPU'||!sun.shadow.__fixed){sun.shadow.__fixed=true;sun.shadow.mapSize.set(sm,sm)}   /* WebGPU: the size is set once and never changed (a resize destroys a map that is still bound) */const sr=ul?80:hi?60:45;Object.assign(sun.shadow.camera,{left:-sr,right:sr,top:sr,bottom:-sr});sun.shadow.camera.updateProjectionMatrix();sun.shadow.bias=-.0004;sun.shadow.normalBias=ul?.03:.05;if(sun.shadow.map&&BACKEND!=='WebGPU'){sun.shadow.map.dispose();sun.shadow.map=null}   /* WebGPU: the shadow node keeps its own map and resizes it; disposing it here left a destroyed texture in every frame (an empty light-blue screen) */
   scene.fog.density=ul?.00022:hi?.0003:.0005;
@@ -4898,7 +4898,7 @@ function updateCamera(dt,orbit){
   const fov=60+Math.min(Math.abs(Pl.v),20)*.8;if(Math.abs(camera.fov-fov)>.05){camera.fov+=(fov-camera.fov)*k;camera.updateProjectionMatrix()}
   /* the shadow box follows you in whole shadow-map texels and the sun's direction is updated in small steps: otherwise every shadow edge,
      and above all the fine leaf shadows in the trees, crawls and flickers as the box slides by fractions of a texel */
-  {const SQ=SUNQ;if(SQ.lengthSq()===0||SQ.dot(SUNV)<.999994)SQ.copy(SUNV).normalize();const zA=SQ,xA=SHX.crossVectors(UPV,zA).normalize(),yA=SHY.crossVectors(zA,xA),tx=84/sun.shadow.mapSize.x;
+  {const SQ=SUNQ;if(SQ.lengthSq()===0||SQ.dot(SUNV)<.999994)SQ.copy(SUNV).normalize();const zA=SQ,xA=SHX.crossVectors(UPV,zA).normalize(),yA=SHY.crossVectors(zA,xA),tx=(sun.shadow.camera.right-sun.shadow.camera.left)/sun.shadow.mapSize.x;   /* one shadow-map texel (was a fixed 84 m / map size, only right for an 84 m box: on Ultra the box is 160 m, so it moved by half texels and the edges still crawled) */
    const u=Math.round((Pl.x*xA.x+Pl.y*xA.y+Pl.z*xA.z)/tx)*tx,v=Math.round((Pl.x*yA.x+Pl.y*yA.y+Pl.z*yA.z)/tx)*tx,w=Pl.x*zA.x+Pl.y*zA.y+Pl.z*zA.z;
    const cx=xA.x*u+yA.x*v+zA.x*w,cy=xA.y*u+yA.y*v+zA.y*w,cz=xA.z*u+yA.z*v+zA.z*w;
    sun.position.set(cx+zA.x*300,cy+zA.y*300,cz+zA.z*300);sun.target.position.set(cx,cy,cz);sun.target.updateMatrixWorld()}
@@ -4907,6 +4907,12 @@ function whereName(){if(Pl.deck&&Pl.deck.name)return Pl.deck.name;return placeAt
 function placeAt(x,z,y){if(y!=null){const du=deckUnder(x,z,y);if(du&&du.d&&du.d.name)return du.d.name}const[lat,lon]=[LAT0-z/KZ,LON0+x/KX];
   /* most specific first: the island before the shore across from it */const A=[['Vallila',60.1985,60.1900,24.940,24.965],['Hermanni',60.1985,60.1880,24.965,24.985],['Kallio',60.1900,60.1800,24.937,24.957],['Suvilahti',60.1895,60.1830,24.965,24.980],['Sörnäinen',60.1900,60.1820,24.957,24.965],['Kalasatama',60.1925,60.1795,24.976,24.992],['Hakaniemi',60.1800,60.1760,24.937,24.955],['Merihaka',60.1800,60.1750,24.955,24.966],['Hanasaari',60.1840,60.1780,24.964,24.976],['Korkeasaari',60.1784,60.1715,24.976,24.996],['Sompasaari',60.1830,60.1784,24.968,24.986],['Mustikkamaa',60.1880,60.1795,24.990,25.010],['Kruunuvuorenselkä',60.1790,60.1680,24.995,25.017]];
   for(const a of A)if(lat<=a[1]&&lat>=a[2]&&lon>=a[3]&&lon<=a[4])return a[0];return'Helsinki'}
+/* leaf and needle cards cast shadows through their texture's holes: three r170's WebGPU shadow pass draws every caster with one plain
+   material that ignores alphaTest, so each card shadowed as a solid rectangle and tree shadows were flat blobs. A shadowNode that drops
+   the see-through texels gives dappled shadows. #noleafsh turns it off (A/B for frame rate). New cards are picked up every 5 s. */
+function leafShadows(){if(DBG('noleafsh'))return;scene.traverse(o=>{if(!o.isMesh||!o.castShadow)return;const ms=Array.isArray(o.material)?o.material:[o.material];
+  for(const m of ms){if(!m||!m.map||!(m.alphaTest>0)||m.__lshMap===m.map)continue;const mp=m.map,at=m.alphaTest;m.__lshMap=mp;
+   m.shadowNode=TSL.Fn(()=>{TSL.texture(mp).a.lessThan(at).discard();return TSL.vec4(0,0,0,1)})();m.needsUpdate=true}})}
 const SUNQ=new THREE.Vector3(),SHX=new THREE.Vector3(),SHY=new THREE.Vector3();let last=performance.now(),hudT=0;const PREW={n:99,t:0};   /* menu prewarm: shaders, textures and geometry reach the GPU while the player picks options */
 const NORENDER=/[#&]norender\b/.test(location.hash);   /* tools: build the world without drawing it */
 function frame(now){
@@ -4959,6 +4965,7 @@ let cityOK=false,cityMsg='';
      status(msg,1)}
     /* small static things (posts, signs, bins, kerb pieces) cast no shadow: the shadow pass would draw each of them once more for a shadow too small to see */
     {let n=0;const V=new THREE.Vector3();scene.traverse(o=>{if(!o.isMesh||!o.castShadow||o.isInstancedMesh)return;for(let p=o;p;p=p.parent)if(p===sk||p.userData.moves)return;const g=o.geometry;if(!g.boundingSphere)g.computeBoundingSphere();o.getWorldScale(V);if(g.boundingSphere.radius*Math.max(V.x,V.y,V.z)<.7){o.castShadow=false;n++}});console.log('shadow casters dropped',n)}
+    leafShadows();if(!DBG('noleafsh'))setInterval(leafShadows,5000);
     clearInterval(LOADCLK);$('loadTick').classList.add('done');
     state='menu';$('goBtn').disabled=false;try{spawn(lastStart)}catch(e){}PREW.n=0}   /* get ready behind the menu: the start spot is drawn unseen a few times */
   catch(e){status(e.message,0);report(e.message)}

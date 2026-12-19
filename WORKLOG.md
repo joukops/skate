@@ -69,7 +69,7 @@ Map bounding box (same in the template, osm.mjs, city.mjs, tiles.mjs, ortho.mjs)
 - `gl=webgl`: force WebGL.
 - `q=fast|high|ultra`: quality preset.
 - `test`, `real`: test harness modes (synthetic map / real data).
-- GPU A/B switches (v0.30x, shown on the fps panel): `nologz` (no logarithmic depth buffer, near plane .3; lets mobile GPUs do early-Z), `pcf` (plain PCF shadows instead of PCFSoft), `noshadow`, `norefl` (no sea reflection), `res=1` (fixed render scale).
+- GPU A/B switches (v0.30x, shown on the fps panel): `nologz` (no logarithmic depth buffer, near plane .3; lets mobile GPUs do early-Z), `pcf` (plain PCF shadows instead of PCFSoft), `noshadow`, `noleafsh` (leaf/needle cards cast solid shadows again, as before v0.341), `norefl` (no sea reflection), `res=1` (fixed render scale).
 
 ### Testing
 - **Headless profiling that works:** serve the repo (`python3 -m http.server 8777`), route `cdn.jsdelivr.net/npm/three@0.170.0/*`
@@ -142,6 +142,13 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
 ---
 
 ## 3. Done recently (newest first)
+- 2026-12-19 (v0.341): Shadows, two fixes (thread 'Research sharper, smoother shadows'). (1) Leaf and needle cards now cast shadows
+  through their texture holes (leafShadows(): material.shadowNode that discards texels under alphaTest). three r170's WebGPU shadow
+  pass draws every caster with one plain override material that ignores alphaTest, so each card shadowed as a solid rectangle and
+  tree shadows were flat blobs; now they are dappled. Rescans every 5 s for new cards; `#noleafsh` A/B switch. (2) Shadow-box texel
+  snapping used a fixed 84 m / map size; on Ultra the box is 160 m, so it moved in half texels and edges still crawled. Now one real
+  texel. Checked in WebGPU Ultra headless (mobile emulation, 2048 map): 65 materials get the node, no errors, dappled shadows seen.
+  Bigger options (near cascade, cached static map = option 2) reported to Jouko, waiting on his choice.
 - 2026-12-13 (6): Scope backpack (Jouko): harness on the torso (scHarness: padded shoulder straps over the shoulders and down the
   chest, chest strap with buckle, waist webbing to the bottom of the legs, two cradles), pushed out over the overshirt (SCHX/SCHZ*).
   Tripod sits closer and straighter on the back. Take-off is now part of the set-up timeline (TSA=1.5): unclip the chest strap

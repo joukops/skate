@@ -1,6 +1,20 @@
 {
  "tiles": [
   {
+   "name": "Whole Korkeasaari + Hylkysaari",
+   "raw26": "data/ortholab/all_korkeasaari_raw26.jpg",
+   "raw21": "data/ortholab/all_korkeasaari_raw21.jpg",
+   "out": "data/ortholab/all_korkeasaari_out.jpg",
+   "mask": "data/ortholab/all_korkeasaari_mask.jpg"
+  },
+  {
+   "name": "Whole Mustikkamaa",
+   "raw26": "data/ortholab/all_mustikkamaa_raw26.jpg",
+   "raw21": "data/ortholab/all_mustikkamaa_raw21.jpg",
+   "out": "data/ortholab/all_mustikkamaa_out.jpg",
+   "mask": "data/ortholab/all_mustikkamaa_mask.jpg"
+  },
+  {
    "name": "Zoo paths",
    "raw26": "data/ortholab/4_10_raw26.jpg",
    "raw21": "data/ortholab/4_10_raw21.jpg",
@@ -22,7 +36,7 @@
    "mask": "data/ortholab/7_4_mask.jpg"
   },
   {
-   "name": "Hylkysaari",
+   "name": "Hylkysaari shore",
    "raw26": "data/ortholab/1_12_raw26.jpg",
    "raw21": "data/ortholab/1_12_raw21.jpg",
    "out": "data/ortholab/1_12_out.jpg",

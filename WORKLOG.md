@@ -164,7 +164,7 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
 ## 3. Done recently (newest first)
 - 2026-12-19: Island ground (thread 'Island ground photos'). Korkeasaari, Hylkysaari, Mustikkamaa ground redone from the City of
   Helsinki orthophotos (kartta.hel.fi WMS Ortoilmakuva_<year>_5cm, CC BY 4.0) without trees, tree shadows or building shadows.
-  Lab in `tools/ortholab/` (fetch.py -> landmask.py -> lab.py -> export.py; showcase.py + `ortholab.html` before/after viewer;
+  Lab in `tools/ortholab/` (fetch.py -> landmask.py -> lab.py -> export.py; showcase.py (sample tiles + whole-island mosaics `name:@area`) + `ortholab.html` before/after viewer;
   gameshot.js = WebGPU Ultra headless screenshot). Work files in $OLAB (default /tmp/olab, re-fetch ~10 min, 1300 photos).
   Method: the leaf-off 2026 photo is the only picture (newest bridge landings, paths visible under bare trees); 2019, 2021-2025
   only help find crowns and shadows. Shadows must attach to a caster toward the sun (game model buildings, crowns); lifted in

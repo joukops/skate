@@ -9,7 +9,7 @@ button,select{background:#2a2a2a;color:#eee;border:1px solid #555;border-radius:
 button.on{background:#3d6b3d;border-color:#7b7}
 #view{position:absolute;inset:0;top:0;touch-action:none;cursor:grab}
 #stage{position:absolute;left:0;top:0;transform-origin:0 0}
-#stage img{position:absolute;left:0;top:0;width:2048px;height:2048px;image-rendering:auto;user-select:none;-webkit-user-drag:none}
+#stage img{position:absolute;left:0;top:0;image-rendering:auto;user-select:none;-webkit-user-drag:none}
 #b{clip-path:inset(0 0 0 50%)}
 #split{position:absolute;top:0;bottom:0;width:3px;background:#ff0;z-index:4;left:50%;box-shadow:0 0 4px #000}
 #split i{position:absolute;top:50%;left:-14px;width:30px;height:30px;margin-top:-15px;border-radius:50%;background:#ff0;opacity:.85}
@@ -22,7 +22,7 @@ button.on{background:#3d6b3d;border-color:#7b7}
  <span>left:</span><span id="L"></span>
  <span>right:</span><span id="R"></span>
  <button id="fit">fit</button>
- <span id="note">Drag the yellow line to compare. Pinch or wheel to zoom, drag to pan. 5 cm per pixel.</span>
+ <span id="note">Drag the yellow line to compare. Pinch or wheel to zoom, drag to pan. <b id="res"></b></span>
 </div>
 <div id="view"><div id="stage"><img id="a"><img id="b"></div><div id="split"><i></i></div></div>
 <div id="lab"><span id="la"></span><span id="lb"></span></div>
@@ -31,10 +31,10 @@ const KINDS={raw26:'2026 photo (source)',raw21:'2021 photo (colour target)',out:
 let man=null,cur=null,left='raw26',right='out',sx=.5,sc=.4,tx=0,ty=0;
 const $=id=>document.getElementById(id);
 function btns(el,side){el.innerHTML='';for(const k in KINDS){const b=document.createElement('button');b.textContent=k==='raw26'?'2026':k==='raw21'?'2021':k;b.onclick=()=>{if(side==='L')left=k;else right=k;show()};if((side==='L'?left:right)===k)b.className='on';el.appendChild(b)}}
-function show(){const t=man.tiles[cur];$('a').src=t[left];$('b').src=t[right];$('la').textContent=KINDS[left];$('lb').textContent=KINDS[right];btns($('L'),'L');btns($('R'),'R');apply()}
+function show(){const t=man.tiles[cur];$('res').textContent=t.raw26.includes('/all_')?'Whole island at 20 cm per pixel (the game gets 5 cm; pick a sample tile to see full detail).':'Sample tile, 102 m across, 5 cm per pixel.';$('a').src=t[left];$('b').src=t[right];$('la').textContent=KINDS[left];$('lb').textContent=KINDS[right];btns($('L'),'L');btns($('R'),'R');apply()}
 function apply(){$('stage').style.transform=`translate(${tx}px,${ty}px) scale(${sc})`;const v=$('view').getBoundingClientRect(),x=v.width*sx;$('split').style.left=x+'px';const ix=(x-tx)/sc;$('b').style.clipPath=`inset(0 0 0 ${Math.max(0,ix)}px)`}
-function fit(){const v=$('view').getBoundingClientRect();sc=Math.min(v.width,v.height)/2048;tx=(v.width-2048*sc)/2;ty=(v.height-2048*sc)/2;apply()}
-fetch('data/ortholab/manifest.json').then(r=>r.json()).then(m=>{man=m;const s=$('tile');m.tiles.forEach((t,i)=>{const o=document.createElement('option');o.value=i;o.textContent=t.name;s.appendChild(o)});s.onchange=()=>{cur=+s.value;show()};cur=0;show();fit()});
+function fit(){const v=$('view').getBoundingClientRect(),w=$('a').naturalWidth||2048,h=$('a').naturalHeight||2048;sc=Math.min(v.width/w,v.height/h);tx=(v.width-w*sc)/2;ty=(v.height-h*sc)/2;apply()}
+fetch('data/ortholab/manifest.json').then(r=>r.json()).then(m=>{man=m;const s=$('tile');m.tiles.forEach((t,i)=>{const o=document.createElement('option');o.value=i;o.textContent=t.name;s.appendChild(o)});s.onchange=()=>{cur=+s.value;$('a').onload=()=>{$('a').onload=null;fit()};show()};cur=0;$('a').onload=()=>{$('a').onload=null;fit()};show()});
 $('fit').onclick=fit;addEventListener('resize',fit);
 /* pan / zoom / split drag with pointers */
 const P=new Map();let mode=null,last=null,d0=0,s0=1,c0=null;

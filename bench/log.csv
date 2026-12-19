@@ -65,3 +65,7 @@ date,version,spot,draw_calls,triangles,load_s,backend,errors,note
 2026-12-19,v0.364,kalasatama,1226,4577887,97,webgpu,0,"stereo-test mono"
 2026-12-19,?,kalasatama,2197,12069931,119,webgpu,0,"stereo-test stereo"
 2026-12-19,?,kalasatama,1670,9439555,122,webgpu,0,"stereo, mirrors alternate"
+2026-12-19,v0.365,korkeasaari,1008,4221798,123,webgpu,0,"v0.364 reshaped blackbird, swan, oystercatcher, goldeneye"
+2026-12-19,v0.365,kalasatama,1811,7574949,115,webgpu,0,"v0.364 reshaped blackbird, swan, oystercatcher, goldeneye"
+2026-12-19,v0.365,islet,1656,5760961,115,webgpu,0,"v0.364 reshaped blackbird, swan, oystercatcher, goldeneye"
+2026-12-19,v0.365,mustikkamaa,1378,6791957,114,webgpu,0,"v0.364 reshaped blackbird, swan, oystercatcher, goldeneye"

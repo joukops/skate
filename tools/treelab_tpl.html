@@ -104,7 +104,7 @@ window.RIGWALK=async(kind,p,o={})=>{SPEC.rw=SPEC.rw||{};let b=SPEC.rw[kind];if(!
   const T=b.m.rig[0].T,v=o.v||.3,f=o.f||Math.max(1.2,v*.6/(1.15*T));b.m.rig.forEach((R,i)=>legRigPose(R,p+i*.5,v,f,o.wa??1));b.m.g.updateMatrixWorld(true);return SPECIMEN(b.slot,o)};
 window.SPECIMEN=async(i,o={})=>{specShow(i,o);const{b,tris:tr,draws}=specBox(),c=b.getCenter(new THREE.Vector3()),sz=b.getSize(new THREE.Vector3()),S=o.size||512;
   const az=(o.az??(SPEC.sp.lab.mode==='bird'?(i%2?180:0)+(hash2(i,1)-.5)*50:hash2(i,1)*360))*Math.PI/180,el=(o.el??SPEC.sp.lab.el??4)*Math.PI/180,hw=Math.abs(sz.x*Math.cos(az))+Math.abs(sz.z*Math.sin(az)),r=o.r||.5*Math.max(sz.y,hw)*1.1,fov=12,d=r/Math.tan(fov*Math.PI/360);
-  if(o.c)c.set(...o.c);
+  if(o.c)c.set(...o.c);if(o.cf)c.set(b.min.x+sz.x*o.cf[0],b.min.y+sz.y*o.cf[1],b.min.z+sz.z*(o.cf[2]??.5));   /* cf: centre as a fraction of the model's box, for close-ups of a part */
   camera.fov=fov;camera.near=d*.2;camera.far=d*3;camera.position.set(c.x+Math.sin(az)*Math.cos(el)*d,c.y+Math.sin(el)*d,c.z+Math.cos(az)*Math.cos(el)*d);camera.lookAt(c);camera.aspect=1;camera.updateProjectionMatrix();
   sun.position.set(c.x+r*4*Math.sin(az+.7),c.y+r*6,c.z+r*4*Math.cos(az+.7));sun.target.position.copy(c);Object.assign(sun.shadow.camera,{left:-r*1.6,right:r*1.6,top:r*1.6,bottom:-r*1.6,near:.1,far:r*16});sun.shadow.camera.updateProjectionMatrix();sun.shadow.bias=-.0005*Math.min(1,r/5);
   const RTT=new THREE.RenderTarget(S,S,{type:THREE.HalfFloatType});scene.background=null;scene.fog=null;ground.visible=false;renderer.setClearColor(0x000000,0);

@@ -162,6 +162,13 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
 ---
 
 ## 3. Done recently (newest first)
+- 2026-12-19 (v0.365): four birds reshaped after Jouko's review of the all-birds sheet, each checked against the reference photos.
+  Mustarastas (85): one flowing thrush shape; `pass({shape:R=>...})` hook edits the robin sections before scaling (thick neck sections
+  run into a smaller, flatter head; longer rear body; deeper orange bill; full eye ring via eye sink .62). Kyhmyjoutsen (86): black knob
+  is its own ellipsoid on top of the bill base (on headG), black lores wedge and bill base, deeper bill; the two collar spheres at the
+  neck base are gone (more loft sections instead) and the back of the head wraps the neck top (no slit at the nape). Meriharakka (93):
+  `BSPEC.wader({thickNeck:true})` joins head and body. Telkkä (92): own tall triangular head sections, wedge bill
+  (`billTaperH`), `eye` option in BSPEC.duck. Lab: `SPECIMEN(i,{cf:[fx,fy]})` centres a close-up on a fraction of the model's box.
 - 2026-12-19: 3D stereo for a cardboard divider (thread 'Build stereo cardboard-divider mode'). Switch: the '3D' slider at the top of
   the game screen, Pause > 3D stereo (with Eye distance 6.3 cm, Depth 2x, Screen width sliders), start menu row, or `#stereo`
   (`#nostereo` forces off); saved in localStorage `skh-stereo`. Method: the screen is a window; each eye camera = game camera moved

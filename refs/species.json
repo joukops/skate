@@ -475,7 +475,7 @@
    ],
    "lab": {
     "mode": "bird",
-    "make": "birdModel(BSPEC.rocpig())"
+    "make": "birdModel(BSPEC.rocpig({vary:i+1}))"
    }
   },
   {

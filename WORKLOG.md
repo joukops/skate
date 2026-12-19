@@ -161,6 +161,13 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
 ---
 
 ## 3. Done recently (newest first)
+- 2026-12-19: Jackdaw, magpie, feral pigeon after the photos (thread 'Rebuild all species'). The gulls' carriage code is now a shared
+  helper birdCarriage(S,{deep,wst,posture,nk}) above BSPEC (plumper middle body, folded wing drawn out over the tail, body tilted up
+  about the hip with the head kept level); gull() calls it. BSPEC.jackda/magpie wrap corvid() with it (corvid() itself, which the
+  flight thread's crow flier uses, is unchanged); jackdaw tail a little shorter and tented. BSPEC.rocpig(O): same carriage, tented
+  tail, darker, and O.vary = the individual: blue-bar (half), chequered wing coverts (a third) or dark birds, each a bit paler/darker,
+  plumper/slimmer, more/less upright; city pigeons get a random one. Reports (summer, 30 photos each): jackda 74 -> 86,
+  magpie 81 -> 93, rocpig 73 -> 84. Triangles unchanged.
 - 2026-12-19: Island walkways and roofs (thread 'Island ground photos'). lab.py path_mask(): paving = grey, smooth, mid-light ground,
   voted over all 7 photo years where the spot is neither shadowed nor under a crown (spring shows paths under summer leaves, summer
   those in spring shadow), plus OSM highway lines as a prior (osm_paths); closed across gaps, small bits dropped. clean_paths(): the

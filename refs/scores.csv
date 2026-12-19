@@ -27,3 +27,12 @@ date,version,species,season,score,shape,outline,colour,ai,photos,tris_near,tris_
 2026-12-19,v0.358,hoocro,summer,71,26,86,100,77,30,21684,,,16,"bulkier body, darker grey, bigger wing reaching near the tail tip"
 2026-12-19,v0.358,hoocro,summer,69,22,85,100,74,30,21684,,,16,"bulkier, darker grey, bigger wing, tented tail, stouter tarsi"
 2026-12-19,v0.358,hoocro,summer,83,56,95,100,86,30,21684,,,16,"tilted carriage, bulkier, darker grey, bigger wing, tented tail"
+2026-12-19,v0.359,magpie,summer,81,48,82,100,97,30,16836,,,14,baseline
+2026-12-19,v0.359,jackda,summer,74,30,84,100,84,30,16836,,,14,baseline
+2026-12-19,v0.359,rocpig,summer,73,41,83,72,90,30,16748,,,14,baseline
+2026-12-19,v0.359,jackda,summer,86,61,92,100,94,30,16836,,,14,"carriage: tilted, plumper, wings over tail"
+2026-12-19,v0.359,magpie,summer,93,74,97,100,100,30,16836,,,14,"carriage: tilted, plumper, wings over tail"
+2026-12-19,v0.359,rocpig,summer,83,65,100,74,91,30,16748,,,14,"carriage: tilted, plumper, wings over tail"
+2026-12-19,v0.359,bhgul,summer,93,83,100,89,100,15,16892,,,16,"carriage: tilted, plumper, wings over tail"
+2026-12-19,v0.359,rocpig,summer,84,57,100,79,98,30,16748,,,14,"carriage, morphs (bar, chequer, dark), darker"
+2026-12-19,v0.359,rocpig,summer,84,56,100,83,96,30,16748,,,14,"carriage, morphs (bar, chequer, dark), darker"

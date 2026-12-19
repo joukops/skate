@@ -2663,8 +2663,8 @@ const BSPEC={};
      covCol:()=>o.mantle,scapCol:(u,v)=>mixc(o.mantle,WHITE,sm(.2,.34,u)*sm(.25,.38,u)*0)},
    tail:{at:K([-.098,.128]),rest:1.746,n:12,len:.118*k,w:.036*k,round:.03,spread:.014*k,stack:.0012*k,col:()=>WHITE},
    under:{col:WHITE,s:K([.03,.012,.02]),p:K([-.104,.118,0]),r:.2},
-   legs:{x:-.002*k,z:.026*k,tars:.05*k,r0:.0026*k,r1:.0032*k,col:o.legCol,tr:.0021*k,claw:.006*k,clawCol:[.04,.035,.03],toes:[[.42,.042*k],[0,.047*k],[.42,.04*k],[0,.009*k]],web:o.legCol.map(v=>v*.85),
-     thigh:{r0:.0078*k,r1:.005*k,h:.02*k,col:WHITE,tilt:.12}}}};   /* gulls: white belly feathers close round the top of the red leg */
+   legs:{x:-.002*k,z:.026*k,tars:.05*k,tib:.03*k,r0:.0026*k,r1:.0032*k,col:o.legCol,tr:.0021*k,claw:.006*k,clawCol:[.04,.035,.03],toes:[[.42,.042*k],[0,.047*k],[.42,.04*k],[0,.009*k]],web:o.legCol.map(v=>v*.85),
+     thigh:{r0:.0085*k,r1:.0042*k,h:.012*k,col:WHITE,tilt:.12}}}};   /* gulls: white belly feathers close round the top of the red leg */
  /* kalalokki, common gull (Larus canus): 40-46 cm, mid-grey mantle, yellow-green bill and legs, red orbital ring; winter head streaked grey-brown */
  BSPEC.comgul=(O)=>gull({k:1,mantle:[.29,.32,.36],billL:.040,billD:1,billCol:(t)=>winter()&&t>.66&&t<.8?[.30,.30,.08]:[.62,.60,.12],legCol:[.52,.53,.15],ring:[.45,.05,.04],
    blackFrom:.38,winterHead:true,streakC:[.40,.37,.34],...(O||{})});

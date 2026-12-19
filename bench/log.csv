@@ -5,3 +5,4 @@ date,version,spot,draw_calls,triangles,load_s,backend,errors,note
 2026-12-19,v0.340,mustikkamaa,785,3675083,116,webgpu,0,"baseline before the species rebuild"
 2026-12-19,v0.343,korkeasaari,1458,7362913,114,webgpu,0,"after merge with leaf shadows"
 2026-12-19,v0.344,islet,1635,5384719,136,webgpu,0,"new bird legs"
+2026-12-19,v0.346,mustikkamaa,1300,6770231,115,webgpu,0,"new birch, medium trunks fixed"

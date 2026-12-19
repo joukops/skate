@@ -160,6 +160,17 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
 ---
 
 ## 3. Done recently (newest first)
+- 2026-12-19 (v0.346): Silver birch rebuilt with the species workflow (birchCrown, birchTex in the template, before clumps()). The stem
+  runs to the top (trunk h 19), 13-15 steep branches arch out and droop, and the leaves are hanging-twig curtain cards (a drawn
+  256x512 texture of pendulous twigs with small leaves) instead of round leaf blobs; no solid core (two slivers inside the stem keep
+  the core mesh alive), `env` returned for the far crown. Score 63 -> 76 (photos against photos 82-91); near 3080-3824 tris
+  (budget 4100), mid 440, far 92. Leaf colour '#7f8c70' (the old green was far too vivid against the photos). TREEDEF fields new:
+  cardTex, midKeep, midSc, midScY (midCards can now scale width and height separately). LODK.koivu refitted by eye and by average
+  crown colour in the lab (near 55,86,50 / mid 53,77,43 / far 52,85,54). TREEDEF_EXTRA's multi-stem birch still uses clumps().
+  FIX found on the way: medium-detail trees had NO TRUNK whenever near trees of the same species were on screen (all species):
+  mid.wood shared the near trunk's material, so WebGPU drew it with the near mesh's instance buffer. It has its own material now.
+  In-game: bench at Mustikkamaa, no errors; not yet seen on the tablet. Still to do for birch: seasons (bare in winter, yellow in
+  autumn, light green in May), downy birch form for wet ground.
 - 2026-12-19 (v0.344-345): Bird legs (Jouko: the kink at the gull's "knee" looked unnatural; check the other birds). Photos of standing
   gulls show one nearly straight stalk with a small knob at the heel; ours was three mismatched cylinders bent 40 degrees. birdModel
   legs are now one continuous skin along a curve (foot -> heel -> bare tibia -> inside the belly), tarsus 3.5 degrees back

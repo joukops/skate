@@ -79,6 +79,26 @@ window.WALK=async(p,o={})=>{let W=SPEC.walk;if(!W){const mk=()=>BSPEC.bhgul({sum
   const b={yaw:0,wa:o.sleep?0:(o.wa??1),wph:p*6.2832,wm:o.wm||'walk',slp:o.sleep?1:0,slLeg:0},sp=Math.sin(b.wph),base=new THREE.Matrix4().compose(new THREE.Vector3(0,.004+b.wa*(.003*(Math.abs(sp)-.5)-.06*W.legs[0].Ls),0),new THREE.Quaternion().setFromEuler(new THREE.Euler(.07*b.wa*sp,.07*b.wa*sp,0)),new THREE.Vector3(1,1,1));
   const dbg=[];for(const me of W.body)me.matrix.copy(base);W.legs.forEach((L,j)=>{colLegPose(L,b,j,base,()=>0,(x,z,q)=>{q.gx=q.gz=0;return q});dbg.push([L.Ls,L.Lt,L.Lf,L.A.y,CLV.ft.elements[12],CLV.ft.elements[13],CLV.lo.elements[12],CLV.lo.elements[13]].map(v=>+v.toFixed(4)));for(const lp of ['up','lo','ft'])for(const me of L.me[lp])me.matrix.copy(CLV[lp])});
   W.g.updateMatrixWorld(true);const res=await SPECIMEN(900,o);res.dbg=dbg;return res};
+/* ---- flight poses (tools/lab/flight.js): FLIGHT(sp,[[mode,phase],...],{az,el}) lines up one flying bird per pose, built and posed by the
+   game's own code (flapPose, wingQ, the city fliers' body levelling), and gives a PNG ---- */
+window.FLIGHT=async(sp,poses,o={})=>{for(const k in SPEC.birds)SPEC.birds[k].visible=false;if(SPEC.fl)scene.remove(SPEC.fl);const grp=SPEC.fl=new THREE.Group();scene.add(grp);
+  const S=sp==='hoocro'?flyCrowSpec():sp==='cormor'?BSPEC.cormor({fly:true,lo:.55}):BSPEC[sp]({lo:.5,noWings:true}),R=sp==='cormor'?new THREE.Matrix4():flyLevel(S),k=S.k||1;
+  const m=sp==='cormor'?null:birdBake(birdModel(S),{noLegs:true,far:false});const sh=(sp==='hoocro'?new THREE.Vector3(.03,.192,.04):sp==='cormor'?new THREE.Vector3(.05,.225,.05):new THREE.Vector3(.03*k,.17*k,.034*k)).applyMatrix4(R);
+  const gap=o.gap||(WINGS[sp].La+WINGS[sp].Lh)*1.5;poses.forEach(([mode,ph],i)=>{const g=new THREE.Group();
+    if(m){for(const p of ['body','head'])for(const key of ['fe','fl','ba'])if(m[p][key]){const ge=m[p][key].clone();ge.applyMatrix4(R);const me=new THREE.Mesh(ge,m.mats[key]);me.castShadow=true;g.add(me)}}
+    else{const F=birdEyesToBill(birdModel(S));for(const l of F.legs)l.visible=false;F.tailG.rotation.z=2.5+.05;g.add(F.g)}
+    const b={wph:ph,gw:/glide|soar|flex|dive/.test(mode)?1:0},P=flapPose(sp,b,0,mode),wings=[];
+    for(const sd of [-1,1]){const w=wingGeo(WINGS[sp],sd),root=new THREE.Group(),hand=new THREE.Group(),M=birdMats();root.position.set(sh.x,sh.y,sh.z*sd);root.add(new THREE.Mesh(w.arm,M.flight));hand.position.set(...w.wrist);hand.add(new THREE.Mesh(w.hand,M.flight));root.add(hand);root.userData.hand=hand;g.add(root);wings.push(root)}
+    wingSet(wings,P);g.rotation.order='YXZ';g.rotation.set(0,0,P.bp);const az0=(o.az??0)*Math.PI/180;g.position.set(i*gap*Math.cos(az0),P.y,-i*gap*Math.sin(az0));grp.add(g)});
+  const{b}=specBox(),c=b.getCenter(new THREE.Vector3()),sz=b.getSize(new THREE.Vector3()),W=o.w||1600,H=o.h||Math.round(W/poses.length*1.1);
+  const az=(o.az??0)*Math.PI/180,el=(o.el??4)*Math.PI/180,fov=8,L=Math.hypot(sz.x,sz.z),d=Math.max(L*.55/(Math.tan(fov*Math.PI/360)*W/H),sz.y*.7/Math.tan(fov*Math.PI/360));
+  camera.fov=fov;camera.near=d*.2;camera.far=d*3;camera.position.set(c.x+Math.sin(az)*Math.cos(el)*d,c.y+Math.sin(el)*d,c.z+Math.cos(az)*Math.cos(el)*d);camera.lookAt(c);camera.aspect=W/H;camera.updateProjectionMatrix();
+  sun.position.set(c.x+10,c.y+30,c.z+12);sun.target.position.copy(c);Object.assign(sun.shadow.camera,{left:-sz.x,right:sz.x,top:sz.x,bottom:-sz.x,near:.1,far:100});sun.shadow.camera.updateProjectionMatrix();
+  const Wr=Math.ceil(W/64)*64,RTT=new THREE.RenderTarget(Wr,H,{type:THREE.HalfFloatType});scene.background=new THREE.Color('#9fbbd6');scene.fog=null;ground.visible=false;camera.setViewOffset&&camera.clearViewOffset();
+  camera.aspect=Wr/H;camera.updateProjectionMatrix();renderer.setRenderTarget(RTT);await renderer.renderAsync(scene,camera);await renderer.renderAsync(scene,camera);renderer.setRenderTarget(null);
+  const dd=await renderer.readRenderTargetPixelsAsync(RTT,0,0,Wr,H),cv=document.createElement('canvas');cv.width=Wr;cv.height=H;const g=cv.getContext('2d'),im=g.createImageData(Wr,H),gpu=renderer.backend.isWebGPUBackend;
+  for(let y=0;y<H;y++)for(let x=0;x<Wr;x++){const q=((gpu?y:H-1-y)*Wr+x)*4,p=(y*Wr+x)*4,cc=aces(h2f(dd[q]),h2f(dd[q+1]),h2f(dd[q+2]));im.data[p]=srgb(cc[0]);im.data[p+1]=srgb(cc[1]);im.data[p+2]=srgb(cc[2]);im.data[p+3]=255}
+  g.putImageData(im,0,0);RTT.dispose();return{png:cv.toDataURL('image/png'),backend:gpu?'webgpu':'webgl'}};
 window.SPECIMEN=async(i,o={})=>{specShow(i,o);const{b,tris:tr,draws}=specBox(),c=b.getCenter(new THREE.Vector3()),sz=b.getSize(new THREE.Vector3()),S=o.size||512;
   const az=(o.az??(SPEC.sp.lab.mode==='bird'?(i%2?180:0)+(hash2(i,1)-.5)*50:hash2(i,1)*360))*Math.PI/180,el=(o.el??4)*Math.PI/180,hw=Math.abs(sz.x*Math.cos(az))+Math.abs(sz.z*Math.sin(az)),r=o.r||.5*Math.max(sz.y,hw)*1.1,fov=12,d=r/Math.tan(fov*Math.PI/360);
   if(o.c)c.set(...o.c);

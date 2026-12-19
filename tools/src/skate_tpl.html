@@ -2733,6 +2733,7 @@ const BSPEC={};
    under:{col:o.under,s:K([.03,.012,.022]),p:K([-.118,.118,0]),r:.45},
    legs:{x:-.004*k,z:.024*k,tars:.062*k,r0:.0029*k,r1:.0036*k,col:[.025,.025,.03],tr:.00215*k,claw:.0095*k,toes:[[.36,.039*k],[0,.047*k],[.36,.035*k],[0,.033*k]],
      thigh:{r0:.0095*k,r1:.005*k,h:.03*k,col:o.thigh,tilt:.12}}}};
+ BSPEC.corvid=corvid;   /* the city fliers build their hooded crow from it */
  /* naakka, jackdaw (Coloeus monedula): 33 cm, short stubby bill, pale silvery-white eye, black cap and face, silver-grey nape and neck sides, the rest dark slate grey */
  const SL=[.045,.048,.058],BK=[.016,.017,.022],SG=[.30,.31,.33];
  BSPEC.jackda=()=>corvid({k:.7,bl:.56,bd:.9,tl:1,iris:0xdfe3e6,
@@ -2869,11 +2870,13 @@ function groundTop(x,z){const g=G(x,z,Pl.y+3),now=performance.now();
   return top}
 function crowsUpdate(dt){if(state!=='play'&&state!=='pause')return;const qi=quality==='ultra'?2:quality==='fast'?0:1;
   for(const code in BTYPES){const B=BTYPES[code];let n=CROWS.list.filter(c=>c.type===code).length;while(n<B.want[qi]){const m=B.make();m.g.userData.noGround=true;scene.add(m.g);const c={m,type:code};B.place(c);CROWS.list.push(c);n++}}
-  for(const c of CROWS.list){const B=BTYPES[c.type],sp=BIRD.list&&BIRD.list.find(s=>s.code===c.type);if(!c.m.g.visible){if((c.retry=(c.retry||0)-dt)<=0){c.retry=3;B.place(c)}continue}
-    const dx=c.x-Pl.x,dz=c.z-Pl.z,d=Math.hypot(dx,dz);if(d>110){B.place(c);continue}
+  for(const c of CROWS.list){const B=BTYPES[c.type],sp=BIRD.list&&BIRD.list.find(s=>s.code===c.type);if(!c.m.g.visible){if((c.retry=(c.retry||0)-dt)<=0){c.retry=3;B.place(c);flyMaybeLand(c)}continue}
+    const dx=c.x-Pl.x,dz=c.z-Pl.z,d=Math.hypot(dx,dz);if(d>110){B.place(c);flyMaybeLand(c);continue}
     /* level of detail: far birds are drawn only through the binoculars, and only near ones cast shadows */
     {const show=d<70||BINO.on,sh=d<25;if(c.lodS!==show){c.lodS=show;c.m.bodyG.visible=show;for(const l of c.m.legs)l.visible=show&&!c.float}
      if(c.lodH!==sh){c.lodH=sh;c.m.g.traverse(o=>{if(o.isMesh)o.castShadow=sh})}}
+    /* come at it fast, or right up to it: crows and gulls fly up and away (the city fliers take them over); otherwise a couple of quick hops */
+    if(FLYSP[c.type]&&!c.hop&&(d<(B.shy||3.5)*.8&&Math.abs(Pl.v)>.3||d<12&&Math.abs(Pl.v)>4&&(-Math.sin(Pl.yaw)*dx-Math.cos(Pl.yaw)*dz)>0)&&flyLaunch(c))continue;
     /* too close: a couple of quick hops away */
     if(!c.perch&&!c.float&&!c.hop&&d<(B.shy||3.5)&&Math.abs(Pl.v)>.3){const a=Math.atan2(dz,dx)+(Math.random()-.5)*.8,L=1.6+Math.random()*1.4,nx=c.x+Math.cos(a)*L,nz=c.z+Math.sin(a)*L;if(!isWater(nx,nz)&&!blocked(nx,nz)){c.hop={x0:c.x,z0:c.z,x1:nx,z1:nz,t:0};c.yaw=-a}}
     let hy=0;if(c.hop){const H=c.hop;H.t+=dt/.55;const u=Math.min(1,H.t),n=3,ph=(u*n)%1;c.x=lerp(H.x0,H.x1,u);c.z=lerp(H.z0,H.z1,u);hy=Math.sin(ph*Math.PI)*.09*(c.m.spec?c.m.spec.k*1.5:1);if(u>=1)c.hop=null}
@@ -2892,6 +2895,7 @@ function crowsUpdate(dt){if(state!=='play'&&state!=='pause')return;const qi=qual
       const ca=v.dot(f)/L,half=camera.fov*Math.PI/360*.9;if(L<26*BINO.mag&&ca>Math.cos(half)&&c.lodS!==false&&binoClear(c,v,L)){binoSaw(sp,c.clip,L,c.x,c.m.g.position.y+.2,c.z);if(ca>Math.cos(.06)){c.spot=(c.spot||0)+dt;if(c.spot>.3&&!c.called&&c.callT>1.2&&!c.voice){c.callT=.2;c.called=true}}else c.spot=0}else c.spot=0}else{c.spot=0;c.called=false}
     crowAnim(c,dt,env)}binoSeenUi()}
 //@CO
+//@FL
 /* ---------------- binoculars: 10×42, ten times magnified, a round field of view of about 6°, held a little unsteadily ---------------- */
 const BINO={on:false,yaw:0,pitch:0,f0:60,t:0,mag:10,scope:false};   /* mag: 10 for the binoculars, 25–60 through the spotting scope (BINO.scope) */
 function binoToggle(on){if(!on&&BINO.scope){BINO.scope=false;BINO.mag=10;try{scopeUi(false)}catch(e){}}if(on&&!BINO.scope)BINO.mag=10;BINO.on=on;const o=$('binoOv');if(o)o.style.display=on?'block':'none';$('binoBtn').style.background=on&&!BINO.scope?'#1d4ed8':'rgba(255,255,255,.92)';
@@ -3150,7 +3154,7 @@ async function buildWorld(D){
   if(TER)conditionTerrain(ways,HW,isTunnel);
   /* buildings into the block layer */
   status('Raising buildings…',.72);
-  const BLD=[];
+  const BLD=[];FLY.bld=BLD;   /* the city fliers keep above the roofs (flyGrid) */
   const isRoofOnly=t=>t.building==='roof'||t.building==='carport'||t['building:part']==='roof'||num(t.min_height)>=2||num(t['building:min_level'])>=1;
   /* OSM tags for each city-model building come from the OSM footprint it falls inside */
   const osmB=[];
@@ -5008,7 +5012,7 @@ function frame(now){
     if(window.__CAM){const c=window.__CAM;camera.position.set(c[0],c[1],c[2]);camera.lookAt(c[3],c[4],c[5]);camera.fov=c[6]||50;camera.updateProjectionMatrix()}
     /* shadows are redrawn every second frame (every frame when moving fast): the shadow pass draws every caster again, so this saves a good share of the frame */
     /* (redrawing shadows only every other frame made WebGPU free the shadow map while still in use: the 'destroyed texture' error) */
-    try{crowsUpdate(dt)}catch(e){}try{colonyUpdate(dt)}catch(e){if(!window.__colE){window.__colE=1;console.warn(e);report('colony: '+e.message)}}try{voicesUpdate(dt)}catch(e){if(!window.__vcE){window.__vcE=1;console.warn(e)}}try{waterUpdate(dt)}catch(e){if(!window.__wbE){window.__wbE=1;console.warn(e);report('water birds: '+e.message)}}try{shoreUpdate(dt)}catch(e){if(!window.__shE){window.__shE=1;console.warn(e);report('shore: '+e.message)}}try{ducksUpdate(dt)}catch(e){if(!window.__dkE){window.__dkE=1;console.warn(e);report('ducks: '+e.message)}}try{cormUpdate(dt)}catch(e){if(!window.__corE){window.__corE=1;console.warn(e);report('cormorants: '+e.message)}}if(window.HORIZ){const H=window.HORIZ,cp=camera.position;H.position.set(cp.x,SEA-.35,cp.z);H.scale.set(1,1,Math.max(.3,cp.y-SEA+.15))}try{const cp=camera.position;if(Math.hypot(cp.x-treeC[0],cp.z-treeC[1])>40||BINO.on&&(Math.abs(Math.atan2(Math.sin(BINO.yaw-(treeC.by||0)),Math.cos(BINO.yaw-(treeC.by||0))))>.08||!treeC.bo)||!BINO.on&&treeC.bo){placeTrees(cp.x,cp.z);treeC.by=BINO.yaw;treeC.bo=BINO.on}}catch(e){}   /* on the ferry or a tram (and through binoculars) the trees follow the view, not the skater's last spot */try{buoysUpdate(dt)}catch(e){}try{scopeUpdate(dt)}catch(e){if(!window.__scE){window.__scE=1;console.warn(e);report('scope: '+e.message)}}binoCam(dt);
+    try{crowsUpdate(dt)}catch(e){}try{flyersUpdate(dt)}catch(e){if(!window.__flyE){window.__flyE=1;console.warn(e);report('fliers: '+e.message)}}try{colonyUpdate(dt)}catch(e){if(!window.__colE){window.__colE=1;console.warn(e);report('colony: '+e.message)}}try{voicesUpdate(dt)}catch(e){if(!window.__vcE){window.__vcE=1;console.warn(e)}}try{waterUpdate(dt)}catch(e){if(!window.__wbE){window.__wbE=1;console.warn(e);report('water birds: '+e.message)}}try{shoreUpdate(dt)}catch(e){if(!window.__shE){window.__shE=1;console.warn(e);report('shore: '+e.message)}}try{ducksUpdate(dt)}catch(e){if(!window.__dkE){window.__dkE=1;console.warn(e);report('ducks: '+e.message)}}try{cormUpdate(dt)}catch(e){if(!window.__corE){window.__corE=1;console.warn(e);report('cormorants: '+e.message)}}if(window.HORIZ){const H=window.HORIZ,cp=camera.position;H.position.set(cp.x,SEA-.35,cp.z);H.scale.set(1,1,Math.max(.3,cp.y-SEA+.15))}try{const cp=camera.position;if(Math.hypot(cp.x-treeC[0],cp.z-treeC[1])>40||BINO.on&&(Math.abs(Math.atan2(Math.sin(BINO.yaw-(treeC.by||0)),Math.cos(BINO.yaw-(treeC.by||0))))>.08||!treeC.bo)||!BINO.on&&treeC.bo){placeTrees(cp.x,cp.z);treeC.by=BINO.yaw;treeC.bo=BINO.on}}catch(e){}   /* on the ferry or a tram (and through binoculars) the trees follow the view, not the skater's last spot */try{buoysUpdate(dt)}catch(e){}try{scopeUpdate(dt)}catch(e){if(!window.__scE){window.__scE=1;console.warn(e);report('scope: '+e.message)}}binoCam(dt);
     resize();emptyInst();FRAMEN++;sun.shadow.autoUpdate=true;if(DBG('noshadow'))sun.castShadow=false;renderer.render(scene,camera);try{birdMarkUpdate(dt)}catch(e){}binoAfter();{const I=renderer.info.render;window.__DC=[I.drawCalls??I.calls,I.triangles,I.frameCalls]}if(state==='play'&&DBG('bench'))benchStep(raw);try{mirrorsUpdate()}catch(e){}   /* after the main frame, so its shadow map is fresh */
   }catch(e){report(e.message)}
 }

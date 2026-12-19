@@ -199,6 +199,21 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
   mid.wood shared the near trunk's material, so WebGPU drew it with the near mesh's instance buffer. It has its own material now.
   In-game: bench at Mustikkamaa, no errors; not yet seen on the tablet. Still to do for birch: seasons (bare in winter, yellow in
   autumn, light green in May), downy birch form for wet ground.
+- 2026-12-19: Bird flight redone + city fliers (Jouko: redo the flying animations after video; flying crows and gulls elsewhere
+  without tanking fps). New `tools/src/blk_FL.js` (`//@FL`): one wingbeat model for every flying bird, `flapPose(sp,b,h,mode)` with
+  per-species `FLAP` numbers from radar/field studies (Bruderer et al. 2010; Pennycuick) and a slow-motion Commons film of Helsinki gulls:
+  gulls 2.8-3.4 Hz, tern 3.3, cormorant 5.1, crow 3.9, waders 5-11; downstroke ~55 % of the cycle, the hand lagging the arm (a wave out
+  along the wing), wrist flexed and hand swept back on the upstroke (hard in crows), twist, body heave (big in terns); modes flap,
+  climb, take, land, hover, glide, soar, flex (fast glide, hands back), dive; flap-gliding spells per species (`flapGlide`). `wingQ`/`wingSet`
+  turn a pose into arm/hand rotations. Colony gulls, terns, cormorants (take-off run, glide in, braking flare) and shore birds use it; the
+  colony and tern flying bodies are levelled (`flyLevel`: body axis tail-to-breast horizontal, they flew 14 degrees nose-up).
+  City fliers: a pool round the player (ultra 6 crows, 5 herring, 4 common, 5 black-headed gulls; fewer on lower quality), each species
+  one instanced body (noLegs far bake) + 4 instanced wing parts (<=28 draw calls, a few thousand triangles). Gulls keep to water and
+  shores, flap-glide, circle up soaring, black-headed gulls in loose groups; crows cross land on steady beats, sometimes pairs. They keep
+  above a 12 m grid of building tops (`flyGrid`, from BLD) and trees. Sitting crows/gulls you come at fast (or walk right up to) fly up and
+  away (`flyLaunch` from crowsUpdate); when a sitter is placed, sometimes a flier comes in and lands there (`flyMaybeLand`). Flying hooded
+  crow: `BSPEC.corvid` (exposed for this) with grey/black colours. Lab: `node tools/lab/flight.js SPECIES "mode:phase,..." out.png az el`
+  draws pose sheets in WebGPU (treelab.html now also holds blk_FL.js; `window.FLIGHT`). Debug: `window.__FLY`.
 - 2026-12-19 (v0.344-345): Bird legs (Jouko: the kink at the gull's "knee" looked unnatural; check the other birds). Photos of standing
   gulls show one nearly straight stalk with a small knob at the heel; ours was three mismatched cylinders bent 40 degrees. birdModel
   legs are now one continuous skin along a curve (foot -> heel -> bare tibia -> inside the belly), tarsus 3.5 degrees back

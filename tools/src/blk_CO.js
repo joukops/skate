@@ -731,7 +731,7 @@ WINGS.sand={La:.07,Lh:.11,ax0:.008,ax1:0,ca0:.045,ca1:.042,ch0:.042,sweep:.42,ca
 WINGS.redsh={La:.1,Lh:.15,ax0:.01,ax1:0,ca0:.065,ca1:.06,ch0:.06,sweep:.42,camb:.05,col:(p,u,v)=>{const Br=[.2,.17,.13],W=[.86,.86,.84];if(p==='arm')return v>.62?W:Br;return u<.35&&v>.62?W:[.05,.045,.04]}};
 WINGS.wheat={La:.05,Lh:.075,ax0:.006,ax1:0,ca0:.034,ca1:.032,ch0:.03,sweep:.35,camb:.05,col:()=>[.025,.022,.022]};
 /* kivitasku from the robin's measured passerine shape, repainted */
-BSPEC.wheat=(o={})=>{const R=BSPEC.robin(),sm=(e0,e1,x)=>{const t=Math.min(1,Math.max(0,(x-e0)/(e1-e0)));return t*t*(3-2*t)},mixc=(a,b,f)=>[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f];
+BSPEC.wheat=(o={})=>{const R=BSPEC.robin({raw:true}),sm=(e0,e1,x)=>{const t=Math.min(1,Math.max(0,(x-e0)/(e1-e0)));return t*t*(3-2*t)},mixc=(a,b,f)=>[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f];
   const F=!!o.female,GR=F?[.16,.12,.08]:[.27,.29,.32],BK=F?[.08,.06,.04]:[.012,.012,.014],BU=F?[.42,.32,.2]:[.48,.34,.2],WH=[.82,.82,.8];
   R.bodyCol=(t,ca,sa)=>{let c=ca>.2?GR:mixc(WH,BU,sm(.45,.75,t));if(t<.16&&ca>-.3)c=WH;return c};
   R.headCol=(t,ca,sa,x,y)=>{if(ca<-.35)return mixc(BU,WH,.3);const side=Math.abs(sa)>.45;if(side&&x>.024&&Math.abs(y-.0985)<.0034)return BK;if(side&&x>.022&&y>.1022&&y<.1052)return F?[.6,.55,.45]:WH;return GR};

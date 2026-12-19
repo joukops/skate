@@ -161,6 +161,13 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
 ---
 
 ## 3. Done recently (newest first)
+- 2026-12-19: Small birds after the photos (thread 'Rebuild all species'). birdCarriage posture gained `crouch` (that share of the
+  tarsus hidden: body lower on bent legs) and `tail` (how much of the pitch the tail follows). BSPEC.robin(O) applies ROBC (plumper,
+  wings over the tail, crouch .4, tented thicker tail); BSPEC.robin({raw:true}) is the plain shape that pass() (great tit, sparrow,
+  blackbird) and BSPEC.wheat scale from; pass({car:{deep,wst,crouch,pitch,tail}}) applies the carriage after scaling. Blackbird
+  pitched forward to horizontal with the tail in line; great tit darker with a dark tail and white outer edges; sparrow greyer-buff,
+  male with a broad chestnut head side, black lores and bib, stronger back streaks; houspa/blackb take {male:true|false} (lab: two
+  males to one female). Reports (summer, 30 photos each): robin 84 -> 90, gretit 76 -> 82, houspa 72 -> 82, blackb 69 -> 86.
 - 2026-12-19: Jackdaw, magpie, feral pigeon after the photos (thread 'Rebuild all species'). The gulls' carriage code is now a shared
   helper birdCarriage(S,{deep,wst,posture,nk}) above BSPEC (plumper middle body, folded wing drawn out over the tail, body tilted up
   about the hip with the head kept level); gull() calls it. BSPEC.jackda/magpie wrap corvid() with it (corvid() itself, which the

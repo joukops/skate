@@ -509,7 +509,7 @@
    ],
    "lab": {
     "mode": "bird",
-    "make": "birdModel(BSPEC.houspa())"
+    "make": "birdModel(BSPEC.houspa({male:i%3!==2}))"
    }
   },
   {
@@ -526,7 +526,7 @@
    ],
    "lab": {
     "mode": "bird",
-    "make": "birdModel(BSPEC.blackb())"
+    "make": "birdModel(BSPEC.blackb({male:i%3!==2}))"
    }
   },
   {

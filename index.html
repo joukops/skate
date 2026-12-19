@@ -139,7 +139,7 @@ button.pri{background:var(--yel);border-color:var(--yel);color:var(--ink);font-s
 <div id="pops"></div>
 <div id="diag"></div>
 
-<div id="ver">v0.359 · 19.12. 18:09</div>
+<div id="ver">v0.360 · 19.12. 18:31</div>
 <div id="warm">Preparing the view…<br><small>the first moments can be slow</small></div>
 <div id="menu" class="ov" style="display:block"><div class="col"><div class="mL">
   <div class="crest"><i style="background:#0000bf"></i><i style="background:#009246"></i><i style="background:#ffe977"></i><i style="background:#f5a3c7"></i></div>
@@ -2891,17 +2891,17 @@ function birdMerge(m){const parts=[m.bodyG,m.headG,m.jaw,m.tailG,...m.legs,...(m
 /* birdCarriage(S,{deep,posture,wst,nk}): reshapes a spec after the photos. deep [side,top,bottom]: a plumper body (middle sections).
    wst: the folded wing drawn out backwards over the tail by this factor (behind the legs). posture {pitch,drop,tib,py}: the standing
    bird's carriage: the body tilted up at the breast about the hip (height py, tail and wingtips lower), sitting lower on the legs,
-   the head kept level on the raised neck. nk: the neck drawn in or stretched (-.5 to .5). */
+   the head kept level on the raised neck; crouch: that share of the tarsus hidden (small birds stand on bent legs, belly low). nk: the neck drawn in or stretched (-.5 to .5). */
 const birdCarriage=(S,o)=>{const k=S.k||1;
   if(o.deep){const n=S.body.length;S.body=S.body.map((r,i)=>{const w=Math.sin(Math.PI*clamp(i/(n-3.5),0,1))**.7;return[r[0],r[1],r[2]*(1+(o.deep[0]-1)*w),r[3]*(1+(o.deep[1]-1)*w),r[4]*(1+(o.deep[2]-1)*w)]})}
   if(o.wst){const x0=S.legs.x+.01*k,st=q=>q[0]<x0?[x0+(q[0]-x0)*o.wst,q[1]]:q;S.wing={...S.wing,top:S.wing.top.map(st),bot:S.wing.bot.map(st)}}
   const P=o.posture;
-  if(P){const c=Math.cos(P.pitch),sn=Math.sin(P.pitch),px=S.legs.x,py=P.py||.13*k,dr=(P.drop||0)*k,rot=q=>{const x=q[0]-px,y=q[1]-py,r=q.slice();r[0]=px+x*c-y*sn;r[1]=py+x*sn+y*c-dr;return r};
+  if(P){const c=Math.cos(P.pitch),sn=Math.sin(P.pitch),px=S.legs.x,py=P.py||.13*k,cr=(P.crouch||0)*S.legs.tars,dr=(P.drop||0)*k+cr,rot=q=>{const x=q[0]-px,y=q[1]-py,r=q.slice();r[0]=px+x*c-y*sn;r[1]=py+x*sn+y*c-dr;return r};
     S.body=S.body.map(rot);S.wing={...S.wing,top:S.wing.top.map(rot),bot:S.wing.bot.map(rot)};S.tail={...S.tail,at:rot(S.tail.at),rest:S.tail.rest+P.pitch*(P.tail===undefined?.55:P.tail)};S.under={...S.under,p:rot(S.under.p),r:(S.under.r||0)+P.pitch};
     const n0=S.neck,n1=rot(n0);if(o.nk){n1[0]-=.008*k*o.nk;n1[1]+=.02*k*o.nk}const dx=n1[0]-n0[0],dy=n1[1]-n0[1];S.neck=n1;S.head=S.head.map(r=>[r[0]+dx,r[1]+dy,r[2],r[3],r[4]]);S.bill={...S.bill};S.bill.x0+=dx;S.bill.rictus+=dx;const g0=S.bill.gape;S.bill.gape=t=>g0(t)+dy;S.eye={...S.eye,x:S.eye.x+dx,y:S.eye.y+dy};
-    const hc=S.headCol;S.headCol=(t,ca,sa,x,y,z)=>hc(t,ca,sa,x-dx,y-dy,z);if(P.tib)S.legs={...S.legs,tib:P.tib*k};S.pitchUp=P.pitch}
+    const hc=S.headCol;S.headCol=(t,ca,sa,x,y,z)=>hc(t,ca,sa,x-dx,y-dy,z);if(P.tib)S.legs={...S.legs,tib:P.tib*k};if(cr)S.legs={...S.legs,tars:S.legs.tars-cr};S.pitchUp=P.pitch}
   return S};
-const BSPEC={};
+const BSPEC={},ROBC={deep:[1.12,1.06,1.22],wst:1.12,posture:{pitch:0,crouch:.4,py:.055}};
 {const sm=(e0,e1,x)=>{const t=Math.min(1,Math.max(0,(x-e0)/(e1-e0)));return t*t*(3-2*t)},mixc=(a,b,k)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k];
  const WHITE=[.93,.94,.95],BLACK=[.018,.018,.022];
  const winter=()=>{const m=MONTH();return m>=7||m<=1};   /* gulls' winter plumage August to February */
@@ -2977,7 +2977,7 @@ const BSPEC={};
    orange-red face and breast edged with a blue-grey band, olive-brown crown, back, wings and tail, whitish belly, buff flanks */
 {const sm=(e0,e1,x)=>{const t=Math.min(1,Math.max(0,(x-e0)/(e1-e0)));return t*t*(3-2*t)},mixc=(a,b,k)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k];
  const OR=[.70,.19,.045],GB=[.30,.33,.36],BR=[.17,.125,.065],BE=[.80,.76,.66],FL=[.48,.38,.25];
- BSPEC.robin=()=>({k:.3,uvK:80,neck:[.022,.086],ex:2.1,hex:2.15,
+ BSPEC.robin=(O)=>{const S={k:.3,uvK:80,neck:[.022,.086],ex:2.1,hex:2.15,
   body:[[-.031,.043,.004,.004,.004],[-.027,.045,.010,.009,.009],[-.019,.049,.017,.015,.017],[-.009,.055,.021,.018,.023],[.002,.062,.022,.019,.025],[.011,.071,.0205,.018,.0235],[.018,.079,.017,.0155,.018],[.022,.087,.0135,.0125,.0135],[.024,.093,.011,.010,.010]],
   bodyCol:(t,ca,sa)=>{const front=sm(.1,-.45,ca),side=Math.abs(sa);let c=mixc(BE,FL,sm(.4,.9,side)*sm(-.6,.1,ca));c=mixc(c,BR,sm(-.05,.35,ca));
     const ob=lerp(.62,.42,front);c=mixc(c,OR,sm(ob-.03,ob+.03,t)*sm(.25,-.2,ca));const band=sm(.08,.0,Math.abs(ca-.12))*sm(.5,.62,t)*sm(.5,.8,side);c=mixc(c,GB,band*.9);return c},
@@ -2987,10 +2987,12 @@ const BSPEC={};
   eye:{x:.0375,y:.0992,r:.003,iris:0x0b0806,ring:[.26,.2,.12],ringW:.00022,sink:.85},
   wing:{top:[[.012,.078],[.004,.077],[-.006,.072],[-.016,.064],[-.024,.057],[-.032,.050],[-.040,.045]],bot:[[.016,.068],[.012,.060],[.003,.052],[-.008,.046],[-.018,.043],[-.030,.042],[-.039,.0415]],
     gap:.0014,bulge:.0013,panel:.62,p0:.42,stag:.04,np:5,pw:.08,cross:.7,col:(u,v,i,f)=>i<0?mixc(BR,[.36,.27,.15],v>.8?.4:0):mixc([.10,.075,.045],[.2,.15,.08],sm(.2,.0,f)),covCol:()=>BR,scapCol:()=>BR},
-  tail:{at:[-.028,.045],rest:2.18,n:12,len:.058,w:.016,round:.02,spread:.0055,stack:.0014,col:()=>[.15,.105,.055]},
+  tail:{at:[-.028,.045],rest:2.18,n:12,len:.054,w:.018,round:.02,spread:.0055,stack:.0026,keel:.6,col:()=>[.15,.105,.055]},
   under:{col:BE,s:[.010,.005,.007],p:[-.031,.040,0],r:.6},
   legs:{x:.0,z:.0085,tars:.026,r0:.0011,r1:.0013,col:[.30,.18,.13],tr:.0007,claw:.003,clawCol:[.12,.08,.06],toes:[[.42,.013],[0,.016],[.42,.012],[0,.011]],
-    thigh:{r0:.0042,r1:.0022,h:.011,col:[.36,.30,.24],tilt:.15}}});}
+    thigh:{r0:.0042,r1:.0022,h:.011,col:[.36,.30,.24],tilt:.15}}};
+  return O&&O.raw?S:birdCarriage(S,ROBC)};   /* raw: the plain shape the other small birds are scaled from */
+}
 /* corvids from the crow's measured shape, scaled: naakka (jackdaw) and harakka (magpie) */
 {const sm=(e0,e1,x)=>{const t=Math.min(1,Math.max(0,(x-e0)/(e1-e0)));return t*t*(3-2*t)},mixc=(a,b,k)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k];
  const corvid=(o)=>{const k=o.k,K=a=>a.map(v=>v*k),bl=o.bl,bd=o.bd;
@@ -3051,8 +3053,8 @@ const BSPEC={};
 {const sm=(e0,e1,x)=>{const t=Math.min(1,Math.max(0,(x-e0)/(e1-e0)));return t*t*(3-2*t)},mixc=(a,b,k)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k];
  /* head regions in the robin's head coordinates (eye at x .0375): crown on top, cheek on the sides below the eye line, throat underneath, nape behind */
  const HR=(x,ca,sa)=>({crown:sm(.45,.7,ca),throat:sm(-.35,-.6,ca)*sm(.026,.032,x),cheek:sm(.4,.75,Math.abs(sa))*sm(.5,.2,ca)*sm(-.55,-.3,ca)*sm(.024,.03,x),nape:sm(.03,.024,x),eyeline:sm(.5,.75,Math.abs(sa))*sm(.15,.05,Math.abs(ca-.3))});
- const pass=(o)=>{const R=BSPEC.robin(),k=o.k,K=a=>a.map(v=>v*k);const B=o.bill;
-  return{k:.3*k,uvK:80/k,neck:K(R.neck),ex:R.ex,hex:R.hex,body:R.body.map(s=>[s[0]*k,s[1]*k,s[2]*k*(o.slim||1),s[3]*k*(o.slim||1),s[4]*k*(o.slim||1)]),
+ const pass=(o)=>{const R=BSPEC.robin({raw:true}),k=o.k,K=a=>a.map(v=>v*k);const B=o.bill,C=o.car||{};
+  return birdCarriage({k:.3*k,uvK:80/k,neck:K(R.neck),ex:R.ex,hex:R.hex,body:R.body.map(s=>[s[0]*k,s[1]*k,s[2]*k*(o.slim||1),s[3]*k*(o.slim||1),s[4]*k*(o.slim||1)]),
    bodyCol:(t,ca,sa,x,y,z)=>o.bodyCol(t,ca,sa,x/k,y/k,z/k),head:R.head.map(K),headCol:(t,ca,sa,x,y)=>o.headCol(HR(x/k,ca,sa),t,ca,sa,x/k,y/k),
    bill:{x0:.0458*k,len:B.len*k,rictus:.0442*k,pu:.6,pl:.7,gape:t=>(.0951-.0006*t*t)*k,hu:t=>(B.d*.55*Math.pow(1-t,B.p||.85)+.0001)*k,hl:t=>(B.d*.45*Math.pow(1-t,1)+.0001)*k,
      wu:t=>(B.w*Math.pow(1-t,.9)+.0002)*k,wl:t=>(B.w*.92*Math.pow(1-t,.9)+.0002)*k,col:B.col},
@@ -3060,24 +3062,24 @@ const BSPEC={};
    wing:{...R.wing,top:R.wing.top.map(K),bot:R.wing.bot.map(K),gap:R.wing.gap*k,bulge:R.wing.bulge*k,col:o.wingCol,covCol:o.covCol,scapCol:o.scapCol},
    tail:{...R.tail,at:K(R.tail.at),len:R.tail.len*k*(o.tl||1),w:R.tail.w*k,spread:R.tail.spread*k,stack:R.tail.stack*k,rest:R.tail.rest-(o.tailLift||0),col:o.tailCol},
    under:{...R.under,col:o.under,s:K(R.under.s),p:K(R.under.p)},
-   legs:{...R.legs,x:0,z:R.legs.z*k,tars:R.legs.tars*k,r0:R.legs.r0*k,r1:R.legs.r1*k,col:o.legCol,tr:R.legs.tr*k,claw:R.legs.claw*k,toes:R.legs.toes.map(q=>[q[0],q[1]*k]),thigh:{...R.legs.thigh,r0:R.legs.thigh.r0*k,r1:R.legs.thigh.r1*k,h:R.legs.thigh.h*k,col:o.thigh}}}};
+   legs:{...R.legs,x:0,z:R.legs.z*k,tars:R.legs.tars*k,r0:R.legs.r0*k,r1:R.legs.r1*k,col:o.legCol,tr:R.legs.tr*k,claw:R.legs.claw*k,toes:R.legs.toes.map(q=>[q[0],q[1]*k]),thigh:{...R.legs.thigh,r0:R.legs.thigh.r0*k,r1:R.legs.thigh.r1*k,h:R.legs.thigh.h*k,col:o.thigh}}},{deep:C.deep,wst:C.wst,posture:{pitch:C.pitch||0,crouch:C.crouch||0,py:.055*k,tail:C.tail}})};
  /* talitiainen, great tit: black head and throat, big white cheeks, a black stripe down the yellow breast, olive-green back, blue-grey wings with a white bar, white outer tail feathers */
- const BK=[.015,.015,.018],WH=[.86,.86,.84],YE=[.72,.58,.06],OL=[.20,.27,.08],BG=[.20,.26,.32];
- BSPEC.gretit=()=>pass({k:.95,slim:.9,tl:1.15,bill:{len:.0085,d:.0048,w:.0024,p:.75,col:()=>[.03,.03,.035]},legCol:[.24,.28,.33],thigh:[.4,.42,.38],under:WH,
+ const BK=[.015,.015,.018],WH=[.86,.86,.84],YE=[.60,.50,.07],OL=[.17,.23,.08],BG=[.15,.20,.25];
+ BSPEC.gretit=()=>pass({car:{deep:[1.14,1.08,1.24],wst:1.12,crouch:.4},k:.95,slim:.9,tl:1.15,bill:{len:.0085,d:.0048,w:.0024,p:.75,col:()=>[.03,.03,.035]},legCol:[.24,.28,.33],thigh:[.4,.42,.38],under:WH,
    headCol:(h,t,ca,sa,x)=>{let c=BK;c=mixc(c,WH,h.cheek*(1-h.throat)*sm(.043,.039,x)*sm(.42,.22,ca));return c},   /* black lores and crown to the bill; the white cheek below the eye */
    bodyCol:(t,ca,sa)=>{let c=mixc(YE,OL,sm(.0,.45,ca));c=mixc(c,BK,sm(.86,.92,t)*sm(.3,-.2,ca));const sw=.14+.12*(1-t),stripe=sm(sw+.06,sw,Math.abs(sa))*sm(-.2,-.5,ca)*sm(.12,.25,t);c=mixc(c,BK,Math.min(1,stripe));c=mixc(c,WH,sm(.25,.1,t)*sm(0,-.5,ca)*.6);return c},
    wingCol:(u,v,i,f)=>{if(i<0){let c=BG;if(u>.3&&u<.36)c=WH;if(v<.12&&u>.35)c=mixc(c,WH,.6);return c}return mixc(BG,[.1,.11,.13],sm(.4,.7,f))},covCol:()=>BG,scapCol:()=>OL,
-   tailCol:(k2,t)=>k2===0||k2===11?WH:BG});
+   tailCol:(k2,t,sd)=>(k2===0||k2===11)&&sd!==0?mixc(BG,WH,.8):mixc(BG,[.06,.07,.09],.5)});   /* dark tail, white outer edges */
  /* varpunen, house sparrow: male with grey crown, chestnut from the eye to the nape, pale cheeks, black bib, streaked brown back; female plain brown with a buff eyebrow */
- const CH=[.33,.12,.04],GC=[.30,.31,.32],PC=[.58,.57,.52],BRN=[.30,.18,.08],GU=[.46,.46,.44],FB=[.34,.26,.17],BU=[.58,.48,.34];
- BSPEC.houspa=()=>{const male=Math.random()<.55;return pass({k:1.02,slim:1.05,tl:.95,bill:{len:.0105,d:.0068,w:.0034,p:.7,col:()=>male?[.04,.04,.045]:[.42,.36,.28]},legCol:[.40,.28,.22],thigh:GU,under:GU,
-   headCol:(h,t,ca,sa,x)=>{if(!male){let c=mixc(FB,BU,h.eyeline*sm(.03,.024,x)*.9);return mixc(c,[.55,.5,.42],h.throat)}let c=GC;c=mixc(c,CH,Math.max(h.nape*(1-h.throat)*(1-h.crown*.85),h.eyeline*sm(.034,.028,x)));c=mixc(c,PC,h.cheek*.9);c=mixc(c,BK,h.throat);return c},
-   bodyCol:(t,ca,sa)=>{if(!male){let c=mixc([.55,.5,.42],FB,sm(-.1,.4,ca));const st=sm(.4,.8,ca)*(Math.sin(sa*40+t*30)>.4?1:0);return mixc(c,[.12,.08,.05],st*.6)}
-     let c=mixc(GU,BRN,sm(-.1,.4,ca));c=mixc(c,BK,sm(.62,.7,t)*sm(.0,-.4,ca)*sm(.55,.25,Math.abs(sa)));const st=sm(.4,.8,ca)*(Math.sin(sa*40+t*30)>.4?1:0);c=mixc(c,[.06,.04,.03],st*.7);return mixc(c,CH,sm(.88,.95,t)*sm(.2,.6,ca)*.6)},
+ const CH=[.33,.12,.04],GC=[.22,.22,.215],PC=[.58,.57,.52],BRN=[.30,.18,.08],GU=[.37,.35,.31],FB=[.34,.26,.17],BU=[.58,.48,.34];
+ BSPEC.houspa=(O)=>{const male=O&&O.male!==undefined?O.male:Math.random()<.55;return pass({car:{deep:[1.14,1.1,1.26],wst:1.12,crouch:.42,pitch:-.1},k:1.02,slim:1.05,tl:.9,bill:{len:.0105,d:.0068,w:.0034,p:.7,col:()=>male?[.04,.04,.045]:[.42,.36,.28]},legCol:[.40,.28,.22],thigh:GU,under:GU,
+   headCol:(h,t,ca,sa,x)=>{if(!male){let c=mixc(FB,BU,h.eyeline*sm(.03,.024,x)*.9);return mixc(c,[.45,.41,.34],h.throat)}let c=GC;const side=sm(.2,.5,Math.abs(sa))*sm(.9,.6,ca);c=mixc(c,CH,Math.max(h.nape*(1-h.throat)*(1-h.crown*.85),sm(.0385,.033,x)*side));c=mixc(c,PC,h.cheek*.9*sm(.03,.036,x));c=mixc(c,BK,Math.max(sm(-.1,-.45,ca)*sm(.024,.03,x),sm(.039,.042,x)*side*sm(.55,.3,ca)));return c}   /* chestnut from the eye back over the head sides, black lores and bib */,
+   bodyCol:(t,ca,sa)=>{if(!male){let c=mixc([.43,.39,.32],FB,sm(-.1,.4,ca));const st=sm(.4,.8,ca)*(Math.sin(sa*40+t*30)>.4?1:0);return mixc(c,[.12,.08,.05],st*.6)}
+     let c=mixc(GU,BRN,sm(-.1,.4,ca));c=mixc(c,BK,sm(.5,.62,t)*sm(.1,-.3,ca)*sm(1,.8,Math.abs(sa)));const st=sm(.3,.7,ca)*(Math.sin(sa*26+t*30)>.25?1:0);c=mixc(c,[.05,.035,.025],st*.85);return mixc(c,CH,sm(.88,.95,t)*sm(.2,.6,ca)*.6)},
    wingCol:(u,v,i,f)=>{if(i<0){let c=male?[.32,.18,.08]:FB;if(u>.3&&u<.325&&v<.55)c=WH;if(v>.2&&v<.5&&u<.3)c=[.12,.07,.04];return c}return mixc([.24,.16,.09],[.10,.07,.05],sm(.3,.6,f))},covCol:()=>male?CH:FB,scapCol:()=>male?BRN:FB,
    tailCol:()=>[.16,.11,.07]})};
  /* mustarastas, blackbird: 25 cm; male all black with an orange-yellow bill and eye-ring, female dark brown with a dull bill */
- BSPEC.blackb=()=>{const male=Math.random()<.6,P=male?[.018,.018,.021]:[.14,.095,.06];return pass({k:1.72,slim:.95,tl:1.1,tailLift:.3,bill:{len:.0128,d:.0052,w:.0028,p:.8,col:()=>male?[.85,.46,.03]:[.36,.27,.15]},legCol:[.10,.07,.05],thigh:P,under:P,
+ BSPEC.blackb=(O)=>{const male=O&&O.male!==undefined?O.male:Math.random()<.6,P=male?[.018,.018,.021]:[.14,.095,.06];return pass({car:{deep:[1.12,1.06,1.22],wst:1.15,crouch:.25,pitch:-.3,tail:.8},k:1.72,slim:.95,tl:1.05,tailLift:.1,bill:{len:.0128,d:.0052,w:.0028,p:.8,col:()=>male?[.85,.46,.03]:[.36,.27,.15]},legCol:[.10,.07,.05],thigh:P,under:P,
    ring:male?[.85,.6,.05]:[.2,.15,.1],ringK:male?2.4:1,
    headCol:(h)=>male?P:mixc(P,[.32,.25,.17],h.throat*.6),bodyCol:(t,ca,sa)=>male?P:mixc(P,[.22,.15,.09],sm(-.2,-.6,ca)*.6*(Math.sin(sa*30+t*20)>0?1:.6)),
    wingCol:()=>male?[.015,.015,.019]:[.12,.08,.05],covCol:()=>P,scapCol:()=>P,tailCol:()=>male?[.012,.012,.015]:[.10,.07,.045]})};
@@ -3906,7 +3908,7 @@ WINGS.sand={La:.07,Lh:.11,ax0:.008,ax1:0,ca0:.045,ca1:.042,ch0:.042,sweep:.42,ca
 WINGS.redsh={La:.1,Lh:.15,ax0:.01,ax1:0,ca0:.065,ca1:.06,ch0:.06,sweep:.42,camb:.05,col:(p,u,v)=>{const Br=[.2,.17,.13],W=[.86,.86,.84];if(p==='arm')return v>.62?W:Br;return u<.35&&v>.62?W:[.05,.045,.04]}};
 WINGS.wheat={La:.05,Lh:.075,ax0:.006,ax1:0,ca0:.034,ca1:.032,ch0:.03,sweep:.35,camb:.05,col:()=>[.025,.022,.022]};
 /* kivitasku from the robin's measured passerine shape, repainted */
-BSPEC.wheat=(o={})=>{const R=BSPEC.robin(),sm=(e0,e1,x)=>{const t=Math.min(1,Math.max(0,(x-e0)/(e1-e0)));return t*t*(3-2*t)},mixc=(a,b,f)=>[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f];
+BSPEC.wheat=(o={})=>{const R=BSPEC.robin({raw:true}),sm=(e0,e1,x)=>{const t=Math.min(1,Math.max(0,(x-e0)/(e1-e0)));return t*t*(3-2*t)},mixc=(a,b,f)=>[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f];
   const F=!!o.female,GR=F?[.16,.12,.08]:[.27,.29,.32],BK=F?[.08,.06,.04]:[.012,.012,.014],BU=F?[.42,.32,.2]:[.48,.34,.2],WH=[.82,.82,.8];
   R.bodyCol=(t,ca,sa)=>{let c=ca>.2?GR:mixc(WH,BU,sm(.45,.75,t));if(t<.16&&ca>-.3)c=WH;return c};
   R.headCol=(t,ca,sa,x,y)=>{if(ca<-.35)return mixc(BU,WH,.3);const side=Math.abs(sa)>.45;if(side&&x>.024&&Math.abs(y-.0985)<.0034)return BK;if(side&&x>.022&&y>.1022&&y<.1052)return F?[.6,.55,.45]:WH;return GR};
@@ -7050,7 +7052,7 @@ function benchStep(raw){const B=BENCH;if(B.done||!(raw>0))return;
   if(!B.box){B.box=document.createElement('div');B.box.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:120;background:rgba(0,0,20,.82);color:#fff;font:15px/1.5 ui-monospace,monospace;padding:14px 18px;border-radius:10px;white-space:pre;pointer-events:none';document.body.appendChild(B.box)}
   const line=r=>r[0].padEnd(12)+String(r[1]).padStart(5)+' fps'+String(r[2]).padStart(6)+' low'+String(r[3]).padStart(7)+' draws'+String(r[4]).padStart(6)+'k tris  res '+r[5]+'  view '+r[6]+'%';
   if(B.i<0||B.t>12000){if(B.i>=0&&B.n){B.fr.sort((a,b)=>b-a);const low=B.fr[Math.floor(B.fr.length*.05)]||B.fr[0];B.res.push([B.spots[B.i][0],(1000*B.n/B.ms).toFixed(1),(1000/low).toFixed(1),B.dc,Math.round(B.tr/1000),(DPR||1).toFixed(2),Math.round(100*(window.VIEWK||1))])}
-    B.i++;if(B.i>=B.spots.length){B.done=true;window.__CAM=null;window.__BENCH=B.res;B.box.textContent='BENCHMARK v0.359 · 19.12. 18:09  '+quality.toUpperCase()+'  '+(renderer.backend.isWebGPUBackend?'WebGPU':'WebGL')+'\n'+B.res.map(line).join('\n')+'\n(fps = average, low = slowest 5% of frames)';return}
+    B.i++;if(B.i>=B.spots.length){B.done=true;window.__CAM=null;window.__BENCH=B.res;B.box.textContent='BENCHMARK v0.360 · 19.12. 18:31  '+quality.toUpperCase()+'  '+(renderer.backend.isWebGPUBackend?'WebGPU':'WebGL')+'\n'+B.res.map(line).join('\n')+'\n(fps = average, low = slowest 5% of frames)';return}
     benchGo(B.i);B.t=0;B.n=0;B.ms=0;B.dc=0;B.tr=0;B.fr=[]}
   B.t+=raw;if(B.t>4000){B.n++;B.ms+=raw;B.fr.push(raw);const I=window.__DC||[0,0];B.dc=Math.max(B.dc,I[0]||0);B.tr=Math.max(B.tr,I[1]||0)}
   B.box.textContent='BENCHMARK '+(B.i+1)+' / '+B.spots.length+'  '+B.spots[B.i][0]+'  '+Math.max(0,Math.ceil((12000-B.t)/1000))+' s\n'+B.res.map(line).join('\n')}

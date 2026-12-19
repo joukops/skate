@@ -44,3 +44,7 @@ date,version,spot,draw_calls,triangles,load_s,backend,errors,note
 2026-12-19,v0.359,kalasatama,1136,4391698,168,webgpu,0,"jackdaw, magpie, pigeon carriage"
 2026-12-19,v0.359,islet,1564,5586854,169,webgpu,0,"jackdaw, magpie, pigeon carriage"
 2026-12-19,v0.359,mustikkamaa,886,3771908,138,webgpu,0,"jackdaw, magpie, pigeon carriage"
+2026-12-19,v0.360,korkeasaari,1570,6891514,176,webgpu,0,"small birds carriage"
+2026-12-19,v0.360,kalasatama,1704,7431374,175,webgpu,0,"small birds carriage"
+2026-12-19,v0.360,islet,1374,5040279,145,webgpu,0,"small birds carriage"
+2026-12-19,v0.360,mustikkamaa,858,3721089,124,webgpu,0,"small birds carriage"

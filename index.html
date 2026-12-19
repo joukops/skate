@@ -139,7 +139,7 @@ button.pri{background:var(--yel);border-color:var(--yel);color:var(--ink);font-s
 <div id="pops"></div>
 <div id="diag"></div>
 
-<div id="ver">v0.360 · 19.12. 18:31</div>
+<div id="ver">v0.361 · 19.12. 19:19</div>
 <div id="warm">Preparing the view…<br><small>the first moments can be slow</small></div>
 <div id="menu" class="ov" style="display:block"><div class="col"><div class="mL">
   <div class="crest"><i style="background:#0000bf"></i><i style="background:#009246"></i><i style="background:#ffe977"></i><i style="background:#f5a3c7"></i></div>
@@ -3802,22 +3802,25 @@ if(/test/.test(location.hash))window.__SB={COL,CORM,TERN,tris(){const R={};const
    purple on the head, a long drooping tuft, pure white flanks. Duck: dark brown, paler flanks, a short tuft. Dives with a little jump,
    10-25 s under; spends long spells resting, head turned back onto the mantle, bill tucked in. Both are here every game, in pairs. */
 BSPEC.duck=(o={})=>{const k=o.k||1,K=a=>a.map(v=>v*k),sm=(e0,e1,x)=>{const t=Math.min(1,Math.max(0,(x-e0)/(e1-e0)));return t*t*(3-2*t)},mixc=(a,b,f)=>[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f];
-  const body=[[-.215,.118,.010,.010,.010],[-.195,.121,.034,.028,.026],[-.16,.124,.058,.048,.052],[-.11,.126,.072,.058,.066],[-.05,.128,.078,.062,.072],[.01,.130,.077,.060,.070],[.06,.134,.068,.054,.062],[.10,.142,.054,.046,.050],[.13,.158,.040,.036,.038],[.15,.178,.031,.029,.030],[.162,.198,.027,.026,.026]].map(K);
-  const head=(o.head||[[.158,.198,.021,.021,.021],[.170,.214,.026,.027,.025],[.188,.226,.028,.029,.026],[.208,.229,.026,.025,.023],[.224,.225,.019,.017,.016],[.234,.220,.012,.011,.010]]).map(r=>[r[0]*k,r[1]*k,r[2]*k*(o.headW||1),r[3]*k*(o.headH||1),r[4]*k]);
-  const C=o.col,X0=.235*k,Y0=(o.gapeY||.218)*k;
-  return{k,lo:o.lo||1,noWings:!!o.noWings,neck:K([.165,.2]),ex:2.1,hex:2.2,uvK:24/k,body,head,
-   bodyCol:(t,ca,sa,x,y,z)=>C.body(t,ca,sa,x/k,y/k,z/k,sm,mixc),headCol:(t,ca,sa,x,y,z)=>C.head(t,ca,sa,x/k,y/k,z/k,sm,mixc),
+  /* o.headS: the head larger about the top of the neck; o.len: the body shorter behind the breast; o.deep [side,top,bottom]: a higher back
+     (the wings ride up with it). After photos of swimming birds: diving ducks and eiders are compact and high-backed with big heads. */
+  const hs=o.headS||1,HX=x=>.165+(x-.165)*hs,HY=y=>.2+(y-.2)*hs,ln=o.len||1,LX=x=>x<.1?.1+(x-.1)*ln:x,dz=o.deep?(o.deep[1]-1)*.062*.8:0;
+  const body=[[-.215,.118,.010,.010,.010],[-.195,.121,.034,.028,.026],[-.16,.124,.058,.048,.052],[-.11,.126,.072,.058,.066],[-.05,.128,.078,.062,.072],[.01,.130,.077,.060,.070],[.06,.134,.068,.054,.062],[.10,.142,.054,.046,.050],[.13,.158,.040,.036,.038],[.15,.178,.031,.029,.030],[.162,.198,.027,.026,.026]].map(r=>[LX(r[0]),r[1],r[2],r[3],r[4]]).map(K);
+  const head=(o.head||[[.158,.198,.021,.021,.021],[.170,.214,.026,.027,.025],[.188,.226,.028,.029,.026],[.208,.229,.026,.025,.023],[.224,.225,.019,.017,.016],[.234,.220,.012,.011,.010]]).map(r=>[HX(r[0])*k,HY(r[1])*k,r[2]*k*hs*(o.headW||1),r[3]*k*hs*(o.headH||1),r[4]*k*hs]);
+  const C=o.col,X0=HX(.235)*k,Y0=HY(o.gapeY||.218)*k;
+  return birdCarriage({k,lo:o.lo||1,noWings:!!o.noWings,neck:K([.165,.2]),ex:2.1,hex:2.2,uvK:24/k,body,head,
+   bodyCol:(t,ca,sa,x,y,z)=>C.body(t,ca,sa,x/k,y/k,z/k,sm,mixc),headCol:(t,ca,sa,x,y,z)=>C.head(t,ca,sa,.165+(x/k-.165)/hs,.2+(y/k-.2)/hs,z/k/hs,sm,mixc),
    bill:{x0:X0,len:o.billL*k,rictus:X0-.008*k,pu:.5,pl:.6,gape:t=>Y0-(.002*t+.002*sm(.85,1,t)*(o.hook?2:0))*k,
      hu:t=>(o.billH*(1-.35*t)+(o.hook?.0022*Math.exp(-(((t-.95)/.04)**2)):0))*k*(t<.97?1:Math.sqrt(Math.max(0,1-((t-.97)/.03)**2)))+.0003,
      hl:t=>o.billH*.75*(1-.45*t)*k*(t<.92?1:Math.max(0,1-(t-.92)/.08))+.0003,
      wu:t=>(o.billW*(1-o.billTaper*t)+.0008)*k,wl:t=>(o.billW*.95*(1-o.billTaper*t)+.0007)*k,col:(t,up)=>t>.9?[.03,.03,.03]:C.bill(t,up)},
-   eye:{x:.207*k,y:.234*k,r:.0042*k,iris:o.iris||0x2a1408},
-   wing:{top:[[.07,.17],[.04,.178],[-.02,.181],[-.08,.18],[-.13,.175],[-.17,.166],[-.2,.156],[-.225,.148]].map(K),bot:[[.075,.14],[.06,.125],[.02,.112],[-.04,.108],[-.1,.112],[-.15,.122],[-.19,.134],[-.222,.142]].map(K),
+   eye:{x:HX(.207)*k,y:HY(.234)*k,r:.0042*k*hs,iris:o.iris||0x2a1408},
+   wing:{top:[[.07,.17],[.04,.178],[-.02,.181],[-.08,.18],[-.13,.175],[-.17,.166],[-.2,.156],[-.225,.148]].map(q=>[LX(q[0]),q[1]+dz]).map(K),bot:[[.075,.14],[.06,.125],[.02,.112],[-.04,.108],[-.1,.112],[-.15,.122],[-.19,.134],[-.222,.142]].map(q=>[LX(q[0]),q[1]+dz*.5]).map(K),
      gap:.004*k,bulge:.006*k,panel:.6,p0:.42,stag:.05,np:6,fw:.009*k,cross:.58,col:(u,v,i,f)=>C.wing(u,v,i,f),covCol:(u,v)=>C.cov(u,v),scapCol:(u,v)=>(C.scap||C.cov)(u,v)},
-   tail:{at:K([-.205,.122]),rest:1.62,n:16,len:.085*k,w:.018*k,round:.3,spread:.02*k,stack:.0015*k,keel:.05,col:()=>C.tail},
-   under:{col:C.under,s:K([.03,.015,.02]),p:K([-.2,.11,0]),r:.1},
-   legs:{x:-.07*k,z:.035*k,tars:.038*k,r0:.0045*k,r1:.0055*k,col:C.leg,tr:.003*k,claw:.006*k,clawCol:[.05,.05,.05],toes:[[.45,.055*k],[.05,.065*k],[.4,.05*k],[0,.015*k]],web:C.leg.map(v=>v*.85),
-     thigh:{r0:.009*k,r1:.008*k,h:.02*k,col:C.under,tilt:.1}}}};
+   tail:{at:K([LX(-.205),.122]),rest:1.62,n:16,len:.085*k,w:.018*k,round:.3,spread:.02*k,stack:.0015*k,keel:.05,col:()=>C.tail},
+   under:{col:C.under,s:K([.03,.015,.02]),p:K([LX(-.2),.11,0]),r:.1},
+   legs:{x:LX(-.07)*k,z:.035*k,tars:.038*k,r0:.0045*k,r1:.0055*k,col:C.leg,tr:.003*k,claw:.006*k,clawCol:[.05,.05,.05],toes:[[.45,.055*k],[.05,.065*k],[.4,.05*k],[0,.015*k]],web:C.leg.map(v=>v*.85),
+     thigh:{r0:.009*k,r1:.008*k,h:.02*k,col:C.under,tilt:.1}}},{deep:o.deep})};
 const DCOL={
   gooM:{bill:()=>[.55,.04,.03],leg:[.75,.22,.06],tail:[.30,.32,.35],under:[.84,.82,.80],
     head:(t,ca,sa,x,y,z)=>[.010,.032,.022],
@@ -3830,18 +3833,18 @@ const DCOL={
   tufM:{bill:()=>[.40,.45,.54],leg:[.35,.37,.42],tail:[.015,.015,.017],under:[.75,.75,.74],
     head:()=>[.022,.010,.028],
     body:(t,ca,sa,x,y,z,sm,mixc)=>{const B=[.012,.011,.013],W=[.90,.90,.90];let c=B;if(Math.abs(sa)>.35&&ca<.4&&ca>-.85&&t>.18&&t<.82)c=mixc(B,W,sm(.35,.5,Math.abs(sa))*sm(.4,.25,ca)*sm(.18,.26,t)*sm(.82,.74,t));return c},
-    wing:(u,v,i,f)=>i<0?[.02,.02,.022]:[.02,.02,.022],cov:()=>[.015,.015,.017],scap:()=>[.015,.015,.017]},
+    wing:(u,v,i,f)=>i<0&&v>.3&&u>.08?[.90,.90,.90]:[.02,.02,.022],cov:()=>[.015,.015,.017],scap:()=>[.015,.015,.017]},   /* the white flank feathers cover the lower folded wing */
   tufF:{bill:()=>[.36,.40,.46],leg:[.35,.37,.42],tail:[.08,.06,.045],under:[.45,.38,.30],
     head:()=>[.075,.05,.032],
     body:(t,ca,sa,x,y,z,sm,mixc)=>{const D=[.085,.058,.038],P=[.20,.145,.095];return ca<.4&&Math.abs(sa)>.3&&t>.15&&t<.85?mixc(D,P,sm(.4,.2,ca)*.8):D},
     wing:(u,v,i,f)=>i<0?[.09,.065,.045]:[.06,.045,.03],cov:()=>[.09,.065,.045],scap:()=>[.085,.058,.038]}};
 const DUCKS={list:[],built:false};
-function duckMake(kind){const goo=kind.startsWith('goo'),S=BSPEC.duck(goo?{k:1,col:DCOL[kind],billL:.058,billH:.0058,billW:.0062,billTaper:.55,hook:true,lo:.6}:{k:.76,col:DCOL[kind],billL:.044,billH:.0055,billW:.0105,billTaper:.15,headH:1.08,iris:0xe8c020,lo:.6}),m=birdEyesToBill(birdModel(S));
+function duckMake(kind){const goo=kind.startsWith('goo'),S=BSPEC.duck(goo?{k:1,col:DCOL[kind],headS:1.08,deep:[1,1.2,1],billL:.058,billH:.0058,billW:.0062,billTaper:.55,hook:true,lo:.6}:{k:.76,col:DCOL[kind],headS:1.25,len:.82,deep:[1.05,1.45,1],billL:.044,billH:.0055,billW:.0105,billTaper:.15,headH:1.08,iris:0xe8c020,lo:.6}),m=birdEyesToBill(birdModel(S));
   /* the crest or tuft: a few feathers off the back of the head */
-  const tuft=kind==='tufM'?.06:kind==='tufF'?.025:kind==='gooF'?.04:0;if(tuft){const col=kind==='gooF'?0x3a1406:kind==='tufM'?0x0a060c:0x1a120a,mat=new THREE.MeshStandardMaterial({color:col,roughness:.8}),g0=new THREE.Group();
-    for(let i=0;i<(kind==='gooF'?7:4);i++){const g=new THREE.ConeGeometry(.006*S.k,tuft*S.k*(.7+Math.random()*.4),4);g.rotateZ(Math.PI/2+(kind==='tufM'?.5:.15)+(Math.random()-.5)*.3);g.translate(-tuft*S.k*.45,0,0);const me=new THREE.Mesh(g,mat);me.position.set(.168*S.k,.243*S.k-(i%2)*.004,(i-(kind==='gooF'?3:1.5))*.004);me.rotation.y=(Math.random()-.5)*.4;g0.add(me)}
-    g0.position.sub(m.headG.position);m.headG.add(g0)}
-  for(const l of m.legs)l.visible=false;m.g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(m.g);return{wl:floatY(m,goo?.4:.38),m,S,kind,goo,x:0,z:0,yaw:Math.random()*6.3,st:'swim',t:5+Math.random()*30,y:SEA}}
+  const tuft=kind==='tufM'?.06:kind==='tufF'?.025:kind==='gooF'?.04:0;if(tuft){const col=kind==='gooF'?0x3a1406:kind==='tufM'?0x0a060c:0x1a120a,mat=new THREE.MeshStandardMaterial({color:col,roughness:.8}),g0=new THREE.Group(),gs=[],hs=goo?1.08:1.25;
+    for(let i=0;i<(kind==='gooF'?7:4);i++){const h=tuft*S.k*(.7+Math.random()*.4),g=new THREE.ConeGeometry(.006*S.k,h,4);g.translate(0,h*.42,0);g.rotateZ(Math.PI/2+(kind==='tufM'?.4:.1)+(Math.random()-.5)*.3);   /* rooted on the hind crown, the tip back (tufted drake: drooping) */g.rotateY((Math.random()-.5)*.4);g.translate((.165-.007*hs)*S.k,(.2+.037*hs)*S.k-(i%2)*.004,(i-(kind==='gooF'?3:1.5))*.004);gs.push(g)}
+    g0.add(new THREE.Mesh(mergeGs(gs),mat));g0.position.sub(m.headG.position);m.headG.add(g0)}   /* one mesh: one draw call */
+  for(const l of m.legs)l.visible=false;m.g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(m.g);return{wl:floatY(m,goo?.36:.3),m,S,kind,goo,x:0,z:0,yaw:Math.random()*6.3,st:'swim',t:5+Math.random()*30,y:SEA}}
 function ducksBuild(){DUCKS.built=true;try{const c=COLONY.c,spot=(r0,r1)=>{for(let n=0;n<200;n++){const a=Math.random()*6.3,r=r0+Math.random()*(r1-r0),x=c[0]+Math.cos(a)*r,z=c[1]+Math.sin(a)*r*1.2;if(isWater(x,z)&&colIslF(x,z)<-.6&&seabed(x,z).y<SEA-1)return[x,z]}return[c[0]-40,c[1]]};
     const pair=(f,m,r0,r1,extra)=>{const p=spot(r0,r1),F=duckMake(f),M=duckMake(m);F.x=p[0];F.z=p[1];M.x=p[0]+1.5;M.z=p[1]+.8;M.lead=F;F.home=p;DUCKS.list.push(F,M);if(extra){const E=duckMake(extra);E.x=p[0]-2;E.z=p[1]+2;E.lead=F;DUCKS.list.push(E)}};
     pair('gooF','gooM',25,110,Math.random()<.3?'gooF':null);pair('tufF','tufM',20,90,Math.random()<.35?'tufM':null);if(Math.random()<.5)pair('tufF','tufM',30,140,null)}catch(e){console.warn('ducks',e);report&&report('ducks: '+e.message)}}
@@ -4028,9 +4031,9 @@ const W2={
   swan:{bill:(t,up)=>t<.24||(t<.3&&up)?[.012,.012,.014]:t>.93?[.05,.04,.03]:[.85,.32,.04],leg:[.02,.02,.022],tail:[.88,.88,.86],under:[.86,.86,.84],
     head:()=>[.9,.9,.88],body:()=>[.88,.88,.86],wing:()=>[.86,.86,.84],cov:()=>[.88,.88,.86]}};
 function waterMake(kind){let S;
-  if(kind==='eidM'||kind==='eidF'||kind==='eidD')S=BSPEC.duck({k:kind==='eidD'?.36:1.22,col:kind==='eidD'?{...W2.eidF,body:()=>[.05,.045,.04],head:()=>[.06,.05,.045]}:W2[kind],billL:.056,billH:.0085,billW:.0085,billTaper:.4,gapeY:.208,lo:kind==='eidD'?.35:.6,
+  if(kind==='eidM'||kind==='eidF'||kind==='eidD')S=BSPEC.duck({k:kind==='eidD'?.36:1.22,col:kind==='eidD'?{...W2.eidF,body:()=>[.05,.045,.04],head:()=>[.06,.05,.045]}:W2[kind],...(kind==='eidD'?{}:{headS:1.15,len:.9,deep:[1.05,1.4,1]}),billL:.056,billH:.0085,billW:.0085,billTaper:.4,gapeY:.208,lo:kind==='eidD'?.35:.6,
     head:[[.158,.198,.021,.021,.021],[.170,.212,.026,.026,.025],[.188,.220,.027,.025,.026],[.208,.218,.024,.019,.023],[.224,.212,.018,.014,.017],[.234,.208,.013,.011,.012]]});
-  else if(kind==='gldM'||kind==='gldF')S=BSPEC.duck({k:.86,col:W2[kind],billL:.036,billH:.007,billW:.008,billTaper:.35,headH:1.32,headW:.95,iris:0xf0d020,lo:.6});
+  else if(kind==='gldM'||kind==='gldF')S=BSPEC.duck({k:.86,col:W2[kind],headS:1.2,len:.85,deep:[1.05,1.4,1],billL:.036,billH:.007,billW:.008,billTaper:.35,headH:1.32,headW:.95,iris:0xf0d020,lo:.6});
   else if(kind==='grebe')S=BSPEC.lneck({k:1,col:W2.grebe,lo:.6,
     body:[[-.17,.09,.01,.01,.01],[-.15,.092,.035,.025,.03],[-.11,.094,.055,.038,.048],[-.05,.096,.062,.042,.055],[.01,.098,.06,.042,.054],[.06,.102,.05,.038,.046],[.09,.11,.036,.03,.033],[.105,.125,.026,.024,.024]],
     neck:[[.112,.15,.02,.019,.019],[.115,.18,.017,.017,.017],[.116,.21,.016,.016,.016],[.118,.235,.016,.016,.016]],neckP:[.118,.238],
@@ -4054,7 +4057,7 @@ function waterMake(kind){let S;
       const r=new THREE.Mesh(new THREE.SphereGeometry(.026,10,6,0,Math.PI*2,0,Math.PI/2),ch);r.scale.set(.9,1,.25);r.rotation.x=-sd*Math.PI/2;r.position.set(.132,.24,.012*sd);g0.add(r)}
     g0.position.sub(m.headG.position);m.headG.add(g0)}
   for(const l of m.legs)l.visible=false;m.g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(m.g);
-  const wl=floatY(m,{eidM:.35,eidF:.35,gldM:.38,gldF:.38,grebe:.5,swan:.3}[kind]??.36);
+  const wl=floatY(m,{eidM:.3,eidF:.3,gldM:.32,gldF:.32,grebe:.5,swan:.3}[kind]??.36);
   return{m,S,kind,goo:false,x:0,z:0,yaw:Math.random()*6.3,st:'swim',t:5+Math.random()*30,y:SEA,wl}}
 const WATER={list:[],built:false,brood:[]};
 function waterBuild(){WATER.built=true;try{const mo=MONTH(),c=COLONY.c,spot=(r0,r1,shallow)=>{for(let n=0;n<300;n++){const a=Math.random()*6.3,r=r0+Math.random()*(r1-r0),x=c[0]+Math.cos(a)*r,z=c[1]+Math.sin(a)*r*1.2;const sb=isWater(x,z)?seabed(x,z).y:0;if(isWater(x,z)&&colIslF(x,z)<-.6&&sb<SEA-.8&&(!shallow||sb>SEA-5))return[x,z]}return[c[0]-50,c[1]+20]};
@@ -7052,7 +7055,7 @@ function benchStep(raw){const B=BENCH;if(B.done||!(raw>0))return;
   if(!B.box){B.box=document.createElement('div');B.box.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:120;background:rgba(0,0,20,.82);color:#fff;font:15px/1.5 ui-monospace,monospace;padding:14px 18px;border-radius:10px;white-space:pre;pointer-events:none';document.body.appendChild(B.box)}
   const line=r=>r[0].padEnd(12)+String(r[1]).padStart(5)+' fps'+String(r[2]).padStart(6)+' low'+String(r[3]).padStart(7)+' draws'+String(r[4]).padStart(6)+'k tris  res '+r[5]+'  view '+r[6]+'%';
   if(B.i<0||B.t>12000){if(B.i>=0&&B.n){B.fr.sort((a,b)=>b-a);const low=B.fr[Math.floor(B.fr.length*.05)]||B.fr[0];B.res.push([B.spots[B.i][0],(1000*B.n/B.ms).toFixed(1),(1000/low).toFixed(1),B.dc,Math.round(B.tr/1000),(DPR||1).toFixed(2),Math.round(100*(window.VIEWK||1))])}
-    B.i++;if(B.i>=B.spots.length){B.done=true;window.__CAM=null;window.__BENCH=B.res;B.box.textContent='BENCHMARK v0.360 · 19.12. 18:31  '+quality.toUpperCase()+'  '+(renderer.backend.isWebGPUBackend?'WebGPU':'WebGL')+'\n'+B.res.map(line).join('\n')+'\n(fps = average, low = slowest 5% of frames)';return}
+    B.i++;if(B.i>=B.spots.length){B.done=true;window.__CAM=null;window.__BENCH=B.res;B.box.textContent='BENCHMARK v0.361 · 19.12. 19:19  '+quality.toUpperCase()+'  '+(renderer.backend.isWebGPUBackend?'WebGPU':'WebGL')+'\n'+B.res.map(line).join('\n')+'\n(fps = average, low = slowest 5% of frames)';return}
     benchGo(B.i);B.t=0;B.n=0;B.ms=0;B.dc=0;B.tr=0;B.fr=[]}
   B.t+=raw;if(B.t>4000){B.n++;B.ms+=raw;B.fr.push(raw);const I=window.__DC||[0,0];B.dc=Math.max(B.dc,I[0]||0);B.tr=Math.max(B.tr,I[1]||0)}
   B.box.textContent='BENCHMARK '+(B.i+1)+' / '+B.spots.length+'  '+B.spots[B.i][0]+'  '+Math.max(0,Math.ceil((12000-B.t)/1000))+' s\n'+B.res.map(line).join('\n')}

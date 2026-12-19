@@ -392,7 +392,10 @@
     "summer",
     "autumn"
    ],
-      "lab": {"mode": "plant", "k": 3},
+   "lab": {
+    "mode": "plant",
+    "k": 3
+   },
    "note": "new (Jouko 2026-12-19): build and place realistically (spruce and mixed woods, with the island-ground vegetation map)"
   },
   {
@@ -407,7 +410,10 @@
     "summer",
     "autumn"
    ],
-      "lab": {"mode": "plant", "k": 4},
+   "lab": {
+    "mode": "plant",
+    "k": 4
+   },
    "note": "new (Jouko 2026-12-19): build and place realistically (dry pine woods, rock edges)"
   },
   {
@@ -672,7 +678,8 @@
    ],
    "lab": {
     "mode": "bird",
-    "make": "duckMake(\"gooM\")"
+    "make": "duckMake(i%3===2?\"gooF\":\"gooM\")",
+    "pose": "swim"
    }
   },
   {
@@ -688,7 +695,8 @@
    ],
    "lab": {
     "mode": "bird",
-    "make": "duckMake(\"tufM\")"
+    "make": "duckMake(i%3===2?\"tufF\":\"tufM\")",
+    "pose": "swim"
    }
   },
   {
@@ -704,7 +712,8 @@
    ],
    "lab": {
     "mode": "bird",
-    "make": "waterMake(\"eidM\")"
+    "make": "waterMake(i%3===2?\"eidF\":\"eidM\")",
+    "pose": "swim"
    }
   },
   {
@@ -721,7 +730,8 @@
    ],
    "lab": {
     "mode": "bird",
-    "make": "waterMake(\"gldM\")"
+    "make": "waterMake(i%3===2?\"gldF\":\"gldM\")",
+    "pose": "swim"
    }
   },
   {
@@ -737,7 +747,8 @@
    ],
    "lab": {
     "mode": "bird",
-    "make": "waterMake(\"grebe\")"
+    "make": "waterMake(\"grebe\")",
+    "pose": "swim"
    }
   },
   {
@@ -754,7 +765,8 @@
    ],
    "lab": {
     "mode": "bird",
-    "make": "waterMake(\"swan\")"
+    "make": "waterMake(\"swan\")",
+    "pose": "swim"
    }
   },
   {

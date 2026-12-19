@@ -52,3 +52,21 @@ date,version,species,season,score,shape,outline,colour,ai,photos,tris_near,tris_
 2026-12-19,v0.360,blackb,summer,86,56,98,100,91,30,16748,,,14,"crouched legs, plumper, tented tail, colours; 2 males to 1 female in the lab"
 2026-12-19,v0.360,houspa,summer,83,78,100,100,61,30,16748,,,14,"crouched legs, plumper, tented tail, male head and bib"
 2026-12-19,v0.360,houspa,summer,82,78,100,100,58,30,16748,,,14,"crouched legs, plumper, tented tail, male head and bib"
+2026-12-19,v0.361,goosan,summer,87,67,93,96,93,30,5994,,,7,baseline
+2026-12-19,v0.361,tufduc,summer,85,89,92,89,73,30,6026,,,11,baseline
+2026-12-19,v0.361,eider,summer,78,78,85,81,72,30,5994,,,7,baseline
+2026-12-19,v0.361,goldeneye,summer,91,78,98,89,97,24,5994,,,7,baseline
+2026-12-19,v0.361,goosan,spring,85,57,90,95,98,30,6050,,,14,"baseline, swimming, cut at the waterline"
+2026-12-19,v0.361,tufduc,spring,77,65,86,89,71,30,6026,,,11,"baseline, swimming, cut at the waterline"
+2026-12-19,v0.361,eider,spring,79,74,88,81,74,30,5994,,,7,"baseline, swimming, cut at the waterline"
+2026-12-19,v0.361,goosan,spring,89,63,100,95,99,30,6050,,,14,"higher back, bigger head, floats higher"
+2026-12-19,v0.361,tufduc,spring,84,78,98,89,73,30,6026,,,11,"higher back, bigger head, floats higher"
+2026-12-19,v0.361,eider,spring,87,78,98,81,89,30,5994,,,7,"higher back, bigger head, floats higher"
+2026-12-19,v0.361,tufduc,spring,83,78,98,84,75,30,6026,,,11,"higher back, bigger head, floats higher, white flanks"
+2026-12-19,v0.361,tufduc,spring,82,78,98,81,72,30,6026,,,11,"higher back, bigger head, floats higher, white flanks"
+2026-12-19,v0.361,goldeneye,spring,92,78,100,95,95,30,5994,,,7,"higher back, bigger head, floats higher"
+2026-12-19,v0.361,goosan,spring,89,63,100,95,99,30,6050,,,14,"higher back, bigger head; budget covers the female's crest"
+2026-12-19,v0.361,goosan,spring,89,63,100,95,99,30,6050,,,8,"higher back, bigger head, floats higher; crest one mesh"
+2026-12-19,v0.361,tufduc,spring,84,78,99,81,80,30,6026,,,8,"higher back, bigger head, floats higher; crest one mesh"
+2026-12-19,v0.361,tufduc,spring,82,78,98,81,73,30,6026,,,8,"higher back, bigger head, floats higher; crest rooted on the hind crown, one mesh"
+2026-12-19,v0.361,goosan,spring,89,63,100,95,99,30,6050,,,8,"higher back, bigger head, floats higher; crest rooted on the hind crown, one mesh"

@@ -103,7 +103,7 @@ def label(d, kind, P):
     if not keep: return []
     pr = models.zero_shot(models.embed_images(ims), [v[1] for v in VIEWS[kind]])
     for p, row in zip(keep, pr):
-        i = int(row.argmax()); p['view'] = VIEWS[kind][i][0]; p['view_p'] = round(float(row[i]), 2); p['_w'] = float(row[0])
+        i = int(row.argmax()); p['view'] = VIEWS[kind][i][0]; p['view_p'] = round(float(row[i]), 2); p['_w'] = float(row[0]); p['_s'] = float(row[1]) if kind == 'bird' else 0.
     return keep
 
 
@@ -122,13 +122,16 @@ def build(s, only=None, n=None, pool=None):
         tmp = os.path.join(CACHE, key, season, 'pool'); C = candidates(tid, SP['seasons'][season], pool); C = fetch_many(C, tmp, 'small'); C = label(tmp, kind, C)
         # whole-subject candidates: every photo that reads at least partly as the whole subject, best first (the top label alone
         # leaves too few for dark birds, which CLIP often files under other views)
-        whole = sorted([p for p in C if p['view'] == VIEWS[kind][0][0] or p['_w'] > .15], key=lambda p: -p['_w'])[:240]; P = []; nw = int(n * .6)
+        pose = s.get('lab', {}).get('pose') or VIEWS[kind][0][0]   # birds that are only seen swimming in the game are compared with photos of swimming birds
+        if pose == 'swim':
+            for p in C: p['_w'] = p['_s']
+        whole = sorted([p for p in C if p['view'] == pose or p['_w'] > .15], key=lambda p: -p['_w'])[:240]; P = []; nw = int(n * .6)
         for i in range(0, len(whole), 16):   # whole-subject photos: the best-looking first, kept only when the cut-out works
             for p in download(key, season, whole[i:i + 16]):
                 if len(P) < nw and usable(key, season, kind, p): p['usable'] = True; P.append(p)
             if len(P) >= nw: break
-        got = {p['id'] for p in P}; rest = choose(kind, [p for p in C if p['view'] not in (VIEWS[kind][0][0], 'other') and p['id'] not in got], n - len(P)); P += download(key, season, rest)
-        for p in P: p.pop('_w', None)
+        got = {p['id'] for p in P}; rest = choose(kind, [p for p in C if p['view'] not in (pose, 'other') and p['id'] not in got], n - len(P)); P += download(key, season, rest)
+        for p in P: p.pop('_w', None); p.pop('_s', None)
         P.sort(key=lambda p: (not p.get('usable'), p['view'], -p['view_p']))
         keep = {'%d.jpg' % p['id'] for p in P} | {'%d.mask.png' % p['id'] for p in P}; d = os.path.join(CACHE, key, season)
         for f in os.listdir(d):

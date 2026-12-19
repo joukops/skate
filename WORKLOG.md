@@ -161,6 +161,14 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
 ---
 
 ## 3. Done recently (newest first)
+- 2026-12-19: Ducks after photos of swimming birds (thread 'Rebuild all species'). Workflow: a species with lab.pose "swim" in
+  refs/species.json gets its whole-subject photos from the "swim" view (fetch.py), and the lab cuts the render at the maker's waterline
+  (r.wl; SPECIMEN(i,{whole:true}) keeps the underwater part), so report.py compares like with like; spring photos (breeding
+  plumage, the game's default month). BSPEC.duck options headS (head larger about the neck top), len (body shorter behind the
+  breast), deep (higher back, wings ride up; via birdCarriage); head colour patterns stay in unscaled coordinates. Tufted duck,
+  eider, goldeneye: compact, high-backed, bigger heads, floating higher (waterline fractions .3/.3/.32, goosander .36); male tufted
+  duck has white flanks over the lower wing. Lab shows two males to one female. Reports (spring, swimming): goosan 85 -> 89,
+  tufduc 77 -> 83, eider 79 -> 87, goldeneye 92 (the old standing-photo numbers for these were not comparable).
 - 2026-12-19: Small birds after the photos (thread 'Rebuild all species'). birdCarriage posture gained `crouch` (that share of the
   tarsus hidden: body lower on bent legs) and `tail` (how much of the pitch the tail follows). BSPEC.robin(O) applies ROBC (plumper,
   wings over the tail, crouch .4, tented thicker tail); BSPEC.robin({raw:true}) is the plain shape that pass() (great tit, sparrow,

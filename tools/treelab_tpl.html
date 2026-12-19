@@ -69,8 +69,19 @@ function specShow(i,o={}){const S=SPEC.sp,L=S.lab,lod=o.lod||0;
     const v=i%PLNV,s=.8+hash2(i,7)*.4;D.position.set(0,0,0);D.rotation.set(0,hash2(i,3)*6.3,0);D.scale.setScalar(s);D.updateMatrix();const W=new THREE.Color(1,1,1),P=(m,c)=>{if(!m)return;m.count=1;m.setMatrixAt(0,D.matrix);if(c)m.setColorAt(0,c)};
     if(lod===0){const o=PLS.near[k][v];P(o.leaf,W);if(o.flow)P(o.flow,plFlowerCol(PLK[k],hash2(i,11)));P(o.wood);P(o.core,W)}else if(lod===1){const o=PLS.mid[k];P(o.leaf,W);if(o.flow)P(o.flow,plFlowerCol(PLK[k],hash2(i,11)));P(o.core)}else P(PLS.far[k],W);done()}
   else if(L.mode==='bird'){for(const k in SPEC.birds)SPEC.birds[k].visible=false;let g=SPEC.birds[i];if(!g){const r=eval(L.make);g=r.g||(r.m&&r.m.g)||r;if(!g.parent)scene.add(g);g.position.set(0,0,0);g.rotation.set(0,0,0);g.traverse(c=>{if(c.userData&&c.userData.hand)c.visible=false});SPEC.birds[i]=g}g.visible=true}}
+/* walk rig: a colony gull (the same jointed legs and gait as on the islet, colLegBuild/colLegPose) at phase p (0..1) of its step cycle:
+   WALK(p,{wm:'walk'|'seek',sleep:1,az,size,c,r}) returns the same as SPECIMEN */
+window.WALK=async(p,o={})=>{let W=SPEC.walk;if(!W){const mk=()=>BSPEC.bhgul({summer:true,lo:.42}),B=birdBake(birdModel(mk()),{noLegs:true}),g=new THREE.Group(),body=[];scene.add(g);
+    const add=(geo,mat)=>{const me=new THREE.Mesh(geo,mat);me.matrixAutoUpdate=false;me.castShadow=me.receiveShadow=true;me.frustumCulled=false;g.add(me);return me};
+    for(const k of ['fe','fl','ba'])if(B.body[k])body.push(add(B.body[k],B.mats[k]));
+    const legs=colLegBuild(mk);for(const L of legs){L.me={up:[],lo:[],ft:[]};for(const lp of ['up','lo','ft'])for(const k of ['fe','fl','ba'])if(L.geo[lp][k])L.me[lp].push(add(L.geo[lp][k],B.mats[k]))}
+    W=SPEC.walk={g,body,legs};SPEC.birds[900]=g}
+  const b={yaw:0,wa:o.sleep?0:(o.wa??1),wph:p*6.2832,wm:o.wm||'walk',slp:o.sleep?1:0,slLeg:0},sp=Math.sin(b.wph),base=new THREE.Matrix4().compose(new THREE.Vector3(0,.004+b.wa*(.003*(Math.abs(sp)-.5)-.06*W.legs[0].Ls),0),new THREE.Quaternion().setFromEuler(new THREE.Euler(.07*b.wa*sp,.07*b.wa*sp,0)),new THREE.Vector3(1,1,1));
+  const dbg=[];for(const me of W.body)me.matrix.copy(base);W.legs.forEach((L,j)=>{colLegPose(L,b,j,base,()=>0,(x,z,q)=>{q.gx=q.gz=0;return q});dbg.push([L.Ls,L.Lt,L.Lf,L.A.y,CLV.ft.elements[12],CLV.ft.elements[13],CLV.lo.elements[12],CLV.lo.elements[13]].map(v=>+v.toFixed(4)));for(const lp of ['up','lo','ft'])for(const me of L.me[lp])me.matrix.copy(CLV[lp])});
+  W.g.updateMatrixWorld(true);const res=await SPECIMEN(900,o);res.dbg=dbg;return res};
 window.SPECIMEN=async(i,o={})=>{specShow(i,o);const{b,tris:tr,draws}=specBox(),c=b.getCenter(new THREE.Vector3()),sz=b.getSize(new THREE.Vector3()),S=o.size||512;
-  const az=(o.az??(SPEC.sp.lab.mode==='bird'?(i%2?180:0)+(hash2(i,1)-.5)*50:hash2(i,1)*360))*Math.PI/180,el=(o.el??4)*Math.PI/180,hw=Math.abs(sz.x*Math.cos(az))+Math.abs(sz.z*Math.sin(az)),r=.5*Math.max(sz.y,hw)*1.1,fov=12,d=r/Math.tan(fov*Math.PI/360);
+  const az=(o.az??(SPEC.sp.lab.mode==='bird'?(i%2?180:0)+(hash2(i,1)-.5)*50:hash2(i,1)*360))*Math.PI/180,el=(o.el??4)*Math.PI/180,hw=Math.abs(sz.x*Math.cos(az))+Math.abs(sz.z*Math.sin(az)),r=o.r||.5*Math.max(sz.y,hw)*1.1,fov=12,d=r/Math.tan(fov*Math.PI/360);
+  if(o.c)c.set(...o.c);
   camera.fov=fov;camera.near=d*.2;camera.far=d*3;camera.position.set(c.x+Math.sin(az)*Math.cos(el)*d,c.y+Math.sin(el)*d,c.z+Math.cos(az)*Math.cos(el)*d);camera.lookAt(c);camera.aspect=1;camera.updateProjectionMatrix();
   sun.position.set(c.x+r*4*Math.sin(az+.7),c.y+r*6,c.z+r*4*Math.cos(az+.7));sun.target.position.copy(c);Object.assign(sun.shadow.camera,{left:-r*1.6,right:r*1.6,top:r*1.6,bottom:-r*1.6,near:.1,far:r*16});sun.shadow.camera.updateProjectionMatrix();sun.shadow.bias=-.0005*Math.min(1,r/5);
   const RTT=new THREE.RenderTarget(S,S,{type:THREE.HalfFloatType});scene.background=null;scene.fog=null;ground.visible=false;renderer.setClearColor(0x000000,0);

@@ -176,6 +176,18 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
   (9.6k crowns: evergreen/leafy/bush, radius) replaces the random trees inside the three island boxes. Tested WebGPU Ultra headless:
   0 errors, 5453 photo trees planted. Known limits: filled ground under spruces is soft, some bare deciduous branch lines remain,
   teal artificial turf patch at Mustikkamaa, fill stripes inside building footprints (hidden by the buildings).
+- 2026-12-19 (walking legs; Jouko: "make sure it bends naturally when the bird walks... analyze video"): the gait was read frame by frame
+  (25 fps) from a Commons video of a black-headed gull walking side-on ("Juveniele kokmeeuw-4961784.webm"). One step takes ~0.3 s; a foot
+  is planted ~60 % of the cycle while the tarsus sweeps from ~30 degrees ahead to ~30 behind with the leg straight; at lift-off the heel
+  rises and the toes peel off and fold; the heel flexes hard and the foot swings through lifted (up to ~45 % of the tarsus length) and far
+  forward, the tarsus near horizontal; then it stretches down and the toes spread just before landing. In the game: birdModel's leg skin
+  is two pieces meeting on a ring at the heel (userData.lp 'lo'/'up', toes 'ft'; merged as before unless S.jointed) and it records the
+  joints in legs[i].userData.leg (ankle A, heel H, hidden knee K). blk_CO.js: colLegBuild() bakes the three pieces per leg (plus a ball
+  in the heel) and colLegPose() poses them by two-bone IK from the knee (heel bends backward, the hidden knee gives up to 20 % extra
+  reach and comes forward in the swing), feet planted with no slip (stride = speed x stance time; walk 1.7 cycles/s, seek 1.25), toes
+  kept above the rock. The sleeping bird's tucked leg now only shows its feathered thigh. Colony gulls only so far (8 leg draws instead
+  of 4); the shore birds' legs still slide (blk_CO ~line 733) and should move to colLegPose when those species are rebuilt.
+  Lab: `WALK(phase,{wm,sleep,az,size,c,r})` in treelab.html?one=bhgul renders the colony gull at any phase of the step (same code).
 - 2026-12-19 (v0.346): Silver birch rebuilt with the species workflow (birchCrown, birchTex in the template, before clumps()). The stem
   runs to the top (trunk h 19), 13-15 steep branches arch out and droop, and the leaves are hanging-twig curtain cards (a drawn
   256x512 texture of pendulous twigs with small leaves) instead of round leaf blobs; no solid core (two slivers inside the stem keep

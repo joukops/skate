@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Skate Helsinki tree lab</title>
+<title>Skate Helsinki species lab</title>
 <style>html,body{margin:0;height:100%;overflow:hidden;background:#a9c4dc;font:14px system-ui,sans-serif}canvas{display:block}
 #ui{position:fixed;left:8px;top:8px;background:rgba(0,0,40,.7);color:#fff;padding:8px 10px;border-radius:8px;max-width:60vw}
 #ui select,#ui button{font:inherit;margin:2px}#lbl{position:fixed;left:0;right:0;bottom:8px;text-align:center;color:#fff;text-shadow:0 1px 3px #000;font:600 16px system-ui}</style>
@@ -34,6 +34,10 @@ const M=o=>new THREE.MeshStandardMaterial(Object.assign({roughness:.9,metalness:
 const lin=h=>new THREE.Color(h).convertSRGBToLinear();
 const T=()=>0,isWater=()=>false,MONTH=()=>Q.month?(+Q.month-1)%12:4;
 //@TREES
+/* birds: the game's own bird code (template bird block + blk_CO.js), with stand-ins for the game state it mentions */
+const lerp=(a,b,t)=>a+(b-a)*t;const SEA=0,quality='ultra',COLONY={c:[0,0],r:40},BINO={on:false},Pl={x:0,y:0,z:0},state='lab';let TER=null,WMASK=null,STONES=[],cur={wave:1},AC=null,SND=null,SNDON=false,BIRD={},camera0=null;
+//@BIRDS
+const SPECIES=/*@SPECIES*/[];
 buildTreeMeshes();window.LAB={spruceTex,bark,needleCanvas,leafCanvas,counts:()=>TSP.filter((s,i)=>i%TNV==0).map(sp=>[sp.S.k,...[sp.tr,sp.tr2,sp.wood,sp.cards,sp.core,sp.mid&&sp.mid.cards,sp.mid&&sp.mid.tr].map(m=>m?Math.round(tris(m.geometry)):0)].join(" ")).join("\n")};
 const tris=g=>(g.index?g.index.count:g.attributes.position.count)/3;
 const ui=document.getElementById('ui'),lbl=document.getElementById('lbl');
@@ -46,7 +50,36 @@ const keys=Object.keys(SPN).sort((a,b)=>SPN[a]-SPN[b]);
 const vi=(k,v)=>SPN[k]*TNV+v;
 let info='';
 const NAMES={manty:['mänty','Scots pine'],kuusi:['kuusi','Norway spruce'],koivu:['koivu','silver birch'],leppa:['leppä','alder'],paju:['paju','willow'],haapa:['haapa','aspen'],tuomi:['tuomi','bird cherry'],tammi:['tammi','oak'],jalava:['jalava','elm'],pihlaja:['pihlaja','rowan'],poppeli:['poppeli','poplar'],kelo:['kelo','dead pine']};
-const LBL=[];if(Q.plants){/* garden and woodland plants (blk_PL.js): rows of variants, then medium and far versions; &month=N for the season */
+const LBL=[];
+/* ---- specimen mode (?one=KEY): one individual at a time on a see-through background, framed to its own size. The report tool
+   (tools/lab/render.js) calls SPECIMEN(i,{lod,az}) for a PNG with alpha plus triangle and draw-call counts. ---- */
+const SPEC={sp:null,birds:{},cur:null};
+function specBox(){const b=new THREE.Box3(),t=new THREE.Box3(),m=new THREE.Matrix4();scene.updateMatrixWorld(true);let tr=0,dc=0;
+  scene.traverse(c=>{if(!c.isMesh||c===ground)return;let v=true;for(let a=c;a;a=a.parent)if(!a.visible)v=false;if(!v)return;const g=c.geometry;if(!g.boundingBox)g.computeBoundingBox();const n=c.isInstancedMesh?c.count:1;if(!n)return;dc++;tr+=tris(g)*n;
+    if(c.isInstancedMesh){for(let i=0;i<c.count;i++){c.getMatrixAt(i,m);m.premultiply(c.matrixWorld);b.union(t.copy(g.boundingBox).applyMatrix4(m))}}else b.union(t.copy(g.boundingBox).applyMatrix4(c.matrixWorld))});return{b,tris:Math.round(tr),draws:dc}}
+function specShow(i,o={}){const S=SPEC.sp,L=S.lab,lod=o.lod||0;
+  if(L.mode==='tree'){for(const sp of TSP)for(const m of [sp.tr,sp.tr2,sp.wood,sp.cards,sp.core,sp.fr,sp.far,sp.mid&&sp.mid.wood,sp.mid&&sp.mid.cards,sp.mid&&sp.mid.fr])if(m)m.count=0;
+    /* the game's own per-tree variation (placeTrees): variant, width/height stretch, lean, shade */
+    const t=[i*37.3+5.1,i*-21.7+2.9,1],v=Math.floor(hash2(t[0]*1.7,t[1]*.9)*TNV),sp=TSP[vi(L.sp,v)],wk=.74+hash2(t[0]+11,t[1]-7)*.56,hk=.82+hash2(t[1]+13,t[0])*.38,ln=(hash2(t[0]-3,t[1]+17)-.5)*.13;
+    D.position.set(0,0,0);D.rotation.set(ln,hash2(t[0],t[1])*6.3,(hash2(t[1]-9,t[0]+2)-.5)*.13,'YXZ');D.scale.set(wk*(.94+hash2(t[1],t[0]+3)*.12),hk,wk*(.94+hash2(t[0]+5,t[1])*.12));D.updateMatrix();
+    const b=.78+hash2(t[1],t[0])*.36,h=hash2(t[0]+1,t[1])-.5,tint=new THREE.Color(b*(1+h*.22),b*(1+h*.06),b*(1-h*.2+(hash2(t[0],t[1]+2)-.5)*.12));
+    const P=(m,c)=>{if(!m)return;m.count=1;m.setMatrixAt(0,D.matrix);if(c)m.setColorAt(0,c)},b0=TSP[vi(L.sp,0)];
+    if(lod===0){P(sp.tr);P(sp.tr2);P(sp.wood);P(sp.cards,tint);P(sp.core,tint);P(sp.fr)}else if(lod===1){P(b0.mid.wood);P(b0.mid.cards,tint);P(b0.mid.fr)}else P(b0.far,tint.clone().multiplyScalar(.92));done()}
+  else if(L.mode==='plant'){buildPlantMeshes();const k=L.k,all=[];for(const K of PLS.near)for(const o of K)all.push(o.leaf,o.flow,o.wood,o.core);for(const o of PLS.mid)all.push(o.leaf,o.flow,o.core);all.push(...PLS.far);for(const m of all)if(m)m.count=0;
+    const v=i%PLNV,s=.8+hash2(i,7)*.4;D.position.set(0,0,0);D.rotation.set(0,hash2(i,3)*6.3,0);D.scale.setScalar(s);D.updateMatrix();const W=new THREE.Color(1,1,1),P=(m,c)=>{if(!m)return;m.count=1;m.setMatrixAt(0,D.matrix);if(c)m.setColorAt(0,c)};
+    if(lod===0){const o=PLS.near[k][v];P(o.leaf,W);if(o.flow)P(o.flow,plFlowerCol(PLK[k],hash2(i,11)));P(o.wood);P(o.core,W)}else if(lod===1){const o=PLS.mid[k];P(o.leaf,W);if(o.flow)P(o.flow,plFlowerCol(PLK[k],hash2(i,11)));P(o.core)}else P(PLS.far[k],W);done()}
+  else if(L.mode==='bird'){for(const k in SPEC.birds)SPEC.birds[k].visible=false;let g=SPEC.birds[i];if(!g){const r=eval(L.make);g=r.g||(r.m&&r.m.g)||r;if(!g.parent)scene.add(g);g.position.set(0,0,0);g.rotation.set(0,0,0);g.traverse(c=>{if(c.userData&&c.userData.hand)c.visible=false});SPEC.birds[i]=g}g.visible=true}}
+window.SPECIMEN=async(i,o={})=>{specShow(i,o);const{b,tris:tr,draws}=specBox(),c=b.getCenter(new THREE.Vector3()),sz=b.getSize(new THREE.Vector3()),S=o.size||512;
+  const az=(o.az??(SPEC.sp.lab.mode==='bird'?(i%2?180:0)+(hash2(i,1)-.5)*50:hash2(i,1)*360))*Math.PI/180,el=(o.el??4)*Math.PI/180,hw=Math.abs(sz.x*Math.cos(az))+Math.abs(sz.z*Math.sin(az)),r=.5*Math.max(sz.y,hw)*1.1,fov=12,d=r/Math.tan(fov*Math.PI/360);
+  camera.fov=fov;camera.near=d*.2;camera.far=d*3;camera.position.set(c.x+Math.sin(az)*Math.cos(el)*d,c.y+Math.sin(el)*d,c.z+Math.cos(az)*Math.cos(el)*d);camera.lookAt(c);camera.aspect=1;camera.updateProjectionMatrix();
+  sun.position.set(c.x+r*4*Math.sin(az+.7),c.y+r*6,c.z+r*4*Math.cos(az+.7));sun.target.position.copy(c);Object.assign(sun.shadow.camera,{left:-r*1.6,right:r*1.6,top:r*1.6,bottom:-r*1.6,near:.1,far:r*16});sun.shadow.camera.updateProjectionMatrix();sun.shadow.bias=-.0005*Math.min(1,r/5);
+  const RTT=new THREE.RenderTarget(S,S,{type:THREE.HalfFloatType});scene.background=null;scene.fog=null;ground.visible=false;renderer.setClearColor(0x000000,0);
+  renderer.setRenderTarget(RTT);await renderer.renderAsync(scene,camera);await renderer.renderAsync(scene,camera);renderer.setRenderTarget(null);
+  const dd=await renderer.readRenderTargetPixelsAsync(RTT,0,0,S,S),cv=document.createElement('canvas');cv.width=cv.height=S;const g=cv.getContext('2d'),im=g.createImageData(S,S),gpu=renderer.backend.isWebGPUBackend;
+  for(let y=0;y<S;y++)for(let x=0;x<S;x++){const q=((gpu?y:S-1-y)*S+x)*4,p=(y*S+x)*4,cc=aces(h2f(dd[q]),h2f(dd[q+1]),h2f(dd[q+2]));im.data[p]=srgb(cc[0]);im.data[p+1]=srgb(cc[1]);im.data[p+2]=srgb(cc[2]);im.data[p+3]=Math.round(255*Math.min(1,Math.max(0,h2f(dd[q+3]))))}
+  g.putImageData(im,0,0);RTT.dispose();return{png:cv.toDataURL('image/png'),mpp:2*r/S,tris:tr,draws,h:sz.y,w:hw,backend:gpu?'webgpu':'webgl'}};
+if(Q.one){SPEC.sp=SPECIES.find(s=>s.key===Q.one);info='specimen '+Q.one;if(SPEC.sp&&SPEC.sp.lab.mode!=='tree'){for(const sp of TSP)for(const m of [sp.tr,sp.tr2,sp.wood,sp.cards,sp.core,sp.fr,sp.far,sp.mid&&sp.mid.wood,sp.mid&&sp.mid.cards,sp.mid&&sp.mid.fr])if(m)m.count=0}specShow(0);camera.position.set(0,2,SPEC.sp.kind==='bird'?1.5:30)}
+else if(Q.plants){/* garden and woodland plants (blk_PL.js): rows of variants, then medium and far versions; &month=N for the season */
   buildPlantMeshes();const P=(m,x,z,col,s=1)=>{if(!m)return;const i=m.count++;D.position.set(x,-.05,z);D.rotation.set(0,hash2(x,z)*6.3,0);D.scale.setScalar(s);D.updateMatrix();m.setMatrixAt(i,D.matrix);if(col)m.setColorAt(i,col)};
   const W=new THREE.Color(1,1,1);let n=0;for(let k=0;k<2;k++){for(let v=0;v<PLNV;v++){const o=PLS.near[k][v],x=(v-(PLNV+1)/2)*4.2,z=k*-6;P(o.leaf,x,z,W);P(o.flow,x,z,plFlowerCol(PLK[k],(v*.27+k*.1)%1));P(o.wood,x,z);P(o.core,x,z,W)}
     const xm=(PLNV-(PLNV+1)/2)*4.2+1,z=k*-6;P(PLS.mid[k].leaf,xm,z,W);P(PLS.mid[k].flow,xm,z,plFlowerCol(PLK[k],.1));P(PLS.mid[k].core,xm,z);P(PLS.far[k],xm+4.5,z,W)}
@@ -66,7 +99,7 @@ else{const k=Q.sp||'kuusi',v=+(Q.v||0),sp=TSP[vi(k,v)];
 done();if(Q.nocore)for(const sp of TSP)sp.core.visible=false;if(Q.white)for(const sp of TSP)if(sp.cards){sp.cards.material.color.set(Q.white);if(Q.nomap)sp.cards.material.map=null;sp.cards.material.needsUpdate=true}
 lbl.textContent=lbl.textContent||info;
 if(LBL.length){const pl=document.createElement('div');document.body.appendChild(pl);const place=()=>{pl.innerHTML='';for(const[k,x]of LBL){const v=new THREE.Vector3(x,-.5,0).project(camera),e=document.createElement('div');e.style.cssText=`position:fixed;left:${(v.x+1)/2*innerWidth}px;top:${(1-v.y)/2*innerHeight+8}px;transform:translateX(-50%);text-align:center;font:700 15px system-ui;color:#123;line-height:1.15;white-space:nowrap`;e.innerHTML=`${NAMES[k][0]}<br><span style="font-weight:500;font-size:13px">${NAMES[k][1]}</span>`;pl.appendChild(e)}};setTimeout(()=>{place();ctl.addEventListener('change',place)},50);addEventListener('resize',()=>setTimeout(place,50))}
-const ctl=new OrbitControls(camera,renderer.domElement);ctl.target.set(0,+(Q.ty||8),0);ctl.update();
+const ctl=new OrbitControls(camera,renderer.domElement);ctl.target.set(0,+(Q.ty||(Q.one&&SPEC.sp.kind==='bird'?.15:8)),0);ctl.update();
 ui.innerHTML=`<b>Tree lab</b> <select id=sp>${keys.map(k=>`<option ${k===(Q.sp||'kuusi')?'selected':''}>${k}</option>`).join('')}</select> <select id=v>${[...Array(TNV).keys()].map(i=>`<option ${i==(Q.v||0)?'selected':''}>${i}</option>`).join('')}</select> <button id=go>show</button> <button id=al>all</button> <button id=rw>variants</button> <button id=fr>near/mid/far</button>`;
 const go=o=>{location.search=new URLSearchParams(Object.assign({sp:sp.value,v:v.value},o)).toString()};
 document.getElementById('go').onclick=()=>go({});document.getElementById('al').onclick=()=>go({all:1});document.getElementById('rw').onclick=()=>go({row:1,d:60});document.getElementById('fr').onclick=()=>go({far:3,d:50});

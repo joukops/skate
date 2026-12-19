@@ -1,0 +1,5 @@
+date,version,spot,draw_calls,triangles,load_s,backend,errors,note
+2026-12-19,v0.340,korkeasaari,875,4166697,118,webgpu,0,"baseline before the species rebuild"
+2026-12-19,v0.340,kalasatama,1727,8259828,118,webgpu,0,"baseline before the species rebuild"
+2026-12-19,v0.340,islet,1642,5502731,111,webgpu,0,"baseline before the species rebuild"
+2026-12-19,v0.340,mustikkamaa,785,3675083,116,webgpu,0,"baseline before the species rebuild"

@@ -1,0 +1,222 @@
+{
+ "koivu": {
+  "near": 4100,
+  "mid": 450,
+  "far": 100,
+  "draws_near": 4,
+  "draws_mid": 2,
+  "draws_far": 1
+ },
+ "manty": {
+  "near": 6232,
+  "draws_near": 5,
+  "mid": 796,
+  "draws_mid": 2,
+  "far": 92,
+  "draws_far": 1
+ },
+ "kuusi": {
+  "near": 8795,
+  "draws_near": 4,
+  "mid": 1997,
+  "draws_mid": 2,
+  "far": 48,
+  "draws_far": 1
+ },
+ "leppa": {
+  "near": 3772,
+  "draws_near": 4,
+  "mid": 406,
+  "draws_mid": 2,
+  "far": 92,
+  "draws_far": 1
+ },
+ "paju": {
+  "near": 1732,
+  "draws_near": 4,
+  "mid": 602,
+  "draws_mid": 2,
+  "far": 92,
+  "draws_far": 1
+ },
+ "haapa": {
+  "near": 2944,
+  "draws_near": 4,
+  "mid": 360,
+  "draws_mid": 2,
+  "far": 92,
+  "draws_far": 1
+ },
+ "tuomi": {
+  "near": 1336,
+  "draws_near": 4,
+  "mid": 460,
+  "draws_mid": 2,
+  "far": 92,
+  "draws_far": 1
+ },
+ "tammi": {
+  "near": 5084,
+  "draws_near": 4,
+  "mid": 550,
+  "draws_mid": 2,
+  "far": 92,
+  "draws_far": 1
+ },
+ "jalava": {
+  "near": 2504,
+  "draws_near": 4,
+  "mid": 336,
+  "draws_mid": 2,
+  "far": 92,
+  "draws_far": 1
+ },
+ "pihlaja": {
+  "near": 3116,
+  "draws_near": 5,
+  "mid": 712,
+  "draws_mid": 3,
+  "far": 92,
+  "draws_far": 1
+ },
+ "poppeli": {
+  "near": 3240,
+  "draws_near": 4,
+  "mid": 408,
+  "draws_mid": 2,
+  "far": 92,
+  "draws_far": 1
+ },
+ "kelo": {
+  "near": 570,
+  "draws_near": 4,
+  "mid": 438,
+  "draws_mid": 1,
+  "far": 44,
+  "draws_far": 1
+ },
+ "syreeni": {
+  "near": 1644,
+  "draws_near": 3,
+  "mid": 528,
+  "draws_mid": 2,
+  "far": 80,
+  "draws_far": 1
+ },
+ "alppiruusu": {
+  "near": 1412,
+  "draws_near": 4,
+  "mid": 520,
+  "draws_mid": 3,
+  "far": 80,
+  "draws_far": 1
+ },
+ "hoocro": {
+  "near": 21524,
+  "draws_near": 16
+ },
+ "magpie": {
+  "near": 16848,
+  "draws_near": 14
+ },
+ "jackda": {
+  "near": 16848,
+  "draws_near": 14
+ },
+ "rocpig": {
+  "near": 16760,
+  "draws_near": 14
+ },
+ "gretit": {
+  "near": 16760,
+  "draws_near": 14
+ },
+ "houspa": {
+  "near": 16760,
+  "draws_near": 14
+ },
+ "blackb": {
+  "near": 16760,
+  "draws_near": 14
+ },
+ "robin": {
+  "near": 16760,
+  "draws_near": 14
+ },
+ "bhgul": {
+  "near": 16904,
+  "draws_near": 16
+ },
+ "comgul": {
+  "near": 16904,
+  "draws_near": 16
+ },
+ "hergul": {
+  "near": 16904,
+  "draws_near": 16
+ },
+ "lbbgul": {
+  "near": 16904,
+  "draws_near": 16
+ },
+ "gbbgul": {
+  "near": 16904,
+  "draws_near": 16
+ },
+ "comter": {
+  "near": 16904,
+  "draws_near": 16
+ },
+ "cormor": {
+  "near": 8995,
+  "draws_near": 14
+ },
+ "goosan": {
+  "near": 5994,
+  "draws_near": 7
+ },
+ "tufduc": {
+  "near": 6026,
+  "draws_near": 11
+ },
+ "eider": {
+  "near": 5994,
+  "draws_near": 7
+ },
+ "goldeneye": {
+  "near": 5994,
+  "draws_near": 7
+ },
+ "grebe": {
+  "near": 5914,
+  "draws_near": 11
+ },
+ "swan": {
+  "near": 6426,
+  "draws_near": 9
+ },
+ "oyster": {
+  "near": 9555,
+  "draws_near": 13
+ },
+ "comsan": {
+  "near": 8851,
+  "draws_near": 12
+ },
+ "redsha": {
+  "near": 8851,
+  "draws_near": 12
+ },
+ "wheate": {
+  "near": 11783,
+  "draws_near": 13
+ },
+ "kotkansiipi": {
+  "near": 200,
+  "draws_near": 1,
+  "mid": 40,
+  "draws_mid": 1,
+  "far": 0,
+  "draws_far": 0
+ }
+}

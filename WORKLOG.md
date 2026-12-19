@@ -4,7 +4,7 @@ This file is the memory between work sessions. Anyone (or any new Claude session
 first, then `git log --oneline | head -40` for the latest changes. Keep it up to date: when an item is finished, move it
 to "Done recently"; when something new is asked, add it to "Open".
 
-Last updated: 2026-12-13.
+Last updated: 2026-12-19.
 
 ---
 
@@ -70,6 +70,8 @@ Map bounding box (same in the template, osm.mjs, city.mjs, tiles.mjs, ortho.mjs)
 - `q=fast|high|ultra`: quality preset.
 - `test`, `real`: test harness modes (synthetic map / real data).
 - GPU A/B switches (v0.30x, shown on the fps panel): `nologz` (no logarithmic depth buffer, near plane .3; lets mobile GPUs do early-Z), `pcf` (plain PCF shadows instead of PCFSoft), `noshadow`, `noleafsh` (leaf/needle cards cast solid shadows again, as before v0.341), `norefl` (no sea reflection), `res=1` (fixed render scale).
+- `bench`: frame benchmark on the device: after Start the camera visits four fixed spots (Korkeasaari, Kalasatama, islet, Mustikkamaa; 12 s each) and a table of fps (average and slowest 5%), draw calls, triangles, resolution and view range stays on screen. Same spots as `tools/bench/bench.js` (headless: draw calls and triangles only).
+- GPU A/B switches (v0.30x, shown on the fps panel): `nologz` (no logarithmic depth buffer, near plane .3; lets mobile GPUs do early-Z), `pcf` (plain PCF shadows instead of PCFSoft), `noshadow`, `norefl` (no sea reflection), `res=1` (fixed render scale).
 
 ### Testing
 - **Headless profiling that works:** serve the repo (`python3 -m http.server 8777`), route `cdn.jsdelivr.net/npm/three@0.170.0/*`
@@ -92,6 +94,14 @@ Map bounding box (same in the template, osm.mjs, city.mjs, tiles.mjs, ortho.mjs)
   `Renderer.render` draws into `self.__RT` (HalfFloat RenderTarget; Float32 is not blendable) when `self.__OFF` and no target is set;
   read it back with `readRenderTargetPixelsAsync`, apply ACES + exposure + sRGB in JS for a PNG. `#test&real&q=ultra` loads in ~110 s;
   set `window.__CAM`, hide `#menu`, wait ~20 s per view. One view per browser launch (memory).
+- **Species workflow (2026-12-19, owner's request: maximum realism at a usable tablet frame rate):** every plant and bird goes
+  photos -> model -> report -> budget check -> benchmark -> push. Read `refs/README.md`. Tools: `tools/lab/fetch.py` (reference
+  photos per species per season into `refs/<key>.json`, photos cached outside git), `tools/treelab.py` (the lab page now holds
+  trees, plants AND birds: the template bird block + all of blk_CO.js; `treelab.html?one=<key>` shows one individual),
+  `tools/lab/render.js` (WebGPU specimens with see-through background + triangle/draw counts), `tools/lab/report.py` (realism
+  score against the photos; exit code 2 when over `refs/budgets.json`), `tools/lab/budgets.py`, `tools/bench/bench.js`
+  (real map, WebGPU Ultra, fixed spots korkeasaari / kalasatama / islet / mustikkamaa -> `bench/log.csv`).
+  Models (CLIP ViT-B/32 ONNX, IS-Net) download to /opt/labmodels via `python3 tools/lab/models.py`; needs `pip install scipy regex`.
 - **Tree lab:** `python3 tools/treelab.py` writes `treelab.html` (repo root, also live at joukops.github.io/skate/treelab.html) from
   the game's own tree code (tools/src, from `let treeMeshes` to `treeXf`) plus `tools/treelab_tpl.html` (WebGPU, orbit camera).
   `treelab.html?sp=kuusi&v=0` one tree, `&row=1` all variants, `&far=2` near and far versions, `?all=1` every species,
@@ -110,6 +120,14 @@ Map bounding box (same in the template, osm.mjs, city.mjs, tiles.mjs, ortho.mjs)
 Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
 
 ## 2. Open (in priority order, as of 2026-12-11 evening)
+
+0. **Rebuild every species with the species workflow** (thread 'Rebuild all species from reference photos', 2026-12-19). Owner: 50
+   reference photos per species per season, rebuild all plants, trees and birds from scratch (more per-plant variety, less for
+   animals), stay inside the triangle budgets, show the trial first. New species asked for: mustikka and puolukka (placed
+   realistically, with the island-ground thread's vegetation map), plus räyskä, tylli, tervapääsky, haarapääsky (behaviour
+   drafts on branch claude/new-species-draft, never rendered). State: tools built; photos fetched for koivu and bhgul (summer);
+   trial on birch in the lab only (score 63 -> 71, see refs/scores.csv; not shipped); gull baseline 78 (too long and level, no individual variety).
+   Waiting for the owner's view on the trial before the full rebuild. Known limits are in refs/README.md.
 
 1. **Check on the tablet** (none of it seen on the real map; headless real-map runs lose the emulated GPU):
    the frame-rate changes below (ask for a `#fps` screenshot and compare with 7 to 11 fps / ~6.6k draws), the lighter, denser
@@ -149,6 +167,10 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
   snapping used a fixed 84 m / map size; on Ultra the box is 160 m, so it moved in half texels and edges still crawled. Now one real
   texel. Checked in WebGPU Ultra headless (mobile emulation, 2048 map): 65 materials get the node, no errors, dappled shadows seen.
   Bigger options (near cascade, cached static map = option 2) reported to Jouko, waiting on his choice.
+- 2026-12-19: Species workflow built (see Testing and refs/README.md); no game change in this push. Trial on silver birch in the
+  lab only (not shipped): crown clumps widened and leaf colour greyed ('#8a9f63'), same triangles: score 63 -> 71, but it looks
+  patchy; the clump builder cannot reach the photos (hanging branchlets, one continuous crown), so birch needs a new builder.
+  Baselines: birch 63, black-headed gull 78 (shape 20: too long and level, wing tips far past the tail, every bird identical).
 - 2026-12-13 (6): Scope backpack (Jouko): harness on the torso (scHarness: padded shoulder straps over the shoulders and down the
   chest, chest strap with buckle, waist webbing to the bottom of the legs, two cradles), pushed out over the overshirt (SCHX/SCHZ*).
   Tripod sits closer and straighter on the back. Take-off is now part of the set-up timeline (TSA=1.5): unclip the chest strap

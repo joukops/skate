@@ -35,3 +35,4 @@ date,version,spot,draw_calls,triangles,load_s,backend,errors,note
 2026-12-19,v0.355,kalasatama,1093,4492022,165,webgpu,0,""
 2026-12-19,v0.355,islet,1709,5847500,149,webgpu,0,""
 2026-12-19,v0.355,mustikkamaa,1403,6849676,149,webgpu,0,""
+2026-12-19,v0.356,islet,1633,5653200,113,webgpu,0,""

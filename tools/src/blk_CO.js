@@ -675,11 +675,19 @@ const WCOL={
   redsh:{bill:(t)=>t<.45?[.62,.08,.03]:[.04,.035,.03],leg:[.82,.18,.05],under:[.8,.8,.78],
     head:(t,ca,sa,x,y)=>{const s=Math.sin(x*900)*Math.sin(y*700)>.5?.08:0;return ca<-.2?[.6-s,.58-s,.55-s]:[.2-s,.17-s,.13-s]},
     body:(t,ca,sa,sm,mixc)=>{const s=Math.pow(Math.abs(Math.sin(t*90+ca*20)),8)*.12;return ca>.1?[.2-s,.17-s,.13-s]:mixc([.62,.6,.56],[.2,.17,.13],sm(-.4,.1,ca)*(t>.55?.8:.2)).map(v=>v-s)},
-    wing:(u,v,i,f)=>i<0?[.2,.17,.13]:[.05,.045,.04],cov:()=>[.2,.17,.13],tail:(i,t)=>Math.sin(t*25)>.3?[.08,.07,.06]:[.75,.75,.72]}};
+    wing:(u,v,i,f)=>i<0?[.2,.17,.13]:[.05,.045,.04],cov:()=>[.2,.17,.13],tail:(i,t)=>Math.sin(t*25)>.3?[.08,.07,.06]:[.75,.75,.72]},
+  /* tylli, ringed plover (Charadrius hiaticula): 18-20 cm, plump, sandy brown above, white below, a black breast band and a white collar,
+     black mask and forehead band over a white forehead, a short orange bill tipped black, orange legs */
+  rinplo:{bill:(t)=>t<.55?[.85,.42,.06]:[.02,.02,.02],leg:[.85,.48,.08],under:[.88,.88,.86],
+    head:(t,ca,sa,x,y)=>{const B=[.015,.015,.017],W=[.88,.88,.86],Br=[.36,.28,.18];if(ca<-.25)return W;const side=Math.abs(sa)>.35;
+      if(x>.084)return ca>.55?B:W;if(x>.079&&ca>.35)return B;if(side&&x>.066&&Math.abs(y-.1648)<.0042)return B;if(side&&x<.062&&y<.156)return W;return Br},
+    body:(t,ca,sa,sm,mixc)=>{const B=[.015,.015,.017],W=[.88,.88,.86],Br=[.36,.28,.18];if(t>.9)return ca<.55?W:Br;if(t>.74&&ca<.45)return B;return ca>.12?Br:W},
+    wing:(u,v,i,f)=>i<0?[.36,.28,.18]:[.06,.05,.04],cov:()=>[.36,.28,.18],tail:(i,t)=>i<1||i>10?[.85,.85,.83]:t>.75?[.05,.045,.04]:[.32,.25,.16]}};
 /* the open wings of each (for flight) */
 WINGS.oyst={La:.12,Lh:.19,ax0:.012,ax1:0,ca0:.08,ca1:.075,ch0:.075,sweep:.4,camb:.05,col:(p,u,v)=>{const B=[.015,.015,.017],W=[.88,.88,.87];if(p==='arm')return v>.45&&v<.85?W:B;return u<.5&&v>.4&&v<.8?W:B}};
 WINGS.sand={La:.07,Lh:.11,ax0:.008,ax1:0,ca0:.045,ca1:.042,ch0:.042,sweep:.42,camb:.05,col:(p,u,v)=>{const Br=[.12,.095,.06],W=[.85,.85,.84];return v>.55&&v<.72&&u<.7?W:Br}};
 WINGS.redsh={La:.1,Lh:.15,ax0:.01,ax1:0,ca0:.065,ca1:.06,ch0:.06,sweep:.42,camb:.05,col:(p,u,v)=>{const Br=[.2,.17,.13],W=[.86,.86,.84];if(p==='arm')return v>.62?W:Br;return u<.35&&v>.62?W:[.05,.045,.04]}};
+WINGS.rinplo={La:.065,Lh:.1,ax0:.007,ax1:0,ca0:.04,ca1:.038,ch0:.038,sweep:.45,camb:.05,col:(p,u,v)=>{const Br=[.36,.28,.18],W=[.88,.88,.86];return v>.55&&v<.68&&u<.8?W:p==='arm'?Br:[.06,.05,.04]}};
 WINGS.wheat={La:.05,Lh:.075,ax0:.006,ax1:0,ca0:.034,ca1:.032,ch0:.03,sweep:.35,camb:.05,col:()=>[.025,.022,.022]};
 /* kivitasku from the robin's measured passerine shape, repainted */
 BSPEC.wheat=(o={})=>{const R=BSPEC.robin(),sm=(e0,e1,x)=>{const t=Math.min(1,Math.max(0,(x-e0)/(e1-e0)));return t*t*(3-2*t)},mixc=(a,b,f)=>[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f];
@@ -692,7 +700,8 @@ const SHORE={list:[],built:false,pts:[]};
 function shorePoints(cx,cz,R,n){/* the water's edge on natural shores (where the shore stones lie), and the islet's rim */const out=[];for(const S of STONES){for(let i=0;i<S.P.length/2;i+=3){const x=S.P[i*2],z=S.P[i*2+1];if(Math.abs(x-cx)>R||Math.abs(z-cz)>R||isWater(x,z))continue;let w=0;for(let q=0;q<8;q++)if(isWater(x+Math.cos(q*.785)*2,z+Math.sin(q*.785)*2))w++;if(w<2||w>6)continue;const h=Hground(x,z);if(h<SEA-.1||h>SEA+1.2)continue;out.push([x,z]);if(out.length>=n)return out}}return out}
 function shoreMake(kind){const S=kind==='oyst'?BSPEC.wader({k:1.5,legS:.62,legT:1.6,fat:1.12,billL:.05,billH:.0034,billW:.0026,iris:0xc81810,ring:[.85,.3,.05],col:WCOL.oyst,tailL:.05,lo:.7}):
     kind==='sand'?BSPEC.wader({k:.72,legS:.55,billL:.034,billH:.0026,billW:.0024,col:WCOL.sand,tailL:.065,lo:.7}):
-    kind==='redsh'?BSPEC.wader({k:1,legS:1,billL:.043,col:WCOL.redsh,lo:.7}):BSPEC.wheat({female:kind==='wheatF',lo:.8});
+    kind==='redsh'?BSPEC.wader({k:1,legS:1,billL:.043,col:WCOL.redsh,lo:.7}):
+    kind==='rinplo'?BSPEC.wader({k:.74,legS:.6,fat:1.15,billL:.016,billH:.0034,billW:.0028,eyeR:.0042,col:WCOL.rinplo,tailL:.05,lo:.7}):BSPEC.wheat({female:kind==='wheatF',lo:.8});
   const m=birdEyesToBill(birdModel(S)),wk=kind.startsWith('wheat')?'wheat':kind,wings=[];
   for(const sd of [-1,1]){const w=wingGeo(WINGS[wk],sd),root=new THREE.Group(),hand=new THREE.Group(),M=birdMats(),ky=S.wing.top[1]?S.wing.top[1][1]:.1;root.position.set(S.wing.top[0][0]*.6,ky,(S.body[4][2]*.8)*sd);root.add(new THREE.Mesh(w.arm,M.flight));hand.position.set(...w.wrist);hand.add(new THREE.Mesh(w.hand,M.flight));root.add(hand);root.userData.hand=hand;root.visible=false;m.bodyG.add(root);wings.push(root)}
   m.g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(m.g);
@@ -705,32 +714,36 @@ function shoreBuild(){SHORE.built=true;try{const m=MONTH();const c=COLONY.c;
     if(m>=3&&m<=7){const a=add('oyst',isl,'isl'),b2=add('oyst',isl,'isl');if(b2&&a){b2.mate=a;b2.x=a.x+1;b2.z=a.z+.5}}
     if(m>=4&&m<=7){add('sand',isl,'isl');add('sand',kor.length?kor:isl,'kor');if(Math.random()<.6)add('sand',kor.length?kor:isl,'kor')}
     if(m>=3&&m<=7){add('redsh',kor.length?kor:isl,'kor');if(Math.random()<.5)add('redsh',isl,'isl')}
+    if(m>=4&&m<=7){const a=add('rinplo',isl,'isl'),b2=add('rinplo',isl,'isl');if(a&&b2){b2.mate=a;b2.x=a.x+1.5;b2.z=a.z-.6}add('rinplo',kor.length?kor:isl,'kor')}
     if(m>=3&&m<=8){const w=add('wheatM',isl,'isl'),f=add('wheatF',isl,'isl');if(w&&f)f.mate=w;if(Math.random()<.6)add('wheatM',kor.length?kor:isl,'kor')}
   }catch(e){console.warn('shore',e);report&&report('shore birds: '+e.message)}}
-function shoreUpdate(dt){if(!SHORE.built){if(!TER||!WMASK||!STONES||!STONES.length)return;if(Math.hypot(camera.position.x-COLONY.c[0],camera.position.z-COLONY.c[1])<1500)shoreBuild();return}
+function shoreUpdate(dt){try{caspUpdate(dt)}catch(e){if(!CASP.err){CASP.err=1;report&&report('caspian tern: '+e.message)}}try{airUpdate(dt)}catch(e){if(!AIR.err){AIR.err=1;report&&report('swifts and swallows: '+e.message)}}if(!SHORE.built){if(!TER||!WMASK||!STONES||!STONES.length)return;if(Math.hypot(camera.position.x-COLONY.c[0],camera.position.z-COLONY.c[1])<1500)shoreBuild();return}
   const tt=performance.now()/1000,cp=camera.position;
   for(const b of SHORE.list){const g=b.m.g,dist=Math.hypot(cp.x-b.x,cp.z-b.z),vis=dist<(BINO.on?1200:160);g.visible=vis;b.t-=dt;
     const wheat=b.kind.startsWith('wheat'),k=b.S.k||1;
-    /* alarm: how close you come, and how fast */const dP=Math.hypot(Pl.x-b.x,Pl.z-b.z),fd=wheat?9:b.kind==='sand'?9:b.kind==='redsh'?20:16;
+    /* alarm: how close you come, and how fast */const dP=Math.hypot(Pl.x-b.x,Pl.z-b.z),fd=wheat?9:b.kind==='sand'||b.kind==='rinplo'?9:b.kind==='redsh'?20:16;
     if(b.st!=='fly'&&dP<fd*(Math.abs(Pl.v||0)>2.5?1.6:1)){shoreFlee(b)}
     let pitch=0,dy=0,headP=0,tailT=0,walking=false;
     switch(b.st){
       case'stand':{/* sandpipers teeter all the time; redshanks bob when uneasy; wheatears bob and fan the tail */
         if(b.kind==='sand'){pitch=.12*Math.sin(tt*5.5+b.ph)}if(b.kind==='redsh'&&dP<fd*2){dy=.008*Math.max(0,Math.sin(tt*4+b.ph))}if(wheat){const q=Math.sin(tt*2.2+b.ph);dy=-.004*Math.max(0,q);tailT=.4*Math.max(0,Math.sin(tt*3.1+b.ph))}
+        if(b.kind==='rinplo'&&b.t<=0){const r=Math.random();if(r<.6){b.st='run';b.t=.4+Math.random()*.7;b.yaw+=(Math.random()-.5)*1.4}else if(r<.85){b.st='feed';b.t=.35+Math.random()*.4}else if(r<.93)shoreFlyTo(b,15,90);else b.t=1+Math.random()*3;break}
         if(b.t<=0){const r=Math.random();if(wheat){if(r<.3){b.st='flut';b.t=.9;b.y0=b.y}else if(r<.55)shoreFlyTo(b,8,30);else{b.st='walk';b.t=.6+Math.random()*1.2;b.yaw+=(Math.random()-.5)*2}}
           else if(r<.65){b.st='walk';b.t=2+Math.random()*6;b.yaw+=(Math.random()-.5)*1.6}else if(r<.85){b.st='feed';b.t=1+Math.random()*3}else if(r<.93)shoreFlyTo(b,25,120);else b.t=1+Math.random()*4}break}
       case'walk':{/* along the shore: a step at a time, turning back where it meets the water or steep rock */walking=true;const v=wheat?.6:b.kind==='sand'?.45:b.kind==='oyst'?.28:.35;const nx=b.x+Math.cos(b.yaw)*v*dt,nz=b.z-Math.sin(b.yaw)*v*dt,gh=shoreGround(nx,nz);
         if(isWater(nx,nz)&&!(colIslF(nx,nz)>0)||gh>SEA+1.5||Math.abs(gh-b.y)>.12){b.yaw+=Math.PI*(.5+Math.random()*.6)}else{b.x=nx;b.z=nz}
         if(b.mate&&Math.hypot(b.mate.x-b.x,b.mate.z-b.z)>3)b.yaw=Math.atan2(-(b.mate.z-b.z),b.mate.x-b.x);
         if(b.kind==='sand')pitch=.1*Math.sin(tt*5.5+b.ph);if(b.t<=0){b.st=Math.random()<.5?'feed':'stand';b.t=1+Math.random()*4}break}
-      case'feed':{/* probing (oystercatcher hammers, redshank and sandpiper peck and probe, wheatear drops to the ground) */const q=Math.sin(tt*(b.kind==='oyst'?7:5)+b.ph);pitch=-.5-.25*Math.max(0,q);headP=-.5;if(b.t<=0){b.st='stand';b.t=1+Math.random()*5}break}
+      case'run':{/* ringed plover: a fast little run on blurring legs, then a dead stop */walking=true;const v=1.1;const nx=b.x+Math.cos(b.yaw)*v*dt,nz=b.z-Math.sin(b.yaw)*v*dt,gh=shoreGround(nx,nz);
+        if(isWater(nx,nz)&&!(colIslF(nx,nz)>0)||gh>SEA+1.5||Math.abs(gh-b.y)>.1){b.yaw+=Math.PI*(.5+Math.random()*.6);b.t=0}else{b.x=nx;b.z=nz}if(b.t<=0){b.st='stand';b.t=.6+Math.random()*2.5}break}
+      case'feed':{/* probing (oystercatcher hammers, redshank and sandpiper peck and probe, wheatear drops to the ground) */const q=Math.sin(tt*(b.kind==='oyst'?7:5)+b.ph);pitch=b.kind==='rinplo'?-.75:-.5-.25*Math.max(0,q);headP=b.kind==='rinplo'?-.3:-.5;if(b.t<=0){b.st='stand';b.t=1+Math.random()*5}break}
       case'flut':{/* wheatear after an insect: up a metre and back */const u=1-b.t/.9;dy=Math.sin(u*Math.PI)*1.1;b.wingA=Math.sin(tt*60)*.8;if(b.t<=0){b.st='stand';b.t=1+Math.random()*4}break}
       case'fly':{const dx=b.tx-b.x,dz=b.tz-b.z,d=Math.hypot(dx,dz),want=Math.atan2(-dz,dx);let dd=((want-b.yaw+Math.PI*3)%(Math.PI*2))-Math.PI;b.yaw+=clamp(dd,-2.5*dt,2.5*dt);
         const v=wheat?6:b.kind==='oyst'?11:9;b.x+=Math.cos(b.yaw)*v*dt;b.z-=Math.sin(b.yaw)*v*dt;const gy=shoreGround(b.x,b.z);b.fy=Math.max(SEA+.6,gy+.6)+Math.min(1,d*.1)*(wheat?.8:1.5);b.y+=(b.fy-b.y)*Math.min(1,dt*3);
         if(d<.4){b.st='stand';b.t=1+Math.random()*4;b.y=shoreGround(b.x,b.z);for(const w of b.wings)w.visible=false}break}}
     if(b.st!=='fly'&&b.st!=='flut'){const gy=shoreGround(b.x,b.z);b.y=gy;if(b.st!=='walk')for(const L of b.legs){L.l.position.x=L.x;L.l.position.y=0}}
     if(!vis)continue;g.rotation.order='YXZ';g.position.set(b.x,b.y+dy,b.z);g.rotation.set(0,b.yaw,pitch+(b.st==='fly'?-.05:0));
-    if(walking){const sp=(wheat?14:9);b.legs.forEach((L,i)=>{const ph=tt*sp+i*Math.PI;L.l.position.x=L.x+Math.cos(ph)*.012*k;L.l.position.y=Math.max(0,Math.sin(ph))*.01*k})}
+    if(walking){const sp=(wheat?14:b.st==='run'?22:9);b.legs.forEach((L,i)=>{const ph=tt*sp+i*Math.PI;L.l.position.x=L.x+Math.cos(ph)*.012*k;L.l.position.y=Math.max(0,Math.sin(ph))*.01*k})}
     for(const L of b.legs)L.l.visible=b.st!=='fly'&&b.st!=='flut';
     if((b.hT=(b.hT??0)-dt)<=0){b.hT=.4+Math.random()*2.2;b.hY=(Math.random()-.5)*(b.st==='stand'?2:.8);b.hP=(Math.random()-.5)*.4}b.m.headG.rotation.y+=(((b.st==='feed'||b.st==='fly')?0:b.hY||0)-b.m.headG.rotation.y)*Math.min(1,dt*18);b.m.headG.rotation.z+=(headP+(b.st==='stand'?(b.hP||0):0)-b.m.headG.rotation.z)*Math.min(1,dt*14);if(b.m.tailG)b.m.tailG.rotation.z=2.5+(b.S.tail.rest-2.5)-tailT;
     if(b.st==='fly'||b.st==='flut'){/* wingbeats: sandpiper stiff flickers with glides on down-bowed wings; oystercatcher fast shallow beats; redshank jerky */for(const w of b.wings)w.visible=true;if(b.m.wingsG)b.m.wingsG.visible=false;
@@ -740,6 +753,90 @@ function shoreUpdate(dt){if(!SHORE.built){if(!TER||!WMASK||!STONES||!STONES.leng
 function shoreFlyTo(b,r0,r1){const P=b.pts;let best=null;for(let n=0;n<20;n++){const p=P[(Math.random()*P.length)|0];const d=Math.hypot(p[0]-b.x,p[1]-b.z);if(d>=r0&&d<=r1){best=p;break}}if(!best)best=P[(Math.random()*P.length)|0];b.tx=best[0];b.tz=best[1];b.st='fly'}
 function shoreFlee(b){/* off along the shore away from you; the oystercatchers and redshanks calling */const P=b.pts;let best=null,bs=-1;for(let n=0;n<25;n++){const p=P[(Math.random()*P.length)|0];const s=Math.hypot(p[0]-Pl.x,p[1]-Pl.z);if(s>bs&&Math.hypot(p[0]-b.x,p[1]-b.z)<160){bs=s;best=p}}if(best){b.tx=best[0];b.tz=best[1];b.st='fly'}}
 if(/test/.test(location.hash))window.__SH=SHORE;
+/* ================= räyskä, Caspian tern (Hydroprogne caspia) =================
+   The largest tern, 48-56 cm (gull-sized, wings 1.3-1.45 m): a black cap, pale grey above, a huge dagger bill, coral red with a dark band
+   near the pale tip, black legs, a short forked tail, dark undersides to the primaries. Breeds on outer skerries; one or two fish along
+   Helsinki's shores in summer (May-August). Hunts like other terns but higher: patrols 8-15 m up with the bill pointed down, hovers
+   briefly, then plunges; slow, deep, gull-like wingbeats. Rests now and then on the islet's rim. Call: a loud, harsh heron-like "kraa-ak". */
+const CASP={list:[],built:false};
+function caspMake(){const S=BSPEC.comter({billL:.068,billD:1.15,billCol:t=>t>.93?[.6,.5,.35]:t>.72?[.06,.04,.04]:[.82,.14,.06],legCol:[.03,.03,.03]});
+  S.tail={...S.tail,lenF:c=>{const a=Math.abs(c);return 1+.3*a*a},wF:()=>1};const m=birdEyesToBill(birdModel(S)),M=birdMats(),wings=[];
+  for(const sd of [-1,1]){const w=wingGeo(WINGS.comter,sd),root=new THREE.Group(),hand=new THREE.Group();root.position.set(.02,.17*.72,.03*sd);root.add(new THREE.Mesh(w.arm,M.flight));hand.position.set(...w.wrist);hand.add(new THREE.Mesh(w.hand,M.flight));root.add(hand);root.userData.hand=hand;root.visible=false;m.bodyG.add(root);wings.push(root)}
+  const fish=new THREE.Mesh(new THREE.ConeGeometry(.007,.07,6).rotateZ(Math.PI/2),new THREE.MeshStandardMaterial({color:0xa8b0b4,metalness:.4,roughness:.35}));fish.position.set(S.bill.x0+S.bill.len*.8,S.bill.gape(.8),0);fish.visible=false;m.headG.add(fish);
+  m.g.scale.setScalar(1.6);m.g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(m.g);
+  return{m,S,wings,fish,x:0,y:SEA+10,z:0,yaw:0,v:8,st:'patrol',t:5,pitch:0,roll:0,ph:Math.random()*6}}
+function caspBuild(){CASP.built=true;try{const mo=MONTH();if(mo<4||mo>7)return;const n=Math.random()<.55?1:2;for(let i=0;i<n;i++){const b=caspMake(),L=TERN.shore;const p=L.length?L[(Math.random()*L.length)|0]:[COLONY.c[0]+40,COLONY.c[1]];b.x=p[0];b.z=p[1];b.y=SEA+10+Math.random()*4;caspNext(b);CASP.list.push(b)}}catch(e){console.warn('caspian',e);report&&report('caspian tern: '+e.message)}}
+function caspNext(b){const L=TERN.shore;if(!L||!L.length){b.tx=COLONY.c[0]+(Math.random()-.5)*200;b.tz=COLONY.c[1]+(Math.random()-.5)*200;return}let best=null;for(let n=0;n<30;n++){const p=L[(Math.random()*L.length)|0],d=Math.hypot(p[0]-b.x,p[1]-b.z);if(d>25&&d<120){best=p;break}}best=best||L[(Math.random()*L.length)|0];b.tx=best[0]+(Math.random()-.5)*8;b.tz=best[1]+(Math.random()-.5)*8}
+function caspUpdate(dt){if(!CASP.built){if(TERN.shore&&TERN.shore.length)caspBuild();return}const tt=performance.now()/1000,cp=camera.position;
+  for(const b of CASP.list){const g=b.m.g,dist=Math.hypot(cp.x-b.x,cp.z-b.z);g.visible=b.st!=='under'&&dist<(BINO.on?1800:700);b.t-=dt;
+    const steer=k=>{const want=Math.atan2(-(b.tz-b.z),b.tx-b.x);const d=((want-b.yaw+Math.PI*3)%(Math.PI*2))-Math.PI;b.yaw+=clamp(d,-k*dt,k*dt);b.roll+=(-clamp(d,-.6,.6)-b.roll)*Math.min(1,dt*2)};
+    let hz=2.6,amp=.55,fold=0,hp=0;
+    /* you coming close (or swimming at it) puts a resting bird up */const dP=Math.hypot(Pl.x-b.x,Pl.z-b.z);if(b.st==='rest'&&dP<25){b.st='patrol';b.v=4;caspNext(b)}
+    switch(b.st){
+      case'patrol':{steer(1);b.v+=(8.5-b.v)*Math.min(1,dt);b.y+=(SEA+11+3*Math.sin(tt*.2+b.ph)-b.y)*Math.min(1,dt*.6);b.pitch+=(-.08-b.pitch)*Math.min(1,dt*2);hp=-.6;
+        if(Math.hypot(b.tx-b.x,b.tz-b.z)<8){caspNext(b);const r=Math.random();if(r<.3&&isWater(b.x,b.z)){b.st='hover';b.t=2+Math.random()*4;b.hx=b.x;b.hz=b.z}else if(r<.36&&SHORE.isl&&SHORE.isl.length){const q=SHORE.isl[(Math.random()*SHORE.isl.length)|0];b.tx=q[0];b.tz=q[1];b.st='land'}}break}
+      case'hover':{/* hanging over a fish, head down, into the wind */b.v+=(0-b.v)*Math.min(1,dt*2);b.yaw+=((WINDYAW+Math.PI)-b.yaw)*0;b.pitch+=(.35-b.pitch)*Math.min(1,dt*3);hz=4.2;amp=.45;hp=-1;b.roll*=1-Math.min(1,dt*3);
+        if(b.t<=0){if(Math.random()<.55){b.st='plunge';b.vy=-2}else{b.st='patrol';caspNext(b)}}break}
+      case'plunge':{b.vy-=dt*16;b.y+=b.vy*dt;b.pitch+=(-1.3-b.pitch)*Math.min(1,dt*6);fold=1;hz=0;if(b.y<=SEA+.05){b.st='under';b.t=.9;b.y=SEA-.3;try{if(!RIP.m.length)ripInit();ripAdd(b.x,b.z,.15,.9,1,.6)}catch(e){}}break}
+      case'under':{if(b.t<=0){b.st='rise';b.y=SEA+.05;b.v=3;b.fish.visible=Math.random()<.4;b.ft=4+Math.random()*4;try{ripAdd(b.x,b.z,.1,.7,.8,.5)}catch(e){}}break}
+      case'rise':{b.v+=(6-b.v)*Math.min(1,dt);b.y+=dt*2.4;b.pitch+=(.3-b.pitch)*Math.min(1,dt*3);hz=3.2;amp=.7;if(b.y>SEA+9){b.st='patrol';caspNext(b)}break}
+      case'land':{steer(1.6);const d=Math.hypot(b.tx-b.x,b.tz-b.z);b.v=Math.max(1.5,Math.min(8,d*.6));const gy=shoreGround(b.tx,b.tz);b.y+=(gy+Math.min(6,d*.25)-b.y)*Math.min(1,dt*1.5);if(d<.5){b.st='rest';b.t=40+Math.random()*120;b.y=shoreGround(b.x,b.z);b.v=0;b.pitch=0;b.roll=0}break}
+      case'rest':{hz=0;b.y=shoreGround(b.x,b.z);if(b.t<=0){b.st='patrol';b.v=3;caspNext(b)}break}}
+    if(b.st!=='rest'&&b.st!=='under'){b.x+=Math.cos(b.yaw)*b.v*dt;b.z-=Math.sin(b.yaw)*b.v*dt}
+    if(b.fish.visible&&(b.ft-=dt)<=0)b.fish.visible=false;
+    if(!g.visible)continue;const fl=b.st!=='rest';g.rotation.order='YXZ';g.position.set(b.x,b.y,b.z);g.rotation.set(b.roll*(fl?1:0),b.yaw,b.pitch);
+    for(const l of b.m.legs)l.visible=!fl;if(b.m.wingsG)b.m.wingsG.visible=!fl;
+    if((b.hT=(b.hT??0)-dt)<=0){b.hT=.5+Math.random()*2;b.hY=(Math.random()-.5)*(fl?.5:1.8)}b.m.headG.rotation.y+=((b.hY||0)-b.m.headG.rotation.y)*Math.min(1,dt*10);b.m.headG.rotation.z+=(hp-b.m.headG.rotation.z)*Math.min(1,dt*6);
+    b.wings.forEach((w,i)=>{const sd=i?1:-1;w.visible=fl;if(!fl)return;const a=hz?Math.sin(tt*hz*6.283+b.ph)*amp:(fold?0:.08);w.rotation.set(-sd*(a-.05)-sd*fold*.1,sd*fold*.9,0);w.userData.hand.rotation.set(-sd*(a*.5),-sd*fold*.6,0)})}}
+if(/test/.test(location.hash))window.__CA=CASP;
+/* ================= tervapääsky (common swift, Apus apus) and haarapääsky (barn swallow, Hirundo rustica) =================
+   Both live on the wing, here only in summer. Swift: 16-17 cm, wings 40-44 cm, long scythe-shaped, all sooty brown with a pale throat, a short
+   forked tail; never perches here; flocks feed high (30-60 m) over the city in wide arcs, alternating bursts of stiff, flickering beats with
+   long glides, and on warm evenings "screaming parties" race low round the rooftops and over the water, shrieking. In Finland mid-May to
+   mid-August. Swallow: 17-19 cm with the long outer tail streamers, glossy steel-blue above, a brick-red throat and forehead, cream below; hunts
+   low (0.5-3 m) over water and meadows with fast, swerving flight, skims down to drink in flight; May to September.
+   Drawn as instanced, baked birds in three wing poses (up, level, down), the pose picked from each bird's wingbeat. */
+WINGS.comswi={La:.035,Lh:.155,ax0:.006,ax1:0,ca0:.04,ca1:.032,ch0:.03,sweep:.55,camb:.03,col:()=>[.045,.038,.033]};
+WINGS.barswa={La:.04,Lh:.105,ax0:.006,ax1:0,ca0:.045,ca1:.04,ch0:.036,sweep:.42,camb:.04,col:(p,u,v)=>p==='arm'&&v>.7?[.06,.06,.07]:[.02,.025,.06]};
+const AIR={list:[],built:false,mesh:{}};
+function airGeo(sp){const R=BSPEC.robin(),sw=sp==='comswi',D=[.045,.038,.033],T=[.35,.32,.29],BL=[.018,.028,.075],RD=[.42,.08,.04],CR=[.85,.78,.66];
+  R.noWings=true;R.lo=.5;R.legs={...R.legs,tars:.004};
+  R.bodyCol=sw?(t,ca)=>t>.82&&ca<-.2?T:D:(t,ca)=>ca>.05?BL:t>.82?RD:t>.72&&ca<-.1?BL:CR;
+  R.headCol=sw?(t,ca,sa,x)=>ca<-.35&&x<.04?T:D:(t,ca,sa,x)=>ca<-.25||x>.04&&ca<.6?RD:BL;
+  R.bill={...R.bill,len:R.bill.len*(sw?.45:.6)};R.under.col=sw?D:CR;
+  R.tail={...R.tail,len:R.tail.len*(sw?.9:1.1),lenF:sw?(c=>1+.8*c*c):(c=>Math.abs(c)>.85?3.6:1+.3*c*c),col:sw?()=>D:(i,t)=>t>.5&&t<.6?[.8,.8,.8]:BL};
+  const B=birdBake(birdModel(R),{noLegs:true}),mats=B.mats,rot=new THREE.Matrix4().makeRotationZ(-.72),f=sw?1.15:1.05;
+  const body={};for(const k of ['fe','fl','ba']){const g=B.body[k];if(g){g.applyMatrix4(rot);g.scale(f,sw?f*.85:f,f*(sw?.9:1))}body[k]=g}
+  const sh=new THREE.Vector3(.004,.068,0).applyMatrix4(rot).multiplyScalar(f),out=[];
+  for(const a of [.75,0,-.6]){const fl=body.fl?[body.fl.clone()]:[];for(const sd of [-1,1]){const w=wingGeo(WINGS[sp],sd),mA=new THREE.Matrix4().makeTranslation(sh.x,sh.y,sh.z+sd*.012).multiply(new THREE.Matrix4().makeRotationX(-sd*a));
+      const ga=w.arm.clone().applyMatrix4(mA),gh=w.hand.clone().applyMatrix4(mA.clone().multiply(new THREE.Matrix4().makeTranslation(...w.wrist)).multiply(new THREE.Matrix4().makeRotationX(-sd*a*.4)));
+      for(const g of [ga,gh]){for(const n of Object.keys(g.attributes))if(!['position','normal','color','uv'].includes(n))g.deleteAttribute(n);if(!g.attributes.uv)g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(g.attributes.position.count*2),2));fl.push(g)}}
+    if(body.fl){const n0=Object.keys(body.fl.attributes);for(const g of fl)for(const n of Object.keys(g.attributes))if(!n0.includes(n))g.deleteAttribute(n)}
+    out.push({fe:body.fe,fl:birdBake.mergeList(fl),ba:body.ba})}
+  return{poses:out,mats}}
+function airBuild(){AIR.built=true;try{const mo=MONTH(),c=COLONY.c;const grp=new THREE.Group();grp.userData.noGround=true;scene.add(grp);AIR.grp=grp;
+    const mk=(sp,n)=>{const G=airGeo(sp);AIR.mesh[sp]=G.poses.map(P=>{const o={};for(const k of ['fe','fl','ba'])if(P[k]){const im=new THREE.InstancedMesh(P[k],G.mats[k],n);im.count=0;im.frustumCulled=false;im.castShadow=false;im.userData.keep=true;grp.add(im);o[k]=im}return o})};
+    if(mo>=4&&mo<=7){const n=10+((Math.random()*14)|0);mk('comswi',n);AIR.swc={x:c[0]+80,z:c[1]-60,t:0};for(let i=0;i<n;i++)AIR.list.push({sp:'comswi',x:c[0]+(Math.random()-.5)*150,z:c[1]+(Math.random()-.5)*150,y:SEA+30+Math.random()*25,yaw:Math.random()*6.3,v:9,r:20+Math.random()*50,ph:Math.random()*6,dir:Math.random()<.8?1:-1,party:0,pitch:0,roll:0,bt:Math.random()*2})}
+    if(mo>=4&&mo<=8){const n=4+((Math.random()*5)|0);mk('barswa',n);const L=TERN.shore&&TERN.shore.length?TERN.shore:[[c[0]+40,c[1]]];for(let i=0;i<n;i++){const p=L[(Math.random()*L.length)|0];AIR.list.push({sp:'barswa',x:p[0],z:p[1],y:SEA+1.5,yaw:Math.random()*6.3,v:8,ph:Math.random()*6,home:p,pitch:0,roll:0,bt:Math.random()*2,turn:0,tt:0})}}
+  }catch(e){console.warn('swifts',e);report&&report('swifts and swallows: '+e.message)}}
+function airUpdate(dt){if(!AIR.built){if(TERN.shore&&TERN.shore.length&&Math.hypot(camera.position.x-COLONY.c[0],camera.position.z-COLONY.c[1])<1500)airBuild();return}
+  const tt=performance.now()/1000,cp=camera.position,cnt={comswi:[0,0,0],barswa:[0,0,0]},m4=AIR.m4||(AIR.m4=new THREE.Matrix4()),q=AIR.q||(AIR.q=new THREE.Quaternion()),e=AIR.e||(AIR.e=new THREE.Euler(0,0,0,'YXZ')),v3=AIR.v||(AIR.v=new THREE.Vector3()),one=AIR.one||(AIR.one=new THREE.Vector3(1,1,1));
+  if(AIR.swc){const C=AIR.swc;C.t-=dt;if(C.t<=0){C.t=20+Math.random()*40;const a=Math.random()*6.3,r=Math.random()*250;C.tx=COLONY.c[0]+Math.cos(a)*r;C.tz=COLONY.c[1]+Math.sin(a)*r;
+      /* now and then a screaming party: a few birds drop low and race round together */if(Math.random()<.35){const L=AIR.list.filter(b=>b.sp==='comswi');const k=3+((Math.random()*5)|0);for(let i=0;i<k&&i<L.length;i++)L[(Math.random()*L.length)|0].party=12+Math.random()*10}}
+    C.x+=((C.tx??C.x)-C.x)*Math.min(1,dt*.05);C.z+=((C.tz??C.z)-C.z)*Math.min(1,dt*.05)}
+  for(const b of AIR.list){let want,ty,V,beat=false;
+    if(b.sp==='comswi'){const C=AIR.swc;b.ph+=dt*b.dir*(b.party>0?.5:.2);if(b.party>0){b.party-=dt;const r=25;want=[C.x+Math.cos(b.ph*1.6)*r,C.z+Math.sin(b.ph*1.6)*r*.6];ty=SEA+6+4*Math.sin(b.ph*3);V=15}else{want=[C.x+Math.cos(b.ph)*b.r,C.z+Math.sin(b.ph)*b.r];ty=SEA+30+20*Math.sin(b.ph*.7+b.r);V=10}
+      /* bursts of flickering beats, then a glide */b.bt-=dt;if(b.bt<=0)b.bt=b.fl?1+Math.random()*2.5:.5+Math.random()*1.2,b.fl=!b.fl;beat=!!b.fl}
+    else{/* swallow: low, quick swerves over the water near its stretch of shore, a skim down to drink now and then */if((b.tt-=dt)<=0){b.tt=.4+Math.random()*1.2;b.turn=(Math.random()-.5)*5;if(Math.hypot(b.x-b.home[0],b.z-b.home[1])>60)b.turn=0;b.dip=Math.random()<.08?1.2:0}
+      want=Math.hypot(b.x-b.home[0],b.z-b.home[1])>60?b.home:null;ty=(b.dip>0?SEA+.08:SEA+.8+1.8*Math.max(0,Math.sin(tt*.7+b.ph)));if(b.dip>0)b.dip-=dt;V=9;b.bt-=dt;if(b.bt<=0)b.bt=b.fl?.6+Math.random():.25+Math.random()*.5,b.fl=!b.fl;beat=!!b.fl}
+    let dyaw=0;if(want){const w=Math.atan2(-(want[1]-b.z),want[0]-b.x);dyaw=((w-b.yaw+Math.PI*3)%(Math.PI*2))-Math.PI;dyaw=clamp(dyaw*2,-2.5,2.5)}else dyaw=b.turn;b.yaw+=dyaw*dt;b.roll+=(-clamp(dyaw*.35,-1,1)-b.roll)*Math.min(1,dt*5);
+    b.v+=(V-b.v)*Math.min(1,dt);b.x+=Math.cos(b.yaw)*b.v*dt;b.z-=Math.sin(b.yaw)*b.v*dt;const vy=clamp((ty-b.y)*.8,-4,3);b.y+=vy*dt;b.pitch=clamp(vy*.06,-.4,.3);
+    if(b.sp==='barswa'&&isWater(b.x,b.z)===false&&Hground(b.x,b.z)>b.y-.5)b.y=Hground(b.x,b.z)+.5;
+    const d=Math.hypot(cp.x-b.x,cp.z-b.z);if(d>(BINO.on?900:350))continue;
+    const hz=b.sp==='comswi'?9:7.5,ph=Math.sin(tt*hz*6.283+b.ph),pose=beat?(ph>.35?0:ph<-.35?2:1):1;
+    e.set(b.roll,b.yaw,b.pitch);q.setFromEuler(e);m4.compose(v3.set(b.x,b.y,b.z),q,one);const M=AIR.mesh[b.sp][pose],i=cnt[b.sp][pose]++;for(const k in M)M[k].setMatrixAt(i,m4)}
+  for(const sp in AIR.mesh)AIR.mesh[sp].forEach((M,p)=>{for(const k in M){M[k].count=cnt[sp][p];M[k].instanceMatrix.needsUpdate=true;M[k].visible=cnt[sp][p]>0}})}
+if(/test/.test(location.hash))window.__AIR=AIR;
 /* ================= the new birds' voices =================
    Xeno-canto clips (data/birds, tools/birds.mjs) played as 3D sound from the bird itself (s3Play), at most a few at once; each bird has
    its own timer, shorter when it is alarmed or in flight. Seen through the binoculars, each counts as spotted (binoSaw). */
@@ -749,13 +846,15 @@ function birdCall(code,x,y,z,vol,ref){if(typeof AC==='undefined'||!AC||!SND||!SN
   if(s3Play(buf,{pos:[x,y,z],vol:vol??.8,ref:ref??6})){BSFX.playing.push(now+buf.duration);return true}return false}
 function birdBino(code,x,y,z){if(!BINO.on||!BIRD.list)return;const v=new THREE.Vector3(x,y,z).sub(camera.position),L=v.length(),f=camera.getWorldDirection(new THREE.Vector3());if(L>900||v.dot(f)/L<Math.cos(camera.fov*Math.PI/360*1.1))return;const sp=BIRD.list.find(s=>s.code===code);if(sp)binoSaw(sp,null,L,x,y,z)}
 /* how often each calls (seconds): [calm, alarmed or flying] */
-const BVOICE={comter:[9,1.6],goosan:[150,40],tufduc:[200,60],oyster:[35,1.8],comsan:[60,2.5],redsha:[60,1.6],wheate:[14,5],cormor:[400,400],eider:[30,30],golden:[120,40],grcgre:[90,40],mutswa:[300,120]};
+const BVOICE={comter:[9,1.6],goosan:[150,40],tufduc:[200,60],oyster:[35,1.8],comsan:[60,2.5],redsha:[60,1.6],rinplo:[25,2],caster:[35,6],comswi:[40,3],barswa:[30,10],wheate:[14,5],cormor:[400,400],eider:[30,30],golden:[120,40],grcgre:[90,40],mutswa:[300,120]};
 function voiceTick(b,code,dt,hot,x,y,z){const V=BVOICE[code]||[60,10];if(b.vT===undefined)b.vT=Math.random()*V[0];if((b.vT-=dt)>0)return;b.vT=(hot?V[1]:V[0])*(.6+Math.random()*.8);birdCall(code,x,y,z,hot?.9:.7,code==='mutswa'||code==='eider'?9:6)}
 function voicesUpdate(dt){if(typeof AC==='undefined'||!AC)return;
   if(TERN.on&&COL.grp&&COL.grp.visible)for(const b of TERN.birds){if(b.pose==='away')continue;const fl=b.pose==='fly';if(!fl&&Math.random()>.3)continue;voiceTick(b,'comter',dt,b.st==='mob'||(COL.alarm>.4),b.x,b.y,b.z);if(BINO.on&&Math.random()<.05)birdBino('comter',b.x,b.y,b.z)}
   for(const d of DUCKS.list){if(d.st==='under')continue;const c=d.goo?'goosan':'tufduc';voiceTick(d,c,dt,false,d.x,SEA+.1,d.z);if(BINO.on)birdBino(c,d.x,SEA+.1,d.z)}
-  for(const b of SHORE.list){const c=b.kind==='oyst'?'oyster':b.kind==='sand'?'comsan':b.kind==='redsh'?'redsha':'wheate';voiceTick(b,c,dt,b.st==='fly',b.x,b.y+.1,b.z);if(BINO.on)birdBino(c,b.x,b.y+.1,b.z)}
-  for(const c of CORM.list)if(BINO.on)birdBino('cormor',c.x,(c.y||SEA)+.3,c.z)}
+  for(const b of SHORE.list){const c=b.kind==='oyst'?'oyster':b.kind==='sand'?'comsan':b.kind==='redsh'?'redsha':b.kind==='rinplo'?'rinplo':'wheate';voiceTick(b,c,dt,b.st==='fly',b.x,b.y+.1,b.z);if(BINO.on)birdBino(c,b.x,b.y+.1,b.z)}
+  for(const c of CORM.list)if(BINO.on)birdBino('cormor',c.x,(c.y||SEA)+.3,c.z);
+  for(const b of AIR.list){if(b.sp==='comswi'&&!(b.party>0)&&Math.random()>.15)continue;voiceTick(b,b.sp,dt,b.party>0,b.x,b.y,b.z);if(BINO.on&&Math.random()<.1)birdBino(b.sp,b.x,b.y,b.z)}
+  for(const b of CASP.list){if(b.st==='under')continue;voiceTick(b,'caster',dt,b.st==='plunge'||b.st==='rise',b.x,b.y,b.z);if(BINO.on)birdBino('caster',b.x,b.y,b.z)}}
 
 /* ================= haahka, telkkä, silkkiuikku, kyhmyjoutsen =================
    Haahka, common eider (Somateria mollissima): 50-71 cm, heavy, a long wedge of a head running straight into the bill. Drake: white back

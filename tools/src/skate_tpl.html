@@ -2641,7 +2641,11 @@ const BSPEC={};
  const winter=()=>{const m=MONTH();return m>=7||m<=1};   /* gulls' winter plumage August to February */
  /* a gull: horizontal stance, rounded head with a steep forehead, a parallel-sided bill hooked at the tip with the angle (gonys) on the
     lower mandible, long wings folded over a short white tail, the black wingtips with white tips and mirrors projecting beyond it */
- const gull=(o)=>{const k=o.k,K=(a)=>a.map(v=>v*k),W=()=>!o.summer&&winter();
+ const gull=(o)=>{/* o.vary (a whole number, the individual): no two birds alike, within what the photos show: size (+-6 %), how plump, how upright it
+     stands, the neck drawn in or stretched, a paler or darker mantle */
+  let vr=null;if(o.vary){let sd=(o.vary*2654435761)>>>0;const rn=()=>{sd=(sd*1664525+1013904223)>>>0;return sd/4294967296-.5};vr={k:rn(),fat:rn(),pitch:rn(),neck:rn(),tone:rn()};
+    o={...o,k:o.k*(1+.12*vr.k),mantle:o.mantle.map(v=>v*(1+.14*vr.tone))};if(o.deep)o.deep=[o.deep[0]*(1+.08*vr.fat),o.deep[1]*(1+.05*vr.fat),o.deep[2]*(1+.14*vr.fat)];if(o.posture)o.posture={...o.posture,pitch:o.posture.pitch+.2*vr.pitch}}
+  const k=o.k,K=(a)=>a.map(v=>v*k),W=()=>!o.summer&&winter();
   const streak=(x,y,z)=>{const s=Math.pow(.5+.5*Math.sin(z*1400+Math.sin(x*260)*3+y*300),4)*(.6+.4*Math.sin(x*900));return s};
   const hood=o.hood;
   const S={k,lo:o.lo,noWings:o.noWings,sepWings:o.sepWings,neck:K([.072,.205]),ex:2.2,hex:2.2,uvK:27/k,
@@ -2677,18 +2681,18 @@ const BSPEC={};
   const P=o.posture&&(!o.noWings||o.stand)&&!o.level?o.posture:null;
   if(P){const c=Math.cos(P.pitch),sn=Math.sin(P.pitch),px=S.legs.x,py=.13*k,dr=(P.drop||0)*k,rot=q=>{const x=q[0]-px,y=q[1]-py,r=q.slice();r[0]=px+x*c-y*sn;r[1]=py+x*sn+y*c-dr;return r};
     S.body=S.body.map(rot);S.wing.top=S.wing.top.map(rot);S.wing.bot=S.wing.bot.map(rot);S.tail.at=rot(S.tail.at);S.tail.rest+=P.pitch*.55;S.under.p=rot(S.under.p);S.under.r=(S.under.r||0)+P.pitch;
-    const n0=S.neck,n1=rot(n0),dx=n1[0]-n0[0],dy=n1[1]-n0[1];S.neck=n1;S.head=S.head.map(r=>[r[0]+dx,r[1]+dy,r[2],r[3],r[4]]);S.bill.x0+=dx;S.bill.rictus+=dx;const g0=S.bill.gape;S.bill.gape=t=>g0(t)+dy;S.eye.x+=dx;S.eye.y+=dy;
+    const n0=S.neck,n1=rot(n0);if(vr){n1[0]-=.008*k*vr.neck;n1[1]+=.02*k*vr.neck}const dx=n1[0]-n0[0],dy=n1[1]-n0[1];S.neck=n1;S.head=S.head.map(r=>[r[0]+dx,r[1]+dy,r[2],r[3],r[4]]);S.bill.x0+=dx;S.bill.rictus+=dx;const g0=S.bill.gape;S.bill.gape=t=>g0(t)+dy;S.eye.x+=dx;S.eye.y+=dy;
     const hc=S.headCol;S.headCol=(t,ca,sa,x,y,z)=>hc(t,ca,sa,x-dx,y-dy,z);if(P.tib)S.legs.tib=P.tib*k;S.pitchUp=P.pitch}
   return S};
  /* kalalokki, common gull (Larus canus): 40-46 cm, mid-grey mantle, yellow-green bill and legs, red orbital ring; winter head streaked grey-brown */
  BSPEC.comgul=(O)=>gull({k:1,mantle:[.29,.32,.36],billL:.040,billD:1,billCol:(t)=>winter()&&t>.66&&t<.8?[.30,.30,.08]:[.62,.60,.12],legCol:[.52,.53,.15],ring:[.45,.05,.04],
-   blackFrom:.38,winterHead:true,streakC:[.40,.37,.34],...(O||{})});
+   blackFrom:.38,winterHead:true,streakC:[.40,.37,.34],deep:[1.14,1.1,1.3],posture:{pitch:.2,drop:.02,tib:.017},...(O||{})});
  /* naurulokki, black-headed gull (Chroicocephalus ridibundus): 37-44 cm, paler grey, dark red bill with a dark tip, red legs; in winter a white
     head with a dark ear spot, in summer a chocolate-brown hood */
  /* harmaalokki, herring gull (Larus argentatus): 55-64 cm, heavy yellow bill with a red spot at the gonys, pale yellow eye with a yellow-orange
     ring, flesh-pink legs, pale silver-grey mantle; winter head streaked brown */
  BSPEC.hergul=(O)=>gull({k:1.3,mantle:[.42,.45,.50],billL:.043,billD:1.2,billCol:(t,up)=>!up&&t>.62&&t<.8?[.62,.05,.03]:[.78,.60,.08],legCol:[.64,.42,.40],ring:[.75,.45,.08],iris:0xd9cf86,
-   blackFrom:.5,winterHead:true,streakC:[.46,.40,.34],...(O||{})});
+   blackFrom:.5,winterHead:true,streakC:[.46,.40,.34],deep:[1.18,1.12,1.34],posture:{pitch:.17,drop:.012,tib:.024},...(O||{})});
  BSPEC.bhgul=(O)=>gull({k:.86,mantle:[.47,.50,.55],billL:.044,billD:.78,billCol:(t)=>t>.8?[.05,.02,.02]:[.42,.03,.03],legCol:[.55,.04,.04],ring:[.35,.03,.03],
    blackFrom:.55,earSpot:true,hood:[.08,.045,.03],deep:[1.14,1.1,1.3],posture:{pitch:.2,drop:.02,tib:.017},...(O||{})});
  /* kalatiira, common tern (Sterna hirundo): 31-35 cm with the tail streamers, 110-140 g, span 77-98 cm. Slimmer and lower than a gull:
@@ -2835,9 +2839,9 @@ function crowPlace(c){c.perch=null;if(c.branch)c.branch.visible=false;if(Math.ra
   const p=crowSpot();if(!p){c.m.g.visible=false;return}c.x=p[0];c.z=p[1];c.yaw=Math.random()*Math.PI*2;c.m.g.visible=true;c.hop=null;c.callT=3+Math.random()*20}
 /* the 3D birds by species: how to build one, how many around you, where they go */
 const BTYPES={hoocro:{make:()=>crowModel(),want:[2,3,4],place:c=>crowPlace(c),voice:[.055,.02,0]},
-  comgul:{make:()=>birdModel(BSPEC.comgul()),want:[1,2,3],place:c=>gullPlace(c),voice:[.05,.008,0]},
-  bhgul:{make:()=>birdModel(BSPEC.bhgul()),want:[1,2,3],place:c=>gullPlace(c),voice:[.045,.007,0]},
-  hergul:{make:()=>birdModel(BSPEC.hergul()),want:[1,1,2],place:c=>gullPlace(c),voice:[.065,.01,0]},
+  comgul:{make:()=>birdModel(BSPEC.comgul({vary:1+(Math.random()*1e6|0)})),want:[1,2,3],place:c=>gullPlace(c),voice:[.05,.008,0]},
+  bhgul:{make:()=>birdModel(BSPEC.bhgul({vary:1+(Math.random()*1e6|0)})),want:[1,2,3],place:c=>gullPlace(c),voice:[.045,.007,0]},
+  hergul:{make:()=>birdModel(BSPEC.hergul({vary:1+(Math.random()*1e6|0)})),want:[1,1,2],place:c=>gullPlace(c),voice:[.065,.01,0]},
   magpie:{make:()=>birdModel(BSPEC.magpie()),want:[1,1,2],place:c=>crowPlace(c),voice:[.045,.015,0]},
   jackda:{make:()=>birdModel(BSPEC.jackda()),want:[1,2,2],place:c=>crowPlace(c),voice:[.035,.012,0]},
   rocpig:{make:()=>birdModel(BSPEC.rocpig()),want:[2,4,6],place:c=>pigeonPlace(c),voice:[.03,.01,0],shy:2.2},

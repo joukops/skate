@@ -11,3 +11,8 @@ date,version,species,season,score,shape,outline,colour,ai,photos,tris_near,tris_
 2026-12-19,v0.346,koivu,summer,76,58,87,58,92,13,3824,440,92,4,"new crown builder (hanging-twig curtains), v0.346"
 2026-12-19,v0.346,koivu,summer,76,58,87,58,92,13,3824,440,92,4,"new crown builder (hanging-twig curtains), v0.346"
 2026-12-19,v0.350,bhgul,summer,93,80,100,89,100,15,16892,,,16,"body: plumper, tilted standing posture, shorter bare tibia"
+2026-12-19,v0.352,bhgul,summer,93,83,100,88,100,15,16892,,,16,"individual variety (size, plumpness, posture, neck, mantle tone)"
+2026-12-19,v0.352,comgul,summer,75,33,78,91,98,19,16892,,,16,"baseline (old body, with size/tone variety)"
+2026-12-19,v0.352,hergul,summer,76,7,100,100,98,10,16892,,,16,"baseline (old body, with size/tone variety)"
+2026-12-19,v0.352,comgul,summer,93,82,100,89,99,19,16892,,,16,"body: plumper, tilted standing posture, shorter bare tibia"
+2026-12-19,v0.352,hergul,summer,94,76,100,100,99,10,16892,,,16,"body: plumper, tilted standing posture, shorter bare tibia"

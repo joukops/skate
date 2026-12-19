@@ -556,7 +556,7 @@
    ],
    "lab": {
     "mode": "bird",
-    "make": "birdModel(BSPEC.bhgul({summer:true}))"
+    "make": "birdModel(BSPEC.bhgul({summer:true,vary:i+1}))"
    }
   },
   {
@@ -572,7 +572,7 @@
    ],
    "lab": {
     "mode": "bird",
-    "make": "birdModel(BSPEC.comgul({summer:true}))"
+    "make": "birdModel(BSPEC.comgul({summer:true,vary:i+1}))"
    }
   },
   {
@@ -589,7 +589,7 @@
    ],
    "lab": {
     "mode": "bird",
-    "make": "birdModel(BSPEC.hergul({summer:true}))"
+    "make": "birdModel(BSPEC.hergul({summer:true,vary:i+1}))"
    }
   },
   {
@@ -605,7 +605,7 @@
    ],
    "lab": {
     "mode": "bird",
-    "make": "birdModel(BSPEC.lbbgul({summer:true}))"
+    "make": "birdModel(BSPEC.lbbgul({summer:true,vary:i+1}))"
    }
   },
   {
@@ -622,7 +622,7 @@
    ],
    "lab": {
     "mode": "bird",
-    "make": "birdModel(BSPEC.gbbgul({summer:true}))"
+    "make": "birdModel(BSPEC.gbbgul({summer:true,vary:i+1}))"
    }
   },
   {

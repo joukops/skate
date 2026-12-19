@@ -187,6 +187,11 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
   (9.6k crowns: evergreen/leafy/bush, radius) replaces the random trees inside the three island boxes. Tested WebGPU Ultra headless:
   0 errors, 5453 photo trees planted. Known limits: filled ground under spruces is soft, some bare deciduous branch lines remain,
   teal artificial turf patch at Mustikkamaa, fill stripes inside building footprints (hidden by the buildings).
+- 2026-12-19 (gulls, continued): the same `deep` + `posture` body for kalalokki (score 75 -> 93) and harmaalokki (76 -> 94; lbbgul and
+  gbbgul inherit it, no photos fetched for those yet). `vary:n` in gull() makes individuals differ (size +-6 %, plumpness, how upright,
+  neck drawn in or stretched, mantle tone); used by the city gulls, the islet's big gulls and the lab (species.json make uses `vary:i+1`).
+  Colony black-headed gulls are instances of one bake, so they vary by instance scale (b.sz, b.ft). refs/comgul.json and refs/hergul.json
+  hold the 50 summer photos each (19 and 10 usable whole views).
 - 2026-12-19 (black-headed gull body, species workflow): the report said the standing gull was too long, flat and leggy (shape 19/100).
   gull() takes two new options, used by BSPEC.bhgul so far: `deep:[side,top,bottom]` (plumper middle body sections, all variants) and
   `posture:{pitch,drop,tib}` (standing carriage: body, wings, tail and under-tail rotated up at the breast about the hip, lowered on the

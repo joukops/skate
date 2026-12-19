@@ -27,7 +27,7 @@ button.on{background:#3d6b3d;border-color:#7b7}
 <div id="view"><div id="stage"><img id="a"><img id="b"></div><div id="split"><i></i></div></div>
 <div id="lab"><span id="la"></span><span id="lb"></span></div>
 <script>
-const KINDS={raw26:'2026 photo (source)',raw21:'2021 photo (colour target)',out:'result',mask:'masks: red shadow, green crown, blue building'};
+const KINDS={raw26:'2026 photo (source)',raw21:'2021 photo (colour target)',out:'result',mask:'masks: red shadow, green crown, blue building and walkways'};
 let man=null,cur=null,left='raw26',right='out',sx=.5,sc=.4,tx=0,ty=0;
 const $=id=>document.getElementById(id);
 function btns(el,side){el.innerHTML='';for(const k in KINDS){const b=document.createElement('button');b.textContent=k==='raw26'?'2026':k==='raw21'?'2021':k;b.onclick=()=>{if(side==='L')left=k;else right=k;show()};if((side==='L'?left:right)===k)b.className='on';el.appendChild(b)}}

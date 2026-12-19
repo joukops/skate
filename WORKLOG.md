@@ -161,6 +161,16 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
 ---
 
 ## 3. Done recently (newest first)
+- 2026-12-19: Island walkways and roofs (thread 'Island ground photos'). lab.py path_mask(): paving = grey, smooth, mid-light ground,
+  voted over all 7 photo years where the spot is neither shadowed nor under a crown (spring shows paths under summer leaves, summer
+  those in spring shadow), plus OSM highway lines as a prior (osm_paths); closed across gaps, small bits dropped. clean_paths(): the
+  walkway gets an even tone from its clean sunlit parts (~1.5 m eased to ~8 m) plus the fine texture where clean, and noise with the
+  path's own grain where a shadow, crown, branch shadow or stain was. Roofs: the photo's roof pixels are kept in data/orthohd inside the
+  game model's buildings (that ground is never seen), and buildTiles' roofHD() puts the 5 cm photo on upward faces 2-30 m above ground
+  wherever the 5 cm layer is loaded (the old roof atlas was 256 px per tile). Lifted shadows now take their hue from the sunlit ground
+  round them (no teal/pink casts). Tests: gameshot.js now teleports the player under the camera (window.__tp) and waits until the 5 cm
+  canvas has recentred and loaded (window.__OHD); without that wait the ground looked blurry and roofs bare (stale canvas, not a bug).
+  gameshot now applies the game's ACES + exposure. WebGPU Ultra headless: 0 errors, roofs and walkways seen.
 - 2026-12-19 (v0.342): Sun shadows from three maps (SUNS in blk_W.js; owner chose 'near cascade + cache' = shadow option 2).
   near: 40 m box reaching 12 m ahead of the view, 2048 -> 2 cm texels. Its still casters go into a cache RT (NC) redrawn only when the
   box has moved 3 m / the view turned / the sun stepped / a cached caster moved / every 150 frames; each frame the cache depth is copied

@@ -197,6 +197,10 @@ def process(i, j, debug=False):
         cap = np.where(den > .05, m1 + 1.5 * np.sqrt(np.maximum(m2 - m1 * m1, 0)), g1)
         lo = lum(out); f = np.clip(cap / np.maximum(lo, 1e-4), 0, 1)
         out = out * (1 - s * (1 - f))[..., None]
+        # colour: a lifted shadow takes most of its hue from the sunlit ground around it (stops teal and pink casts)
+        lo = lum(out)[..., None] + 1e-4; rr = out / lo
+        rn, _ = nconv(lin / (l0[..., None] + 1e-4), wl, 80)
+        out = lo * (rr * (1 - .6 * s[..., None]) + rn * .6 * s[..., None])
         # soft shoulder instead of a hard clip: lifted bright concrete keeps its texture
         out = np.where(out > .7, .7 + (1 - .7) * (1 - np.exp(-(out - .7) / .3)), out)
         return np.clip(out, 0, 1) ** (1 / 2.2)
@@ -259,6 +263,15 @@ def process(i, j, debug=False):
     if LUT is not None:
         low = cv2.GaussianBlur(comp, (0, 0), 12); comp = np.clip(apply_lut(low) + (comp - low), 0, 1)
     comp = summer_look(comp, I, C, S, years, B)
+    # walkways: even and shadow-free (all photos vote where paving is; OSM helps where mapped)
+    PM = path_mask(I, S, C, Bh, years, osm_paths(x0, z0, W, px))
+    comp, PD = clean_paths(comp, PM, S[Y0], np.maximum(C[Y0], CE))
+    # roofs back where the game's buildings stand (the game puts these pixels on its roofs; the ground there is never seen)
+    Bm = cv2.erode((Bh > .5).astype(np.uint8), np.ones((3, 3), np.uint8)).astype(F32)
+    Bm = cv2.GaussianBlur(Bm, (0, 0), 1)[..., None]
+    sr = cv2.GaussianBlur(S[Y0], (0, 0), 3)[..., None]; rg = R26.mean(2, keepdims=True)
+    roof = R26 * (1 - .75 * sr) + rg * .75 * sr        # lifted tree shadows on roofs keep their light but not the sky-blue/pink cast
+    comp = comp * (1 - Bm) + roof * Bm
     # tree crowns for the game: seen in summer years (max over leaf-on years) + spring conifers
     can = np.max(np.stack([C[y] for y in years if y not in LEAF_OFF] or [C['2026_5cm']]), 0) * (1 - B)
     out = comp[M:M + PX, M:M + PX]
@@ -274,12 +287,81 @@ def process(i, j, debug=False):
     if debug:
         os.makedirs(f'{WORK}/dbg', exist_ok=True)
         cs = lambda a: a[M:M + PX, M:M + PX]
-        mk = np.dstack([B, C['2026_5cm'], S['2026_5cm']])
+        mk = np.dstack([np.maximum(B * .6, PM), C['2026_5cm'], S['2026_5cm']])
         cv2.imwrite(f'{WORK}/dbg/{i}_{j}_mask.jpg', (cs(np.maximum(mk * .75, 0) + I['2026_5cm'] * .35).clip(0, 1) * 255).astype(np.uint8), [cv2.IMWRITE_JPEG_QUALITY, 80])
         pan = [I['2026_5cm'], I[TARGET], mk, R26, comp]
         pan = [cv2.resize(cs(p), (720, 720), interpolation=cv2.INTER_AREA) for p in pan]
         cv2.imwrite(f'{WORK}/dbg/{i}_{j}.jpg', (np.hstack(pan) * 255).astype(np.uint8), [cv2.IMWRITE_JPEG_QUALITY, 88])
     print(f'{i}_{j}: sun '+str(SUN)+' ratios '+' '.join(f'{y[:4]}:'+','.join(f'{v:.1f}' for v in KR[y]) for y in KR)+f' {__import__("time").time() - t0:.0f} s, years {len(years)}, hole {hole[M:-M, M:-M].mean():.2f}', flush=True)
+
+# ---------------- walkways: found in all the photos, rebuilt even and shadow-free ----------------
+_OSM = None
+OSMW = {'footway': 2.5, 'path': 1.5, 'cycleway': 2.5, 'pedestrian': 4, 'steps': 2, 'service': 4, 'track': 3, 'living_street': 5,
+        'residential': 6, 'unclassified': 5, 'tertiary': 7}
+def osm_paths(x0, z0, W, px):
+    """OpenStreetMap walkways and small roads drawn at their usual width (a prior: the zoo's paths are only partly mapped)"""
+    global _OSM
+    if _OSM is None:
+        import gzip
+        d = json.load(gzip.open(os.path.join(os.path.dirname(__file__), '..', '..', 'data', 'osm-ways.json.gz')))['elements']
+        _OSM = []
+        for e in d:
+            h = e.get('tags', {}).get('highway')
+            if e.get('type') != 'way' or h not in OSMW or 'geometry' not in e: continue
+            _OSM.append((OSMW[h], np.array([PJ(g['lat'], g['lon']) for g in e['geometry']], np.float32)))
+    m = np.zeros((W, W), np.uint8); x1, z1 = x0 + W * px, z0 + W * px
+    for wd, P in _OSM:
+        if P[:, 0].max() < x0 - 10 or P[:, 0].min() > x1 + 10 or P[:, 1].max() < z0 - 10 or P[:, 1].min() > z1 + 10: continue
+        q = np.round(np.stack([(P[:, 0] - x0) / px, (P[:, 1] - z0) / px], 1) * 4).astype(np.int32)
+        cv2.polylines(m, [q], False, 255, max(1, int(wd / px)), cv2.LINE_8, 2)
+    return m.astype(F32) / 255
+
+def path_mask(I, S, C, Bh, years, osm):
+    """paving (asphalt, concrete, stone, compacted gravel): grey, smooth, mid-light ground. Voted over every photo where the spot is
+    neither in shadow nor under a crown, so walkways hidden by summer leaves are found in spring and those in spring shadow in summer."""
+    vote = 0; vis = 0
+    for y in years:
+        lab = cv2.cvtColor(I[y], cv2.COLOR_BGR2Lab); Lc, a, b = lab[..., 0], lab[..., 1], lab[..., 2]
+        ch = np.hypot(cv2.GaussianBlur(a, (0, 0), 4), cv2.GaussianBlur(b, (0, 0), 4))
+        m1 = gblur(Lc, 10); sd = np.sqrt(np.maximum(gblur(Lc * Lc, 10) - m1 * m1, 0))
+        pave = (ch < 9) & (m1 > 38) & (m1 < 90) & (sd < 7)
+        v = (S[y] < .2) & (C[y] < .3)
+        vote = vote + (pave & v); vis = vis + v
+    fr = vote / np.maximum(vis, 1)
+    P = ((fr > .55) | ((fr > .3) & (osm > .5))) & (vis >= 2) | ((osm > .5) & (vis < 2))
+    P &= Bh < .5
+    P = cv2.morphologyEx(P.astype(np.uint8), cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (31, 31)))   # across shadow/crown gaps
+    P = cv2.morphologyEx(P, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9)))
+    n, lab, st, _ = cv2.connectedComponentsWithStats(P, connectivity=8)
+    keep = np.zeros(n, bool); keep[1:] = st[1:, cv2.CC_STAT_AREA] > 15 / (.05 * .05)
+    return keep[lab].astype(F32) * (Bh < .5)
+
+def clean_paths(img, P, S, C, seed=7):
+    """walkway surface = an even local colour from its clean, sunlit parts + fine texture. The fine texture is kept where the
+    path is clean; where a shadow, a crown, a branch shadow or a stain was, noise with the path's own grain is put in."""
+    Ps = cv2.GaussianBlur(P, (0, 0), 2)
+    low = gblur(img, 10); lum = lambda a: a.mean(2)
+    clean0 = P * (1 - np.clip(S * 4, 0, 1)) * (1 - np.clip(C * 3, 0, 1))
+    f1, d1 = nconv(low, clean0, 30); f2, d2 = nconv(low, clean0, 160); d1, d2 = d1[..., 0], d2[..., 0]
+    ref = np.where((d1 > .05)[..., None], .5 * f1 + .5 * f2, f2)
+    if (clean0 > .5).any():
+        g = np.median(low[clean0 > .5], 0); ref = np.where((d2 > .01)[..., None], ref, g)
+    # dark/light blotches that the shadow mask missed: branch shadows in spring, leaf litter, wet spots
+    dev = np.abs(lum(cv2.GaussianBlur(img, (0, 0), 3)) - lum(ref))
+    dirty = np.clip(np.maximum.reduce([S * 4, C * 3, (dev - .04) / .05]), 0, 1)
+    dirty = cv2.GaussianBlur(cv2.dilate(dirty, np.ones((7, 7), np.uint8)), (0, 0), 2)
+    clean = P * (1 - dirty)
+    # the even colour: what the clean path looks like within ~1.5 m, eased toward ~8 m so a walkway keeps one tone
+    e1, d1 = nconv(low, clean, 30); e2, d2 = nconv(low, clean, 160); d1, d2 = d1[..., 0], d2[..., 0]
+    even = np.where((d1 > .08)[..., None], .6 * e1 + .4 * e2, np.where((d2 > .01)[..., None], e2, ref))
+    hp = img - low
+    amp = np.minimum(np.sqrt(nconv(lum(hp) ** 2, clean, 60)[0] + 1e-6), .03)[..., None] * .6   # asphalt is smooth at 5 cm
+    rng = np.random.default_rng(seed); nz = rng.standard_normal(img.shape[:2]).astype(F32)
+    nz = cv2.GaussianBlur(nz, (0, 0), .7) + .25 * cv2.GaussianBlur(nz, (0, 0), 2); nz /= nz.std() + 1e-6
+    grain = nz[..., None] * amp * np.array([.97, 1, 1.02], F32)
+    tex = hp * (1 - dirty[..., None]) + grain * dirty[..., None]
+    out = np.clip(even + tex, 0, 1)
+    return img * (1 - Ps[..., None]) + out * Ps[..., None], dirty * P
 
 GREEN = float(os.environ.get('OLAB_GREEN', '1'))
 def summer_look(img, I, C, S, years, B):

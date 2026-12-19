@@ -2,3 +2,4 @@ date,version,species,season,score,shape,outline,colour,ai,photos,tris_near,tris_
 2026-12-19,v0.340,koivu,summer,63,54,86,26,75,13,4092,432,92,4,"baseline, crowns only"
 2026-12-19,v0.340,koivu,summer,71,50,88,46,90,13,4064,384,92,4,"trial (not shipped): wider crown, greyer green, inside the budget"
 2026-12-19,v0.340,bhgul,summer,78,20,100,91,100,15,16904,,,16,baseline
+2026-12-19,v0.344,bhgul,summer,79,24,100,91,100,15,16892,,,16,"legs: one continuous skin, subtle heel, white feather cuff"

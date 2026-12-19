@@ -2501,10 +2501,10 @@ function crowModel(){const M=crowMats(),root=new THREE.Group(),bodyG=new THREE.G
   for(let k=0;k<12;k++){const c=(k-5.5)/5.5,L=.178-.016*c*c,f=new THREE.Mesh(fth(L,.034),M.tailM);const pv=new THREE.Group();pv.rotation.y=Math.PI/2;pv.position.z=c*.014;pv.position.x=-Math.abs(c)*.0018;const p2=new THREE.Group();p2.rotation.z=c*.06;p2.add(f);f.position.z=(5.5-Math.abs(k-5.5))*.0006;pv.add(p2);tI.add(pv)}
   /* ---- legs: black feathered thighs, scaled black tarsi, three toes forward and one back flat on the ground, curved claws ---- */
   const legs=[];for(const sd of [-1,1]){const lg=new THREE.Group();lg.position.set(-.004,0,sd*.024);root.add(lg);legs.push(lg);
-    {const g=new THREE.CylinderGeometry(.0095,.005,.045,12,4);const pa=g.attributes.position;for(let i=0;i<pa.count;i++){const y=pa.getY(i);pa.setX(i,pa.getX(i)*(1+.15*Math.sin((y+.0225)/.045*Math.PI)))}g.computeVertexNormals();
+    {const g=new THREE.CylinderGeometry(.0095,.0037,.045,12,4);   /* tapers onto the heel: no step where the feathers end (2026-12-19) */const pa=g.attributes.position;for(let i=0;i<pa.count;i++){const y=pa.getY(i);pa.setX(i,pa.getX(i)*(1+.15*Math.sin((y+.0225)/.045*Math.PI)))}g.computeVertexNormals();
       const n=g.attributes.position.count,C=[],B=[];for(let i=0;i<n;i++){C.push(...BLK);B.push(1)}g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.setAttribute('blk',new THREE.Float32BufferAttribute(B,1));
       const th=new THREE.Mesh(g,M.feather);th.position.set(-.004,.088,-sd*.003);th.rotation.z=.12;lg.add(th)}   /* the feathered tibia ("trousers"), black, down to the top of the tarsus */
-    const ts=new THREE.Mesh(new THREE.CylinderGeometry(.0029,.0036,.064,10),M.leg);ts.position.set(0,.034,0);ts.rotation.z=-.06;lg.add(ts);
+    const ts=new THREE.Mesh(new THREE.CylinderGeometry(.0029,.0036,.064,10),M.leg);ts.position.set(0,.034,0);ts.rotation.z=-.06;lg.add(ts);{const hj=new THREE.Mesh(new THREE.SphereGeometry(.0031,8,6),M.leg);hj.scale.set(1.08,2.2,1);hj.position.set(-.0019,.0655,0);lg.add(hj)}   /* the heel joint, a slight knob under the feather edge */
     const toe=(a,len,fwd)=>{const pts=[];for(let i=0;i<=7;i++){const t=i/7;pts.push(new THREE.Vector3(Math.cos(a)*len*t*fwd,.0034-.0012*t+.0006*Math.sin(Math.PI*t),Math.sin(a)*len*t))}
       lg.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),14,.00215,7,false),M.leg));
       const e=pts[pts.length-1],cg=new THREE.ConeGeometry(.0017,.0095,7);cg.translate(0,.0047,0);const cl=new THREE.Mesh(cg,M.beak);cl.position.set(e.x,e.y,e.z);cl.rotation.order='YZX';cl.rotation.y=-a*fwd+(fwd<0?Math.PI:0);cl.rotation.z=-Math.PI/2-.55;lg.add(cl)};
@@ -2595,16 +2595,21 @@ function birdModel(S){const R=n=>Math.max(3,Math.round(n*(S.lo||1))),M=birdMats(
   if(S.under){const u=S.under,g=solid(new THREE.SphereGeometry(1,14,10),u.col);g.scale(...u.s);const m=new THREE.Mesh(g,M.feather);m.position.set(...u.p);m.rotation.z=u.r||0;bodyG.add(m)}
   /* legs and feet */
   const LG=S.legs,legs=[];for(const sd of [-1,1]){const lg=new THREE.Group();lg.position.set(LG.x,0,sd*LG.z);root.add(lg);legs.push(lg);
-    /* the visible leg is the tarsus, rising from the toes up and a little back to the heel (the "backward knee"), then a short bare stretch of
-       the tibia going up and forward into the belly feathers, and the feathered thigh above it */
-    const K=S.k||1,bk=LG.tars*.2,heel=[-bk,LG.tars],tib=LG.tib??LG.tars*.32,ph=.5,tt=[heel[0]+Math.sin(ph)*tib,heel[1]+Math.cos(ph)*tib];
-    const ts=new THREE.Mesh(solid(new THREE.CylinderGeometry(LG.r0,LG.r1,Math.hypot(bk,LG.tars),10),LG.col),M.leg);ts.position.set(-bk/2,LG.tars/2+.001,0);ts.rotation.z=Math.atan2(bk,LG.tars);lg.add(ts);
-    const hj=new THREE.Mesh(solid(new THREE.SphereGeometry(LG.r1*1.3,8,6),LG.col),M.leg);hj.position.set(heel[0],heel[1],0);lg.add(hj);
-    const tb=new THREE.Mesh(solid(new THREE.CylinderGeometry(LG.r1*1.05,LG.r1*1.2,tib,10),LG.col),M.leg);tb.position.set((heel[0]+tt[0])/2,(heel[1]+tt[1])/2,0);tb.rotation.z=-ph;lg.add(tb);
+    /* The visible leg (after photos of standing gulls, crows and waders, 2026-12-19): the tarsus rises from the toes almost straight,
+       a few degrees back, to the heel (the intertarsal joint, the "backward knee"); the bare lower tibia carries on above it only
+       slightly forward into the belly feathers. A standing bird's leg reads as one nearly straight stalk with a small knob at the
+       heel, not a zig-zag. One continuous skin from the foot to inside the body: no separate cylinders, so no kink or step. */
+    const K=S.k||1,tib=LG.tib??LG.tars*.32,bk=LG.tars*(LG.back??.06),ph=LG.fwd??.2,heel=[-bk,LG.tars],tt=[heel[0]+Math.sin(ph)*tib,heel[1]+Math.cos(ph)*tib];
+    {const up=LG.thigh?Math.max(LG.thigh.h*.8,LG.tars*.2):LG.tars*.45+.02*K,top=[tt[0]+Math.sin(ph*1.25)*up,tt[1]+Math.cos(ph*1.25)*up],V3=(x,y)=>new THREE.Vector3(x,y,0),
+      cv=new THREE.CatmullRomCurve3([V3(0,LG.tr*1.2),V3(heel[0]*.5,LG.tars*.5),V3(heel[0],heel[1]),V3(tt[0],tt[1]),V3(top[0],top[1])],false,'centripetal'),N=R(11),sd2=R(7),P=[],Nn=[],U=[],C=[],I=[];
+      for(let i=0;i<=N;i++){const t=i/N,p=cv.getPointAt(t),tg=cv.getTangentAt(t),nx=-tg.y,ny=tg.x,d=p.y-heel[1];
+        const r=d<0?LG.r1+(LG.r0-LG.r1)*clamp(p.y/heel[1]):LG.r0*(1.06+.3*clamp(d/(tib+up))),kn=Math.exp(-((d/(LG.r0*2.4))**2)),rx=r*(1+.34*kn),rz=r*(1+.2*kn);
+        for(let j=0;j<=sd2;j++){const a=j/sd2*6.2832,c=Math.cos(a),sn=Math.sin(a);P.push(p.x+nx*c*rx,p.y+ny*c*rx,sn*rz);Nn.push(nx*c,ny*c,sn);U.push(j/sd2,t*6);C.push(...LG.col)}}
+      for(let i=0;i<N;i++)for(let j=0;j<sd2;j++){const q=i*(sd2+1)+j;I.push(q,q+1,q+sd2+1,q+1,q+sd2+2,q+sd2+1)}
+      const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(Nn,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.setIndex(I);lg.add(new THREE.Mesh(g,M.leg))}
     if(LG.thigh){/* the feathered thigh reaches from the top of the bare tibia up into the belly feathers, so no gap shows */
       const t=LG.thigh,x0=LG.x+tt[0];let yb=tt[1]+t.h;for(let y=tt[1];y<tt[1]+.3*K;y+=.001*K){if(BODY.zAt(x0,y,.96)>LG.z*.6){yb=y;break}}const h=Math.max(t.h,yb-tt[1]+.006*K);
-      const g=new THREE.CylinderGeometry(t.r0,t.r1,h,12,3);solid(g,t.col);const th=new THREE.Mesh(g,M.feather);th.position.set(tt[0],tt[1]+h/2-.002*K,-sd*.002*K);th.rotation.z=t.tilt||.1;lg.add(th)}
-    else{/* no thigh given: the bare tibia carries on up into the body */const ex=new THREE.Mesh(solid(new THREE.CylinderGeometry(LG.r1*1.05,LG.r1*1.05,tib,8),LG.col),M.leg);ex.position.set(tt[0],tt[1]+tib/2-.001,0);lg.add(ex)}
+      const g=new THREE.CylinderGeometry(t.r0,t.r1,h,12,3);solid(g,t.col);const th=new THREE.Mesh(g,M.feather);th.position.set(tt[0]+Math.sin(ph*1.25)*h/2,tt[1]+Math.cos(ph*1.25)*h/2-.002*K,-sd*.002*K);th.rotation.z=-ph*1.25;   /* along the tibia, round the leg's own skin */lg.add(th)}
     const tipOf=[];const toe=(a,len,fwd)=>{const pts=[];for(let i=0;i<=7;i++){const t=i/7;pts.push(new THREE.Vector3(Math.cos(a)*len*t*fwd,LG.tr*1.5-LG.tr*.5*t+LG.tr*.3*Math.sin(Math.PI*t),Math.sin(a)*len*t))}
       lg.add(new THREE.Mesh(solid(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),R(12),LG.tr,R(7),false),LG.col),M.leg));
       const e=pts[pts.length-1],cg=solid(new THREE.ConeGeometry(LG.tr*.8,LG.claw,7),LG.clawCol||[.02,.02,.02]);cg.translate(0,LG.claw/2,0);const cl=new THREE.Mesh(cg,M.leg);cl.position.copy(e);cl.rotation.order='YZX';cl.rotation.y=-a*fwd+(fwd<0?Math.PI:0);cl.rotation.z=-Math.PI/2-.45;lg.add(cl);tipOf.push(e);return pts};
@@ -2659,7 +2664,7 @@ const BSPEC={};
    tail:{at:K([-.098,.128]),rest:1.746,n:12,len:.118*k,w:.036*k,round:.03,spread:.014*k,stack:.0012*k,col:()=>WHITE},
    under:{col:WHITE,s:K([.03,.012,.02]),p:K([-.104,.118,0]),r:.2},
    legs:{x:-.002*k,z:.026*k,tars:.05*k,r0:.0026*k,r1:.0032*k,col:o.legCol,tr:.0021*k,claw:.006*k,clawCol:[.04,.035,.03],toes:[[.42,.042*k],[0,.047*k],[.42,.04*k],[0,.009*k]],web:o.legCol.map(v=>v*.85),
-     thigh:{r0:.0042*k,r1:.0034*k,h:.026*k,col:o.legCol,tilt:.12}}}};
+     thigh:{r0:.0078*k,r1:.005*k,h:.02*k,col:WHITE,tilt:.12}}}};   /* gulls: white belly feathers close round the top of the red leg */
  /* kalalokki, common gull (Larus canus): 40-46 cm, mid-grey mantle, yellow-green bill and legs, red orbital ring; winter head streaked grey-brown */
  BSPEC.comgul=(O)=>gull({k:1,mantle:[.29,.32,.36],billL:.040,billD:1,billCol:(t)=>winter()&&t>.66&&t<.8?[.30,.30,.08]:[.62,.60,.12],legCol:[.52,.53,.15],ring:[.45,.05,.04],
    blackFrom:.38,winterHead:true,streakC:[.40,.37,.34],...(O||{})});

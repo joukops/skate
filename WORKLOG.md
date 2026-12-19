@@ -160,6 +160,14 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
 ---
 
 ## 3. Done recently (newest first)
+- 2026-12-19 (v0.344): Bird legs (Jouko: the kink at the gull's "knee" looked unnatural; check the other birds). Photos of standing
+  gulls show one nearly straight stalk with a small knob at the heel; ours was three mismatched cylinders bent 40 degrees. birdModel
+  legs are now one continuous skin along a curve (foot -> heel -> bare tibia -> inside the belly), tarsus 3.5 degrees back
+  (LG.back, default .06 of its length), tibia 11 degrees forward (LG.fwd, default .2 rad), heel swelling x1.34, same triangles.
+  The feathered thigh lies along the tibia round the skin; gulls get a white belly-feather cuff (was leg-coloured). Crow (own
+  model): leg feathers taper onto the tarsus, small heel knob. Checked in the lab in WebGPU for bhgul, hergul, comter, oyster,
+  cormor, robin, rocpig, hoocro; in-game at the islet no errors (bench). Not yet seen in-game close up: colony gulls' sheared legs
+  (colLegs) and walking, where the heel should flex more than standing.
 - 2026-12-19 (v0.341): Shadows, two fixes (thread 'Research sharper, smoother shadows'). (1) Leaf and needle cards now cast shadows
   through their texture holes (leafShadows(): material.shadowNode that discards texels under alphaTest). three r170's WebGPU shadow
   pass draws every caster with one plain override material that ignores alphaTest, so each card shadowed as a solid rectangle and

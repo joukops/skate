@@ -433,7 +433,7 @@ function ternUpdate(h,A,D,tt){if(!TERN.on)return;const M=TERN.mesh,dm=TERN.dm,e=
     /* in the air */
     let tmode='flap';
     switch(b.st){
-      case'patrol':{steer(b,1.4);b.v+=(6.5-b.v)*Math.min(1,h);if(Math.hypot(b.tx-b.x,b.tz-b.z)<6)ternNext(b);b.pitch+=((-.12)-b.pitch)*Math.min(1,h*2);
+      case'patrol':{steer(b,1.4);b.v+=(6.5*flySpd(b)-b.v)*Math.min(1,h);if(Math.hypot(b.tx-b.x,b.tz-b.z)<6)ternNext(b);b.pitch+=((-.12)-b.pitch)*Math.min(1,h*2);
         /* the bouncing flight: the heave of each downstroke comes from flapPose (FLAP.comter.bob) */b.y+=(b.ty-b.y)*Math.min(1,h*.9);if(flapGlide('comter',b,h))tmode='glide';
         if(!b.fish&&Math.random()<h*.07&&isWater(b.x,b.z)){b.st='hover';b.hx=b.x+Math.cos(b.yaw)*3;b.hz=b.z-Math.sin(b.yaw)*3;b.hy=SEA+5+Math.random()*5;b.ht=1.5+Math.random()*3;b.steps=Math.random()<.5?1:0}
         if(b.t<=0&&b.nest!==undefined){b.st='home';const n=TERN.nests[b.nest];b.tx=n.x;b.tz=n.z;b.ty=n.y+3}
@@ -454,7 +454,7 @@ function ternUpdate(h,A,D,tt){if(!TERN.on)return;const M=TERN.mesh,dm=TERN.dm,e=
     if(b.fish&&b.ft<100&&(b.ft-=h)<=0)b.fish=0;
     if(cnt.fl>=48||b.st==='under')continue;
     const P=flapPose('comter',b,h,b.fold?'dive':tmode),bp=tmode==='hover'||tmode==='land'?0:P.bp;   /* the hover and landing already pitch the body up */
-    e.set(b.roll,b.yaw,b.pitch+bp);q.setFromEuler(e);m4.compose(v3.set(b.x,b.y+P.y,b.z),q,sc);put(M.fl,cnt.fl,m4);
+    e.set(b.roll,b.yaw,b.pitch+bp);q.setFromEuler(e);m4.compose(v3.set(b.x,b.y+P.y,b.z),q,sc.setScalar(P.s0||1));sc.set(1,1,1);put(M.fl,cnt.fl,m4);
     for(const sd of [-1,1]){const S=TERN.shoulder,qh=TERN.qh||(TERN.qh=new THREE.Quaternion());wingQ(P,sd,q,qh);m5.compose(v3.set(S[0],S[1],S[2]*sd),q,sc).premultiply(m4);M['wa'+sd].setMatrixAt(cnt.fl,m5);
       const W=TERN['wrist'+sd];const m6=(TERN.m6||(TERN.m6=new THREE.Matrix4())).compose(v3.set(W[0],W[1],W[2]),qh,sc).premultiply(m5);M['wh'+sd].setMatrixAt(cnt.fl,m6)}
     if(b.fish&&cnt.fi<48)ternFish(m4,cnt.fi++,true);cnt.fl++}
@@ -491,7 +491,7 @@ function colonyUpdate(dt){if(!COL.built){if(!TER||!WMASK)return;const d=Math.hyp
   if(BINO.on){camera.getWorldDirection(CLV.f);CLV.cl=Math.cos(Math.min(1.4,camera.fov*Math.PI/360*Math.max(1,camera.aspect)*1.15))}
   for(const b of COL.birds){b.t-=h;
     if(b.pose==='fly'){/* steer toward a target point; flap or glide; bank into turns */if((b.tt-=h)<=0)colPick(b);const dx=b.tx-b.x,dz=b.tz-b.z,want=Math.atan2(-dz,dx);let dy=((want-b.yaw+Math.PI*3)%(Math.PI*2))-Math.PI;const turn=clamp(dy,-1.6*h,1.6*h);b.yaw+=turn;b.roll+=(-clamp(dy*1.2,-.7,.7)-b.roll)*Math.min(1,h*3);
-      const v=b.swoop?11:b.v;b.x+=Math.cos(b.yaw)*v*h;b.z-=Math.sin(b.yaw)*v*h;const vy=clamp((b.ty-b.y)*.6,-3,2.5);b.y+=vy*h;b.pitch=clamp(vy*.08,-.4,.3);if(b.y<SEA+.6)b.y=SEA+.6;
+      const v=(b.swoop?11:b.v)*flySpd(b);b.x+=Math.cos(b.yaw)*v*h;b.z-=Math.sin(b.yaw)*v*h;const vy=clamp((b.ty-b.y)*.6,-3,2.5);b.y+=vy*h;b.pitch=clamp(vy*.08,-.4,.3);if(b.y<SEA+.6)b.y=SEA+.6;
       if(b.swoop&&Math.hypot(dx,dz)<3)b.swoop=false;
       /* the wingbeat (flapPose): climbing, flap-gliding and soaring when calm, hanging on big beats over an intruder, braking in to the nest */
       {const hn=b.home!==undefined&&COL.nests[b.home],nd=hn?Math.hypot(hn.x-b.x,hn.z-b.z):99,dPl=Math.hypot(Pl.x-b.x,Pl.z-b.z);
@@ -499,7 +499,7 @@ function colonyUpdate(dt){if(!COL.built){if(!TER||!WMASK)return;const d=Math.hyp
       /* back to the nest now and then, when the colony is calm */
       if(b.t<=0&&A<(b.tol??.3)*.6&&b.home!==undefined){const n=COL.nests[b.home];if(Math.hypot(n.x-b.x,n.z-b.z)<2&&b.y<n.y+1.2){Object.assign(b,{pose:'stand',x:n.x+.5,z:n.z,y:colRockH(n.x+.5,n.z)+.004,t:20+Math.random()*60});}else{b.tx=n.x;b.tz=n.z;b.ty=n.y+.5;b.tt=1}}
       else if(b.t<=0&&b.home===undefined&&A<.2&&COL.nests.length){b.home=(Math.random()*COL.nests.length)|0;if(COL.nests[b.home].big)b.home=undefined;b.t=0}
-      if(cnt.f>=60)continue;const P=b.fp;e.set(b.roll,b.yaw,b.pitch+P.bp);q.setFromEuler(e);m4.compose(v3.set(b.x,b.y+P.y,b.z),q,sc);M.ffe.setMatrixAt(cnt.f,m4);if(M.ffl)M.ffl.setMatrixAt(cnt.f,m4);if(M.fba)M.fba.setMatrixAt(cnt.f,m4);
+      if(cnt.f>=60)continue;const P=b.fp;e.set(b.roll,b.yaw,b.pitch+P.bp);q.setFromEuler(e);m4.compose(v3.set(b.x,b.y+P.y,b.z),q,sc.setScalar(P.s0||1));sc.set(1,1,1);M.ffe.setMatrixAt(cnt.f,m4);if(M.ffl)M.ffl.setMatrixAt(cnt.f,m4);if(M.fba)M.fba.setMatrixAt(cnt.f,m4);
       for(const sd of [-1,1]){const S=COL.shoulder,qh=CLV.qh||(CLV.qh=new THREE.Quaternion());wingQ(P,sd,q,qh);m5.compose(v3.set(S[0],S[1],S[2]*sd),q,sc).premultiply(m4);M['wa'+sd].setMatrixAt(cnt.f,m5);
         const W=COL['wrist'+sd];const m6=(CLV.m6||(CLV.m6=new THREE.Matrix4())).compose(v3.set(W[0],W[1],W[2]),qh,sc).premultiply(m5);M['wh'+sd].setMatrixAt(cnt.f,m6)}
       cnt.f++;continue}
@@ -596,7 +596,7 @@ function cormUpdate(dt){if(!CORM.built){if(!STONES.length||!TER)return;cormBuild
     case'takeoff':{/* a run over the water with the wings beating hard, feet pattering, then away low over the sea */c.x+=Math.cos(c.yaw)*dt*(3+(2.2-c.t)*4);c.z-=Math.sin(c.yaw)*dt*(3+(2.2-c.t)*4);if(Math.random()<dt*6)try{if(!RIP.m.length)ripInit();ripAdd(c.x,c.z,.05,.5,.7,.3)}catch(e){}
       if(c.t<=0){c.st='fly';c.y=SEA+.4}break}
     case'fly':{const dx=c.fx-c.x,dz=c.fz-c.z,L=Math.hypot(dx,dz),want=Math.atan2(-dz,dx);let dy=((want-c.yaw+Math.PI*3)%(Math.PI*2))-Math.PI;c.yaw+=clamp(dy,-1.2*dt,1.2*dt);c.roll=(c.roll||0)+(-clamp(dy,-.5,.5)-(c.roll||0))*Math.min(1,dt*2);
-      const v=L<6?Math.max(3,L*1.6):14;c.x+=Math.cos(c.yaw)*v*dt;c.z-=Math.sin(c.yaw)*v*dt;const ty=L<14?c.fy+.25*L/14:Math.max(SEA+1.5,c.fy+1.5);c.y+=(ty-c.y)*Math.min(1,dt*1.5);
+      const v=L<6?Math.max(3,L*1.6):14*flySpd(c);c.x+=Math.cos(c.yaw)*v*dt;c.z-=Math.sin(c.yaw)*v*dt;const ty=L<14?c.fy+.25*L/14:Math.max(SEA+1.5,c.fy+1.5);c.y+=(ty-c.y)*Math.min(1,dt*1.5);
       if(L<.5){if(c.land){c.st='perch';c.x=c.fx;c.z=c.fz;c.y=c.fy;c.t=60+Math.random()*120;c.dry=Math.random()<.8?30+Math.random()*90:0;c.wv=0}else{c.st='swim';c.y=SEA;c.t=5+Math.random()*10;try{if(!RIP.m.length)ripInit();ripAdd(c.x,c.z,.2,1,1.5,.4,true)}catch(e){}}}break}
     case'perch':{/* upright on the rock; most often with the wings held out to dry for a minute or two, now and then waving them; then
        preening, dozing, and away again to the water */if(c.dry>0)c.dry-=dt;if(c.t<=0){c.st='fly';c.land=false;const p=cormWater(c.x,c.z,c.roam?160:120);c.fx=p[0];c.fz=p[1];c.fy=SEA;c.perch=null;c.y=c.fy+.6}break}}
@@ -803,7 +803,7 @@ function shoreUpdate(dt){try{caspUpdate(dt)}catch(e){if(!CASP.err){CASP.err=1;co
       case'feed':{/* probing (oystercatcher hammers, redshank and sandpiper peck and probe, wheatear drops to the ground; the plover one quick tilt) */const q=Math.sin(tt*(b.kind==='oyst'?7:5)+b.ph);pitch=b.kind==='rinplo'?-.75:-.5-.25*Math.max(0,q);headP=b.kind==='rinplo'?-.3:-.5;if(b.t<=0){b.st='stand';b.t=b.kind==='rinplo'?.5+Math.random()*2:1+Math.random()*5}break}
       case'flut':{/* wheatear after an insect: up a metre and back */const u=1-b.t/.9;dy=Math.sin(u*Math.PI)*1.1;b.wingA=Math.sin(tt*60)*.8;if(b.t<=0){b.st='stand';b.t=1+Math.random()*4}break}
       case'fly':{const dx=b.tx-b.x,dz=b.tz-b.z,d=Math.hypot(dx,dz),want=Math.atan2(-dz,dx);let dd=((want-b.yaw+Math.PI*3)%(Math.PI*2))-Math.PI;b.yaw+=clamp(dd,-2.5*dt,2.5*dt);
-        const v=wheat?6:b.kind==='oyst'?11:9;b.x+=Math.cos(b.yaw)*v*dt;b.z-=Math.sin(b.yaw)*v*dt;const gy=shoreGround(b.x,b.z);b.fy=Math.max(SEA+.6,gy+.6)+Math.min(1,d*.1)*(wheat?.8:1.5);b.y+=(b.fy-b.y)*Math.min(1,dt*3);
+        const v=(wheat?6:b.kind==='oyst'?11:9)*flySpd(b);b.x+=Math.cos(b.yaw)*v*dt;b.z-=Math.sin(b.yaw)*v*dt;const gy=shoreGround(b.x,b.z);b.fy=Math.max(SEA+.6,gy+.6)+Math.min(1,d*.1)*(wheat?.8:1.5);b.y+=(b.fy-b.y)*Math.min(1,dt*3);
         if(d<.4){b.st='stand';b.t=1+Math.random()*4;b.y=shoreGround(b.x,b.z);for(const w of b.wings)w.visible=false}break}}
     if(b.st!=='fly'&&b.st!=='flut'){const gy=shoreGround(b.x,b.z);b.y=gy;}
     if(!vis)continue;g.rotation.order='YXZ';g.position.set(b.x,b.y+dy,b.z);g.rotation.set(0,b.yaw,pitch+(b.st==='fly'?-.05:0));

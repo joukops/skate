@@ -34,17 +34,24 @@ const FLAPX={flex:{e:.04,he:-.04,s:-.28,f:.75},dive:{e:.32,he:.15,s:-.55,f:1.25}
 /* advance bird b's wingbeat by h seconds in a mode (flap, climb, take, land, hover, glide, soar, flex, dive) and give the pose:
    {e,he,s,f,tw,ht} for the wings, y (heave, m) and bp (extra body pitch) for the body */
 function flapPose(sp,b,h,mode,P){const F=FLAP[sp]||FLAP.bhgul;P=P||b._fp||(b._fp={});
-  let hz=F.hz,A=1,fo=F.fold,bp=0;
+  /* natural variation (owner 2026-12-20): every bird its own beat rate, stroke depth, wrist fold and heave (a few percent either way, a
+     little more in its size), and each beat a touch different from the last */
+  const V=b.fv||(b.fv={hz:1+(Math.random()-.5)*.16,a:1+(Math.random()-.5)*.18,f:1+(Math.random()-.5)*.25,y:1+(Math.random()-.5)*.4,s:1+(Math.random()-.5)*.1,j:1,ja:1});
+  let hz=F.hz*V.hz*V.j,A=V.a*V.ja,fo=F.fold*V.f,bp=0;
   if(mode==='climb'){hz*=1.12;A=1.18;fo*=1.15;bp=.12}else if(mode==='take'){hz*=1.3;A=1.5;fo=Math.max(fo*1.6,.95);bp=.35}else if(mode==='land'||mode==='hover'){hz*=1.25;A=1.45;fo=Math.max(fo*1.5,.9);bp=mode==='land'?.6:.5}
   const gl=mode==='glide'||mode==='soar'||mode==='flex'||mode==='dive';if(b.gw===undefined){b.gw=gl?1:0;b.wph=Math.random()}
-  b.gw+=((gl?1:0)-b.gw)*Math.min(1,h*(mode==='dive'?9:4.5));if(b.gw<.97||!gl)b.wph=(b.wph+h*hz)%1;
+  b.gw+=((gl?1:0)-b.gw)*Math.min(1,h*(mode==='dive'?9:4.5));if(b.gw<.97||!gl){b.wph+=h*hz;if(b.wph>=1){b.wph%=1;V.j=1+(Math.random()-.5)*.08;V.ja=1+(Math.random()-.5)*.1}}
   const p=b.wph,d=F.d,mid=(F.up+F.dn)/2,half=(F.up-F.dn)/2*A;
   const E=q=>{q=((q%1)+1)%1;return q<d?mid+half*Math.cos(Math.PI*q/d):mid-half*Math.cos(Math.PI*(q-d)/(1-d))};
   const e=E(p),eh=mid+(E(p-F.lag)-mid)*(1+F.ha),dn=p<d?Math.sin(Math.PI*p/d):0,uq=p>=d-.04?Math.min(1,(p-d+.04)/(1-d+.02)):0,up=Math.pow(Math.sin(Math.PI*uq),1.2);
   let fe=e,fhe=(eh-e)*(1-.6*up),fs=.06*dn-F.af*up*A,ff=fo*up+.04,ftw=-F.tw*dn*A+F.tw*.6*up,fht=-F.tw*1.5*dn*A+F.tw*.9*up;
   const G=mode==='soar'?F.so:mode==='flex'?FLAPX.flex:mode==='dive'?FLAPX.dive:F.gl,w=b.gw;
   P.e=fe+(G.e-fe)*w;P.he=fhe+(G.he-fhe)*w;P.s=fs+(G.s-fs)*w;P.f=ff+(G.f-ff)*w;P.tw=ftw*(1-w);P.ht=fht*(1-w)+(mode==='soar'?.04:0)*w;
-  P.y=F.bob*A*Math.cos(2*Math.PI*(p-d-.25))*(1-w);P.bp=bp;return P}
+  P.s0=V.s;P.y=F.bob*A*V.y*Math.cos(2*Math.PI*(p-d-.25))*(1-w);P.bp=bp;return P}
+/* speed variation (owner 2026-12-20, "in speed especially"): each bird its own pace (+-12 %), and it wanders over seconds (+-10 %)
+   as a real bird speeds up, eases off, meets a gust */
+function flySpd(b){const t=performance.now()*.001;if(b.sv===undefined){b.sv=1+(Math.random()-.5)*.24;b.sp1=Math.random()*6.3;b.sp2=Math.random()*6.3}
+  return b.sv*(1+.07*Math.sin(t*.37+b.sp1)+.04*Math.sin(t*1.3+b.sp2))}
 /* flap-gliding: true while the bird should be gliding (alternating spells, mean lengths from FLAP[sp].fg) */
 function flapGlide(sp,b,h){const F=FLAP[sp];if(!F||!F.fg)return false;if(b.fgT===undefined){b.fgG=Math.random()<.4;b.fgT=Math.random()*F.fg[b.fgG?1:0]}
   if((b.fgT-=h)<=0){b.fgG=!b.fgG;b.fgT=F.fg[b.fgG?1:0]*(.4+Math.random()*1.2)}return b.fgG}
@@ -62,7 +69,7 @@ function wingSet(wings,P){wings.forEach((w,i)=>{const sd=i?1:-1;wingQ(P,sd,w.qua
    wind; black-headed gulls in loose groups. They keep above the roofs (a coarse grid of building tops). Birds you come at quickly on the
    ground fly up and away, and now and then one comes in and lands where a bird is about to sit. Cheap: every species is one instanced
    body (no legs, a low-poly bake) and four instanced wing parts, so ~20 birds cost 28 draw calls at most and a few thousand triangles. */
-window.__FLY=null;const FLY={built:false,sp:{},list:[],grid:null,gs:12,t:0,qa:new THREE.Quaternion(),qh:new THREE.Quaternion(),q:new THREE.Quaternion(),e:new THREE.Euler(0,0,0,'YXZ'),m4:new THREE.Matrix4(),m5:new THREE.Matrix4(),m6:new THREE.Matrix4(),v:new THREE.Vector3(),one:new THREE.Vector3(1,1,1)};
+window.__FLY=null;const FLY={built:false,sp:{},list:[],grid:null,gs:12,t:0,qa:new THREE.Quaternion(),qh:new THREE.Quaternion(),q:new THREE.Quaternion(),e:new THREE.Euler(0,0,0,'YXZ'),m4:new THREE.Matrix4(),m5:new THREE.Matrix4(),m6:new THREE.Matrix4(),v:new THREE.Vector3(),one:new THREE.Vector3(1,1,1),sc:new THREE.Vector3(1,1,1)};
 /* n: how many at fast/high/ultra; v: cruising speed (m/s); alt: height above ground or water; sea: share of time over water; group: flock size */
 const FLYSP={hergul:{n:[2,4,5],v:[9,12],alt:[10,60],sea:.8,group:[1,2],voice:'hergul'},
   comgul:{n:[1,3,4],v:[8,11],alt:[8,40],sea:.7,group:[1,2],voice:'comgul'},
@@ -141,7 +148,7 @@ function flyersUpdate(dt){if(state!=='play'&&state!=='pause')return;if(!FLY.buil
     /* keep above the roofs and trees, here and 25 m ahead */const fx=Math.cos(b.yaw),fz=-Math.sin(b.yaw);if(b.task!=='land'||d>12){const fl=Math.max(flyFloor(b.x,b.z,b.sp),flyFloor(b.x+fx*25,b.z+fz*25,b.sp));if(ty<fl+1)ty=fl+1;if(b.y<fl-1&&b.task!=='take')b.y+=(fl-1-b.y)*Math.min(1,h*2)}
     const want=Math.atan2(-dz,dx);let dy=((want-b.yaw+Math.PI*3)%(Math.PI*2))-Math.PI;const turn=clamp(dy,-turnR*h,turnR*h);b.yaw+=turn;
     b.roll+=(-clamp(turn/Math.max(h,1e-3)*b.v*.09,-.8,.8)-b.roll)*Math.min(1,h*3);
-    b.v+=(vT-b.v)*Math.min(1,h*(b.task==='land'?2.5:1));b.x+=Math.cos(b.yaw)*b.v*h;b.z-=Math.sin(b.yaw)*b.v*h;
+    if(b.task!=='land'&&b.task!=='take')vT*=flySpd(b);b.v+=(vT-b.v)*Math.min(1,h*(b.task==='land'?2.5:1));b.x+=Math.cos(b.yaw)*b.v*h;b.z-=Math.sin(b.yaw)*b.v*h;
     const vy=clamp((ty-b.y)*.5,b.task==='land'?-4:-2.5,b.task==='take'?3:2);b.y+=vy*h;
     if(mode==='flap'){if(vy>.7)mode='climb';else if(vy<-1.2)mode=b.sp==='hoocro'?'glide':'flex';else if(b.sp!=='hoocro'&&flapGlide(b.sp,b,h))mode=(typeof cur!=='undefined'&&cur&&cur.wind||1)>1.6?'flex':'glide'}
     b.mode=mode;b.pitch+=(clamp(vy*.06,-.3,.25)-b.pitch)*Math.min(1,h*3);
@@ -150,6 +157,6 @@ function flyersUpdate(dt){if(state!=='play'&&state!=='pause')return;if(!FLY.buil
     if(dc<=480)flyDraw(b,h,mode,cnt)}
   for(const sp in FLY.sp){const o=FLY.sp[sp],n=cnt[sp];for(const im of o.ims.concat(Object.values(o.w)))if(im){im.count=n;im.instanceMatrix.needsUpdate=true;im.visible=n>0}}}
 function flyDraw(b,h,mode,cnt){const o=FLY.sp[b.sp];if(!o||cnt[b.sp]>=24)return;const P=flapPose(b.sp,b,h,mode);const i=cnt[b.sp]++;
-    FLY.e.set(b.roll,b.yaw,b.pitch+P.bp);FLY.q.setFromEuler(FLY.e);FLY.m4.compose(FLY.v.set(b.x,b.y+P.y,b.z),FLY.q,FLY.one);for(const im of o.ims)im.setMatrixAt(i,FLY.m4);
+    FLY.e.set(b.roll,b.yaw,b.pitch+P.bp);FLY.q.setFromEuler(FLY.e);FLY.m4.compose(FLY.v.set(b.x,b.y+P.y,b.z),FLY.q,FLY.sc.setScalar(P.s0));for(const im of o.ims)im.setMatrixAt(i,FLY.m4);
     for(const sd of [-1,1]){wingQ(P,sd,FLY.qa,FLY.qh);FLY.m5.compose(FLY.v.set(o.sh.x,o.sh.y,o.sh.z*sd),FLY.qa,FLY.one).premultiply(FLY.m4);o.w['a'+sd].setMatrixAt(i,FLY.m5);
       const W=o['wr'+sd];FLY.m6.compose(FLY.v.set(W[0],W[1],W[2]),FLY.qh,FLY.one).premultiply(FLY.m5);o.w['h'+sd].setMatrixAt(i,FLY.m6)}}

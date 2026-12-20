@@ -65,6 +65,8 @@ Map bounding box (same in the template, osm.mjs, city.mjs, tiles.mjs, ortho.mjs)
   look for video of the real thing and design from it (frame-by-frame stills plus measured numbers from studies). Wikimedia Commons
   search with `filemime:webm` finds videos; upload.wikimedia.org returns 429 fast, so wait ~75 s between fetches and send a
   descriptive User-Agent + Referer; the transcoded 480p file works. Say in the hand-over which videos were used.
+  And give every animation natural variation (owner 2026-12-20), in speed especially: per individual and drifting over time
+  (birds: `flySpd` for flight speed, `b.fv` in flapPose for beat rate, depth, fold, heave, size, beat-to-beat jitter).
 - Credits shown in the game: OpenStreetMap contributors; Helsinki 3D and aerial photos © City of Helsinki, CC BY 4.0;
   textures ambientCG (CC0).
 

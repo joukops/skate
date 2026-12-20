@@ -173,6 +173,10 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
 ---
 
 ## 3. Done recently (newest first)
+- 2026-12-20: Eider chest rounder in every pose (owner: "the front of the chest has this edge"): one more breast rib so the breast stays
+  full up to the fore-neck instead of a straight slope from waterline to chin, blunter cross-sections at the front, scapular shell starts
+  behind the neck base (its front edge drew a line across the breast side), fast pose keeps the mantle flat (`flat`, `dT` in EID_POSE).
+  From here on this thread rebuilds the other birds with the same one-skin method (owner said yes 2026-12-20), ducks first.
 - 2026-12-20: Eider rebuilt from scratch (owner asked; the patched BSPEC.duck eider is retired for adults, ducklings 'eidD' still use
   it). All of it is in `tools/src/blk_EI.js` (//@EI): one skin from tail tip to bill nail, defined by side-view ribs [top x,y, bottom x,y,
   half width, squareness] (`EID_BODY`, `EID_HEAD`, measured on the owner's photos: head depth .58 of length, flat rear crown, vertical nape

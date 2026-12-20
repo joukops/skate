@@ -2273,11 +2273,12 @@ const EID_BODY=[
   [.045,.0798,.058,-.062,.095,.45,2.4,2.2],
   /* the breast: the ribs fan about the place where the hindneck leaves the back. The back stays level right up to it and turns up in
      a rounded curve (no dip before the neck, no notch behind it) */
-  [.054,.0802,.094,-.057,.088,.47,2.3,2.2],
-  [.061,.0815,.127,-.043,.080,.48,2.2,2.2],
-  [.066,.084,.152,-.022,.072,.5,2.1,2.2],
-  [.0688,.0872,.167,.003,.064,.5,2.1,2.2],
-  [.0703,.0915,.170,.027,.057,.5,2,2.2]];
+  [.054,.0802,.094,-.057,.088,.45,2.3,2.4],
+  [.061,.0815,.127,-.044,.081,.42,2.2,2.8],
+  [.066,.084,.151,-.027,.075,.40,2.1,3.0],
+  [.0685,.0868,.1645,-.004,.068,.40,2.1,2.8],
+  [.0700,.0905,.1655,.022,.060,.42,2.05,2.6],
+  [.0712,.0945,.153,.046,.050,.46,2,2.3]];
 const EID_HEAD=[
   [.000,.008,.052,-.006,.0235,.5,2,2],
   [.0008,.020,.0535,-.0052,.0255,.45,2,2],
@@ -2302,23 +2303,23 @@ const EID_NN=5;   /* neck ribs between the breast and the head */
 /* postures: where the head sits (hx, hy = head origin; ph = pitch, + bill up), how the neck runs between (tT, tB = how hard the hind and
    fore outlines leave the body and arrive at the head; waist = the stretched neck thins), puff = the breast pushed out, yaw = head turn */
 const EID_POSE={
-  neutral:{hx:.0695,hy:.094,ph:-.07,tT:1,tB:.6,bS:.8,waist:0,puff:0,yaw:0},
-  alert:{hx:.080,hy:.150,ph:.02,tT:1.1,tB:1.1,bS:.35,waist:.16,puff:-.3,yaw:0},
-  fast:{hx:.106,hy:.080,ph:-.02,tT:.55,tB:.7,bS:.8,waist:.05,puff:.2,yaw:0},
-  relax:{hx:.052,hy:.078,ph:-.14,tT:1,tB:.6,bS:.8,waist:0,puff:1,yaw:0}};
+  neutral:{hx:.0695,hy:.094,ph:-.07,tT:1,tB:.95,bS:.45,waist:0,puff:0,yaw:0},
+  alert:{hx:.080,hy:.150,ph:.02,tT:1.1,tB:1.2,bS:.3,waist:.16,puff:-.3,yaw:0},
+  fast:{hx:.106,hy:.080,ph:-.02,flat:1,dT:[.85,.52],tT:.7,tB:.9,bS:.5,waist:.05,puff:.2,yaw:0},
+  relax:{hx:.052,hy:.078,ph:-.14,tT:1,tB:.9,bS:.5,waist:0,puff:1,yaw:0}};
 function eidKeyRibs(P){const R=EID_BODY.map(r=>r.slice()),nb=R.length;
   /* the breast swells when the bird is at ease (and sleeks when alert) */
-  for(let i=10;i<nb;i++){const f=(i-9)/5*P.puff;R[i][2]+=.006*f;R[i][3]+=.010*f;R[i][4]+=.003*f}
+  for(let i=10;i<nb;i++){if(P.flat)R[i][1]=.0802+(R[i][1]-.0802)*(1-P.flat);const f=Math.min(1,(i-9)/5)*P.puff;R[i][2]+=.006*f;R[i][3]+=.010*f;R[i][4]+=.003*f}
   const c=Math.cos(P.ph),s=Math.sin(P.ph),H=(u,v)=>[P.hx+u*c-v*s,P.hy+u*s+v*c],f=R[nb-1],h0=EID_HEAD[0];
   const T0=[f[0],f[1]],B0=[f[2],f[3]],T1=H(h0[0],h0[1]),B1=H(h0[2],h0[3]);
   const LT=Math.hypot(T1[0]-T0[0],T1[1]-T0[1])*P.tT,LB=Math.hypot(B1[0]-B0[0],B1[1]-B0[1])*P.tB;
   /* hind outline: leaves the back going up, arrives going up the nape; fore outline: leaves the breast up and back, arrives under the cheek */
   const ch=[(B1[0]-B0[0]),(B1[1]-B0[1])],cl=Math.hypot(ch[0],ch[1])||1,bS=P.bS??.6,mixd=(d)=>{const x=d[0]*(1-bS)+ch[0]/cl*bS,y=d[1]*(1-bS)+ch[1]/cl*bS,l=Math.hypot(x,y)||1;return[x/l,y/l]};
-  const dTa=[.25,.97],dTb=[-s,c],dBa=mixd([-.35,.94]),dBb=mixd([-.5*c-.86*s,-.5*s+.86*c]);
+  const dTa=P.dT||[.25,.97],dTb=[-s,c],dBa=mixd([-.35,.94]),dBb=mixd([-.5*c-.86*s,-.5*s+.86*c]);
   const hm=(p0,p1,m0,m1,L,t)=>{const t2=t*t,t3=t2*t,a=2*t3-3*t2+1,b=t3-2*t2+t,d=-2*t3+3*t2,e=t3-t2;return[a*p0[0]+b*m0[0]*L+d*p1[0]+e*m1[0]*L,a*p0[1]+b*m0[1]*L+d*p1[1]+e*m1[1]*L]};
   for(let k=1;k<=EID_NN;k++){const t=k/(EID_NN+1),T=hm(T0,T1,dTa,dTb,LT,t),B=hm(B0,B1,dBa,dBb,LB,t),wv=P.waist*Math.sin(Math.PI*t),mx=(T[0]+B[0])/2,my=(T[1]+B[1])/2;
     T[0]+=(mx-T[0])*wv;T[1]+=(my-T[1])*wv;B[0]+=(mx-B[0])*wv;B[1]+=(my-B[1])*wv;
-    const e=Math.pow(1-t,1.4);R.push([T[0],T[1],B[0],B[1],(h0[4]+(f[4]-h0[4])*e)*(1-wv*.5),.5,2,2.1])}
+    const e=Math.pow(1-t,1.05);R.push([T[0],T[1],B[0],B[1],(h0[4]+(f[4]-h0[4])*e)*(1-wv*.5),.5,2,2.1])}
   for(const h of EID_HEAD){const T=H(h[0],h[1]),B=H(h[2],h[3]);R.push([T[0],T[1],B[0],B[1],h[4],h[5],h[6],h[7]])}
   return{R,nb,H,piv:H(.026,0)[0]}}
 /* key ribs -> rings (Catmull-Rom between the ribs; SUB = how many rings each gap gets, fixed from the neutral posture so every posture has the same mesh) */
@@ -2345,8 +2346,8 @@ function eidAt(Q,k,a,h,o){const own=Q.own,n=own.length;let i=0;while(i<n-2&&own[
    primaries (600,520) 64x256. */
 function eidAddons(Q,pos,uv,idx,base,sex){const o=[0,0,0],W=EIDER.TW,H=EIDER.TH,P=[],UV=[],I=[];
   const quadGrid=(ni,nj,b)=>{for(let i=0;i<ni;i++)for(let j=0;j<nj;j++){const a=b+i*(nj+1)+j,c=a+nj+1;I.push(a,c,a+1,a+1,c,c+1)}};
-  {/* scapular shell */const NI=18,NJ=6,kA=12.3,kB=4.25,b=P.length/3;for(let i=0;i<=NI;i++){const f=i/NI,k=kA+(kB-kA)*f,aB0=1.12+.2*eSm(.3,1,f),tp=eSm(.8,1,f),aT=.16+(.8-.16)*tp*tp,aB=aT+(aB0-aT)*eSm(0,.2,f)*(1-.75*tp*tp);
-      for(let j=0;j<=NJ;j++){const v=j/NJ,h=.0015+(.0055*eSm(0,.75,v)+.003*eSm(.7,1,f)*v)*eSm(0,.22,f)-.0015*eSm(.5,0,v);eidAt(Q,k,aT+(aB-aT)*v,h,o);P.push(o[0],o[1],o[2]);UV.push((2+508*f)/W,1-(522+252*v)/H)}}quadGrid(NI,NJ,b)}
+  {/* scapular shell */const NI=18,NJ=6,kA=10.4,kB=4.25,b=P.length/3;for(let i=0;i<=NI;i++){const f=i/NI,k=kA+(kB-kA)*f,aB0=1.12+.2*eSm(.3,1,f),tp=eSm(.8,1,f),aT=.16+(.8-.16)*tp*tp,aB=aT+(aB0-aT)*eSm(0,.2,f)*(1-.75*tp*tp);
+      for(let j=0;j<=NJ;j++){const v=j/NJ,h=.0002+.0013*eSm(0,.12,f)+(.0055*eSm(0,.75,v)+.003*eSm(.7,1,f)*v)*eSm(0,.22,f)-.0015*eSm(.5,0,v);eidAt(Q,k,aT+(aB-aT)*v,h,o);P.push(o[0],o[1],o[2]);UV.push((2+508*f)/W,1-(522+252*v)/H)}}quadGrid(NI,NJ,b)}
   const strip=(n,path,u0)=>{/* a feather: path(t) -> [k,a,h,half width]; three points across, the middle raised */const b=P.length/3,C=[];for(let i=0;i<=n;i++){const t=i/n,q=path(t);eidAt(Q,q[0],q[1],q[2],o);C.push([o[0],o[1],o[2],q[3],q[0],q[1],q[2]])}
     for(let i=0;i<=n;i++){const c=C[i],a=C[Math.max(0,i-1)],d=C[Math.min(n,i+1)],tx=d[0]-a[0],ty=d[1]-a[1],tz=d[2]-a[2],s1=eidAt(Q,c[4],c[5]+.05,c[6],[0,0,0]);let bx=s1[0]-c[0],by=s1[1]-c[1],bz=s1[2]-c[2];
       const tl=tx*tx+ty*ty+tz*tz||1,dp=(bx*tx+by*ty+bz*tz)/tl;bx-=tx*dp;by-=ty*dp;bz-=tz*dp;const bl=Math.hypot(bx,by,bz)||1,w=c[3]/bl,up=eidAt(Q,c[4],c[5],c[6]+.0018,[0,0,0]);

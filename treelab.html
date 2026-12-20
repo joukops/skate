@@ -587,10 +587,10 @@ function crowModel(){const M=crowMats(),root=new THREE.Group(),bodyG=new THREE.G
   for(let k=0;k<12;k++){const c=(k-5.5)/5.5,L=.178-.016*c*c,f=new THREE.Mesh(fth(L,.034),M.tailM);const pv=new THREE.Group();pv.rotation.y=Math.PI/2;pv.position.z=c*.018;pv.position.x=-Math.abs(c)*.0018;const p2=new THREE.Group();p2.rotation.z=c*.085;p2.add(f);f.position.z=(5.5-Math.abs(k-5.5))*.0021;   /* tented: the middle feathers ride higher, so the tail has some depth from the side */pv.add(p2);tI.add(pv)}
   /* ---- legs: black feathered thighs, scaled black tarsi, three toes forward and one back flat on the ground, curved claws ---- */
   const legs=[];for(const sd of [-1,1]){const lg=new THREE.Group();lg.position.set(-.004,0,sd*.024);root.add(lg);legs.push(lg);
-    {const g=new THREE.CylinderGeometry(.0095,.0037,.045,12,4);   /* tapers onto the heel: no step where the feathers end (2026-12-19) */const pa=g.attributes.position;for(let i=0;i<pa.count;i++){const y=pa.getY(i);pa.setX(i,pa.getX(i)*(1+.15*Math.sin((y+.0225)/.045*Math.PI)))}g.computeVertexNormals();
+    {const g=new THREE.CylinderGeometry(.0105,.0037,.058,12,4);   /* tapers onto the heel: no step where the feathers end (2026-12-19) */const pa=g.attributes.position;for(let i=0;i<pa.count;i++){const y=pa.getY(i);pa.setX(i,pa.getX(i)*(1+.15*Math.sin((y+.029)/.058*Math.PI)))}g.computeVertexNormals();
       const n=g.attributes.position.count,C=[],B=[];for(let i=0;i<n;i++){C.push(...BLK);B.push(1)}g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.setAttribute('blk',new THREE.Float32BufferAttribute(B,1));
-      const th=new THREE.Mesh(g,M.feather);th.position.set(-.004,.088,-sd*.003);th.rotation.z=.12;lg.add(th)}   /* the feathered tibia ("trousers"), black, down to the top of the tarsus */
-    const ts=new THREE.Mesh(new THREE.CylinderGeometry(.0034,.004,.064,10),M.leg);ts.position.set(0,.034,0);ts.rotation.z=-.06;lg.add(ts);{const hj=new THREE.Mesh(new THREE.SphereGeometry(.0031,8,6),M.leg);hj.scale.set(1.08,2.2,1);hj.position.set(-.0019,.0655,0);lg.add(hj)}   /* the heel joint, a slight knob under the feather edge */
+      const th=new THREE.Mesh(g,M.feather);th.position.set(-.0048,.0945,-sd*.003);th.rotation.z=.12;th.userData.lp='up';lg.add(th)}   /* the feathered tibia ("trousers"), black, down to the top of the tarsus */
+    const ts=new THREE.Mesh(new THREE.CylinderGeometry(.0034,.004,.064,10),M.leg);ts.position.set(0,.034,0);ts.rotation.z=-.06;ts.userData.lp='lo';lg.add(ts);{const hj=new THREE.Mesh(new THREE.SphereGeometry(.0031,8,6),M.leg);hj.scale.set(1.08,2.2,1);hj.position.set(-.0019,.0655,0);hj.userData.lp='lo';lg.add(hj)}lg.userData.leg={A:[0,.003],H:[-.002,.0655],K:[-.008,.108],r:.0036,col:BLK};   /* joints for the walking rig (legRig) */   /* the heel joint, a slight knob under the feather edge */
     const toe=(a,len,fwd)=>{const pts=[];for(let i=0;i<=7;i++){const t=i/7;pts.push(new THREE.Vector3(Math.cos(a)*len*t*fwd,.0034-.0012*t+.0006*Math.sin(Math.PI*t),Math.sin(a)*len*t))}
       lg.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),14,.00215,7,false),M.leg));
       const e=pts[pts.length-1],cg=new THREE.ConeGeometry(.0017,.0095,7);cg.translate(0,.0047,0);const cl=new THREE.Mesh(cg,M.beak);cl.position.set(e.x,e.y,e.z);cl.rotation.order='YZX';cl.rotation.y=-a*fwd+(fwd<0?Math.PI:0);cl.rotation.z=-Math.PI/2-.55;lg.add(cl)};
@@ -602,7 +602,7 @@ function crowModel(){const M=crowMats(),root=new THREE.Group(),bodyG=new THREE.G
      Everything on the body is turned about the hip; the head stays level on its moved neck, the tail keeps its animation rest angle. */
   {const th=.26,R=new THREE.Matrix4().makeTranslation(-.004,.105,0).multiply(new THREE.Matrix4().makeRotationZ(th)).multiply(new THREE.Matrix4().makeTranslation(.004,-.105,0));
     for(const o of [...bodyG.children]){if(o===headG){o.position.applyMatrix4(R)}else if(o===tailG){o.position.applyMatrix4(R);tI.rotation.z+=th}else o.applyMatrix4(R)}}
-  return birdMerge({g:root,bodyG,headG,jaw,tailG,legs})}
+  return birdMerge({g:root,bodyG,headG,jaw,tailG,legs,jointed:true})}
 /* life: the head moves in quick looks and holds still between them, the body breathes, the tail flicks; when it caws it leans
    forward, fans the tail and opens the bill with each call (from the loudness of the recording) */
 function crowAnim(c,dt,env){const A=c.anim||(c.anim={t:0,next:.5,hy:0,hp:0,ty:0,tp:0,tz:0,ttz:0,flick:0});A.t+=dt;
@@ -743,7 +743,7 @@ function birdModel(S){const R=n=>Math.max(3,Math.round(n*(S.lo||1))),M=birdMats(
 function birdMerge(m){const parts=[m.bodyG,m.headG,m.jaw,m.tailG,...m.legs,...(m.wingsG?[m.wingsG]:[])],isPart=o=>parts.includes(o);
   for(const P of parts){const own=[];P.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(P.matrixWorld).invert();
     P.traverse(o=>{if(!o.isMesh||!o.visible&&o!==o)return;let a=o.parent;while(a&&!isPart(a))a=a.parent;if(a===P&&o.userData.keep!==true&&!(m.jaw.userData.mouth===o))own.push(o)});
-    const by=new Map();for(const o of own){const g=o.geometry,key=o.material.uuid+'|'+Object.keys(g.attributes).sort().join(',')+'|'+(g.index?1:0)+(m.spec&&m.spec.jointed?'|'+(o.userData.lp||'ft'):'');if(!by.has(key))by.set(key,[]);by.get(key).push(o)}
+    const by=new Map();for(const o of own){const g=o.geometry,key=o.material.uuid+'|'+Object.keys(g.attributes).sort().join(',')+'|'+(g.index?1:0)+(m.jointed||m.spec&&m.spec.jointed?'|'+(o.userData.lp||'ft'):'');if(!by.has(key))by.set(key,[]);by.get(key).push(o)}
     for(const L of by.values()){if(L.length<2)continue;const names=Object.keys(L[0].geometry.attributes),out={},idx=[];let base=0;for(const n of names)out[n]=[];
       for(const o of L){const g=o.geometry.clone(),mm=new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld);g.applyMatrix4(mm);for(const n of names){const a=g.attributes[n];for(let i=0;i<a.count*a.itemSize;i++)out[n].push(a.array[i])}
         const I=g.index?g.index.array:[...Array(g.attributes.position.count).keys()];for(const i of I)idx.push(i+base);base+=g.attributes.position.count;o.parent.remove(o)}
@@ -1266,7 +1266,7 @@ function legRig(m){const M=birdMats();m.rig=m.legs.map(lg=>{const J=lg.userData.
     lg.add(up,lo,ft);const A=J.A,H=J.H,K=J.K,T=Math.hypot(H[0]-A[0],H[1]-A[1]),Lt=Math.hypot(K[0]-H[0],K[1]-H[1]);
     let Lf=0;ft.traverse(o=>{if(o.isMesh){const P=o.geometry.attributes.position;for(let i=0;i<P.count;i++)Lf=Math.max(Lf,P.getX(i)+o.position.x)}});
     return{up,lo,ft,A,H,K,T,Lt,Lf,g0:Math.atan2(H[1]-A[1],H[0]-A[0]),t0:Math.atan2(K[1]-H[1],K[0]-H[0])}});return m}
-function legRigPose(R,p,v,f,wa){const T=R.T,S=Math.min(1.5*T,v*.6/f);let d=0,lift=0,w=0,kx=0,fp=0;p=((p%1)+1)%1;
+function legRigPose(R,p,v,f,wa){const T=R.T,S=Math.min((R.smax||1.5)*T,v*.6/f);let d=0,lift=0,w=0,kx=0,fp=0;p=((p%1)+1)%1;
   if(wa>.01){if(p<.6)d=S*(.5-p/.6);else{const u=(p-.6)/.4,e=u*u*(3-2*u),s1=Math.sin(Math.PI*u);d=S*(e-.5)+.5*T*s1*s1;lift=.5*T*Math.sin(Math.PI*Math.pow(u,.85));w=clamp(u/.18,0,1)*clamp((1-u)/.2,0,1);kx=.3*T*s1*wa}d=(d+.15*T)*wa;lift*=wa;w*=wa}
   let ax=R.A[0]+d,ay=R.A[1]+lift,q;const ik=()=>{const vx=R.K[0]+kx-ax,vy=Math.max(1e-4,R.K[1]-ay),d0=Math.hypot(vx,vy),Lt=clamp((d0-T)*1.012,R.Lt,R.Lt*1.2),dd=clamp(d0,Math.abs(Lt-T)+.001,(Lt+T)*.999),be=Math.atan2(vy,vx),al=Math.acos(clamp((T*T+dd*dd-Lt*Lt)/(2*T*dd),-1,1)),
       a2x=R.K[0]+kx-Math.cos(be)*dd,a2y=R.K[1]-Math.sin(be)*dd,hx=a2x+Math.cos(be+al)*T,hy=a2y+Math.sin(be+al)*T;return{a2x,a2y,hx,hy,th:Math.atan2(a2x-hx,hy-a2y)}};q=ik();
@@ -2293,8 +2293,8 @@ window.FLIGHT=async(sp,poses,o={})=>{for(const k in SPEC.birds)SPEC.birds[k].vis
   for(let y=0;y<H;y++)for(let x=0;x<Wr;x++){const q=((gpu?y:H-1-y)*Wr+x)*4,p=(y*Wr+x)*4,cc=aces(h2f(dd[q]),h2f(dd[q+1]),h2f(dd[q+2]));im.data[p]=srgb(cc[0]);im.data[p+1]=srgb(cc[1]);im.data[p+2]=srgb(cc[2]);im.data[p+3]=255}
   g.putImageData(im,0,0);RTT.dispose();return{png:cv.toDataURL('image/png'),backend:gpu?'webgpu':'webgl'}};
 /* the same for a live-model bird with the jointed leg rig (shore birds): RIGWALK(kind,p,{v,f,...}) */
-window.RIGWALK=async(kind,p,o={})=>{SPEC.rw=SPEC.rw||{};let b=SPEC.rw[kind];if(!b){b=SPEC.rw[kind]=shoreMake(kind);SPEC.birds[901+Object.keys(SPEC.rw).length]=b.m.g;b.slot=901+Object.keys(SPEC.rw).length;b.m.g.position.set(0,0,0);b.m.g.rotation.set(0,0,0)}
-  const T=b.m.rig[0].T,v=o.v||.3,f=o.f||Math.max(1.2,v*.6/(1.15*T));b.m.rig.forEach((R,i)=>legRigPose(R,p+i*.5,v,f,o.wa??1));b.m.g.updateMatrixWorld(true);return SPECIMEN(b.slot,o)};
+window.RIGWALK=async(kind,p,o={})=>{SPEC.rw=SPEC.rw||{};let b=SPEC.rw[kind];if(!b){if(kind==='hoocro'||BSPEC[kind]&&!['sand','redsh','oyst','rinplo','wheat'].includes(kind)){b={m:kind==='hoocro'?legRig(crowModel()):legRig(birdModel({...BSPEC[kind](),jointed:true}))};scene.add(b.m.g)}else b=shoreMake(kind);SPEC.rw[kind]=b;SPEC.birds[901+Object.keys(SPEC.rw).length]=b.m.g;b.slot=901+Object.keys(SPEC.rw).length;b.m.g.position.set(0,0,0);b.m.g.rotation.set(0,0,0)}
+  const T=b.m.rig[0].T,v=o.v||.3,f=o.f||Math.max(1.2,v*.6/(1.15*T));b.m.rig.forEach((R,i)=>{if(o.smax)R.smax=o.smax;legRigPose(R,p+i*.5,v,f,o.wa??1)});b.m.g.updateMatrixWorld(true);return SPECIMEN(b.slot,o)};
 window.__LINT=1;window.LABMODE=()=>SPEC.sp.lab.mode;window.LABSCENE=()=>scene;
 window.SPECIMEN=async(i,o={})=>{specShow(i,o);const{b,tris:tr,draws}=specBox(),c=b.getCenter(new THREE.Vector3()),sz=b.getSize(new THREE.Vector3()),S=o.size||512;
   if(o.head){let H=null;scene.traverseVisible(q=>{if(!H&&q.name==='birdhead')H=q});if(H){const hb=new THREE.Box3().setFromObject(H),hs=hb.getSize(new THREE.Vector3());hb.getCenter(c);o={...o,r:o.r||Math.max(hs.x,hs.y)*.8}}}   /* head:true = close-up of a bird's head and neck joint */

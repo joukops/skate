@@ -100,8 +100,8 @@ window.FLIGHT=async(sp,poses,o={})=>{for(const k in SPEC.birds)SPEC.birds[k].vis
   for(let y=0;y<H;y++)for(let x=0;x<Wr;x++){const q=((gpu?y:H-1-y)*Wr+x)*4,p=(y*Wr+x)*4,cc=aces(h2f(dd[q]),h2f(dd[q+1]),h2f(dd[q+2]));im.data[p]=srgb(cc[0]);im.data[p+1]=srgb(cc[1]);im.data[p+2]=srgb(cc[2]);im.data[p+3]=255}
   g.putImageData(im,0,0);RTT.dispose();return{png:cv.toDataURL('image/png'),backend:gpu?'webgpu':'webgl'}};
 /* the same for a live-model bird with the jointed leg rig (shore birds): RIGWALK(kind,p,{v,f,...}) */
-window.RIGWALK=async(kind,p,o={})=>{SPEC.rw=SPEC.rw||{};let b=SPEC.rw[kind];if(!b){b=SPEC.rw[kind]=shoreMake(kind);SPEC.birds[901+Object.keys(SPEC.rw).length]=b.m.g;b.slot=901+Object.keys(SPEC.rw).length;b.m.g.position.set(0,0,0);b.m.g.rotation.set(0,0,0)}
-  const T=b.m.rig[0].T,v=o.v||.3,f=o.f||Math.max(1.2,v*.6/(1.15*T));b.m.rig.forEach((R,i)=>legRigPose(R,p+i*.5,v,f,o.wa??1));b.m.g.updateMatrixWorld(true);return SPECIMEN(b.slot,o)};
+window.RIGWALK=async(kind,p,o={})=>{SPEC.rw=SPEC.rw||{};let b=SPEC.rw[kind];if(!b){if(kind==='hoocro'||BSPEC[kind]&&!['sand','redsh','oyst','rinplo','wheat'].includes(kind)){b={m:kind==='hoocro'?legRig(crowModel()):legRig(birdModel({...BSPEC[kind](),jointed:true}))};scene.add(b.m.g)}else b=shoreMake(kind);SPEC.rw[kind]=b;SPEC.birds[901+Object.keys(SPEC.rw).length]=b.m.g;b.slot=901+Object.keys(SPEC.rw).length;b.m.g.position.set(0,0,0);b.m.g.rotation.set(0,0,0)}
+  const T=b.m.rig[0].T,v=o.v||.3,f=o.f||Math.max(1.2,v*.6/(1.15*T));b.m.rig.forEach((R,i)=>{if(o.smax)R.smax=o.smax;legRigPose(R,p+i*.5,v,f,o.wa??1)});b.m.g.updateMatrixWorld(true);return SPECIMEN(b.slot,o)};
 window.__LINT=1;window.LABMODE=()=>SPEC.sp.lab.mode;window.LABSCENE=()=>scene;
 window.SPECIMEN=async(i,o={})=>{specShow(i,o);const{b,tris:tr,draws}=specBox(),c=b.getCenter(new THREE.Vector3()),sz=b.getSize(new THREE.Vector3()),S=o.size||512;
   if(o.head){let H=null;scene.traverseVisible(q=>{if(!H&&q.name==='birdhead')H=q});if(H){const hb=new THREE.Box3().setFromObject(H),hs=hb.getSize(new THREE.Vector3());hb.getCenter(c);o={...o,r:o.r||Math.max(hs.x,hs.y)*.8}}}   /* head:true = close-up of a bird's head and neck joint */

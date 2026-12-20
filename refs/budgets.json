@@ -234,5 +234,21 @@
   "draws_mid": 1,
   "far": 0,
   "draws_far": 0
+ },
+ "caster": {
+  "near": 13572,
+  "draws_near": 14
+ },
+ "rinplo": {
+  "near": 11272,
+  "draws_near": 18
+ },
+ "comswi": {
+  "near": 4606,
+  "draws_near": 7
+ },
+ "barswa": {
+  "near": 4606,
+  "draws_near": 7
  }
 }

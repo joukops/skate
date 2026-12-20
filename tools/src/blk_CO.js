@@ -310,7 +310,7 @@ function legRig(m){const M=birdMats();m.rig=m.legs.map(lg=>{const J=lg.userData.
     lg.add(up,lo,ft);const A=J.A,H=J.H,K=J.K,T=Math.hypot(H[0]-A[0],H[1]-A[1]),Lt=Math.hypot(K[0]-H[0],K[1]-H[1]);
     let Lf=0;ft.traverse(o=>{if(o.isMesh){const P=o.geometry.attributes.position;for(let i=0;i<P.count;i++)Lf=Math.max(Lf,P.getX(i)+o.position.x)}});
     return{up,lo,ft,A,H,K,T,Lt,Lf,g0:Math.atan2(H[1]-A[1],H[0]-A[0]),t0:Math.atan2(K[1]-H[1],K[0]-H[0])}});return m}
-function legRigPose(R,p,v,f,wa){const T=R.T,S=Math.min(1.5*T,v*.6/f);let d=0,lift=0,w=0,kx=0,fp=0;p=((p%1)+1)%1;
+function legRigPose(R,p,v,f,wa){const T=R.T,S=Math.min((R.smax||1.5)*T,v*.6/f);let d=0,lift=0,w=0,kx=0,fp=0;p=((p%1)+1)%1;
   if(wa>.01){if(p<.6)d=S*(.5-p/.6);else{const u=(p-.6)/.4,e=u*u*(3-2*u),s1=Math.sin(Math.PI*u);d=S*(e-.5)+.5*T*s1*s1;lift=.5*T*Math.sin(Math.PI*Math.pow(u,.85));w=clamp(u/.18,0,1)*clamp((1-u)/.2,0,1);kx=.3*T*s1*wa}d=(d+.15*T)*wa;lift*=wa;w*=wa}
   let ax=R.A[0]+d,ay=R.A[1]+lift,q;const ik=()=>{const vx=R.K[0]+kx-ax,vy=Math.max(1e-4,R.K[1]-ay),d0=Math.hypot(vx,vy),Lt=clamp((d0-T)*1.012,R.Lt,R.Lt*1.2),dd=clamp(d0,Math.abs(Lt-T)+.001,(Lt+T)*.999),be=Math.atan2(vy,vx),al=Math.acos(clamp((T*T+dd*dd-Lt*Lt)/(2*T*dd),-1,1)),
       a2x=R.K[0]+kx-Math.cos(be)*dd,a2y=R.K[1]-Math.sin(be)*dd,hx=a2x+Math.cos(be+al)*T,hy=a2y+Math.sin(be+al)*T;return{a2x,a2y,hx,hy,th:Math.atan2(a2x-hx,hy-a2y)}};q=ik();

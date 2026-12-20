@@ -151,7 +151,7 @@ button.pri{background:var(--yel);border-color:var(--yel);color:var(--ink);font-s
 <div id="diag"></div>
 
 <div id="stDiv" aria-hidden="true"></div>
-<div id="ver">v0.384 · 20.12. 14:19</div>
+<div id="ver">v0.385 · 20.12. 14:41</div>
 <div id="warm">Preparing the view…<br><small>the first moments can be slow</small></div>
 <div id="menu" class="ov" style="display:block"><div class="col"><div class="mL">
   <div class="crest"><i style="background:#0000bf"></i><i style="background:#009246"></i><i style="background:#ffe977"></i><i style="background:#f5a3c7"></i></div>
@@ -2790,10 +2790,10 @@ function crowModel(){const M=crowMats(),root=new THREE.Group(),bodyG=new THREE.G
   for(let k=0;k<12;k++){const c=(k-5.5)/5.5,L=.178-.016*c*c,f=new THREE.Mesh(fth(L,.034),M.tailM);const pv=new THREE.Group();pv.rotation.y=Math.PI/2;pv.position.z=c*.018;pv.position.x=-Math.abs(c)*.0018;const p2=new THREE.Group();p2.rotation.z=c*.085;p2.add(f);f.position.z=(5.5-Math.abs(k-5.5))*.0021;   /* tented: the middle feathers ride higher, so the tail has some depth from the side */pv.add(p2);tI.add(pv)}
   /* ---- legs: black feathered thighs, scaled black tarsi, three toes forward and one back flat on the ground, curved claws ---- */
   const legs=[];for(const sd of [-1,1]){const lg=new THREE.Group();lg.position.set(-.004,0,sd*.024);root.add(lg);legs.push(lg);
-    {const g=new THREE.CylinderGeometry(.0095,.0037,.045,12,4);   /* tapers onto the heel: no step where the feathers end (2026-12-19) */const pa=g.attributes.position;for(let i=0;i<pa.count;i++){const y=pa.getY(i);pa.setX(i,pa.getX(i)*(1+.15*Math.sin((y+.0225)/.045*Math.PI)))}g.computeVertexNormals();
+    {const g=new THREE.CylinderGeometry(.0105,.0037,.058,12,4);   /* tapers onto the heel: no step where the feathers end (2026-12-19) */const pa=g.attributes.position;for(let i=0;i<pa.count;i++){const y=pa.getY(i);pa.setX(i,pa.getX(i)*(1+.15*Math.sin((y+.029)/.058*Math.PI)))}g.computeVertexNormals();
       const n=g.attributes.position.count,C=[],B=[];for(let i=0;i<n;i++){C.push(...BLK);B.push(1)}g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.setAttribute('blk',new THREE.Float32BufferAttribute(B,1));
-      const th=new THREE.Mesh(g,M.feather);th.position.set(-.004,.088,-sd*.003);th.rotation.z=.12;lg.add(th)}   /* the feathered tibia ("trousers"), black, down to the top of the tarsus */
-    const ts=new THREE.Mesh(new THREE.CylinderGeometry(.0034,.004,.064,10),M.leg);ts.position.set(0,.034,0);ts.rotation.z=-.06;lg.add(ts);{const hj=new THREE.Mesh(new THREE.SphereGeometry(.0031,8,6),M.leg);hj.scale.set(1.08,2.2,1);hj.position.set(-.0019,.0655,0);lg.add(hj)}   /* the heel joint, a slight knob under the feather edge */
+      const th=new THREE.Mesh(g,M.feather);th.position.set(-.0048,.0945,-sd*.003);th.rotation.z=.12;th.userData.lp='up';lg.add(th)}   /* the feathered tibia ("trousers"), black, down to the top of the tarsus */
+    const ts=new THREE.Mesh(new THREE.CylinderGeometry(.0034,.004,.064,10),M.leg);ts.position.set(0,.034,0);ts.rotation.z=-.06;ts.userData.lp='lo';lg.add(ts);{const hj=new THREE.Mesh(new THREE.SphereGeometry(.0031,8,6),M.leg);hj.scale.set(1.08,2.2,1);hj.position.set(-.0019,.0655,0);hj.userData.lp='lo';lg.add(hj)}lg.userData.leg={A:[0,.003],H:[-.002,.0655],K:[-.008,.108],r:.0036,col:BLK};   /* joints for the walking rig (legRig) */   /* the heel joint, a slight knob under the feather edge */
     const toe=(a,len,fwd)=>{const pts=[];for(let i=0;i<=7;i++){const t=i/7;pts.push(new THREE.Vector3(Math.cos(a)*len*t*fwd,.0034-.0012*t+.0006*Math.sin(Math.PI*t),Math.sin(a)*len*t))}
       lg.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),14,.00215,7,false),M.leg));
       const e=pts[pts.length-1],cg=new THREE.ConeGeometry(.0017,.0095,7);cg.translate(0,.0047,0);const cl=new THREE.Mesh(cg,M.beak);cl.position.set(e.x,e.y,e.z);cl.rotation.order='YZX';cl.rotation.y=-a*fwd+(fwd<0?Math.PI:0);cl.rotation.z=-Math.PI/2-.55;lg.add(cl)};
@@ -2805,7 +2805,7 @@ function crowModel(){const M=crowMats(),root=new THREE.Group(),bodyG=new THREE.G
      Everything on the body is turned about the hip; the head stays level on its moved neck, the tail keeps its animation rest angle. */
   {const th=.26,R=new THREE.Matrix4().makeTranslation(-.004,.105,0).multiply(new THREE.Matrix4().makeRotationZ(th)).multiply(new THREE.Matrix4().makeTranslation(.004,-.105,0));
     for(const o of [...bodyG.children]){if(o===headG){o.position.applyMatrix4(R)}else if(o===tailG){o.position.applyMatrix4(R);tI.rotation.z+=th}else o.applyMatrix4(R)}}
-  return birdMerge({g:root,bodyG,headG,jaw,tailG,legs})}
+  return birdMerge({g:root,bodyG,headG,jaw,tailG,legs,jointed:true})}
 /* life: the head moves in quick looks and holds still between them, the body breathes, the tail flicks; when it caws it leans
    forward, fans the tail and opens the bill with each call (from the loudness of the recording) */
 function crowAnim(c,dt,env){const A=c.anim||(c.anim={t:0,next:.5,hy:0,hp:0,ty:0,tp:0,tz:0,ttz:0,flick:0});A.t+=dt;
@@ -2946,7 +2946,7 @@ function birdModel(S){const R=n=>Math.max(3,Math.round(n*(S.lo||1))),M=birdMats(
 function birdMerge(m){const parts=[m.bodyG,m.headG,m.jaw,m.tailG,...m.legs,...(m.wingsG?[m.wingsG]:[])],isPart=o=>parts.includes(o);
   for(const P of parts){const own=[];P.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(P.matrixWorld).invert();
     P.traverse(o=>{if(!o.isMesh||!o.visible&&o!==o)return;let a=o.parent;while(a&&!isPart(a))a=a.parent;if(a===P&&o.userData.keep!==true&&!(m.jaw.userData.mouth===o))own.push(o)});
-    const by=new Map();for(const o of own){const g=o.geometry,key=o.material.uuid+'|'+Object.keys(g.attributes).sort().join(',')+'|'+(g.index?1:0)+(m.spec&&m.spec.jointed?'|'+(o.userData.lp||'ft'):'');if(!by.has(key))by.set(key,[]);by.get(key).push(o)}
+    const by=new Map();for(const o of own){const g=o.geometry,key=o.material.uuid+'|'+Object.keys(g.attributes).sort().join(',')+'|'+(g.index?1:0)+(m.jointed||m.spec&&m.spec.jointed?'|'+(o.userData.lp||'ft'):'');if(!by.has(key))by.set(key,[]);by.get(key).push(o)}
     for(const L of by.values()){if(L.length<2)continue;const names=Object.keys(L[0].geometry.attributes),out={},idx=[];let base=0;for(const n of names)out[n]=[];
       for(const o of L){const g=o.geometry.clone(),mm=new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld);g.applyMatrix4(mm);for(const n of names){const a=g.attributes[n];for(let i=0;i<a.count*a.itemSize;i++)out[n].push(a.array[i])}
         const I=g.index?g.index.array:[...Array(g.attributes.position.count).keys()];for(const i of I)idx.push(i+base);base+=g.attributes.position.count;o.parent.remove(o)}
@@ -3176,13 +3176,13 @@ function treePerch(c,h0=.42,hr=.18,reach=1.1){const C=[];for(const t of RD){cons
 function crowPlace(c){c.perch=null;if(c.branch)c.branch.visible=false;if(Math.random()<.3&&treePerch(c))return;if(Math.random()<.45){const P=CROWPERCH.filter(q=>{const d=Math.hypot(q[0]-Pl.x,q[2]-Pl.z);return d>12&&d<80&&!CROWS.list.some(o=>o!==c&&o.perch===q)});if(P.length){const q=P[(Math.random()*P.length)|0];c.perch=q;c.x=q[0];c.z=q[2];c.yaw=q[3]+Math.PI/2+(Math.random()-.5)*.6;c.m.g.visible=true;c.hop=null;c.callT=3+Math.random()*20;return}}   /* on a tram stop roof */
   const p=crowSpot();if(!p){c.m.g.visible=false;return}c.x=p[0];c.z=p[1];c.yaw=Math.random()*Math.PI*2;c.m.g.visible=true;c.hop=null;c.callT=3+Math.random()*20}
 /* the 3D birds by species: how to build one, how many around you, where they go */
-const BTYPES={hoocro:{make:()=>crowModel(),want:[2,3,4],place:c=>crowPlace(c),voice:[.055,.02,0]},
+const BTYPES={hoocro:{make:()=>legRig(crowModel()),want:[2,3,4],place:c=>crowPlace(c),voice:[.055,.02,0]},
   comgul:{make:()=>birdModel(BSPEC.comgul({vary:1+(Math.random()*1e6|0)})),want:[1,2,3],place:c=>gullPlace(c),voice:[.05,.008,0]},
   bhgul:{make:()=>birdModel(BSPEC.bhgul({vary:1+(Math.random()*1e6|0)})),want:[1,2,3],place:c=>gullPlace(c),voice:[.045,.007,0]},
   hergul:{make:()=>birdModel(BSPEC.hergul({vary:1+(Math.random()*1e6|0)})),want:[1,1,2],place:c=>gullPlace(c),voice:[.065,.01,0]},
-  magpie:{make:()=>birdModel(BSPEC.magpie()),want:[1,1,2],place:c=>crowPlace(c),voice:[.045,.015,0]},
-  jackda:{make:()=>birdModel(BSPEC.jackda()),want:[1,2,2],place:c=>crowPlace(c),voice:[.035,.012,0]},
-  rocpig:{make:()=>birdModel(BSPEC.rocpig({vary:1+(Math.random()*1e6|0)})),want:[2,4,6],place:c=>pigeonPlace(c),voice:[.03,.01,0],shy:2.2},
+  magpie:{make:()=>legRig(birdModel({...BSPEC.magpie(),jointed:true})),want:[1,1,2],place:c=>crowPlace(c),voice:[.045,.015,0]},
+  jackda:{make:()=>legRig(birdModel({...BSPEC.jackda(),jointed:true})),want:[1,2,2],place:c=>crowPlace(c),voice:[.035,.012,0]},
+  rocpig:{make:()=>legRig(birdModel({...BSPEC.rocpig({vary:1+(Math.random()*1e6|0)}),jointed:true})),want:[2,4,6],place:c=>pigeonPlace(c),voice:[.03,.01,0],shy:2.2},
   gretit:{make:()=>birdModel(BSPEC.gretit()),want:[1,1,2],place:c=>robinPlace(c),voice:[.026,.01,0],shy:2.5},
   houspa:{make:()=>birdModel(BSPEC.houspa()),want:[2,3,4],place:c=>pigeonPlace(c),voice:[.028,.01,0],shy:2.5},
   blackb:{make:()=>birdModel(BSPEC.blackb()),want:[1,1,1],place:c=>robinPlace(c),voice:[.045,.017,0],shy:3},
@@ -3220,6 +3220,35 @@ function groundTop(x,z){const g=G(x,z,Pl.y+3),now=performance.now();
   if(now-GTOP.t>8000){GTOP.t=now;const L=[];scene.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&!o.isSkinnedMesh&&!o.userData.noGround&&o.geometry&&o.geometry.attributes.position){let p=o.parent,ok=true;while(p){if(p.userData.noGround){ok=false;break}p=p.parent}if(!ok)return;const g=o.geometry;if(!g.boundingBox)g.computeBoundingBox();const bb=g.boundingBox;if(bb.max.y-bb.min.y>8&&g.attributes.position.count>3000&&!o.userData.photo)return;L.push(o)}});GTOP.list=L}   /* flat things only: ground, paving, decks, quays (not buildings) */
   GTOP.o.set(x,g+.9,z);GTOP.rc.set(GTOP.o,GTOP.dn);GTOP.rc.far=1.6;let top=g;try{const H=GTOP.rc.intersectObjects(GTOP.list,false);for(const h of H){if(!h.object.visible)continue;const n=h.face?h.face.normal.clone().transformDirection(h.object.matrixWorld):null;if(n&&n.y<.55)continue;top=Math.max(top,h.point.y);break}}catch(e){}
   return top}
+/* City birds move about on the ground (2026-12-20, designed from video, see WORKLOG v0.385). Crows, jackdaws and magpies WALK: slow
+   deliberate steps (a hooded crow's step takes about .4 s and carries it a quarter of its length), a few seconds at a time, then a long
+   look around or a peck. Pigeons walk in quick short steps, the head held still in space and thrust forward once a step. Sparrows, tits
+   and robins HOP, both feet together, a few hops and a pause. The blackbird runs in a burst of low quick bounds (about a third of a
+   metre in a third of a second), then freezes upright. Every bird has its own pace (vk) that drifts a little.
+   v m/s, f step cycles/s, burst/pause seconds, peck = chance a pause starts with pecking, smax = stride limit in tarsus lengths;
+   hop [length m, air s, ground s, height m], n hops in a series. */
+const CGAIT={hoocro:{v:.28,f:1.35,burst:[1.2,4.5],pause:[1.5,7],peck:.5,smax:2},jackda:{v:.3,f:1.8,burst:[.5,2.5],pause:[.8,4],peck:.7,smax:2},
+  magpie:{v:.3,f:1.6,burst:[1,3.5],pause:[1,5],peck:.4,smax:2},rocpig:{v:.24,f:2.6,burst:[2,9],pause:[.4,2.5],peck:.7,smax:2,bob:1},
+  houspa:{hop:[.07,.15,.09,.02],n:[2,6],pause:[.4,3],peck:.7},gretit:{hop:[.08,.15,.1,.024],n:[1,4],pause:[.5,3],peck:.5},
+  robin:{hop:[.09,.16,.1,.026],n:[1,4],pause:[1.5,6],peck:.3},blackb:{hop:[.12,.11,.03,.02],n:[3,7],pause:[1.5,6],peck:.4}};
+function cityWalk(c,dt,Q,d,B){const W=c.wk&&Math.hypot(c.x-c.wk.lx,c.z-c.wk.lz)<.6?c.wk:(c.wk={hx:c.x,hz:c.z,go:false,t:1+Math.random()*6,ty:c.yaw,u:0,n:0,pk:0,pkK:0,vk:.8+Math.random()*.4,ph:Math.random()*9});
+  let hy=0,v=0;const near=d<(B.shy||3.5)*1.6,rnd=r=>r[0]+Math.random()*(r[1]-r[0]),y0=Pl.y+3,
+    clear=L=>{const ax=c.x+Math.cos(c.yaw)*L,az=c.z-Math.sin(c.yaw)*L;return !isWater(ax,az)&&!blocked(ax,az)&&Math.abs(G(ax,az,y0)-G(c.x,c.z,y0))<.12},
+    stop=k=>{W.go=false;W.t=rnd(Q.pause)*k;W.pk=k===1&&Math.random()<Q.peck?1+Math.random()*2.5:0},
+    turn=r=>{const a=W.ty-c.yaw,dy=Math.atan2(Math.sin(a),Math.cos(a));c.yaw+=clamp(dy,-r*dt,r*dt)};
+  if(near)W.pk=0;
+  if(!W.go){W.t-=dt;if(W.pk>0)W.pk-=dt;
+    if(W.t<=0&&!near&&!c.voice&&!(c.anim&&c.anim.prs>0)){const dh=Math.hypot(c.x-W.hx,c.z-W.hz);W.ty=dh>2.5?Math.atan2(c.z-W.hz,W.hx-c.x)+(Math.random()-.5)*.8:c.yaw+(Math.random()-.5)*(Q.hop?3.2:2.4);
+      W.go=true;W.pk=0;W.u=0;if(Q.hop)W.n=Q.n[0]+((Math.random()*(Q.n[1]-Q.n[0]+1))|0);else W.t=rnd(Q.burst)}}
+  else if(Q.hop){const H=Q.hop,k=W.vk,air=H[1]/Math.sqrt(k),cyc=air+H[2]/k;turn(9);
+    if(W.u===0&&(near||!clear(H[0]*1.6))){stop(.4);W.ty=c.yaw+2+Math.random()*2}
+    else{W.u+=dt;if(W.u<air){const vv=H[0]*k/air;c.x+=Math.cos(c.yaw)*vv*dt;c.z-=Math.sin(c.yaw)*vv*dt;hy=Math.sin(Math.PI*W.u/air)*H[3]*k;v=vv}else if(W.u>=cyc){W.u=0;if(--W.n<=0)stop(1)}}}
+  else{turn(2.6);v=Q.v*W.vk*(1+.1*Math.sin(performance.now()*.00007+W.ph));
+    if(near||!clear(.22)){v=0;stop(.4);W.ty=c.yaw+2+Math.random()*2}else{c.x+=Math.cos(c.yaw)*v*dt;c.z-=Math.sin(c.yaw)*v*dt;if((W.t-=dt)<=0)stop(1)}}
+  W.lx=c.x;W.lz=c.z;
+  /* pecking at the ground: the body tips forward about the hips and the head jabs down in quick dips */
+  const pk=W.pk>0&&!W.go?1:0;W.pkK+=(pk-W.pkK)*Math.min(1,dt*7);if(pk&&c.anim){const A=c.anim,dip=Math.sin(W.pk*7+W.ph)>.1?1:0;A.ty=0;A.ttz=0;A.tp=-.25-.55*dip;A.next=.4}
+  W.v=W.go?v:0;return hy}
 function crowsUpdate(dt){if(state!=='play'&&state!=='pause')return;const qi=quality==='ultra'?2:quality==='fast'?0:1;
   for(const code in BTYPES){const B=BTYPES[code];let n=CROWS.list.filter(c=>c.type===code).length;while(n<B.want[qi]){const m=B.make();m.g.userData.noGround=true;scene.add(m.g);const c={m,type:code};B.place(c);CROWS.list.push(c);n++}}
   for(const c of CROWS.list){const B=BTYPES[c.type],sp=BIRD.list&&BIRD.list.find(s=>s.code===c.type);if(!c.m.g.visible){if((c.retry=(c.retry||0)-dt)<=0){c.retry=3;B.place(c);flyMaybeLand(c)}continue}
@@ -3232,12 +3261,17 @@ function crowsUpdate(dt){if(state!=='play'&&state!=='pause')return;const qi=qual
     /* too close: a couple of quick hops away */
     if(!c.perch&&!c.float&&!c.hop&&d<(B.shy||3.5)&&Math.abs(Pl.v)>.3){const a=Math.atan2(dz,dx)+(Math.random()-.5)*.8,L=1.6+Math.random()*1.4,nx=c.x+Math.cos(a)*L,nz=c.z+Math.sin(a)*L;if(!isWater(nx,nz)&&!blocked(nx,nz)){c.hop={x0:c.x,z0:c.z,x1:nx,z1:nz,t:0};c.yaw=-a}}
     let hy=0;if(c.hop){const H=c.hop;H.t+=dt/.55;const u=Math.min(1,H.t),n=3,ph=(u*n)%1;c.x=lerp(H.x0,H.x1,u);c.z=lerp(H.z0,H.z1,u);hy=Math.sin(ph*Math.PI)*.09*(c.m.spec?c.m.spec.k*1.5:1);if(u>=1)c.hop=null}
+    if(CGAIT[c.type]&&!c.perch&&!c.float&&!c.hop&&d<70)hy=cityWalk(c,dt,CGAIT[c.type],d,B);else if(c.wk){c.wk.v=0;c.wk.pkK=0}
+    {const W=c.wk,R=c.m.rig;if(R){const Gt=CGAIT[c.type]||CGAIT.hoocro,v=W&&W.v||0;c.wa=(c.wa||0)+((v>0?1:0)-(c.wa||0))*Math.min(1,dt*8);const T=R[0].T,f=Math.max(Gt.f*Math.sqrt(W?W.vk:1),(v||Gt.v)*.6/(Gt.smax*T));
+        if(c.wa>.01||c.wz!==0){c.wz=c.wa>.01?1:0;if(c.wa>.01)c.wph=(c.wph||0)+dt*f;R.forEach((r,i)=>{r.smax=Gt.smax;legRigPose(r,(c.wph||0)+i*.5,v||Gt.v,f,c.wa)})}
+        if(Gt.bob){/* pigeon: the head holds still while the body moves on, then snaps forward, once a step */const hg=c.m.headG;if(c.hx0===undefined)c.hx0=hg.position.x;const q=((c.wph||0)*2)%1,k=c.m.spec?c.m.spec.k:1,A=Math.min(v/(2*f)*.8,.012*k)*c.wa;hg.position.x=c.hx0+A*(q<.7?.5-q/.7:(q-.7)/.3-.5)}}
+      {const lv=(d<40||BINO.on)&&!c.float&&c.lodS!==false;if(R&&c.lodL!==lv){c.lodL=lv;for(const l of c.m.legs)l.visible=lv}}}
     if(c.float){/* afloat: riding low on the swell (swellAt, sized by the weather), pitched and rolled with it; rests head to wind and drifts, paddles off, turns to look about (swimStep) */const k=c.m.spec?c.m.spec.k:1,tt=performance.now()/1000;swimStep(c,dt,{v:.3,rest:.55,sp:'gull'});
       c.m.g.rotation.order='YXZ';if(c.wl===undefined)c.wl=c.m.bodyG?floatY(c.m,.28):.112*k;c.m.g.position.set(c.x,SEA-c.wl+rideSwell(c,tt,dt),c.z);c.m.g.rotation.set(c.rr,c.yaw,c.rp-.75*(c.m.spec&&c.m.spec.pitchUp||0))}   /* afloat the body lies level (the model is built in the tilted standing carriage) */
     else if(c.perch){c.m.g.rotation.order='YXZ';c.m.g.position.set(c.x,c.perch[1],c.z);c.m.g.rotation.set(0,c.yaw,0)}else{/* feet on the ground: the ground under both feet and ahead and behind; across the slope the bird stands with both feet down, along it it leans a little into the slope */
       const fx=Math.cos(c.yaw),fz=-Math.sin(c.yaw),lx=Math.sin(c.yaw),lz=Math.cos(c.yaw),y0=Pl.y+3,gF=G(c.x+fx*.07,c.z+fz*.07,y0),gB=G(c.x-fx*.07,c.z-fz*.07,y0),gL=G(c.x+lx*.05,c.z+lz*.05,y0),gR=G(c.x-lx*.05,c.z-lz*.05,y0);
-      const pS=clamp(Math.atan2(gF-gB,.14),-.6,.6),rS=clamp(Math.atan2(gL-gR,.1),-.6,.6);const gc=(gF+gB+gL+gR)/4;if(!c.hop&&(c.gk!==c.x+','+c.z)){c.gk=c.x+','+c.z;c.goff=Math.max(0,groundTop(c.x,c.z)-G(c.x,c.z,y0))}   /* the drawn ground top, found once per spot */
-      c.m.g.rotation.order='YXZ';c.m.g.position.set(c.x,Math.max(gc,Math.min(gL,gR),gF,gB)+(c.goff||0)+.004+hy,c.z);c.m.g.rotation.set(-rS,c.yaw,pS*.45)}   /* on the ground the body leans forward, tail clear of it */
+      const pS=clamp(Math.atan2(gF-gB,.14),-.6,.6),rS=clamp(Math.atan2(gL-gR,.1),-.6,.6);const gc=(gF+gB+gL+gR)/4;{const gk=Math.round(c.x*2.5)+','+Math.round(c.z*2.5);if(!c.hop&&c.gk!==gk){c.gk=gk;c.goff=Math.max(0,groundTop(c.x,c.z)-G(c.x,c.z,y0))}}   /* the drawn ground top, found once per spot */
+      c.m.g.rotation.order='YXZ';c.m.g.position.set(c.x,Math.max(gc,Math.min(gL,gR),gF,gB)+(c.goff||0)+.004+hy,c.z);c.m.g.rotation.set(-rS,c.yaw,pS*.45-(c.wk?c.wk.pkK*.42:0))}   /* on the ground the body leans forward, tail clear of it */
     /* calls */
     let env=0;if(c.voice){const v=c.voice,i=((AC.currentTime-v.t0)/.03)|0;if(i>=v.env.length)c.voice=null;else env=v.env[i]}
     else if(sp&&AC&&SND&&SNDON&&(c.callT-=dt)<=0){c.callT=6+Math.random()*24;const cl=birdNext(sp),b=ambBuf('birds/'+cl.file);c.clip=cl.file;
@@ -3558,7 +3592,7 @@ function legRig(m){const M=birdMats();m.rig=m.legs.map(lg=>{const J=lg.userData.
     lg.add(up,lo,ft);const A=J.A,H=J.H,K=J.K,T=Math.hypot(H[0]-A[0],H[1]-A[1]),Lt=Math.hypot(K[0]-H[0],K[1]-H[1]);
     let Lf=0;ft.traverse(o=>{if(o.isMesh){const P=o.geometry.attributes.position;for(let i=0;i<P.count;i++)Lf=Math.max(Lf,P.getX(i)+o.position.x)}});
     return{up,lo,ft,A,H,K,T,Lt,Lf,g0:Math.atan2(H[1]-A[1],H[0]-A[0]),t0:Math.atan2(K[1]-H[1],K[0]-H[0])}});return m}
-function legRigPose(R,p,v,f,wa){const T=R.T,S=Math.min(1.5*T,v*.6/f);let d=0,lift=0,w=0,kx=0,fp=0;p=((p%1)+1)%1;
+function legRigPose(R,p,v,f,wa){const T=R.T,S=Math.min((R.smax||1.5)*T,v*.6/f);let d=0,lift=0,w=0,kx=0,fp=0;p=((p%1)+1)%1;
   if(wa>.01){if(p<.6)d=S*(.5-p/.6);else{const u=(p-.6)/.4,e=u*u*(3-2*u),s1=Math.sin(Math.PI*u);d=S*(e-.5)+.5*T*s1*s1;lift=.5*T*Math.sin(Math.PI*Math.pow(u,.85));w=clamp(u/.18,0,1)*clamp((1-u)/.2,0,1);kx=.3*T*s1*wa}d=(d+.15*T)*wa;lift*=wa;w*=wa}
   let ax=R.A[0]+d,ay=R.A[1]+lift,q;const ik=()=>{const vx=R.K[0]+kx-ax,vy=Math.max(1e-4,R.K[1]-ay),d0=Math.hypot(vx,vy),Lt=clamp((d0-T)*1.012,R.Lt,R.Lt*1.2),dd=clamp(d0,Math.abs(Lt-T)+.001,(Lt+T)*.999),be=Math.atan2(vy,vx),al=Math.acos(clamp((T*T+dd*dd-Lt*Lt)/(2*T*dd),-1,1)),
       a2x=R.K[0]+kx-Math.cos(be)*dd,a2y=R.K[1]-Math.sin(be)*dd,hx=a2x+Math.cos(be+al)*T,hy=a2y+Math.sin(be+al)*T;return{a2x,a2y,hx,hy,th:Math.atan2(a2x-hx,hy-a2y)}};q=ik();
@@ -7335,7 +7369,7 @@ function benchStep(raw){const B=BENCH;if(B.done||!(raw>0))return;
   if(!B.box){B.box=document.createElement('div');B.box.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:120;background:rgba(0,0,20,.82);color:#fff;font:15px/1.5 ui-monospace,monospace;padding:14px 18px;border-radius:10px;white-space:pre;pointer-events:none';document.body.appendChild(B.box)}
   const line=r=>r[0].padEnd(12)+String(r[1]).padStart(5)+' fps'+String(r[2]).padStart(6)+' low'+String(r[3]).padStart(7)+' draws'+String(r[4]).padStart(6)+'k tris  res '+r[5]+'  view '+r[6]+'%';
   if(B.i<0||B.t>12000){if(B.i>=0&&B.n){B.fr.sort((a,b)=>b-a);const low=B.fr[Math.floor(B.fr.length*.05)]||B.fr[0];B.res.push([B.spots[B.i][0],(1000*B.n/B.ms).toFixed(1),(1000/low).toFixed(1),B.dc,Math.round(B.tr/1000),(DPR||1).toFixed(2),Math.round(100*(window.VIEWK||1))])}
-    B.i++;if(B.i>=B.spots.length){B.done=true;window.__CAM=null;window.__BENCH=B.res;B.box.textContent='BENCHMARK v0.384 · 20.12. 14:19  '+quality.toUpperCase()+'  '+(renderer.backend.isWebGPUBackend?'WebGPU':'WebGL')+'\n'+B.res.map(line).join('\n')+'\n(fps = average, low = slowest 5% of frames)';return}
+    B.i++;if(B.i>=B.spots.length){B.done=true;window.__CAM=null;window.__BENCH=B.res;B.box.textContent='BENCHMARK v0.385 · 20.12. 14:41  '+quality.toUpperCase()+'  '+(renderer.backend.isWebGPUBackend?'WebGPU':'WebGL')+'\n'+B.res.map(line).join('\n')+'\n(fps = average, low = slowest 5% of frames)';return}
     benchGo(B.i);B.t=0;B.n=0;B.ms=0;B.dc=0;B.tr=0;B.fr=[]}
   B.t+=raw;if(B.t>4000){B.n++;B.ms+=raw;B.fr.push(raw);const I=window.__DC||[0,0];B.dc=Math.max(B.dc,I[0]||0);B.tr=Math.max(B.tr,I[1]||0)}
   B.box.textContent='BENCHMARK '+(B.i+1)+' / '+B.spots.length+'  '+B.spots[B.i][0]+'  '+Math.max(0,Math.ceil((12000-B.t)/1000))+' s\n'+B.res.map(line).join('\n')}

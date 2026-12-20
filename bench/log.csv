@@ -142,3 +142,7 @@ date,version,spot,draw_calls,triangles,load_s,backend,errors,note
 2026-12-20,v0.387,kalasatama,1865,7677801,116,webgpu,0,"v0.387 swan carriage"
 2026-12-20,v0.387,islet,1582,6193658,109,webgpu,0,"v0.387 swan carriage"
 2026-12-20,v0.387,mustikkamaa,889,3791308,119,webgpu,0,"v0.387 swan carriage"
+2026-12-20,v0.388,korkeasaari,1089,4200199,112,webgpu,0,"v0.388 goosander carriage"
+2026-12-20,v0.388,kalasatama,1157,4516790,118,webgpu,0,"v0.388 goosander carriage"
+2026-12-20,v0.388,islet,1044,4041189,106,webgpu,0,"v0.388 goosander carriage"
+2026-12-20,v0.388,mustikkamaa,1359,6881220,109,webgpu,0,"v0.388 goosander carriage"

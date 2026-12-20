@@ -76,3 +76,7 @@ date,version,spot,draw_calls,triangles,load_s,backend,errors,note
 2026-12-19,v0.366,mustikkamaa,1373,6773786,138,webgpu,0,"v0.366 blackbird eye ring, swan eye"
 2026-12-19,v0.366,islet,868,3449700,118,webgpu,0,"v0.366 eye ring, swan eye, gull necks"
 2026-12-19,v0.366,mustikkamaa,1349,6803282,123,webgpu,0,"v0.366 eye ring, swan eye, gull necks"
+2026-12-20,v0.367,korkeasaari,1536,7117567,146,webgpu,0,"v0.367 muzzle, pupils, tern cap, duck necks"
+2026-12-20,v0.367,kalasatama,1841,7728647,118,webgpu,0,"v0.367 muzzle, pupils, tern cap, duck necks"
+2026-12-20,v0.367,islet,1716,5933191,116,webgpu,0,"v0.367 muzzle, pupils, tern cap, duck necks"
+2026-12-20,v0.367,mustikkamaa,862,3764662,117,webgpu,0,"v0.367 muzzle, pupils, tern cap, duck necks"

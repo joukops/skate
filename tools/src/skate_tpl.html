@@ -2580,14 +2580,19 @@ function birdModel(S){const R=n=>Math.max(3,Math.round(n*(S.lo||1))),M=birdMats(
           P.push(x,y,z);U.push(a/NA*9,len*U0);const k=col(t,ca,sa,x,y,z),n=1+(Math.random()-.5)*.04;C.push(k[0]*n,k[1]*n,k[2]*n)}}
       for(let r=0;r<N;r++)for(let a=0;a<NA;a++){const q=r*(NA+1)+a;I.push(q,q+1,q+NA+1,q+1,q+NA+2,q+NA+1)}   /* outward-facing */
       const end=(r,flip)=>{const c=P.length/3,q0=r*(NA+1);let cx=0,cy=0;for(let a=0;a<NA;a++){cx+=P[(q0+a)*3];cy+=P[(q0+a)*3+1]}P.push(cx/NA,cy/NA,0);U.push(0,0);C.push(C[q0*3],C[q0*3+1],C[q0*3+2]);for(let a=0;a<NA;a++)flip?I.push(c,q0+a,q0+a+1):I.push(c,q0+a+1,q0+a)};
-      if(cap0)end(0,true);if(cap1)end(N,false);const g=geo(P,I,U,C);
+      if(cap0)end(0,true);if(cap1){end(N,false);end(N,true)}   /* closed from both sides: no hollow shows round the bill */const g=geo(P,I,U,C);
       const n=g.attributes.normal;for(let r=0;r<=N;r++){const a=r*(NA+1),b=a+NA;const x=n.getX(a)+n.getX(b),y=n.getY(a)+n.getY(b),z=n.getZ(a)+n.getZ(b),l=Math.hypot(x,y,z)||1;n.setXYZ(a,x/l,y/l,z/l);n.setXYZ(b,x/l,y/l,z/l)}return g};
     const zAt=(x,y,t1=1)=>{let best=0,bd=1e9;for(let k=0;k<=80;k++){const t=k/80*t1,c=cC.getPoint(t),d=Math.hypot(c.x-x,c.y-y);if(d<bd){bd=d;best=t}}const c=cC.getPoint(best),s=sC.getPoint(best),tg=cC.getTangent(best),off=(x-c.x)*-tg.y+(y-c.y)*tg.x,h=off>=0?s.y:s.z,u=Math.min(1,Math.abs(off)/h);return u>=1?0:s.x*Math.pow(1-Math.pow(u,ex),1/ex)};
     return{build,zAt}};
   /* body and head */
   const BODY=mkLoft(S.body,S.ex||2.25);bodyG.add(new THREE.Mesh(BODY.build(R(64),R(40),S.bodyCol,true,false),M.feather));
   const NECK=new THREE.Vector3(S.neck[0],S.neck[1],0);headG.position.copy(NECK);bodyG.add(headG);
-  const HEAD=mkLoft(S.head,S.hex||2.35);{const g=HEAD.build(R(44),R(36),S.headCol,true,false);g.translate(-NECK.x,-NECK.y,0);headG.add(new THREE.Mesh(g,M.feather))}
+  /* the muzzle: the face feathers run on to the base of the bill, so the forehead and chin meet the bill in one line instead of the
+     head ending in a blunt step with the bill stuck on below it (photos of every species; Jouko 2026-12-20) */
+  if(S.muzzle!==false){const Bm=S.bill,L=S.head[S.head.length-1],t0=S.muzzle||.07,need=2*Math.max(0,L[3]-Bm.hu(t0),L[4]-Bm.hl(t0),L[2]-Bm.wu(t0)),   /* a taper long enough for the step it has to bridge (a short one makes a rim round the bill), up to a fifth of the bill */
+      tm=Math.min(.22,Math.max(t0,(L[0]+need-Bm.x0)/Bm.len)),tx=Bm.x0+Bm.len*tm,gy=Bm.gape(tm),T=[tx,gy,Bm.wu(tm)*.98,Bm.hu(tm)*1.0,Bm.hl(tm)*1.02];
+    if(tx>L[0]+Bm.len*.02&&(L[3]>T[3]*1.1||L[4]>T[4]*1.1||L[2]>T[2]*1.1)){const mid=[.5,.5,.52,.52,.52].map((f,i)=>L[i]+(T[i]-L[i])*f);S={...S,head:[...S.head,mid,T]}}}
+  const HEAD=mkLoft(S.head,S.hex||2.35);{const g=HEAD.build(R(44),R(36),S.headCol,true,S.muzzle!==false);g.translate(-NECK.x,-NECK.y,0);headG.add(new THREE.Mesh(g,M.feather))}
   /* bill */
   const B=S.bill,X0=B.x0,BL=B.len;
   const bill=(upper)=>{const P=[],I=[],C=[],N=R(24),NA=R(14);for(let r=0;r<=N;r++){const t=r/N,x=X0+t*BL,gy=B.gape(t),h=upper?B.hu(t):B.hl(t),w=upper?B.wu(t):B.wl(t),c=B.col(t,upper);
@@ -2597,11 +2602,13 @@ function birdModel(S){const R=n=>Math.max(3,Math.round(n*(S.lo||1))),M=birdMats(
     return geo(P,I,null,C)};
   const up=new THREE.Mesh(bill(true),M.bill);up.position.sub(NECK);headG.add(up);
   /* the gape flange: closes the corner of the mouth where the bill meets the face */
-  {const g=solid(new THREE.SphereGeometry(1,12,8),B.col(0,false));g.scale(BL*.16,(B.hu(0)+B.hl(0))*.62,B.wu(0)*1.04);const fl=new THREE.Mesh(g,M.bill);fl.position.set(X0+BL*.02-NECK.x,B.gape(0)-NECK.y,0);headG.add(fl)}
+  {const g=solid(new THREE.SphereGeometry(1,12,8),B.col(0,false));g.scale(BL*(S.muzzle!==false?.07:.16),(B.hu(0)+B.hl(0))*(S.muzzle!==false?.5:.62),B.wu(0)*(S.muzzle!==false?.98:1.04));const fl=new THREE.Mesh(g,M.bill);fl.position.set(X0+BL*.02-NECK.x,B.gape(0)-NECK.y,0);headG.add(fl)}
   const RX=B.rictus;jaw.position.set(RX-NECK.x,B.gape(0)-NECK.y,0);headG.add(jaw);const lo=new THREE.Mesh(bill(false),M.bill);lo.position.set(-RX,-B.gape(0),0);jaw.add(lo);
   {const g=new THREE.PlaneGeometry(BL*.8,B.wu(0)*1.4);g.rotateX(-Math.PI/2);g.translate(BL*.45,.0003,0);const m=new THREE.Mesh(g,M.mouth);m.visible=false;jaw.add(m);jaw.userData.mouth=m}
   /* eyes, with the orbital ring */
   const E=S.eye;for(const z of [-1,1]){const hz=HEAD.zAt(E.x,E.y);const e=new THREE.Mesh(new THREE.SphereGeometry(E.r,R(16),R(12)),new THREE.MeshStandardMaterial({color:E.iris,roughness:.05}));e.position.set(E.x-NECK.x,E.y-NECK.y,z*(hz-E.r*(E.sink||.68)));headG.add(e);
+    {/* a black pupil in the middle of a pale or coloured iris (jackdaw, gulls, goldeneye, oystercatcher...); dark eyes need none */
+      const ic=new THREE.Color(E.iris),lum=Math.max(ic.r,ic.g,ic.b);if(E.pupil!==false&&lum>.12){const pu=new THREE.Mesh(new THREE.SphereGeometry(E.r*.62,R(10),R(8)),M.pupil||(M.pupil=new THREE.MeshStandardMaterial({color:0x040404,roughness:.08})));pu.position.set(E.x-NECK.x,E.y-NECK.y,z*(hz-E.r*(E.sink||.68)+E.r*.45));headG.add(pu)}}
     if(E.ring){const g=solid(new THREE.TorusGeometry(E.r*(E.ringFit?.97:.88),E.ringW||E.r*.2,8,22),E.ring);const l=new THREE.Mesh(g,M.ring||(M.ring=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.9})));l.position.set(E.x-NECK.x,E.y-NECK.y,z*(E.ringFit?hz+(E.ringW||E.r*.2)*.35:hz-E.r*(E.sink||.68)+E.r*.47));headG.add(l)
       if(E.ringFit){/* lay the ring on the head's surface, so it shows all the way round where the head narrows toward the bill */const d=E.r*.9,nx=-(HEAD.zAt(E.x+d,E.y)-HEAD.zAt(E.x-d,E.y))/(2*d),ny=-(HEAD.zAt(E.x,E.y+d)-HEAD.zAt(E.x,E.y-d))/(2*d);if(isFinite(nx)&&isFinite(ny))l.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),new THREE.Vector3(nx,ny,z).normalize().multiplyScalar(1));if(z<0)l.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,-1),new THREE.Vector3(nx,ny,-1).normalize())}}   /* the lid ring hugs the eyeball where it meets the feathers */}
   /* folded wings */
@@ -2708,7 +2715,7 @@ const BSPEC={},ROBC={deep:[1.12,1.06,1.22],wst:1.12,posture:{pitch:0,crouch:.4,p
      hu:t=>(.0066*(1-.22*t)*(t<.84?1:Math.sqrt(Math.max(0,1-((t-.84)/.16)**2)))+.0003)*k*o.billD,
      hl:t=>((.0050*(1-.25*t)+.0019*Math.exp(-(((t-.72)/.07)**2)))*(t<.74?1:Math.max(0,1-(t-.74)/.26))+.0003)*k*o.billD,
      wu:t=>(.0045*(1-.78*t)+.0004)*k,wl:t=>(.0041*(1-.78*t)+.0004)*k,col:o.billCol},
-   eye:{x:.1035*k,y:.2337*k,r:.0031*k,iris:o.iris||0x1a120c,ring:o.ring,ringW:.00042*k},
+   eye:{x:.1035*k,y:.2337*k,r:.0031*k,iris:o.iris||0x1a120c,ring:o.ring,ringW:.00042*k,ringFit:true},
    wing:{top:[[.035,.176],[.015,.180],[-.02,.178],[-.06,.171],[-.10,.164],[-.14,.158],[-.18,.153],[-.21,.151],[-.245,.150]].map(K),bot:[[.046,.158],[.036,.142],[.012,.125],[-.03,.114],[-.07,.115],[-.11,.124],[-.15,.134],[-.19,.140],[-.238,.138]].map(K),
      gap:.0042*k,bulge:.004*k,panel:.62,p0:.42,stag:.055,np:6,pw:.075,cross:.58,fw:.0072*k,
      col:(u,v,i,f)=>{if(i<0){let c=o.mantle;if(v<.1&&u>.25&&u<.62)c=mixc(c,WHITE,sm(.1,.03,v));if(v>.86&&u>.2)c=mixc(c,WHITE,sm(.86,.95,v));return c}   /* grey wing, white tertial crescent and secondary tips */
@@ -2745,7 +2752,7 @@ const BSPEC={},ROBC={deep:[1.12,1.06,1.22],wst:1.12,posture:{pitch:0,crouch:.4,p
    const g0=S.bill.gape;S.bill.gape=t=>g0(t)+dy;S.eye.y+=dy;S.under.p[1]+=dy;S.tail.at=[S.tail.at[0],S.tail.at[1]+dy];
    S.wing.top=sh(S.wing.top).map(r=>[r[0]<0?r[0]*1.22:r[0],r[1]]);S.wing.bot=sh(S.wing.bot).map(r=>[r[0]<0?r[0]*1.22:r[0],r[1]]);
    const cap=[.02,.018,.02],bc=S.bodyCol;S.bodyCol=(t,ca,sa,x,y,z)=>{const c=bc(t,ca,sa,x,y,z);return ca<.2?mixc(c,[.80,.81,.84],.45):c};
-   const hs=S.hshift||[0,0];S.headCol=(t,ca,sa,x,y,z)=>{const X=(x-hs[0])/k,Y=(y-dy-hs[1])/k;const line=X>.075?.2275:.2275-(.075-X)*.9;return Y>line+.0015*Math.sin(X*400)?cap:WHITE};
+   const hs=S.hshift||[0,0];S.headCol=(t,ca,sa,x,y,z)=>{const X=(x-hs[0])/k,Y=(y-dy-hs[1])/k;const line=X>.075?.2275:.2275-(.075-X)*.9;return mixc(WHITE,cap,sm(line-.005,line+.005,Y))};   /* a clean cap edge (photos): blended over about one vertex spacing, so it does not saw-tooth along the mesh */
    const wc=S.wing.col;S.wing.col=(u,v,i,f)=>i<0?wc(u,v,i,f):(i>=3&&f>.35?[.24,.26,.29]:S.mantle||[.56,.59,.63]);S.mantle=[.56,.59,.63];
    S.tail={...S.tail,rest:S.tail.rest-(S.pitchUp?.16:0),len:.062,w:.022,lenF:c=>{const a=Math.abs(c);return 1+.7*a*a+(a>.9?1.5:0)},wF:c=>Math.abs(c)>.9?.55:1};
    S.legs={...S.legs,tars:.018*k/.72,r0:.0016,r1:.002,tr:.0013,claw:.0035,toes:[[.42,.022],[0,.026],[.42,.021],[0,.006]],thigh:{...S.legs.thigh,r0:.003,r1:.0026,h:.012}};

@@ -151,7 +151,7 @@ button.pri{background:var(--yel);border-color:var(--yel);color:var(--ink);font-s
 <div id="diag"></div>
 
 <div id="stDiv" aria-hidden="true"></div>
-<div id="ver">v0.366 · 20.12. 00:47</div>
+<div id="ver">v0.367 · 20.12. 03:05</div>
 <div id="warm">Preparing the view…<br><small>the first moments can be slow</small></div>
 <div id="menu" class="ov" style="display:block"><div class="col"><div class="mL">
   <div class="crest"><i style="background:#0000bf"></i><i style="background:#009246"></i><i style="background:#ffe977"></i><i style="background:#f5a3c7"></i></div>
@@ -2826,14 +2826,19 @@ function birdModel(S){const R=n=>Math.max(3,Math.round(n*(S.lo||1))),M=birdMats(
           P.push(x,y,z);U.push(a/NA*9,len*U0);const k=col(t,ca,sa,x,y,z),n=1+(Math.random()-.5)*.04;C.push(k[0]*n,k[1]*n,k[2]*n)}}
       for(let r=0;r<N;r++)for(let a=0;a<NA;a++){const q=r*(NA+1)+a;I.push(q,q+1,q+NA+1,q+1,q+NA+2,q+NA+1)}   /* outward-facing */
       const end=(r,flip)=>{const c=P.length/3,q0=r*(NA+1);let cx=0,cy=0;for(let a=0;a<NA;a++){cx+=P[(q0+a)*3];cy+=P[(q0+a)*3+1]}P.push(cx/NA,cy/NA,0);U.push(0,0);C.push(C[q0*3],C[q0*3+1],C[q0*3+2]);for(let a=0;a<NA;a++)flip?I.push(c,q0+a,q0+a+1):I.push(c,q0+a+1,q0+a)};
-      if(cap0)end(0,true);if(cap1)end(N,false);const g=geo(P,I,U,C);
+      if(cap0)end(0,true);if(cap1){end(N,false);end(N,true)}   /* closed from both sides: no hollow shows round the bill */const g=geo(P,I,U,C);
       const n=g.attributes.normal;for(let r=0;r<=N;r++){const a=r*(NA+1),b=a+NA;const x=n.getX(a)+n.getX(b),y=n.getY(a)+n.getY(b),z=n.getZ(a)+n.getZ(b),l=Math.hypot(x,y,z)||1;n.setXYZ(a,x/l,y/l,z/l);n.setXYZ(b,x/l,y/l,z/l)}return g};
     const zAt=(x,y,t1=1)=>{let best=0,bd=1e9;for(let k=0;k<=80;k++){const t=k/80*t1,c=cC.getPoint(t),d=Math.hypot(c.x-x,c.y-y);if(d<bd){bd=d;best=t}}const c=cC.getPoint(best),s=sC.getPoint(best),tg=cC.getTangent(best),off=(x-c.x)*-tg.y+(y-c.y)*tg.x,h=off>=0?s.y:s.z,u=Math.min(1,Math.abs(off)/h);return u>=1?0:s.x*Math.pow(1-Math.pow(u,ex),1/ex)};
     return{build,zAt}};
   /* body and head */
   const BODY=mkLoft(S.body,S.ex||2.25);bodyG.add(new THREE.Mesh(BODY.build(R(64),R(40),S.bodyCol,true,false),M.feather));
   const NECK=new THREE.Vector3(S.neck[0],S.neck[1],0);headG.position.copy(NECK);bodyG.add(headG);
-  const HEAD=mkLoft(S.head,S.hex||2.35);{const g=HEAD.build(R(44),R(36),S.headCol,true,false);g.translate(-NECK.x,-NECK.y,0);headG.add(new THREE.Mesh(g,M.feather))}
+  /* the muzzle: the face feathers run on to the base of the bill, so the forehead and chin meet the bill in one line instead of the
+     head ending in a blunt step with the bill stuck on below it (photos of every species; Jouko 2026-12-20) */
+  if(S.muzzle!==false){const Bm=S.bill,L=S.head[S.head.length-1],t0=S.muzzle||.07,need=2*Math.max(0,L[3]-Bm.hu(t0),L[4]-Bm.hl(t0),L[2]-Bm.wu(t0)),   /* a taper long enough for the step it has to bridge (a short one makes a rim round the bill), up to a fifth of the bill */
+      tm=Math.min(.22,Math.max(t0,(L[0]+need-Bm.x0)/Bm.len)),tx=Bm.x0+Bm.len*tm,gy=Bm.gape(tm),T=[tx,gy,Bm.wu(tm)*.98,Bm.hu(tm)*1.0,Bm.hl(tm)*1.02];
+    if(tx>L[0]+Bm.len*.02&&(L[3]>T[3]*1.1||L[4]>T[4]*1.1||L[2]>T[2]*1.1)){const mid=[.5,.5,.52,.52,.52].map((f,i)=>L[i]+(T[i]-L[i])*f);S={...S,head:[...S.head,mid,T]}}}
+  const HEAD=mkLoft(S.head,S.hex||2.35);{const g=HEAD.build(R(44),R(36),S.headCol,true,S.muzzle!==false);g.translate(-NECK.x,-NECK.y,0);headG.add(new THREE.Mesh(g,M.feather))}
   /* bill */
   const B=S.bill,X0=B.x0,BL=B.len;
   const bill=(upper)=>{const P=[],I=[],C=[],N=R(24),NA=R(14);for(let r=0;r<=N;r++){const t=r/N,x=X0+t*BL,gy=B.gape(t),h=upper?B.hu(t):B.hl(t),w=upper?B.wu(t):B.wl(t),c=B.col(t,upper);
@@ -2843,11 +2848,13 @@ function birdModel(S){const R=n=>Math.max(3,Math.round(n*(S.lo||1))),M=birdMats(
     return geo(P,I,null,C)};
   const up=new THREE.Mesh(bill(true),M.bill);up.position.sub(NECK);headG.add(up);
   /* the gape flange: closes the corner of the mouth where the bill meets the face */
-  {const g=solid(new THREE.SphereGeometry(1,12,8),B.col(0,false));g.scale(BL*.16,(B.hu(0)+B.hl(0))*.62,B.wu(0)*1.04);const fl=new THREE.Mesh(g,M.bill);fl.position.set(X0+BL*.02-NECK.x,B.gape(0)-NECK.y,0);headG.add(fl)}
+  {const g=solid(new THREE.SphereGeometry(1,12,8),B.col(0,false));g.scale(BL*(S.muzzle!==false?.07:.16),(B.hu(0)+B.hl(0))*(S.muzzle!==false?.5:.62),B.wu(0)*(S.muzzle!==false?.98:1.04));const fl=new THREE.Mesh(g,M.bill);fl.position.set(X0+BL*.02-NECK.x,B.gape(0)-NECK.y,0);headG.add(fl)}
   const RX=B.rictus;jaw.position.set(RX-NECK.x,B.gape(0)-NECK.y,0);headG.add(jaw);const lo=new THREE.Mesh(bill(false),M.bill);lo.position.set(-RX,-B.gape(0),0);jaw.add(lo);
   {const g=new THREE.PlaneGeometry(BL*.8,B.wu(0)*1.4);g.rotateX(-Math.PI/2);g.translate(BL*.45,.0003,0);const m=new THREE.Mesh(g,M.mouth);m.visible=false;jaw.add(m);jaw.userData.mouth=m}
   /* eyes, with the orbital ring */
   const E=S.eye;for(const z of [-1,1]){const hz=HEAD.zAt(E.x,E.y);const e=new THREE.Mesh(new THREE.SphereGeometry(E.r,R(16),R(12)),new THREE.MeshStandardMaterial({color:E.iris,roughness:.05}));e.position.set(E.x-NECK.x,E.y-NECK.y,z*(hz-E.r*(E.sink||.68)));headG.add(e);
+    {/* a black pupil in the middle of a pale or coloured iris (jackdaw, gulls, goldeneye, oystercatcher...); dark eyes need none */
+      const ic=new THREE.Color(E.iris),lum=Math.max(ic.r,ic.g,ic.b);if(E.pupil!==false&&lum>.12){const pu=new THREE.Mesh(new THREE.SphereGeometry(E.r*.62,R(10),R(8)),M.pupil||(M.pupil=new THREE.MeshStandardMaterial({color:0x040404,roughness:.08})));pu.position.set(E.x-NECK.x,E.y-NECK.y,z*(hz-E.r*(E.sink||.68)+E.r*.45));headG.add(pu)}}
     if(E.ring){const g=solid(new THREE.TorusGeometry(E.r*(E.ringFit?.97:.88),E.ringW||E.r*.2,8,22),E.ring);const l=new THREE.Mesh(g,M.ring||(M.ring=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.9})));l.position.set(E.x-NECK.x,E.y-NECK.y,z*(E.ringFit?hz+(E.ringW||E.r*.2)*.35:hz-E.r*(E.sink||.68)+E.r*.47));headG.add(l)
       if(E.ringFit){/* lay the ring on the head's surface, so it shows all the way round where the head narrows toward the bill */const d=E.r*.9,nx=-(HEAD.zAt(E.x+d,E.y)-HEAD.zAt(E.x-d,E.y))/(2*d),ny=-(HEAD.zAt(E.x,E.y+d)-HEAD.zAt(E.x,E.y-d))/(2*d);if(isFinite(nx)&&isFinite(ny))l.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),new THREE.Vector3(nx,ny,z).normalize().multiplyScalar(1));if(z<0)l.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,-1),new THREE.Vector3(nx,ny,-1).normalize())}}   /* the lid ring hugs the eyeball where it meets the feathers */}
   /* folded wings */
@@ -2954,7 +2961,7 @@ const BSPEC={},ROBC={deep:[1.12,1.06,1.22],wst:1.12,posture:{pitch:0,crouch:.4,p
      hu:t=>(.0066*(1-.22*t)*(t<.84?1:Math.sqrt(Math.max(0,1-((t-.84)/.16)**2)))+.0003)*k*o.billD,
      hl:t=>((.0050*(1-.25*t)+.0019*Math.exp(-(((t-.72)/.07)**2)))*(t<.74?1:Math.max(0,1-(t-.74)/.26))+.0003)*k*o.billD,
      wu:t=>(.0045*(1-.78*t)+.0004)*k,wl:t=>(.0041*(1-.78*t)+.0004)*k,col:o.billCol},
-   eye:{x:.1035*k,y:.2337*k,r:.0031*k,iris:o.iris||0x1a120c,ring:o.ring,ringW:.00042*k},
+   eye:{x:.1035*k,y:.2337*k,r:.0031*k,iris:o.iris||0x1a120c,ring:o.ring,ringW:.00042*k,ringFit:true},
    wing:{top:[[.035,.176],[.015,.180],[-.02,.178],[-.06,.171],[-.10,.164],[-.14,.158],[-.18,.153],[-.21,.151],[-.245,.150]].map(K),bot:[[.046,.158],[.036,.142],[.012,.125],[-.03,.114],[-.07,.115],[-.11,.124],[-.15,.134],[-.19,.140],[-.238,.138]].map(K),
      gap:.0042*k,bulge:.004*k,panel:.62,p0:.42,stag:.055,np:6,pw:.075,cross:.58,fw:.0072*k,
      col:(u,v,i,f)=>{if(i<0){let c=o.mantle;if(v<.1&&u>.25&&u<.62)c=mixc(c,WHITE,sm(.1,.03,v));if(v>.86&&u>.2)c=mixc(c,WHITE,sm(.86,.95,v));return c}   /* grey wing, white tertial crescent and secondary tips */
@@ -2991,7 +2998,7 @@ const BSPEC={},ROBC={deep:[1.12,1.06,1.22],wst:1.12,posture:{pitch:0,crouch:.4,p
    const g0=S.bill.gape;S.bill.gape=t=>g0(t)+dy;S.eye.y+=dy;S.under.p[1]+=dy;S.tail.at=[S.tail.at[0],S.tail.at[1]+dy];
    S.wing.top=sh(S.wing.top).map(r=>[r[0]<0?r[0]*1.22:r[0],r[1]]);S.wing.bot=sh(S.wing.bot).map(r=>[r[0]<0?r[0]*1.22:r[0],r[1]]);
    const cap=[.02,.018,.02],bc=S.bodyCol;S.bodyCol=(t,ca,sa,x,y,z)=>{const c=bc(t,ca,sa,x,y,z);return ca<.2?mixc(c,[.80,.81,.84],.45):c};
-   const hs=S.hshift||[0,0];S.headCol=(t,ca,sa,x,y,z)=>{const X=(x-hs[0])/k,Y=(y-dy-hs[1])/k;const line=X>.075?.2275:.2275-(.075-X)*.9;return Y>line+.0015*Math.sin(X*400)?cap:WHITE};
+   const hs=S.hshift||[0,0];S.headCol=(t,ca,sa,x,y,z)=>{const X=(x-hs[0])/k,Y=(y-dy-hs[1])/k;const line=X>.075?.2275:.2275-(.075-X)*.9;return mixc(WHITE,cap,sm(line-.005,line+.005,Y))};   /* a clean cap edge (photos): blended over about one vertex spacing, so it does not saw-tooth along the mesh */
    const wc=S.wing.col;S.wing.col=(u,v,i,f)=>i<0?wc(u,v,i,f):(i>=3&&f>.35?[.24,.26,.29]:S.mantle||[.56,.59,.63]);S.mantle=[.56,.59,.63];
    S.tail={...S.tail,rest:S.tail.rest-(S.pitchUp?.16:0),len:.062,w:.022,lenF:c=>{const a=Math.abs(c);return 1+.7*a*a+(a>.9?1.5:0)},wF:c=>Math.abs(c)>.9?.55:1};
    S.legs={...S.legs,tars:.018*k/.72,r0:.0016,r1:.002,tr:.0013,claw:.0035,toes:[[.42,.022],[0,.026],[.42,.021],[0,.006]],thigh:{...S.legs.thigh,r0:.003,r1:.0026,h:.012}};
@@ -3833,7 +3840,7 @@ BSPEC.duck=(o={})=>{const k=o.k||1,K=a=>a.map(v=>v*k),sm=(e0,e1,x)=>{const t=Mat
   /* o.headS: the head larger about the top of the neck; o.len: the body shorter behind the breast; o.deep [side,top,bottom]: a higher back
      (the wings ride up with it). After photos of swimming birds: diving ducks and eiders are compact and high-backed with big heads. */
   const hs=o.headS||1,HX=x=>.165+(x-.165)*hs,HY=y=>.2+(y-.2)*hs,ln=o.len||1,LX=x=>x<.1?.1+(x-.1)*ln:x,dz=o.deep?(o.deep[1]-1)*.062*.8:0;
-  const body=[[-.215,.118,.010,.010,.010],[-.195,.121,.034,.028,.026],[-.16,.124,.058,.048,.052],[-.11,.126,.072,.058,.066],[-.05,.128,.078,.062,.072],[.01,.130,.077,.060,.070],[.06,.134,.068,.054,.062],[.10,.142,.054,.046,.050],[.13,.158,.040,.036,.038],[.15,.178,.031,.029,.030],[.162,.198,.027,.026,.026]].map(r=>[LX(r[0]),r[1],r[2],r[3],r[4]]).map(K);
+  const body=[[-.215,.118,.010,.010,.010],[-.195,.121,.034,.028,.026],[-.16,.124,.058,.048,.052],[-.11,.126,.072,.058,.066],[-.05,.128,.078,.062,.072],[.01,.130,.077,.060,.070],[.06,.134,.068,.054,.062],[.10,.142,.054,.046,.050],[.13,.158,.040,.036,.038],[.15,.178,.031,.029,.030],[.160,.195,.0265,.026,.0255],[.1665,.2065,.021,.0215,.019]].map(r=>[LX(r[0]),r[1],r[2],r[3],r[4]]).map(K);   /* the neck's end ring tucks inside the head: no collar edge under it */
   const head=(o.head||[[.158,.198,.021,.021,.021],[.170,.214,.026,.027,.025],[.188,.226,.028,.029,.026],[.208,.229,.026,.025,.023],[.224,.225,.019,.017,.016],[.234,.220,.012,.011,.010]]).map(r=>[HX(r[0])*k,HY(r[1])*k,r[2]*k*hs*(o.headW||1),r[3]*k*hs*(o.headH||1),r[4]*k*hs]);
   const C=o.col,X0=HX(.235)*k,Y0=HY(o.gapeY||.218)*k;
   return birdCarriage({k,lo:o.lo||1,noWings:!!o.noWings,neck:K([.165,.2]),ex:2.1,hex:2.2,uvK:24/k,body,head,
@@ -3867,7 +3874,7 @@ const DCOL={
     body:(t,ca,sa,x,y,z,sm,mixc)=>{const D=[.085,.058,.038],P=[.20,.145,.095];return ca<.4&&Math.abs(sa)>.3&&t>.15&&t<.85?mixc(D,P,sm(.4,.2,ca)*.8):D},
     wing:(u,v,i,f)=>i<0?[.09,.065,.045]:[.06,.045,.03],cov:()=>[.09,.065,.045],scap:()=>[.085,.058,.038]}};
 const DUCKS={list:[],built:false};
-function duckMake(kind){const goo=kind.startsWith('goo'),S=BSPEC.duck(goo?{k:1,col:DCOL[kind],headS:1.08,deep:[1,1.2,1],billL:.058,billH:.0058,billW:.0062,billTaper:.55,hook:true,lo:.6}:{k:.76,col:DCOL[kind],headS:1.25,len:.82,deep:[1.05,1.45,1],billL:.044,billH:.0055,billW:.0105,billTaper:.15,headH:1.08,iris:0xe8c020,lo:.6}),m=birdEyesToBill(birdModel(S));
+function duckMake(kind){const goo=kind.startsWith('goo'),S=BSPEC.duck(goo?{k:1,col:DCOL[kind],headS:1.08,deep:[1,1.2,1],billL:.058,billH:.0058,billW:.0062,billTaper:.55,hook:true,lo:.6}:{k:.76,col:DCOL[kind],headS:1.25,len:.82,deep:[1.05,1.45,1],billL:.044,billH:.0105,billTaperH:.62,billW:.0105,billTaper:.15,headH:1.08,iris:0xe8c020,lo:.6}),m=birdEyesToBill(birdModel(S));
   /* the crest or tuft: a few feathers off the back of the head */
   const tuft=kind==='tufM'?.06:kind==='tufF'?.025:kind==='gooF'?.04:0;if(tuft){const col=kind==='gooF'?0x3a1406:kind==='tufM'?0x0a060c:0x1a120a,mat=new THREE.MeshStandardMaterial({color:col,roughness:.8}),g0=new THREE.Group(),gs=[],hs=goo?1.08:1.25;
     for(let i=0;i<(kind==='gooF'?7:4);i++){const h=tuft*S.k*(.7+Math.random()*.4),g=new THREE.ConeGeometry(.006*S.k,h,4);g.translate(0,h*.42,0);g.rotateZ(Math.PI/2+(kind==='tufM'?.4:.1)+(Math.random()-.5)*.3);   /* rooted on the hind crown, the tip back (tufted drake: drooping) */g.rotateY((Math.random()-.5)*.4);g.translate((.165-.007*hs)*S.k,(.2+.037*hs)*S.k-(i%2)*.004,(i-(kind==='gooF'?3:1.5))*.004);gs.push(g)}
@@ -3914,7 +3921,7 @@ BSPEC.wader=(o={})=>{const k=o.k||1,K=a=>a.map(v=>v*k),sm=(e0,e1,x)=>{const t=Ma
   return{k,lo:o.lo||1,noWings:!!o.noWings,sepWings:true,neck:K([.058,.148+dy]),ex:2.1,hex:2.2,uvK:60/k,body,head,
    bodyCol:(t,ca,sa,x,y,z)=>C.body(t,ca,sa,sm,mixc),headCol:(t,ca,sa,x,y,z)=>C.head(t,ca,sa,x/k,y/k-dy,sm,mixc),
    bill:{x0:.0915*k,len:bl*k,rictus:.0895*k,pu:.5,pl:.6,gape:t=>(.1578+dy-.0006*t)*k,hu:t=>(bh*(1-.55*t)+.0003)*k,hl:t=>(bh*.8*(1-.6*t)+.0003)*k,wu:t=>(bw*(1-.55*t)+.0003)*k,wl:t=>(bw*.95*(1-.55*t)+.0003)*k,col:(t,up)=>C.bill(t,up)},
-   eye:{x:.0805*k,y:(.1648+dy)*k,r:(o.eyeR||.0032)*k,iris:o.iris||0x1a1008,ring:o.ring,ringW:o.ring?.0006*k:0},
+   eye:{x:.0805*k,y:(.1648+dy)*k,r:(o.eyeR||.0032)*k,iris:o.iris||0x1a1008,ring:o.ring,ringW:o.ring?.0006*k:0,ringFit:true},
    wing:{top:Y([[.04,.13],[.025,.128],[0,.124],[-.025,.119],[-.05,.113],[-.07,.107],[-.092,.102]]).map(K),bot:Y([[.045,.115],[.035,.104],[.012,.094],[-.015,.089],[-.04,.089],[-.065,.093],[-.09,.098]]).map(K),
      gap:.0015*k,bulge:.002*k,panel:.62,p0:.42,stag:.045,np:6,pw:.08,cross:.6,col:(u,v,i,f)=>C.wing(u,v,i,f,mixc),covCol:(u,v)=>C.cov(u,v),scapCol:(u,v)=>C.cov(u,v)},
    tail:{at:Y([[-.08,.104]])[0].map(v=>v*k),rest:1.9,n:12,len:(o.tailL||.055)*k,w:.012*k,round:.02,spread:.006*k,stack:.0012*k,col:(i,t,s)=>C.tail(i,t,s)},
@@ -4151,7 +4158,7 @@ BSPEC.lneck=(o={})=>{const k=o.k||1,K=a=>a.map(v=>v*k),C=o.col,sm=(e0,e1,x)=>{co
    legs:{x:o.legX*k,z:.035*k,tars:.04*k,r0:.005*k,r1:.006*k,col:C.leg,tr:.0035*k,claw:.006*k,clawCol:[.05,.05,.05],toes:[[.45,.06*k],[.05,.07*k],[.4,.055*k],[0,.015*k]],web:C.leg,thigh:{r0:.01*k,r1:.009*k,h:.02*k,col:C.under,tilt:.1}}}};
 const W2={
   eidM:{bill:()=>[.42,.48,.34],leg:[.4,.42,.3],tail:[.012,.012,.014],under:[.012,.012,.014],
-    head:(t,ca,sa,x,y,z,sm,mixc)=>{if(y>.222&&ca>.1&&x>.17)return[.012,.012,.014];if(x<.182&&ca>-.3)return[.42,.62,.36];return[.88,.88,.86]},
+    head:(t,ca,sa,x,y,z,sm,mixc)=>{let c=mixc([.88,.88,.86],[.42,.62,.36],sm(.186,.178,x)*sm(-.4,-.2,ca));return mixc(c,[.012,.012,.014],sm(.218,.226,y)*sm(0,.2,ca)*sm(.166,.174,x))},   /* blended edges: no saw-tooth along the mesh */
     body:(t,ca,sa,x,y,z,sm,mixc)=>{const W=[.88,.88,.86],B=[.012,.012,.014],P=[.85,.74,.6];if(t<.22)return B;if(t>.82)return mixc(W,P,sm(.82,.9,t)*sm(.2,-.4,ca));return ca>-.05?W:B},
     wing:(u,v,i,f)=>i<0?(v>.75?[.012,.012,.014]:[.88,.88,.86]):[.015,.015,.017],cov:()=>[.88,.88,.86]},
   eidF:{bill:()=>[.3,.3,.24],leg:[.35,.35,.28],tail:[.12,.07,.035],under:[.12,.07,.035],
@@ -4173,7 +4180,7 @@ const W2={
   swan:{bill:(t,up)=>t>.93||t<.05?[.012,.012,.014]:[.88,.2,.025],leg:[.02,.02,.022],tail:[.88,.88,.86],under:[.86,.86,.84],
     head:(t,ca,sa,x,y)=>x>.455||(x>.416&&y<.7705-(x-.416)*.1&&y>.767-(x-.416)*.6&&Math.abs(sa)>.25)?[.012,.012,.014]:[.9,.9,.88],body:()=>[.88,.88,.86],wing:()=>[.86,.86,.84],cov:()=>[.88,.88,.86]}};
 function waterMake(kind){let S;
-  if(kind==='eidM'||kind==='eidF'||kind==='eidD')S=BSPEC.duck({k:kind==='eidD'?.36:1.22,col:kind==='eidD'?{...W2.eidF,body:()=>[.05,.045,.04],head:()=>[.06,.05,.045]}:W2[kind],...(kind==='eidD'?{}:{headS:1.15,len:.9,deep:[1.05,1.4,1]}),billL:.056,billH:.0085,billW:.0085,billTaper:.4,gapeY:.208,lo:kind==='eidD'?.35:.6,
+  if(kind==='eidM'||kind==='eidF'||kind==='eidD')S=BSPEC.duck({k:kind==='eidD'?.36:1.22,col:kind==='eidD'?{...W2.eidF,body:()=>[.05,.045,.04],head:()=>[.06,.05,.045]}:W2[kind],...(kind==='eidD'?{}:{headS:1.15,len:.9,deep:[1.05,1.4,1]}),billL:.056,billH:.0135,billTaperH:.68,billW:.0085,billTaper:.4,gapeY:.208,lo:kind==='eidD'?.35:.6,
     head:[[.158,.198,.021,.021,.021],[.170,.212,.026,.026,.025],[.188,.220,.027,.025,.026],[.208,.218,.024,.019,.023],[.224,.212,.018,.014,.017],[.234,.208,.013,.011,.012]]});
   else if(kind==='gldM'||kind==='gldF')S=BSPEC.duck({k:.86,col:W2[kind],headS:1.2,len:.85,deep:[1.05,1.4,1],billL:.036,billH:.0135,billW:.0095,billTaper:.45,billTaperH:.72,iris:0xf0d020,lo:.6,eye:[.204,.237],
     /* a goldeneye's head is a tall triangle (photos): the crown peaks above and behind the eye, the forehead runs steeply and almost straight down to a short deep bill, the nape is puffed */
@@ -7199,7 +7206,7 @@ function benchStep(raw){const B=BENCH;if(B.done||!(raw>0))return;
   if(!B.box){B.box=document.createElement('div');B.box.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:120;background:rgba(0,0,20,.82);color:#fff;font:15px/1.5 ui-monospace,monospace;padding:14px 18px;border-radius:10px;white-space:pre;pointer-events:none';document.body.appendChild(B.box)}
   const line=r=>r[0].padEnd(12)+String(r[1]).padStart(5)+' fps'+String(r[2]).padStart(6)+' low'+String(r[3]).padStart(7)+' draws'+String(r[4]).padStart(6)+'k tris  res '+r[5]+'  view '+r[6]+'%';
   if(B.i<0||B.t>12000){if(B.i>=0&&B.n){B.fr.sort((a,b)=>b-a);const low=B.fr[Math.floor(B.fr.length*.05)]||B.fr[0];B.res.push([B.spots[B.i][0],(1000*B.n/B.ms).toFixed(1),(1000/low).toFixed(1),B.dc,Math.round(B.tr/1000),(DPR||1).toFixed(2),Math.round(100*(window.VIEWK||1))])}
-    B.i++;if(B.i>=B.spots.length){B.done=true;window.__CAM=null;window.__BENCH=B.res;B.box.textContent='BENCHMARK v0.366 · 20.12. 00:47  '+quality.toUpperCase()+'  '+(renderer.backend.isWebGPUBackend?'WebGPU':'WebGL')+'\n'+B.res.map(line).join('\n')+'\n(fps = average, low = slowest 5% of frames)';return}
+    B.i++;if(B.i>=B.spots.length){B.done=true;window.__CAM=null;window.__BENCH=B.res;B.box.textContent='BENCHMARK v0.367 · 20.12. 03:05  '+quality.toUpperCase()+'  '+(renderer.backend.isWebGPUBackend?'WebGPU':'WebGL')+'\n'+B.res.map(line).join('\n')+'\n(fps = average, low = slowest 5% of frames)';return}
     benchGo(B.i);B.t=0;B.n=0;B.ms=0;B.dc=0;B.tr=0;B.fr=[]}
   B.t+=raw;if(B.t>4000){B.n++;B.ms+=raw;B.fr.push(raw);const I=window.__DC||[0,0];B.dc=Math.max(B.dc,I[0]||0);B.tr=Math.max(B.tr,I[1]||0)}
   B.box.textContent='BENCHMARK '+(B.i+1)+' / '+B.spots.length+'  '+B.spots[B.i][0]+'  '+Math.max(0,Math.ceil((12000-B.t)/1000))+' s\n'+B.res.map(line).join('\n')}

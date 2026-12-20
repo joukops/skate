@@ -162,6 +162,15 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
 ---
 
 ## 3. Done recently (newest first)
+- 2026-12-20 (v0.367): Jouko's third review, all checked against photos. (1) MUZZLE, every bird: birdModel appends two head sections
+  that taper from the last head section to the bill's own cross-section at t=.07-.22 (longer when the step is bigger), and closes the
+  end from both sides; the bill-base filler sphere is smaller. The forehead and chin now run into the bill; before, the head ended in
+  a blunt open ring with the bill stuck on below. `S.muzzle=false` switches it off, a number sets the start t. (2) Eyes: a black
+  pupil sphere on any iris brighter than .12 (jackdaw, gulls, pigeon, goldeneye, oystercatcher, cormorant...; `eye.pupil=false` to
+  suppress); `ringFit` now on for gulls and waders (oystercatcher's ring was half sunk). (3) Colour edges: per-vertex hard thresholds
+  saw-tooth along the mesh; blend over about one vertex spacing instead (tern cap +-.005, eider head). Still hard-edged: swan lores,
+  goldeneye cheek spot, grebe head. (4) Ducks: neck end ring tucked inside the head (was a collar), tufted duck and eider bills deeper
+  with `billTaperH`. Lab gotcha: `SPECIMEN` close-ups with r below about .04 come out empty; render large and crop instead.
 - 2026-12-19 (v0.366): Jouko's second review. Gull necks: the body loft's end ring was wider than the head and stood out as a jagged
   collar at the nape and throat; the last neck section in `gull()` now tucks inside the head (all gulls and both terns). Rule for
   every bird: the last body section must be smaller than the head around it. Blackbird male: `eye.ringFit` lays the orbital ring on

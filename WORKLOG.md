@@ -173,6 +173,16 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
 ---
 
 ## 3. Done recently (newest first)
+- 2026-12-20: One-skin birds, shared builder (owner approved rebuilding every bird the eider's way). `tools/src/blk_OS.js` (//@OS): a species is
+  a spec in `SKB` (body and head rib tables, postures, eye, per-texel paint for each sex, optional canvas pass and add-ons); `skModel(SKB.key,sex)`
+  gives the same interface as the eider (m.g, m.pose({alert,fast,relax,yaw,sleep,+extras})), `skLife` drives it on the water. Head-attached add-ons
+  (crests, tufts) ride the head through every posture; `extra` adds species postures (goosander `snork`). The ribs come from a photo with
+  `tools/lab/trace.py` (view: gridded picture; fit: key points in, rib tables and landmark coordinates out, overlay picture to check): read
+  the key points by the grid LABELS, and check the typed points on NAME_fit.png. First birds on it: goldeneye (waterMake gldM/gldF),
+  goosander and tufted duck (duckMake), drake and duck each from one traced skin, about 7k tris and one draw call (were 9-12k / 8-9).
+  `self.__OLDBIRDS=1` before load brings the old models back for comparison. Sizes are real now (tail to bill tip of the swimming bird:
+  goldeneye .36 m, goosander .50, tufted .35); the eider was undersized (.37) and is scaled 1.25. OPEN: swan, grebe and all the other
+  birds; female goldeneye/goosander use the drake's skin scaled; gaits and flight not touched.
 - 2026-12-20: Eider chest rounder in every pose (owner: "the front of the chest has this edge"): one more breast rib so the breast stays
   full up to the fore-neck instead of a straight slope from waterline to chin, blunter cross-sections at the front, scapular shell starts
   behind the neck base (its front edge drew a line across the breast side), fast pose keeps the mantle flat (`flat`, `dT` in EID_POSE).

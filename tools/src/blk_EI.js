@@ -273,7 +273,7 @@ function eidLegGeo(sd){if(EIDER.leg&&EIDER.leg[sd])return EIDER.leg[sd];const W=
   EIDER.leg=EIDER.leg||{};return EIDER.leg[sd]={tars,foot:mk(FP,FU,FI)}}
 /* one eider: m.g to place, m.pose({alert,fast,relax,yaw,sleep}) to carry itself */
 function eiderModel(sex){const G=eidGeo(sex),g=new THREE.Group(),bodyP=new THREE.Group(),mesh=new THREE.Mesh(G.g,eidMat(sex));mesh.morphTargetInfluences=G.names.map(()=>0);mesh.morphTargetDictionary=Object.fromEntries(G.names.map((n,i)=>[n,i]));
-  mesh.castShadow=mesh.receiveShadow=true;mesh.frustumCulled=false;const k=sex==='F'?.95:1;mesh.scale.setScalar(k);g.add(bodyP);bodyP.add(mesh);
+  mesh.castShadow=mesh.receiveShadow=true;mesh.frustumCulled=false;const k=sex==='F'?1.19:1.25;   /* real size: an eider is 50-70 cm long, a swimming drake about 47 cm from tail to bill tip */mesh.scale.setScalar(k);g.add(bodyP);bodyP.add(mesh);
   const I=mesh.morphTargetInfluences,D=mesh.morphTargetDictionary,headG=new THREE.Group(),legs=[],mat=eidMat(sex),hp=EID_LEG.hip;g.add(headG);
   for(const sd of [1,-1]){const LG=eidLegGeo(sd),t=new THREE.Mesh(LG.tars,mat),f=new THREE.Mesh(LG.foot,mat);t.castShadow=f.castShadow=true;t.visible=f.visible=false;t.rotation.order=f.rotation.order='YZX';g.add(t);g.add(f);legs.push({t,f,sd})}
   const m={g,mesh,bodyP,headG,bodyG:g,legs:[],rig:legs,sex,k,

@@ -1,0 +1,337 @@
+/* ================= one-skin birds: the eider's method (blk_EI.js) as a shared builder, 2026-12-20 =================
+   A bird is ONE skin from the tail tip to the bill tip. A species is a spec S:
+     body, head   rib tables [Tx,Ty,Bx,By,half width,m,pu,pl] traced from a side-on photo by tools/lab/trace.py (metres; body: x forward,
+                  y up from the waterline or the ground line; head: head coordinates u along the bill axis, v up)
+     fan          index of the first body rib that fans round the breast; NN neck ribs between body and head (a curve, so no posture
+                  can open a seam, a notch or a collar)
+     pose         {neutral,alert,fast,relax[,stand,sleep1,sleep2]}: where the head sits (hx,hy,ph) and how the neck runs (see EID_POSE)
+     eye          {M:[u,v,r,iris css,pupil part],F:..} in head coordinates
+     paint        {M(q,G),F(q,G)} -> [r,g,b,roughness] per texel (q: x,y,z on the neutral bird, a angle round the rib 0 top .. PI belly,
+                  hu,hv head coordinates, ri ring number, px,py texel); draw {M(g,gr,G,GI),F} optional canvas pass (feathers one by one,
+                  the blocks of the add-ons); addons(A,sex) optional scapular shell / feather strips lying on the skin
+   skModel(S,sex) -> m with m.g, m.pose({alert,fast,relax,yaw,sleep,stand}); one mesh, one draw call. */
+const SKB={};
+function skInit(S){if(S.c)return S;S.c={geo:{},tex:{},mat:{}};S.NS=S.NS||14;S.NN=S.NN||4;S.TW=S.TW||1024;S.TH=S.TH||1024;const hl=S.head[S.head.length-1][0];S.HL=hl;S.piv=S.piv??hl*.2;
+  const b0=S.body[0],bN=S.body[S.body.length-1];S.len=Math.max(bN[2],bN[0])-b0[0];S.fan=S.fan??S.body.length-6;S.seg=S.seg||[.037*S.len,.027*S.len,Math.max(.0028,.036*hl)];
+  const N=S.pose.neutral;for(const k of ['alert','fast','relax'])S.pose[k]={...N,...S.pose[k]};
+  S.morph=[['alert',S.pose.alert],['fast',S.pose.fast],['relax',S.pose.relax],['yawL1',{...N,yaw:.6}],['yawL2',{...N,yaw:1.2}],['yawR1',{...N,yaw:-.6}],['yawR2',{...N,yaw:-1.2}],
+    ['stand',{...N,...(S.pose.stand||{})}],['sleep1',{...N,puff:.8,yaw:1.5,...(S.pose.sleep1||{})}],['sleep2',{...N,hx:N.hx-.06*S.len,hy:N.hy-.07*S.len,ph:N.ph-.15,puff:1,yaw:2.85,...(S.pose.sleep2||{})}]];
+  S.xn=Object.keys(S.extra||{});for(const k of S.xn)S.morph.push([k,{...N,...S.extra[k]}]);
+  return S}
+function skKeyRibs(S,P){const R=S.body.map(r=>r.slice()),nb=R.length,fan=S.fan,pf=S.puffV||[.018*S.len,.03*S.len,.009*S.len],y0=R[fan][1];
+  for(let i=fan;i<nb;i++){if(P.flat)R[i][1]=y0+(R[i][1]-y0)*(1-P.flat);const f=Math.min(1,(i-fan+1)/(nb-fan-1||1))*(P.puff||0);R[i][2]+=pf[0]*f;R[i][3]+=pf[1]*f;R[i][4]+=pf[2]*f}
+  const c=Math.cos(P.ph),s=Math.sin(P.ph),H=(u,v)=>[P.hx+u*c-v*s,P.hy+u*s+v*c],f=R[nb-1],h0=S.head[0],NN=S.NN;
+  const T0=[f[0],f[1]],B0=[f[2],f[3]],T1=H(h0[0],h0[1]),B1=H(h0[2],h0[3]);
+  const LT=Math.hypot(T1[0]-T0[0],T1[1]-T0[1])*(P.tT??1),LB=Math.hypot(B1[0]-B0[0],B1[1]-B0[1])*(P.tB??.9);
+  const ch=[(B1[0]-B0[0]),(B1[1]-B0[1])],cl=Math.hypot(ch[0],ch[1])||1,bS=P.bS??.5,mixd=(d)=>{const x=d[0]*(1-bS)+ch[0]/cl*bS,y=d[1]*(1-bS)+ch[1]/cl*bS,l=Math.hypot(x,y)||1;return[x/l,y/l]};
+  const hT=S.dTh||[0,1],hB=S.dBh||[-.5,.86],dTa=P.dT||S.dT||[.25,.97],dTb=[hT[0]*c-hT[1]*s,hT[0]*s+hT[1]*c],dBa=mixd(P.dB||S.dB||[-.35,.94]),dBb=mixd([hB[0]*c-hB[1]*s,hB[0]*s+hB[1]*c]);
+  const hm=(p0,p1,m0,m1,L,t)=>{const t2=t*t,t3=t2*t,a=2*t3-3*t2+1,b=t3-2*t2+t,d=-2*t3+3*t2,e=t3-t2;return[a*p0[0]+b*m0[0]*L+d*p1[0]+e*m1[0]*L,a*p0[1]+b*m0[1]*L+d*p1[1]+e*m1[1]*L]};
+  for(let k=1;k<=NN;k++){const t=k/(NN+1),T=hm(T0,T1,dTa,dTb,LT,t),B=hm(B0,B1,dBa,dBb,LB,t),wv=(P.waist||0)*Math.sin(Math.PI*t),mx=(T[0]+B[0])/2,my=(T[1]+B[1])/2;
+    T[0]+=(mx-T[0])*wv;T[1]+=(my-T[1])*wv;B[0]+=(mx-B[0])*wv;B[1]+=(my-B[1])*wv;
+    const e=Math.pow(1-t,S.neckE||1.05),q=k=>h0[k]+(f[k]-h0[k])*e;R.push([T[0],T[1],B[0],B[1],(h0[4]+(f[4]-h0[4])*e)*(1-wv*.5),q(5),q(6),q(7)])}
+  for(const h of S.head){const T=H(h[0],h[1]),B=H(h[2],h[3]);R.push([T[0],T[1],B[0],B[1],h[4],h[5],h[6],h[7]])}
+  return{R,nb,H,piv:H(S.piv,0)[0]}}
+function skSub(S,K){const o=[];for(let i=0;i<K.R.length-1;i++){const a=K.R[i],b=K.R[i+1],d=Math.max(Math.hypot(b[0]-a[0],b[1]-a[1]),Math.hypot(b[2]-a[2],b[3]-a[3]),Math.abs(b[4]-a[4])*1.5);
+    o.push(Math.max(1,Math.ceil(d/(i>=K.nb-1?S.seg[2]:i>=S.fan-1?S.seg[1]:S.seg[0]))))}return o}
+function skSkin(S,P,SUB){const NS=S.NS,K=skKeyRibs(S,P),Q=eidRings(K,SUB),n=Q.rings.length,M=2*NS,pos=new Float32Array(n*M*3),o=[0,0,0],iN=K.nb-1,iH=K.nb+S.NN;
+  for(let i=0;i<n;i++){const r=Q.rings[i],k=Q.own[i],t=k<=iN?0:k>=iH?1:(k-iN)/(iH-iN),ang=(P.yaw||0)*t*t*(3-2*t),ca=Math.cos(ang),sa=Math.sin(ang),ax=(r[0]+r[2])/2*(1-t)+K.piv*t;
+    for(let j=0;j<M;j++){const jj=j<=NS?j:M-j,sg=j<=NS?1:-1;eidRingPt(r,jj,NS,o);const x=o[0]-ax,z=o[2]*sg,q=(i*M+j)*3;pos[q]=ax+x*ca+z*sa;pos[q+1]=o[1];pos[q+2]=-x*sa+z*ca}}
+  return{pos,K,Q,n,iN,iH}}
+function skHeadPt(S,p,P,out){const N=S.pose.neutral,c0=Math.cos(N.ph),s0=Math.sin(N.ph),dx=p[0]-N.hx,dy=p[1]-N.hy,u=dx*c0+dy*s0,v=-dx*s0+dy*c0,c=Math.cos(P.ph),s=Math.sin(P.ph);
+  const x=P.hx+u*c-v*s,y=P.hy+u*s+v*c,pv=P.hx+S.piv*c,ca=Math.cos(P.yaw||0),sa=Math.sin(P.yaw||0),X=x-pv;out[0]=pv+X*ca+p[2]*sa;out[1]=y;out[2]=-X*sa+p[2]*ca;return out}
+/* add-ons on the skin, for the right side, mirrored. A.grid(NI,NJ,fn,rect): a sheet, fn(f,v) -> [rib number k, angle a, height h]; rect = [x,y,w,h] px of
+   its texture block. A.strip(n,path,rect): a feather, path(t) -> [k,a,h,half width]. */
+function skAddons(S,Q,pos,uv,idx,base,sex,hd){if(!S.addons)return 0;const o=[0,0,0],W=S.TW,H=S.TH,P=[],UV=[],I=[],HF=[];
+  const quad=(ni,nj,b)=>{for(let i=0;i<ni;i++)for(let j=0;j<nj;j++){const a=b+i*(nj+1)+j,c=a+nj+1;I.push(a,c,a+1,a+1,c,c+1)}};
+  const A={onHead:0,grid(NI,NJ,fn,rc){const b=P.length/3;for(let i=0;i<=NI;i++)for(let j=0;j<=NJ;j++){const f=i/NI,v=j/NJ,q=fn(f,v);eidAt(Q,q[0],q[1],q[2],o);P.push(o[0],o[1],o[2]);HF.push(A.onHead);UV.push((rc[0]+2+(rc[2]-4)*f)/W,1-(rc[1]+2+(rc[3]-4)*v)/H)}quad(NI,NJ,b)},
+    strip(n,path,rc){const b=P.length/3,C=[];for(let i=0;i<=n;i++){const t=i/n,q=path(t);eidAt(Q,q[0],q[1],q[2],o);C.push([o[0],o[1],o[2],q[3],q[0],q[1],q[2]])}
+      for(let i=0;i<=n;i++){const c=C[i],a=C[Math.max(0,i-1)],d=C[Math.min(n,i+1)],tx=d[0]-a[0],ty=d[1]-a[1],tz=d[2]-a[2],s1=eidAt(Q,c[4],c[5]+.05,c[6],[0,0,0]);let bx=s1[0]-c[0],by=s1[1]-c[1],bz=s1[2]-c[2];
+        const tl=tx*tx+ty*ty+tz*tz||1,dp=(bx*tx+by*ty+bz*tz)/tl;bx-=tx*dp;by-=ty*dp;bz-=tz*dp;const bl=Math.hypot(bx,by,bz)||1,w=c[3]/bl,up=eidAt(Q,c[4],c[5],c[6]+.0018,[0,0,0]);
+        P.push(c[0]-bx*w,c[1]-by*w,c[2]-bz*w, up[0],up[1],up[2], c[0]+bx*w,c[1]+by*w,c[2]+bz*w);HF.push(A.onHead,A.onHead,A.onHead);const v=1-(rc[1]+2+(rc[3]-4)*i/n)/H;UV.push((rc[0]+2)/W,v,(rc[0]+rc[2]/2)/W,v,(rc[0]+rc[2]-2)/W,v)}quad(n,2,b)}};
+  S.addons(A,sex);
+  const nR=P.length/3;for(let sd=0;sd<2;sd++){for(let i=0;i<nR;i++){pos.push(P[i*3],P[i*3+1],sd?-P[i*3+2]:P[i*3+2]);hd.push(HF[i]);uv.push(UV[i*2],UV[i*2+1])}
+    for(let i=0;i<I.length;i+=3){if(sd)idx.push(base+nR+I[i],base+nR+I[i+2],base+nR+I[i+1]);else idx.push(base+I[i],base+I[i+1],base+I[i+2])}}
+  return 2*nR}
+function skGeo(S,sex){skInit(S);if(S.c.geo[sex])return S.c.geo[sex];const NS=S.NS,M=2*NS,N=S.pose.neutral,SUB=skSub(S,skKeyRibs(S,N)),S0=skSkin(S,N,SUB),n=S0.n,TW=S.TW,TH=S.TH;
+  const U=[0],uw=S.uw||[1.5,2.3];for(let i=1;i<n;i++){const a=S0.Q.rings[i-1],b=S0.Q.rings[i],d=Math.max(Math.hypot(b[0]-a[0],b[1]-a[1]),Math.hypot(b[2]-a[2],b[3]-a[3]));U.push(U[i-1]+d*(S0.Q.own[i]>=S0.iH-1?uw[1]:S0.Q.own[i]>=S0.iN?uw[0]:1))}
+  for(let i=0;i<n;i++)U[i]=.004+.992*U[i]/U[n-1];
+  const pos=[],uv=[],idx=[];for(let i=0;i<n;i++)for(let j=0;j<M;j++){const jj=j<=NS?j:M-j;uv.push(U[i],1-(2+508*jj/NS)/TH)}
+  for(let i=0;i<n-1;i++)for(let j=0;j<M;j++){const a=i*M+j,b=i*M+(j+1)%M,c=a+M,d=b+M;idx.push(a,b,c,b,d,c)}
+  /* eyes: a flattened ball each side set into the skin; texture block (880,520) 40x40: iris with the pupil in the middle */
+  const E=(S.eye[sex]||S.eye.M||S.eye),nv0=n*M,eyeP=[],c0=Math.cos(N.ph),s0=Math.sin(N.ph),ex=N.hx+E[0]*c0-E[1]*s0,ey=N.hy+E[0]*s0+E[1]*c0;let ez=0;{let bd=1e9;for(let i=0;i<n;i++)for(let j=1;j<NS;j++){const q=(i*M+j)*3,d=Math.hypot(S0.pos[q]-ex,S0.pos[q+1]-ey);if(d<bd){bd=d;ez=S0.pos[q+2]}}}
+  for(const sd of [1,-1]){const b=eyeP.length/3+nv0,A=12,B=5,r=E[2];for(let i=0;i<=B;i++)for(let j=0;j<=A;j++){const th=Math.PI*.5*i/B,ph=2*Math.PI*j/A,rr=Math.sin(th)*r;eyeP.push(ex+Math.cos(ph)*rr,ey+Math.sin(ph)*rr,sd*(ez-r*.22+Math.cos(th)*r*.62));uv.push((900+16*Math.cos(ph)*Math.sin(th))/TW,1-(540+16*Math.sin(ph)*Math.sin(th))/TH)}
+    for(let i=0;i<B;i++)for(let j=0;j<A;j++){const a=b+i*(A+1)+j,c=a+A+1;if(sd>0)idx.push(a,c,a+1,a+1,c,c+1);else idx.push(a,a+1,c,a+1,c+1,c)}}
+  const addP=[],addH=[];skAddons(S,S0.Q,addP,uv,idx,nv0+eyeP.length/3,sex,addH);
+  const full=(Sk,P)=>{const a=new Float32Array(nv0*3+eyeP.length+addP.length),o=[0,0,0];a.set(Sk.pos);for(let i=0;i<eyeP.length;i+=3){skHeadPt(S,[eyeP[i],eyeP[i+1],eyeP[i+2]],P,o);a[nv0*3+i]=o[0];a[nv0*3+i+1]=o[1];a[nv0*3+i+2]=o[2]}const b0=nv0*3+eyeP.length;a.set(addP,b0);for(let i=0;i<addH.length;i++)if(addH[i]){skHeadPt(S,[addP[i*3],addP[i*3+1],addP[i*3+2]],P,o);a[b0+i*3]=o[0];a[b0+i*3+1]=o[1];a[b0+i*3+2]=o[2]}return a};
+  const g=new THREE.BufferGeometry(),P0=full(S0,N);g.setAttribute('position',new THREE.BufferAttribute(P0,3));g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(uv),2));g.setIndex(idx);g.computeVertexNormals();
+  const N0=g.attributes.normal.array.slice(),mp=[],mn=[],tmp=new THREE.BufferGeometry();tmp.setIndex(idx);
+  for(const [nm,P] of S.morph){const a=full(skSkin(S,P,SUB),P);tmp.setAttribute('position',new THREE.BufferAttribute(a,3));tmp.computeVertexNormals();const nn=tmp.attributes.normal.array,dp=new Float32Array(a.length),dn=new Float32Array(a.length);
+    for(let i=0;i<a.length;i++){dp[i]=a[i]-P0[i];dn[i]=nn[i]-N0[i]}mp.push(new THREE.BufferAttribute(dp,3));mn.push(new THREE.BufferAttribute(dn,3))}
+  g.computeBoundingBox();const bb0=g.boundingBox.clone();g.morphAttributes.position=mp;g.morphAttributes.normal=mn;g.morphTargetsRelative=true;g.boundingBox=bb0;g.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,S.len*.15,0),S.len*1.1);
+  return S.c.geo[sex]={g,S0,U,n,NS,M,names:S.morph.map(m=>m[0])}}
+function skTex(S,sex){if(S.c.tex[sex])return S.c.tex[sex];const G=skGeo(S,sex),W=S.TW,H=S.TH,NS=G.NS,M=G.M,P=G.S0.pos,n=G.n;
+  const cv=document.createElement('canvas'),cr=document.createElement('canvas');cv.width=cr.width=W;cv.height=cr.height=H;const g=cv.getContext('2d'),gr=cr.getContext('2d');
+  g.fillStyle='#777';g.fillRect(0,0,W,H);gr.fillStyle='#0c0';gr.fillRect(0,0,W,H);
+  const im=g.createImageData(W,512),ir=gr.createImageData(W,512),D=im.data,E=ir.data,N=S.pose.neutral,c0=Math.cos(N.ph),s0=Math.sin(N.ph),paint=S.paint[sex]||S.paint.M,GI={iN:0,iH:0,S};
+  for(let i=0;i<n;i++){if(!GI.iN&&G.S0.Q.own[i]>=G.S0.iN)GI.iN=i;if(!GI.iH&&G.S0.Q.own[i]>=G.S0.iH)GI.iH=i}
+  const lin=v=>{v=Math.min(1,Math.max(0,v));return Math.round(255*(v<=.0031308?v*12.92:1.055*Math.pow(v,1/2.4)-.055))},q={x:0,y:0,z:0,a:0,hu:0,hv:0,ri:0,wH:0};let ic=0;
+  for(let px=0;px<W;px++){const u=(px+.5)/W;while(ic<n-2&&G.U[ic+1]<u)ic++;const fu=Math.min(1,Math.max(0,(u-G.U[ic])/(G.U[ic+1]-G.U[ic])));
+    for(let py=0;py<512;py++){const fj=Math.min(NS,Math.max(0,(py-2)/508*NS)),j=Math.min(NS-1,Math.floor(fj)),fv=fj-j,a0=(ic*M+j)*3,a1=a0+3,b0=a0+M*3,b1=b0+3,w00=(1-fu)*(1-fv),w01=(1-fu)*fv,w10=fu*(1-fv),w11=fu*fv;
+      q.x=P[a0]*w00+P[a1]*w01+P[b0]*w10+P[b1]*w11;q.y=P[a0+1]*w00+P[a1+1]*w01+P[b0+1]*w10+P[b1+1]*w11;q.z=P[a0+2]*w00+P[a1+2]*w01+P[b0+2]*w10+P[b1+2]*w11;
+      q.a=Math.PI*fj/NS;q.ri=ic+fu;const dx=q.x-N.hx,dy=q.y-N.hy;q.hu=dx*c0+dy*s0;q.hv=-dx*s0+dy*c0;q.px=px;q.py=py;q.wH=eSm(GI.iN,GI.iH,q.ri);
+      const c=paint(q,GI),k=(py*W+px)*4;D[k]=lin(c[0]);D[k+1]=lin(c[1]);D[k+2]=lin(c[2]);D[k+3]=255;E[k]=0;E[k+1]=Math.round(255*(c[3]??.8));E[k+2]=0;E[k+3]=255}}
+  g.putImageData(im,0,0);gr.putImageData(ir,0,0);
+  const dr=S.draw&&(S.draw[sex]||S.draw.M);if(dr)dr(g,gr,G,GI,sex);
+  {/* the eye */const e=S.eye[sex]||S.eye.M||S.eye;g.fillStyle=e[3]||'#0b0705';g.fillRect(878,518,44,44);g.fillStyle='#050404';g.beginPath();g.arc(900,540,16*(e[4]??1),0,6.2832);g.fill();
+    g.fillStyle='rgba(255,255,255,.5)';g.beginPath();g.arc(896,535,1.6,0,6.2832);g.fill();gr.fillStyle='rgb(0,34,0)';gr.fillRect(878,518,44,44)}
+  const mk=(c,srgb)=>{const t=new THREE.CanvasTexture(c);if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;return t};
+  return S.c.tex[sex]={map:mk(cv,true),rough:mk(cr,false),GI}}
+function skMat(S,sex){if(S.c.mat[sex])return S.c.mat[sex];const T=skTex(S,sex);
+  return S.c.mat[sex]=new THREE.MeshStandardMaterial({map:T.map,roughnessMap:T.rough,roughness:1,metalness:0,envMapIntensity:.45,side:THREE.DoubleSide})}
+function skModel(S,sex){const G=skGeo(S,sex),g=new THREE.Group(),bodyP=new THREE.Group(),mat=skMat(S,sex),mesh=new THREE.Mesh(G.g,mat);mesh.morphTargetInfluences=G.names.map(()=>0);mesh.morphTargetDictionary=Object.fromEntries(G.names.map((n,i)=>[n,i]));
+  mesh.castShadow=mesh.receiveShadow=true;mesh.frustumCulled=false;const k=(S.k&&S.k[sex])||1;mesh.scale.setScalar(k);g.add(bodyP);bodyP.add(mesh);
+  const I=mesh.morphTargetInfluences,D=mesh.morphTargetDictionary,headG=new THREE.Group();g.add(headG);
+  const m={g,mesh,bodyP,headG,bodyG:g,legs:[],rig:[],sex,k,S,
+    pose(p){let xs=0;for(const n of S.xn){I[D[n]]=p[n]||0;xs+=p[n]||0}const yw=p.yaw||0,ay=Math.min(1.2,Math.abs(yw)),sl=(p.sleep||0)*(1-Math.min(1,xs)),w=(1-sl)*(1-Math.min(1,xs));
+      I[D.alert]=(p.alert||0)*w;I[D.fast]=(p.fast||0)*w;I[D.relax]=(p.relax||0)*w;I[D.stand]=(p.stand||0)*w;
+      const y1=ay<=.6?ay/.6:(1.2-ay)/.6,y2=ay<=.6?0:(ay-.6)/.6;I[D.yawL1]=yw>0?y1*w:0;I[D.yawL2]=yw>0?y2*w:0;I[D.yawR1]=yw<0?y1*w:0;I[D.yawR2]=yw<0?y2*w:0;
+      I[D.sleep1]=sl<=.5?sl*2:(1-sl)*2;I[D.sleep2]=sl<=.5?0:(sl-.5)*2},
+    swim(){m.lift=0}};
+  if(self.__LINT){const N=S.pose.neutral,hl=S.HL,hg=new THREE.BufferGeometry();hg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(9),3));
+    hg.boundingBox=new THREE.Box3(new THREE.Vector3(N.hx-hl*.25,N.hy-hl*.35,-hl*.25),new THREE.Vector3(N.hx+hl*1.1,N.hy+hl*.6,hl*.25));const hm=new THREE.Mesh(hg,mat);hm.name='birdhead';hm.frustumCulled=false;mesh.add(hm)}
+  return m}
+/* life on the water for any one-skin swimmer (the eider's, without the haul-out): carriage follows what the bird is doing, the head moves
+   in looks held still between, each bird has its own size, ease and sleeping side */
+function skLife(d,dt,thr){const m=d.m,Sw=d.swm||{v:0,md:'rest'};let E=d.el;
+  if(!E){E=d.el={al:0,fa:0,re:.5,sl:0,yw:0,ty:0,nt:1+Math.random()*3,rb:Math.random(),scan:6+Math.random()*25,sc:0};const k=m.k*(.96+Math.random()*.08);m.mesh.scale.set(k*(.98+Math.random()*.04),k*(.98+Math.random()*.04),k*(Math.random()<.5?-1:1))}
+  const vr=(Sw.v||0)/(.28*(d.vk||1)),asleep=d.st==='rest'&&!thr;
+  if(E.sc>0)E.sc-=dt;else if((E.scan-=dt)<=0){E.scan=(8+Math.random()*30)*(.6+E.rb);E.sc=asleep?0:1.5+Math.random()*3}
+  const tAl=thr?1:E.sc>0?.75:0,tFa=d.st==='dive'||d.st==='surf'?.7:thr?.35:eSm(.8,1.2,vr)*(1-tAl),tRe=(1-tAl)*(1-tFa)*(Sw.md==='rest'||Sw.md==='look'?1:eSm(.75,.3,vr))*(.55+.45*E.rb),tSl=asleep?1:0;
+  const ez=(v,t,up,dn)=>v+(t-v)*Math.min(1,dt*(t>v?up:dn));E.al=ez(E.al,tAl,5,1.2);E.fa=ez(E.fa,tFa,1.6,1);E.re=ez(E.re,tRe,.5,1.5);E.sl=ez(E.sl,tSl,.45,2.5);
+  if((E.nt-=dt)<=0){E.nt=(E.al>.4?.5:1.2)+Math.random()*(E.al>.4?1.5:4.5);const r=Math.random();E.ty=r<.35?0:(Math.random()<.5?-1:1)*(r<.75?.3+Math.random()*.3:.7+Math.random()*.45)}
+  E.yw+=((E.sl>.2?0:E.ty)-E.yw)*Math.min(1,dt*7);
+  E.sn=ez(E.sn||0,d.st==='snork'?1:0,2.5,2.5);m.pose({alert:E.al,fast:E.fa,relax:E.re,yaw:E.yw,sleep:E.sl,snork:E.sn})}
+/* shared paint helpers */
+const skN=(q,fx,fy,o)=>eNoise(q.px*fx+(o||0),q.py*fy);
+/* a scapular shell like the eider's: lies over the upper side from rib kA back to kB, its free lower edge hanging over the flank */
+function skShell(A,kA,kB,rc,o){o=o||{};const a0=o.aT??.16,aL=o.aB??1.12,th=o.h??.0055;A.grid(o.NI||16,o.NJ||6,(f,v)=>{const k=kA+(kB-kA)*f,aB0=aL+.2*eSm(.3,1,f),tp=eSm(.8,1,f),aT=a0+(.8-a0)*tp*tp,aB=aT+(aB0-aT)*eSm(0,.2,f)*(1-.75*tp*tp);
+    return[k,aT+(aB-aT)*v,.0002+.0013*eSm(0,.12,f)+(th*eSm(0,.75,v)+.003*eSm(.7,1,f)*v)*eSm(0,.22,f)-.0015*eSm(.5,0,v)]},rc)}
+
+/* ---- telkkä, common goldeneye (Bucephala clangula). Ribs traced from a side-on drake (refs/goldeneye.json, photo 569332323): the head a tall
+   triangle with its peak just behind the eye, forehead and bill one slope, almost no neck showing. The duck uses the same skin, a tenth smaller. ---- */
+SKB.goldeneye={k:{M:1.07,F:.97},fan:10,NN:4,
+  body:[
+    [-.1345,.0017,-.1345,-.0113,.004,.47,2.2,2.2],
+    [-.1181,.0174,-.1181,-.0226,.018,.47,2.2,2.2],
+    [-.1007,.0229,-.1007,-.0361,.031,.47,2.2,2.2],
+    [-.0833,.0336,-.0833,-.042,.0454,.47,2.2,2.2],
+    [-.0658,.0418,-.0658,-.0475,.0536,.47,2.2,2.2],
+    [-.0484,.0525,-.0484,-.0506,.0618,.47,2.2,2.2],
+    [-.031,.0597,-.031,-.0517,.0668,.47,2.2,2.2],
+    [-.0136,.0641,-.0136,-.0516,.0694,.47,2.2,2.2],
+    [.0038,.0665,.0038,-.05,.0699,.47,2.2,2.2],
+    [.0213,.0672,.0213,-.0478,.0691,.47,2.2,2.4603],
+    [.0266,.0676,.0473,-.0419,.0646,.47,2.2,2.6691],
+    [.0316,.068,.0726,-.0337,.0614,.47,2.2,2.785],
+    [.0367,.0681,.0971,-.0236,.0593,.47,2.2,2.785],
+    [.0417,.068,.1204,-.0109,.058,.47,2.2,2.6691],
+    [.0467,.0676,.138,.008,.0545,.47,2.2,2.4603],
+    [.0513,.0691,.125,.0301,.0401,.47,2.2,2.2]],
+  head:[
+    [0,.0376,.056,0,.0209,.45,2,2.1],
+    [.0077,.0512,.0563,.0003,.0218,.45,2,2.1],
+    [.0136,.0634,.0568,.0007,.0236,.45,2,2.1],
+    [.0197,.0747,.0573,.0012,.0256,.45,2,2.1],
+    [.0264,.0851,.0579,.0018,.0276,.45,2,2.1],
+    [.0345,.0937,.0586,.0024,.0285,.45,2,2.1],
+    [.0462,.0959,.0593,.003,.0285,.45,2,2.1],
+    [.0576,.0939,.06,.0037,.028,.45,2,2.1],
+    [.0675,.0881,.0675,.0102,.0241,.45,2,2.1],
+    [.0753,.0798,.0753,.0158,.0198,.45,2,2.1],
+    [.0804,.0698,.0804,.016,.0155,.45,2,2.1],
+    [.0858,.06,.0858,.0158,.0116,.45,2,2.1],
+    [.092,.0509,.092,.0155,.0097,.45,2,2.1],
+    [.0993,.0428,.0993,.0152,.0091,.45,2,2.1],
+    [.1084,.0369,.1084,.0154,.0084,.45,2,2.1],
+    [.1177,.0313,.1177,.0158,.0077,.45,2,2.1],
+    [.127,.0261,.127,.0163,.007,.45,2,2.1],
+    [.1335,.0212,.1335,.0158,.0046,.45,2.4,2.4]],
+  pose:{neutral:{hx:.050,hy:.044,ph:-.07,tT:1,tB:.9,bS:.5},alert:{hx:.058,hy:.080,ph:.03,tT:1.1,tB:1.15,bS:.3,waist:.12,puff:-.3},fast:{hx:.076,hy:.036,ph:-.03,flat:1,dT:[.85,.52],tT:.7},relax:{hx:.040,hy:.035,ph:-.11,puff:1},
+    sleep1:{hx:.044,hy:.046},sleep2:{hx:.022,hy:.024,ph:-.2}},
+  eye:{M:[.0572,.0528,.0052,'#e9b500',.4],F:[.0572,.0528,.005,'#e9e4ae',.4]},
+  addons(A,sex){skShell(A,10.3,3.6,[0,520,512,256],{h:.004});A.strip(6,t=>[4.0+(1.1-4.0)*t,.7+(.38-.7)*t,.0035-.002*t,.0095*(1-t*.8)+.001],[600,520,64,256])},
+  paint:{
+    M(q,G){const W=[.84,.84,.83],K=[.011,.012,.014],{x,y,a,hu,hv,ri}=q;let c=W,rough=.8;
+      const back=eSm(.72,.6,a)*eSm(G.iH-.5,G.iN+1,ri)+eSm(.5,.38,a)*eSm(G.iN,G.iN+1.5,ri),rear=eSm(-.03,-.042,x+1.2*Math.max(0,Math.min(.03,y))+.02*eSm(.9,.4,a));
+      c=eMix(c,K,Math.max(back,rear));c=eMix(c,[.05,.05,.055],eSm(-.1,-.125,x)*.6);if(Math.max(back,rear)>.5)rough=.6;
+      const wh=eSm(G.iH-1.6,G.iH-.4,ri);
+      if(wh>0){let h=eMix([.009,.013,.012],[.010,.052,.03],eSm(.09,.03,hu)*eSm(.15,1,q.a)*(.75+.25*skN(q,.02,.02,3))),rg=.58;
+        {const dv=hv-.0369,du=hu-.0697-dv*.27,d=Math.hypot(du/.0108,dv/.0148);h=eMix(h,W,eSm(1.06,.94,d));if(d<1)rg=.8}
+        const bl=eSm(.079,.081,hu-(hv-.016)*.33);h=eMix(h,[.012,.012,.013],bl);if(bl>.5)rg=.38;
+        c=eMix(c,h,wh);rough=rough+(rg-rough)*wh}
+      return[c[0],c[1],c[2],rough]},
+    F(q,G){const{x,y,a,hu,hv,ri}=q;let c=eMix([.13,.135,.145],[.062,.062,.068],eSm(1.0,.55,a)),rough=.84;
+      c=eMix(c,[.72,.72,.70],eSm(2.2,2.6,a)*eSm(-.11,-.07,x));c=eMix(c,[.05,.05,.055],eSm(-.085,-.12,x));
+      const col=eSm(G.iN+.6,G.iN+1.8,ri)*eSm(G.iH-.3,G.iH-1.4,ri);c=eMix(c,[.74,.74,.72],col);
+      const wh=eSm(G.iH-1.5,G.iH-.5,ri);
+      if(wh>0){let h=eMix([.085,.04,.018],[.06,.027,.012],eSm(.3,.8,skN(q,.06,.06,5))*.6),rg=.8;
+        const bl=eSm(.079,.081,hu-(hv-.016)*.33);let b=[.022,.022,.024];b=eMix(b,[.55,.33,.03],eSm(.111,.114,hu)*eSm(.1295,.1265,hu));h=eMix(h,b,bl);if(bl>.5)rg=.45;
+        c=eMix(c,h,wh);rough=rough+(rg-rough)*wh}
+      return[c[0],c[1],c[2],rough]}},
+  draw:{
+    M(g,gr){/* scapulars: black above, white below crossed by thin black slanting lines; the white wing panel under a black line; black to the rear */
+      g.fillStyle='#e9e9e7';g.fillRect(0,514,516,268);g.fillStyle='#0b0c0e';g.fillRect(0,514,516,96);g.strokeStyle='#0b0c0e';g.lineCap='round';g.lineWidth=8;
+      for(let i=0;i<7;i++){const x=40+i*40;g.beginPath();g.moveTo(x,606);g.quadraticCurveTo(x+40,650,x+96,694);g.stroke()}
+      g.lineWidth=5;g.beginPath();g.moveTo(150,704);g.lineTo(516,708);g.stroke();
+      g.fillStyle='#0b0c0e';g.beginPath();g.moveTo(360,514);g.lineTo(516,514);g.lineTo(516,782);g.lineTo(350,782);g.lineTo(372,712);g.lineTo(470,700);g.lineTo(430,640);g.closePath();g.fill();
+      g.fillStyle='#0c0c0e';g.fillRect(596,514,72,268);gr.fillStyle='rgb(0,170,0)';gr.fillRect(0,514,680,268)},
+    F(g,gr,G,GI){/* grey scaled flanks and breast: each feather a darker centre with a pale grey fringe */
+      g.save();g.beginPath();g.rect(0,0,1024,512);g.clip();let sd=9;const rn=()=>{sd=(sd*1664525+1013904223)>>>0;return sd/4294967296},x1=G.U[GI.iN+1]*1024;
+      for(let x=x1;x>20;x-=11)for(let r=0;r<24;r++){const y=60+r*15+((Math.round(x/11)&1)?7:0);if(y>410)continue;const v=.85+rn()*.3;eidFeather(g,x+(rn()-.5)*5,y+(rn()-.5)*5,22,14,(rn()-.5)*.3,-1,{fr:eCss([.155*v,.16*v,.17*v]),dk:eCss([.095,.095,.104]),bars:0,cen:.7,al:.85})}
+      g.restore();
+      g.fillStyle=eCss([.05,.05,.055]);g.fillRect(0,514,516,268);g.save();g.beginPath();g.rect(0,514,516,268);g.clip();
+      for(let x=530;x>-40;x-=30)for(let r=0;r<9;r++){const y=526+r*30+((x/30)&1?15:0);eidFeather(g,x+(rn()-.5)*8,y+(rn()-.5)*6,70,40,.05,1,{fr:eCss([.15,.155,.165]),dk:eCss([.045,.045,.05]),bars:0,cen:.8})}
+      g.fillStyle='#e6e6e3';g.beginPath();g.ellipse(330,742,110,22,.03,0,6.2832);g.fill();g.restore();
+      g.fillStyle='#101012';g.fillRect(596,514,72,268);gr.fillStyle='rgb(0,205,0)';gr.fillRect(0,514,680,268)}}};
+/* ---- isokoskelo, goosander (Mergus merganser). Ribs traced from a side-on drake (refs/goosan.json, photo 343854137): long low body, the head
+   long with a full nape, thin hooked bill. The duck uses the same skin a little smaller, with a shaggy crest on the nape. ---- */
+SKB.goosan={k:{M:1,F:.92},fan:10,NN:4,
+  body:[
+    [-.1963,.0444,-.1963,.0065,.0123,.47,2.2,2.2],
+    [-.1656,.0573,-.1656,-.0259,.0406,.47,2.2,2.2],
+    [-.1338,.0664,-.1338,-.0506,.0666,.47,2.2,2.2],
+    [-.1021,.0771,-.1021,-.0641,.0918,.47,2.2,2.2],
+    [-.0704,.0836,-.0704,-.0705,.1002,.47,2.2,2.2],
+    [-.0386,.0871,-.0386,-.0724,.1037,.47,2.2,2.2],
+    [-.0069,.0864,-.0069,-.0713,.1025,.47,2.2,2.2],
+    [.0248,.083,.0248,-.0669,.0974,.47,2.2,2.2],
+    [.0566,.0763,.0566,-.0594,.0882,.47,2.2,2.2],
+    [.0883,.0639,.0883,-.0489,.0734,.47,2.2,2.4603],
+    [.0942,.0601,.119,-.0392,.0643,.47,2.2,2.6691],
+    [.0994,.0558,.1432,-.028,.0574,.47,2.2,2.785],
+    [.1047,.0516,.1665,-.0149,.0531,.47,2.2,2.785],
+    [.1096,.0468,.1873,.0017,.0506,.47,2.2,2.6691],
+    [.1151,.0432,.196,.0259,.0448,.47,2.2,2.4603],
+    [.1183,.0488,.1864,.0508,.0354,.47,2.2,2.2]],
+  head:[
+    [.0038,.0144,.0595,0,.0178,.45,2,2.1],
+    [.0001,.034,.0606,.016,.0196,.45,2,2.1],
+    [.0058,.0511,.0623,.0202,.0199,.45,2,2.1],
+    [.0174,.0636,.0642,.0223,.0193,.45,2,2.1],
+    [.0304,.0741,.0664,.0235,.0192,.45,2,2.1],
+    [.0435,.0835,.0687,.0244,.0199,.45,2,2.1],
+    [.0591,.0864,.0711,.025,.0194,.45,2,2.1],
+    [.0746,.0851,.0746,.0252,.0186,.45,2,2.1],
+    [.0891,.0797,.0891,.024,.0163,.45,2,2.1],
+    [.1016,.071,.1016,.0214,.0101,.45,2,2.1],
+    [.111,.0594,.111,.02,.0074,.45,2,2.1],
+    [.1195,.0471,.1195,.0188,.007,.45,2,2.1],
+    [.1293,.0361,.1293,.0174,.0065,.45,2,2.1],
+    [.1416,.0281,.1416,.0146,.0059,.45,2,2.1],
+    [.1546,.0217,.1546,.012,.0053,.45,2,2.1],
+    [.1684,.0173,.1684,.0082,.0046,.45,2,2.1],
+    [.1802,.0097,.1749,.0062,.0042,.45,2,2.1],
+    [.1761,.0054,.1761,.0029,.002,.45,2,2.1]],
+  pose:{neutral:{hx:.118,hy:.056,ph:.03,tT:1,tB:.9,bS:.5},alert:{hx:.127,hy:.082,ph:.09,tT:1.1,tB:1.1,bS:.35,waist:.1,puff:-.3},fast:{hx:.15,hy:.036,ph:.08,flat:1,dT:[.85,.52],tT:.7},relax:{hx:.102,hy:.042,ph:-.02,puff:1},
+    sleep1:{hx:.1,hy:.055},sleep2:{hx:.055,hy:.05,ph:-.1}},
+  extra:{snork:{hx:.165,hy:-.05,ph:-.9,tT:1.2,tB:.8,flat:1}},
+  eye:{M:[.0849,.0558,.0046,'#2a1408',.55],F:[.0849,.0558,.0044,'#5a2a12',.5]},
+  addons(A,sex){skShell(A,10.3,3.2,[0,520,512,256],{h:.004});A.strip(6,t=>[3.8+(.8-3.8)*t,.7+(.35-.7)*t,.0035-.002*t,.011*(1-t*.8)+.001],[600,520,64,256]);
+    if(sex==='F'){A.onHead=1;const k0=SKB.goosan.body.length+SKB.goosan.NN;for(let j=0;j<7;j++)A.strip(4,t=>[k0+3.2-j*.45-t*1.6,.1+.13*(j%4),.001+.014*t*(1-.08*j),.0075*(1-t*.7)],[680,520,40,256]);A.onHead=0}},
+  paint:{
+    M(q,G){const W=[.84,.83,.80],K=[.012,.013,.014],GR=[.2,.21,.23],{x,y,a,hu,hv,ri}=q;let c=eMix(W,[.84,.74,.62],eSm(.9,1.6,a)*.45),rough=.8;
+      const top=eSm(.7,.56,a);c=eMix(c,eMix(GR,K,eSm(-.05,-.01,x)),top*eSm(G.iN+1.5,G.iN,ri));c=eMix(c,GR,eSm(-.1,-.15,x)*eSm(1.9,1.3,a));
+      const wh=eSm(G.iH-.6,G.iH+.4,ri);
+      if(wh>0){let h=eMix([.009,.013,.012],[.010,.05,.03],eSm(.1,.03,hu)*eSm(.15,1,a)*(.75+.25*skN(q,.02,.02,3))),rg=.58;
+        const bl=eSm(.0955,.0975,hu-(hv-.0296)*.85);let b=eMix([.42,.035,.025],[.07,.02,.02],eSm(.55,.2,a)*.9);b=eMix(b,[.05,.03,.03],eSm(.17,.174,hu));h=eMix(h,b,bl);if(bl>.5)rg=.38;
+        c=eMix(c,h,wh);rough=rough+(rg-rough)*wh}
+      return[c[0],c[1],c[2],rough]},
+    F(q,G){const{x,y,a,hu,hv,ri}=q;let c=eMix([.2,.21,.23],[.1,.105,.115],eSm(1.1,.5,a)),rough=.84;
+      c=eMix(c,[.74,.73,.70],eSm(1.9,2.4,a));const br=eSm(G.iN-3,G.iN,ri);c=eMix(c,[.6,.6,.58],br*eSm(.6,1.2,a)*.8);
+      const wh=eSm(G.iN+1.6,G.iN+2.4,ri);
+      if(wh>0){let h=eMix([.2,.075,.022],[.13,.045,.014],eSm(.3,.8,skN(q,.05,.05,5))*.7),rg=.82;
+        h=eMix(h,[.72,.7,.66],eSm(.03,.02,hv+(.09-hu)*.25)*eSm(.06,.08,hu)*eSm(1.9,2.5,a));   /* white chin */
+        const bl=eSm(.0955,.0975,hu-(hv-.0296)*.85);let b=eMix([.36,.05,.03],[.07,.025,.02],eSm(.55,.2,a)*.9);b=eMix(b,[.05,.03,.03],eSm(.17,.174,hu));h=eMix(h,b,bl);if(bl>.5)rg=.58;
+        c=eMix(c,h,wh);rough=rough+(rg-rough)*wh}
+      return[c[0],c[1],c[2],rough]}},
+  draw:{
+    M(g,gr){g.fillStyle='#e8e7e2';g.fillRect(0,514,516,268);g.fillStyle='#0b0c0e';g.beginPath();g.moveTo(0,514);g.lineTo(516,514);g.lineTo(516,560);g.lineTo(330,640);g.lineTo(60,640);g.lineTo(0,600);g.closePath();g.fill();
+      g.strokeStyle='#15161a';g.lineWidth=4;g.beginPath();g.moveTo(200,680);g.lineTo(516,650);g.stroke();g.beginPath();g.moveTo(300,720);g.lineTo(516,700);g.stroke();
+      const gd=g.createLinearGradient(380,0,516,0);gd.addColorStop(0,'rgba(120,124,132,0)');gd.addColorStop(1,'rgba(120,124,132,1)');g.fillStyle=gd;g.fillRect(380,514,136,268);
+      g.fillStyle='#17181b';g.fillRect(596,514,72,268);gr.fillStyle='rgb(0,175,0)';gr.fillRect(0,514,680,268)},
+    F(g,gr,G,GI){g.save();g.beginPath();g.rect(0,0,1024,512);g.clip();let sd=9;const rn=()=>{sd=(sd*1664525+1013904223)>>>0;return sd/4294967296},x1=G.U[GI.iN]*1024;
+      for(let x=x1;x>20;x-=11)for(let r=0;r<22;r++){const y=40+r*15+((Math.round(x/11)&1)?7:0);if(y>330)continue;const v=.85+rn()*.3;eidFeather(g,x+(rn()-.5)*5,y+(rn()-.5)*5,22,14,(rn()-.5)*.3,-1,{fr:eCss([.24*v,.25*v,.27*v]),dk:eCss([.13,.135,.15]),bars:0,cen:.7,al:.8})}
+      g.restore();g.fillStyle=eCss([.11,.115,.125]);g.fillRect(0,514,516,268);g.save();g.beginPath();g.rect(0,514,516,268);g.clip();
+      for(let x=530;x>-40;x-=30)for(let r=0;r<9;r++){const y=526+r*30+((x/30)&1?15:0);eidFeather(g,x+(rn()-.5)*8,y+(rn()-.5)*6,70,40,.05,1,{fr:eCss([.2,.21,.23]),dk:eCss([.1,.105,.115]),bars:0,cen:.8})}
+      g.fillStyle='#e6e6e3';g.beginPath();g.ellipse(340,744,120,22,.03,0,6.2832);g.fill();g.restore();
+      g.fillStyle='#1c1c20';g.fillRect(596,514,72,268);g.fillStyle=eCss([.17,.06,.018]);g.fillRect(676,514,48,268);gr.fillStyle='rgb(0,205,0)';gr.fillRect(0,514,730,268)}}};
+/* end goosan */
+/* ---- tukkasotka, tufted duck (Aythya fuligula). Ribs traced from a side-on drake (refs/tufduc.json, photo 532794621): round high head on a
+   short neck, broad bill, compact body; the tuft hangs from the hind crown (long in the drake, a stub in the duck). ---- */
+SKB.tufduc={k:{M:1,F:.95},fan:10,NN:4,
+  body:[
+    [-.1373,.0285,-.1373,.0016,.0087,.47,2.2,2.2],
+    [-.1166,.0456,-.1166,-.0171,.0306,.47,2.2,2.2],
+    [-.0949,.0526,-.0949,-.0366,.0507,.47,2.2,2.2],
+    [-.0732,.0563,-.0732,-.0462,.0667,.47,2.2,2.2],
+    [-.0515,.0613,-.0515,-.0528,.0742,.47,2.2,2.2],
+    [-.0298,.0661,-.0298,-.0552,.0788,.47,2.2,2.2],
+    [-.0081,.0707,-.0081,-.0556,.0821,.47,2.2,2.2],
+    [.0136,.073,.0136,-.0543,.0827,.47,2.2,2.2],
+    [.0353,.0723,.0353,-.0505,.0798,.47,2.2,2.2],
+    [.057,.0682,.057,-.0456,.074,.47,2.2,2.4603],
+    [.0624,.0671,.0859,-.0376,.0674,.47,2.2,2.6691],
+    [.0676,.0658,.1109,-.0275,.0624,.47,2.2,2.785],
+    [.0727,.0642,.1348,-.0151,.0589,.47,2.2,2.785],
+    [.0777,.0622,.1557,.0017,.0556,.47,2.2,2.6691],
+    [.0824,.0596,.161,.0268,.0461,.47,2.2,2.4603],
+    [.087,.0568,.148,.0503,.0319,.47,2.2,2.2]],
+  head:[
+    [.0037,.012,.0633,0,.0207,.45,2,2.1],
+    [.0005,.0291,.0636,.0001,.0236,.45,2,2.1],
+    [0,.0441,.0641,.0003,.0264,.45,2,2.1],
+    [.0019,.0582,.0646,.0005,.027,.45,2,2.1],
+    [.0077,.0705,.0652,.0007,.027,.45,2,2.1],
+    [.0175,.0797,.0659,.0009,.027,.45,2,2.1],
+    [.0295,.0852,.0666,.0012,.027,.45,2,2.1],
+    [.0423,.085,.0673,.0014,.027,.45,2,2.1],
+    [.0545,.0817,.0673,.0014,.027,.45,2,2.1],
+    [.0652,.0749,.0673,.0014,.025,.45,2,2.1],
+    [.0739,.0661,.0739,.0061,.0185,.45,2,2.1],
+    [.0814,.0562,.0814,.0131,.0119,.45,2,2.1],
+    [.0861,.0449,.0861,.0115,.0105,.45,2,2.1],
+    [.0934,.0355,.0934,.0089,.0105,.45,2,2.1],
+    [.1027,.0278,.1027,.0058,.0105,.45,2,2.1],
+    [.1121,.0203,.1121,.0042,.0105,.45,2,2.1],
+    [.1216,.0132,.1216,.0027,.0105,.45,2,2.1],
+    [.1314,.0066,.1314,.0041,.0053,.45,2,2.1]],
+  pose:{neutral:{hx:.07,hy:.06,ph:-.05,tT:1,tB:.9,bS:.5},alert:{hx:.078,hy:.088,ph:.03,tT:1.1,tB:1.15,bS:.3,waist:.1,puff:-.3},fast:{hx:.095,hy:.05,ph:0,flat:1,dT:[.85,.52],tT:.7},relax:{hx:.058,hy:.048,ph:-.1,puff:1},
+    sleep1:{hx:.06,hy:.06},sleep2:{hx:.03,hy:.035,ph:-.2}},
+  eye:{M:[.06,.0447,.0046,'#f0a800',.4],F:[.06,.0447,.0044,'#e08a00',.42]},
+  addons(A,sex){skShell(A,10.3,3.4,[0,520,512,256],{h:.004,aB:.6});A.strip(6,t=>[3.8+(1.0-3.8)*t,.7+(.38-.7)*t,.0035-.002*t,.0095*(1-t*.8)+.001],[600,520,64,256]);
+    A.onHead=1;const k0=SKB.tufduc.body.length+SKB.tufduc.NN,L=sex==='M'?1:.4;for(let j=0;j<5;j++)A.strip(5,t=>[k0+4.4-j*.25-t*(4*L+.4),.06+.09*j,.001+.016*L*Math.sin(Math.min(1,t*1.3)*1.6)+.004*t,.0032*(1-t*.8)],[680,520,40,256]);A.onHead=0},
+  paint:{
+    M(q,G){const W=[.84,.84,.84],K=[.006,.006,.008],{x,y,a,hu,hv,ri}=q;let c=K,rough=.8;
+      const yt=ePL([[-.09,.03],[-.06,.046],[.005,.034],[.06,.044],[.072,.03]],x),pan=eSm(yt+.003,yt-.003,y)*eSm(.073,.066,x)*eSm(-.092,-.08,x-.5*Math.max(0,.03-y));
+      c=eMix(c,W,pan);if(pan>.5)rough=.8;c=eMix(c,[.05,.045,.045],eSm(2.5,2.9,a)*.5);
+      const wh=eSm(G.iN+1,G.iH,ri);
+      if(wh>0){let h=eMix([.010,.009,.012],[.022,.009,.032],eSm(.085,.03,hu)*eSm(.15,1,a)*(.7+.3*skN(q,.02,.02,3))),rg=.58;
+        const bl=eSm(.0865,.0885,hu-(hv-.02)*.12);let b=eMix([.15,.19,.27],[.11,.14,.2],eSm(.9,.3,a)*.5);b=eMix(b,[.02,.02,.025],eSm(.1235,.1265,hu));h=eMix(h,b,bl);if(bl>.5)rg=.45;
+        c=eMix(c,h,wh);rough=rough+(rg-rough)*wh}
+      return[c[0],c[1],c[2],rough]},
+    F(q,G){const{x,y,a,hu,hv,ri}=q;let c=eMix([.11,.07,.04],[.045,.03,.02],eSm(1.2,.6,a)),rough=.84;
+      c=eMix(c,[.3,.25,.2],eSm(2.3,2.8,a)*.7);c=eMix(c,[.05,.033,.022],eSm(G.iN-3,G.iN,ri)*.7);
+      const wh=eSm(G.iN+1,G.iH,ri);
+      if(wh>0){let h=eMix([.05,.03,.018],[.032,.02,.013],eSm(.3,.8,skN(q,.05,.05,5))*.6),rg=.8;
+        h=eMix(h,[.3,.26,.2],eSm(.01,.003,Math.abs(hu-(hv-.02)*.12-.082))*.35);   /* a little pale feathering at the bill base */
+        const bl=eSm(.0865,.0885,hu-(hv-.02)*.12);let b=eMix([.1,.12,.16],[.07,.085,.11],eSm(.9,.3,a)*.5);b=eMix(b,[.02,.02,.025],eSm(.1235,.1265,hu));h=eMix(h,b,bl);if(bl>.5)rg=.5;
+        c=eMix(c,h,wh);rough=rough+(rg-rough)*wh}
+      return[c[0],c[1],c[2],rough]}},
+  draw:{
+    M(g,gr){g.fillStyle='#070708';g.fillRect(0,514,730,268);gr.fillStyle='rgb(0,205,0)';gr.fillRect(0,514,730,268)},
+    F(g,gr,G,GI){g.save();g.beginPath();g.rect(0,0,1024,512);g.clip();let sd=9;const rn=()=>{sd=(sd*1664525+1013904223)>>>0;return sd/4294967296},x1=G.U[GI.iN]*1024;
+      for(let x=x1;x>20;x-=11)for(let r=0;r<22;r++){const y=130+r*15+((Math.round(x/11)&1)?7:0);if(y>400)continue;const v=.85+rn()*.3;eidFeather(g,x+(rn()-.5)*5,y+(rn()-.5)*5,22,14,(rn()-.5)*.3,-1,{fr:eCss([.16*v,.105*v,.06*v]),dk:eCss([.07,.045,.028]),bars:0,cen:.7,al:.8})}
+      g.restore();g.fillStyle=eCss([.045,.03,.02]);g.fillRect(0,514,730,268);g.save();g.beginPath();g.rect(0,514,516,268);g.clip();
+      for(let x=530;x>-40;x-=30)for(let r=0;r<9;r++){const y=526+r*30+((x/30)&1?15:0);eidFeather(g,x+(rn()-.5)*8,y+(rn()-.5)*6,70,40,.05,1,{fr:eCss([.075,.05,.032]),dk:eCss([.04,.027,.018]),bars:0,cen:.8})}
+      g.restore();gr.fillStyle='rgb(0,205,0)';gr.fillRect(0,514,730,268)}}};
+/* end tufduc */

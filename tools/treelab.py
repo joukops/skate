@@ -13,7 +13,7 @@ tr = '\n'.join(open(os.path.join(S, 'blk_TR.js')).read().split('\n')[:10])
 pl = open(os.path.join(S, 'blk_PL.js')).read(); pl = pl[pl.index('//@PLMODELS'):pl.index('//@PLMODELS END')]
 import json
 a2 = next(i for i, l in enumerate(tpl) if l.startswith('const CROW={mats:null}')); b2 = next(i for i, l in enumerate(tpl) if l.startswith('const CROWS={list:[]'))
-birds = '\n'.join(tpl[a2:b2]) + '\n' + open(os.path.join(S, 'blk_CO.js')).read() + '\n' + open(os.path.join(S, 'blk_FL.js')).read() + '\n' + open(os.path.join(S, 'blk_EI.js')).read()
+birds = '\n'.join(tpl[a2:b2]) + '\n' + open(os.path.join(S, 'blk_CO.js')).read() + '\n' + open(os.path.join(S, 'blk_FL.js')).read() + '\n' + open(os.path.join(S, 'blk_EI.js')).read() + '\n' + open(os.path.join(S, 'blk_OS.js')).read()
 species = [s for s in json.load(open(os.path.join(R, '..', 'refs', 'species.json')))['species'] if s.get('lab')]
 LAB = open(os.path.join(R, 'treelab_tpl.html')).read()
 out = LAB.replace('//@TREES', tr + '\n' + tree + '\n' + pl).replace('//@BIRDS', birds).replace('/*@SPECIES*/[]', json.dumps(species, ensure_ascii=False))

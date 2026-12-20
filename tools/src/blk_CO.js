@@ -667,7 +667,9 @@ const DUCKS={list:[],built:false};
    the head sinks back onto the shoulders. Blend by speed; quick to come alert, slow to settle; each bird settles a little differently. */
 function duckRelax(d,dt,vc,alert){const f=d.m.setRelax;if(!f)return;const S=d.swm,v=S?S.v:0;if(d.rb===undefined){d.rb=Math.random();d.rx=.5}
   let rt=d.st==='rest'?1:d.st==='swim'?1-CSM(.3,.7,v/(vc*d.vk||vc)):0;if(alert)rt=0;rt*=.7+.3*d.rb;d.rx+=(rt-d.rx)*Math.min(1,dt*(rt<d.rx?2.2:.6));f(d.rx)}
-function duckMake(kind){const goo=kind.startsWith('goo'),S=BSPEC.duck(goo?{k:1,col:DCOL[kind],headBack:.036,headUp:-.008,headS:1.08,deep:[1,1.2,1],billL:.058,billH:.0058,billW:.0062,billTaper:.55,hook:true,lo:.6}:{k:.76,col:DCOL[kind],headBack:.032,headS:1.25,len:.82,deep:[1.05,1.45,1],billL:.044,billH:.0105,billTaperH:.62,billW:.0105,billTaper:.15,headH:1.08,iris:0xe8c020,lo:.6}),m=birdEyesToBill(birdModel(S));
+function duckMake(kind){{const sk={gooM:['goosan','M'],gooF:['goosan','F'],tufM:['tufduc','M'],tufF:['tufduc','F']}[kind];if(sk&&!self.__OLDBIRDS){/* one-skin birds (blk_OS.js) */const m=skModel(SKB[sk[0]],sk[1]);scene.add(m.g);m.g.userData.eider=m;if(self.__EIDPOSE)m.pose(self.__EIDPOSE);
+    return{wl:0,m,S:{k:1},kind,goo:kind.startsWith('goo'),sk:true,x:0,z:0,yaw:Math.random()*6.3,st:'swim',t:5+Math.random()*30,y:SEA}}}
+  const goo=kind.startsWith('goo'),S=BSPEC.duck(goo?{k:1,col:DCOL[kind],headBack:.036,headUp:-.008,headS:1.08,deep:[1,1.2,1],billL:.058,billH:.0058,billW:.0062,billTaper:.55,hook:true,lo:.6}:{k:.76,col:DCOL[kind],headBack:.032,headS:1.25,len:.82,deep:[1.05,1.45,1],billL:.044,billH:.0105,billTaperH:.62,billW:.0105,billTaper:.15,headH:1.08,iris:0xe8c020,lo:.6}),m=birdEyesToBill(birdModel(S));
   /* the crest or tuft: a few feathers off the back of the head */
   const tuft=kind==='tufM'?.06:kind==='tufF'?.025:kind==='gooF'?.04:0;if(tuft){const col=kind==='gooF'?0x3a1406:kind==='tufM'?0x0a060c:0x1a120a,mat=new THREE.MeshStandardMaterial({color:col,roughness:.8}),g0=new THREE.Group(),gs=[],hs=goo?1.08:1.25;
     for(let i=0;i<(kind==='gooF'?7:4);i++){const h=tuft*S.k*(.7+Math.random()*.4),g=new THREE.ConeGeometry(.006*S.k,h,4);g.translate(0,h*.42,0);g.rotateZ(Math.PI/2+(kind==='tufM'?.4:.1)+(Math.random()-.5)*.3);   /* rooted on the hind crown, the tip back (tufted drake: drooping) */g.rotateY((Math.random()-.5)*.4);g.translate((.165-(goo?.036:.032)-.007*hs)*S.k,(.2+.037*hs)*S.k-(i%2)*.004,(i-(kind==='gooF'?3:1.5))*.004);gs.push(g)}
@@ -693,7 +695,7 @@ function ducksUpdate(dt){if(!DUCKS.built){if(!TER||!WMASK)return;if(Math.hypot(c
         if(d.t<=0){d.st='surf';d.t=.5;try{if(!RIP.m.length)ripInit();ripAdd(d.x,d.z,.06,.4,.7,.25)}catch(e){}}break}
       case'surf':{/* bobbing up, buoyant, a shake of water off the head */dy=-.1*d.t/.5;headP=.2*Math.sin(tt*25)*(d.t/.5);if(d.t<=0){d.st='swim';d.t=d.goo?4+Math.random()*12:8+Math.random()*30}break}}
     const sw=d.st==='under'?0:rideSwell(d,tt,dt,.9);g.rotation.order='YXZ';g.position.set(d.x,SEA-d.wl+sw+dy,d.z);g.rotation.set(d.rr||0,d.yaw,(d.rp||0)+pitch);
-    duckRelax(d,dt,d.goo?.38:.3,threat);const hg=d.m.headG;hg.rotation.y+=(headY-hg.rotation.y)*Math.min(1,dt*3);hg.rotation.z+=(headP-hg.rotation.z)*Math.min(1,dt*4)}}
+    if(d.sk)skLife(d,dt,threat);else duckRelax(d,dt,d.goo?.38:.3,threat);const hg=d.m.headG;hg.rotation.y+=(headY-hg.rotation.y)*Math.min(1,dt*3);hg.rotation.z+=(headP-hg.rotation.z)*Math.min(1,dt*4)}}
 if(/test/.test(location.hash))window.__DK=DUCKS;
 
 /* ================= shore birds: meriharakka, rantasipi, punajalkaviklo, kivitasku =================
@@ -1032,6 +1034,8 @@ const SWANP=-.38;   /* a mute swan at ease carries the bill pointing down, about
 function waterMake(kind){let S;
   if(kind==='eidM'||kind==='eidF'){/* the eider is its own from-scratch model (blk_EI.js) */const m=eiderModel(kind==='eidM'?'M':'F');scene.add(m.g);m.g.userData.eider=m;if(self.__EIDPOSE)m.pose(self.__EIDPOSE);
     return{m,S:{k:1},kind,eid:true,goo:false,x:0,z:0,yaw:Math.random()*6.3,st:'swim',t:5+Math.random()*30,y:SEA,wl:0}}
+  {const sk={gldM:['goldeneye','M'],gldF:['goldeneye','F']}[kind];if(sk&&!self.__OLDBIRDS){/* one-skin birds (blk_OS.js) */const m=skModel(SKB[sk[0]],sk[1]);scene.add(m.g);m.g.userData.eider=m;if(self.__EIDPOSE)m.pose(self.__EIDPOSE);
+    return{m,S:{k:1},kind,eid:true,sk:true,goo:false,x:0,z:0,yaw:Math.random()*6.3,st:'swim',t:5+Math.random()*30,y:SEA,wl:0}}}
   if(kind==='eidM'||kind==='eidF'||kind==='eidD')S=BSPEC.duck({k:kind==='eidD'?.36:1.22,col:kind==='eidD'?{...W2.eidF,body:()=>[.05,.045,.04],head:()=>[.06,.05,.045]}:W2[kind],...(kind==='eidD'?{}:{headS:1.15,len:.87,deep:[1.06,1.6,1]}),...(kind==='eidF'?{pnu:48,pnv:12,noCov:true}:{}),hlo:kind==='eidD'?0:1.4,billX0:.226,billL:.054,billH:.031,billLow:.42,billTaperH:.9,billW:.012,billTaper:.5,gapeY:.204,gapeDrop:.0105,eye:[.191,.240],lo:kind==='eidD'?.35:.6,
     headUp:.014,headBack:.045,neckN:5,neckTop:[[.094,.137,.062,.056,.058],[.112,.146,.052,.044,.052],[.120,.165,.042,.039,.040],[.121,.186,.036,.044,.034],[.121,.205,.031,.047,.031],[.121,.222,.026,.036,.027],[.122,.238,.019,.021,.021]],muzzle:.18,noFill:true,
     head:[[.153,.226,.016,.018,.022],[.158,.226,.025,.031,.033],[.166,.226,.028,.036,.036],[.178,.226,.0285,.036,.036],[.190,.2255,.0275,.0355,.0355],[.201,.2215,.025,.0335,.0315],[.213,.2165,.021,.0285,.0265],[.226,.2115,.016,.0235,.0205]]});   /* second look: the crown is high and domed over the rear of the head, the nape full */
@@ -1101,7 +1105,7 @@ function waterUpdate(dt){if(!WATER.built){if(!TER||!WMASK)return;if(Math.hypot(c
       case'under':{const v=gr?1.1:.8;let nx=d.x+Math.cos(d.yaw)*dt*v,nz=d.z-Math.sin(d.yaw)*dt*v;if(!isWater(nx,nz)||colIslF(nx,nz)>-.5||seabed(nx,nz).y>SEA-.5){d.yaw+=Math.PI*.7;nx=d.x;nz=d.z}d.x=nx;d.z=nz;if(d.t<=0){d.st='surf';d.t=.5;try{if(!RIP.m.length)ripInit();ripAdd(d.x,d.z,.06,.4,.7,.25)}catch(e){}}break}
       case'surf':{dy=-.1*d.t/.5;if(d.t<=0){d.st='swim';d.t=6+Math.random()*20}break}}
     const s2=d.st==='under'?0:rideSwell(d,tt,dt,.9);g.rotation.order='YXZ';g.position.set(d.x,SEA-d.wl*(d.S.k||1)/(d.S.k||1)+s2+dy,d.z);g.rotation.set(d.rr||0,d.yaw,(d.rp||0)+pitch);
-    if(d.eid)eiderLife(d,dt,thr);else if(!sw&&!gr)duckRelax(d,dt,.28,thr);const hg=d.m.headG;hg.rotation.y+=(headY-hg.rotation.y)*Math.min(1,dt*3);hg.rotation.z+=(headP+(sw?SWANP:0)-hg.rotation.z)*Math.min(1,dt*4);
+    if(d.sk)skLife(d,dt,thr);else if(d.eid)eiderLife(d,dt,thr);else if(!sw&&!gr)duckRelax(d,dt,.28,thr);const hg=d.m.headG;hg.rotation.y+=(headY-hg.rotation.y)*Math.min(1,dt*3);hg.rotation.z+=(headP+(sw?SWANP:0)-hg.rotation.z)*Math.min(1,dt*4);
     if(BINO.on)birdBino(sw?'mutswa':gr?'grcgre':eid?'eider':'golden',d.x,SEA+.2,d.z);voiceTick(d,sw?'mutswa':gr?'grcgre':eid?'eider':'golden',dt,thr,d.x,SEA+.2,d.z)}
   /* the ducklings: bunched round the ducks, dashing after insects, bobbing, diving for a second or two */
   if(WATER.dmesh&&WATER.brood.length){const dm=new THREE.Object3D();WATER.brood.forEach((b,i)=>{const L=b.lead;if(L){swimStep(b,dt,{v:.45,home:[L.x,L.z],r:1.6,sp:'chick'});}const y=SEA-.03+rideSwell(b,tt,dt,1);dm.position.set(b.x,y,b.z);dm.rotation.set(b.rr||0,b.yaw,b.rp||0,'YXZ');dm.updateMatrix();for(const im of WATER.dmesh)im.setMatrixAt(i,dm.matrix)});

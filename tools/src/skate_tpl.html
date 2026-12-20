@@ -3027,6 +3027,7 @@ function crowsUpdate(dt){if(state!=='play'&&state!=='pause')return;const qi=qual
 //@CO
 //@FL
 //@EI
+//@OS
 /* ---------------- binoculars: 10×42, ten times magnified, a round field of view of about 6°, held a little unsteadily ---------------- */
 const BINO={on:false,yaw:0,pitch:0,f0:60,t:0,mag:10,scope:false};   /* mag: 10 for the binoculars, 25–60 through the spotting scope (BINO.scope) */
 function binoToggle(on){if(!on&&BINO.scope){BINO.scope=false;BINO.mag=10;try{scopeUi(false)}catch(e){}}if(on&&!BINO.scope)BINO.mag=10;BINO.on=on;const o=$('binoOv');if(o)o.style.display=on?'block':'none';$('binoBtn').style.background=on&&!BINO.scope?'#1d4ed8':'rgba(255,255,255,.92)';

@@ -92,3 +92,7 @@ date,version,spot,draw_calls,triangles,load_s,backend,errors,note
 2026-12-20,v0.371,kalasatama,1715,7405890,124,webgpu,0,"v0.371 eider heads, bill material"
 2026-12-20,v0.371,islet,985,3783192,119,webgpu,0,"v0.371 eider heads, bill material"
 2026-12-20,v0.371,mustikkamaa,1337,6803812,114,webgpu,0,"v0.371 eider heads, bill material"
+2026-12-20,v0.372,korkeasaari,1345,6273934,115,webgpu,0,"v0.372 grebe crest and ruff"
+2026-12-20,v0.372,kalasatama,1339,6386836,111,webgpu,0,"v0.372 grebe crest and ruff"
+2026-12-20,v0.372,islet,1533,5856000,111,webgpu,0,"v0.372 grebe crest and ruff"
+2026-12-20,v0.372,mustikkamaa,882,3749124,115,webgpu,0,"v0.372 grebe crest and ruff"

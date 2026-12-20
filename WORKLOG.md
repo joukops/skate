@@ -164,6 +164,10 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
 ---
 
 ## 3. Done recently (newest first)
+- 2026-12-20 (v0.372): Great crested grebe's breeding head after spring photos (Jouko: "more of a hairdo"). The ruff is now part of
+  the head loft (rear sections deep and wide, hanging over the top of the neck; the two half-sphere discs are gone), orange-chestnut
+  behind the white face, darker to a black rim at the rear and lower edge. Crest: 14 flattened black spikes in two tufts off the
+  hind crown, fanned from raised to swept back, one merged mesh. Black crown from the forehead, dark line from the eye to the gape.
 - 2026-12-20 (v0.371): Eider heads redone for both sexes after photos (Jouko: "with the same scrutiny" as the goldeneye). Shape: one
   long wedge, crown peaking over the rear third, forehead and bill in one straight line to the tip, underside nearly level; eye a
   third of the way down. The bill starts further back (`billX0`), is deeper and broader at the base, droops (`gapeDrop`) and has a

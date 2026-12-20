@@ -151,7 +151,7 @@ button.pri{background:var(--yel);border-color:var(--yel);color:var(--ink);font-s
 <div id="diag"></div>
 
 <div id="stDiv" aria-hidden="true"></div>
-<div id="ver">v0.371 · 20.12. 04:58</div>
+<div id="ver">v0.372 · 20.12. 05:12</div>
 <div id="warm">Preparing the view…<br><small>the first moments can be slow</small></div>
 <div id="menu" class="ov" style="display:block"><div class="col"><div class="mL">
   <div class="crest"><i style="background:#0000bf"></i><i style="background:#009246"></i><i style="background:#ffe977"></i><i style="background:#f5a3c7"></i></div>
@@ -4229,11 +4229,12 @@ const W2={
     body:(t,ca,sa,x,y,z,sm,mixc)=>{const G=[.2,.21,.23],W=[.82,.82,.8];if(t>.86)return mixc(W,[.13,.055,.025],sm(.92,.97,t));return ca<-.3?W:G},
     wing:(u,v,i,f)=>i<0?(v>.55&&v<.75?[.85,.85,.83]:[.16,.16,.18]):[.04,.04,.045],cov:()=>[.18,.18,.2]},
   grebe:{bill:(t,up)=>up?[.25,.12,.1]:[.55,.28,.24],leg:[.25,.3,.2],tail:[.1,.08,.06],under:[.85,.85,.84],
-    head:(t,ca,sa,x,y,z)=>{const as=Math.abs(sa),W=[.86,.86,.85];let c=CMX(W,[.03,.03,.03],CSM(.22,.38,ca));
-      c=CMX(c,[.42,.13,.035],CSM(.153,.147,x)*CSM(.22,.38,as)*CSM(.257,.253,y));   /* chestnut ruff, darker to its rear edge */
-      c=CMX(c,[.05,.03,.02],CSM(.124,.112,x)*CSM(.22,.38,as)*CSM(.257,.253,y)*.8);
-      c=CMX(c,W,CSM(.143,.147,x)*CSM(.32,.48,as)*CSM(.26,.256,y));                 /* white face */
-      return CMX(c,[.012,.012,.014],CSM(.258,.262,y)*CSM(-.18,-.02,ca))},   /* black crown; all edges blended */
+    head:(t,ca,sa,x,y,z)=>{const as=Math.abs(sa),W=[.86,.86,.85],K=[.02,.018,.018],side=CSM(.18,.4,as);let c=W;
+      /* the ruff (tippets): orange-chestnut behind the white face, deepening to a black rim at its rear and lower edge */
+      const rf=CSM(.147,.139,x)*CSM(.2635,.2585,y+(x-.12)*.12);c=CMX(c,[.62,.27,.06],rf);c=CMX(c,[.4,.13,.03],rf*CSM(.134,.122,x));
+      c=CMX(c,K,rf*Math.max(CSM(.121,.109,x),CSM(.237,.226,y)*CSM(.142,.13,x)));
+      c=CMX(c,K,CSM(.2585,.2625,y+(x-.12)*.12)*CSM(-.1,.15,ca));                                  /* black crown from the forehead back */
+      return CMX(c,K,side*CSM(.150,.153,x)*CSM(.0022,.0008,Math.abs(y-.2545-(x-.152)*-.25)))},     /* the dark line from the eye to the gape */
     body:(t,ca,sa,x,y,z,sm,mixc)=>{if(y>.14)return ca>.35?[.06,.05,.04]:[.86,.86,.85];if(ca>.3)return[.09,.07,.055];if(ca>-.3)return[.30,.18,.10];return[.86,.86,.85]},
     wing:(u,v,i,f)=>i<0?[.10,.075,.055]:[.06,.05,.04],cov:()=>[.09,.07,.055]},
   swan:{bill:(t,up)=>t>.93||t<.05?[.012,.012,.014]:[.88,.2,.025],leg:[.02,.02,.022],tail:[.88,.88,.86],under:[.86,.86,.84],
@@ -4248,7 +4249,7 @@ function waterMake(kind){let S;
   else if(kind==='grebe')S=BSPEC.lneck({k:1,col:W2.grebe,lo:.6,
     body:[[-.17,.09,.01,.01,.01],[-.15,.095,.035,.032,.03],[-.11,.1,.055,.05,.048],[-.05,.103,.062,.056,.055],[.01,.104,.06,.054,.054],[.06,.106,.05,.046,.046],[.09,.112,.036,.034,.033],[.105,.125,.026,.024,.024]],   /* higher, rounder back after photos of swimming birds */
     neck:[[.112,.15,.022,.022,.022],[.115,.18,.017,.0175,.017],[.117,.21,.0142,.0146,.0142],[.119,.233,.013,.013,.013]],neckP:[.119,.238],   /* slender neck, head with its ruff about twice as deep (photos) */
-    head:[[.103,.241,.011,.012,.012],[.114,.249,.0205,.021,.021],[.127,.253,.022,.0215,.021],[.141,.255,.0205,.021,.0175],[.155,.253,.016,.016,.014],[.165,.25,.011,.011,.01],[.171,.248,.007,.007,.006]],
+    head:[[.100,.236,.012,.014,.017],[.110,.243,.0245,.0225,.030],[.122,.247,.0275,.0225,.033],[.133,.2505,.026,.0215,.029],[.143,.254,.0215,.0205,.0195],   /* the ruff: the rear of the head is deep and wide, hanging over the top of the neck */[.155,.253,.016,.016,.014],[.165,.25,.011,.011,.01],[.171,.248,.007,.007,.006]],
     bx:.172,bl:.05,by:.247,bdrop:.003,hu:t=>.0045*(1-.75*t),hl:t=>.0035*(1-.8*t),wu:t=>.0035*(1-.75*t),eye:[.152,.258,.0035],iris:0xc01010,
     wtop:[[.05,.142],[.02,.149],[-.03,.151],[-.08,.147],[-.12,.138],[-.15,.124]],wbot:[[.055,.1],[.04,.09],[0,.082],[-.05,.08],[-.1,.085],[-.145,.095]],tailAt:[-.165,.092],tailL:.02,tailW:.01,tailN:8,legX:-.13});
   else S=BSPEC.lneck({k:1,col:W2.swan,lo:.55,tuck:false,
@@ -4261,10 +4262,13 @@ function waterMake(kind){let S;
   const m=birdEyesToBill(birdModel(S));
   if(kind==='swan'){/* the black knob sits on top of the bill base, against the forehead (photos): a rounded lump about a third of the head's depth; the neck swells into the breast as one loft, no added parts */
     const kn=new THREE.Mesh(new THREE.SphereGeometry(1,14,10),new THREE.MeshStandardMaterial({color:0x050506,roughness:.55}));kn.scale.set(.021,.0135,.0135);kn.position.set(.471,.7665,0).sub(m.headG.position);kn.rotation.z=-.25;m.headG.add(kn)}
-  if(kind==='grebe'){/* the crest horns and the chestnut tippets */const blk=new THREE.MeshStandardMaterial({color:0x0a0a0a,roughness:.8}),ch=new THREE.MeshStandardMaterial({color:0x7a2a0a,roughness:.8}),g0=new THREE.Group();
-    for(const sd of [-1,1]){const c=new THREE.Mesh(new THREE.ConeGeometry(.006,.03,5),blk);c.position.set(.128,.272,.007*sd);c.rotation.z=1.25;g0.add(c);
-      const r=new THREE.Mesh(new THREE.SphereGeometry(.026,10,6,0,Math.PI*2,0,Math.PI/2),ch);r.scale.set(.9,1,.25);r.rotation.x=-sd*Math.PI/2;r.position.set(.132,.24,.012*sd);g0.add(r)}
-    g0.position.sub(m.headG.position);m.headG.add(g0)}
+  if(kind==='grebe'){/* the breeding "hairdo" (spring photos): a black crest of long loose feathers off the hind crown, a tuft each side, fanned
+       up and back (the ruff below it is part of the head loft). One merged mesh: one draw call */
+    const blk=new THREE.MeshStandardMaterial({color:0x0b0a0a,roughness:.85}),g0=new THREE.Group(),gs=[];let sd0=7;const rn=()=>{sd0=(sd0*1664525+1013904223)>>>0;return sd0/4294967296};
+    for(const sd of [-1,1])for(let i=0;i<7;i++){const f=i/6,h=.02+.016*Math.sin(f*Math.PI)*(.8+rn()*.4)+.004,g=new THREE.ConeGeometry(.0038,h,4);g.scale(1,1,.45);g.translate(0,h*.46,0);
+      g.rotateZ(.62+f*.85+(rn()-.5)*.14);            /* fanned: raised at the front of the tuft, swept back at the rear */
+      g.rotateX(sd*(.22+rn()*.2));g.translate(.134-f*.02,.268-f*.006,sd*.0065);gs.push(g)}
+    g0.add(new THREE.Mesh(mergeGs(gs),blk));g0.position.sub(m.headG.position);m.headG.add(g0)}
   for(const l of m.legs)l.visible=false;m.g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(m.g);
   const wl=floatY(m,{eidM:.3,eidF:.3,gldM:.32,gldF:.32,grebe:.42,swan:.27}[kind]??.36);
   return{m,S,kind,goo:false,x:0,z:0,yaw:Math.random()*6.3,st:'swim',t:5+Math.random()*30,y:SEA,wl}}
@@ -7273,7 +7277,7 @@ function benchStep(raw){const B=BENCH;if(B.done||!(raw>0))return;
   if(!B.box){B.box=document.createElement('div');B.box.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:120;background:rgba(0,0,20,.82);color:#fff;font:15px/1.5 ui-monospace,monospace;padding:14px 18px;border-radius:10px;white-space:pre;pointer-events:none';document.body.appendChild(B.box)}
   const line=r=>r[0].padEnd(12)+String(r[1]).padStart(5)+' fps'+String(r[2]).padStart(6)+' low'+String(r[3]).padStart(7)+' draws'+String(r[4]).padStart(6)+'k tris  res '+r[5]+'  view '+r[6]+'%';
   if(B.i<0||B.t>12000){if(B.i>=0&&B.n){B.fr.sort((a,b)=>b-a);const low=B.fr[Math.floor(B.fr.length*.05)]||B.fr[0];B.res.push([B.spots[B.i][0],(1000*B.n/B.ms).toFixed(1),(1000/low).toFixed(1),B.dc,Math.round(B.tr/1000),(DPR||1).toFixed(2),Math.round(100*(window.VIEWK||1))])}
-    B.i++;if(B.i>=B.spots.length){B.done=true;window.__CAM=null;window.__BENCH=B.res;B.box.textContent='BENCHMARK v0.371 · 20.12. 04:58  '+quality.toUpperCase()+'  '+(renderer.backend.isWebGPUBackend?'WebGPU':'WebGL')+'\n'+B.res.map(line).join('\n')+'\n(fps = average, low = slowest 5% of frames)';return}
+    B.i++;if(B.i>=B.spots.length){B.done=true;window.__CAM=null;window.__BENCH=B.res;B.box.textContent='BENCHMARK v0.372 · 20.12. 05:12  '+quality.toUpperCase()+'  '+(renderer.backend.isWebGPUBackend?'WebGPU':'WebGL')+'\n'+B.res.map(line).join('\n')+'\n(fps = average, low = slowest 5% of frames)';return}
     benchGo(B.i);B.t=0;B.n=0;B.ms=0;B.dc=0;B.tr=0;B.fr=[]}
   B.t+=raw;if(B.t>4000){B.n++;B.ms+=raw;B.fr.push(raw);const I=window.__DC||[0,0];B.dc=Math.max(B.dc,I[0]||0);B.tr=Math.max(B.tr,I[1]||0)}
   B.box.textContent='BENCHMARK '+(B.i+1)+' / '+B.spots.length+'  '+B.spots[B.i][0]+'  '+Math.max(0,Math.ceil((12000-B.t)/1000))+' s\n'+B.res.map(line).join('\n')}

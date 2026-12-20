@@ -989,7 +989,7 @@ const W2={
       return mixc(c,[.34,.24,.04],EIDLOBE(x,y,as))},
     body:(t,ca,sa,x,y,z,sm,mixc)=>{const W=[.88,.88,.86],B=[.012,.012,.014],P=[.74,.5,.36],as=Math.abs(sa);
       let c=mixc(W,P,sm(.63,.72,t)*sm(.955,.86,t)*sm(.8,.45,ca));                   /* peach-buff breast and lower neck */
-      c=mixc(c,mixc([.33,.35,.15],[.4,.48,.24],sm(.95,.985,t)),sm(.86,.9,t)*sm(-.1,.3,ca)*sm(.1,.3,as));   /* the green runs down the rear of the upper neck */
+      c=mixc(c,mixc([.33,.35,.15],[.4,.48,.24],sm(.95,.985,t)),sm(.935,.975,t)*sm(-.1,.3,ca)*sm(.1,.3,as));   /* the green runs down the rear of the upper neck */
       c=mixc(c,B,sm(.42,.3,ca)*sm(.67,.63,t));c=mixc(c,B,sm(.31,.26,t+ca*.03));       /* black flanks and belly behind the breast, under the white back; black stern */
       return mixc(c,W,sm(.045,.032,Math.hypot(t-.27,(ca-.02)*.11))*sm(.4,.65,as))},  /* the round white patch on the side of the rump */
     wing:(u,v,i,f)=>i<0?(v>.86?[.012,.012,.014]:[.88,.88,.86]):[.015,.015,.017],cov:()=>[.88,.88,.86]},
@@ -1029,8 +1029,8 @@ const W2={
     head:(t,ca,sa,x,y,z,sm,mixc)=>{const yu=.772-(x-.416)*.1,yl=.766-(x-.416)*.62,f=Math.max(sm(.451,.458,x),sm(.411,.42,x)*sm(yu+.003,yu-.003,y)*sm(yl-.004,yl+.003,y)*sm(.15,.35,Math.abs(sa)));return mixc([.9,.9,.88],[.012,.012,.014],f)},   /* black lores from the eye to the bill, blended edges */body:()=>[.88,.88,.86],wing:()=>[.86,.86,.84],cov:()=>[.88,.88,.86]}};
 function waterMake(kind){let S;
   if(kind==='eidM'||kind==='eidF'||kind==='eidD')S=BSPEC.duck({k:kind==='eidD'?.36:1.22,col:kind==='eidD'?{...W2.eidF,body:()=>[.05,.045,.04],head:()=>[.06,.05,.045]}:W2[kind],...(kind==='eidD'?{}:{headS:1.15,len:.87,deep:[1.06,1.6,1]}),...(kind==='eidF'?{pnu:48,pnv:12,noCov:true}:{}),hlo:kind==='eidD'?0:1.4,billX0:.226,billL:.054,billH:.031,billLow:.42,billTaperH:.9,billW:.012,billTaper:.5,gapeY:.204,gapeDrop:.0105,eye:[.191,.240],lo:kind==='eidD'?.35:.6,
-    headUp:.014,headBack:.045,neckN:5,neckTop:[[.092,.141,.060,.052,.056],[.108,.152,.050,.031,.050],[.115,.168,.040,.025,.043],[.117,.186,.032,.024,.036],[.118,.204,.028,.024,.032],[.119,.220,.024,.022,.027],[.121,.238,.019,.019,.021]],muzzle:.18,noFill:true,
-    head:[[.149,.224,.022,.026,.028],[.154,.226,.026,.033,.034],[.165,.226,.028,.036,.036],[.178,.226,.0285,.036,.036],[.190,.2255,.0275,.0355,.0355],[.201,.2215,.025,.0335,.0315],[.213,.2165,.021,.0285,.0265],[.226,.2115,.016,.0235,.0205]]});   /* second look: the crown is high and domed over the rear of the head, the nape full */
+    headUp:.014,headBack:.045,neckN:5,neckTop:[[.094,.137,.062,.056,.058],[.112,.146,.052,.044,.052],[.120,.165,.042,.039,.040],[.121,.186,.036,.044,.034],[.121,.205,.031,.047,.031],[.121,.222,.026,.036,.027],[.122,.238,.019,.021,.021]],muzzle:.18,noFill:true,
+    head:[[.153,.226,.016,.018,.022],[.158,.226,.025,.031,.033],[.166,.226,.028,.036,.036],[.178,.226,.0285,.036,.036],[.190,.2255,.0275,.0355,.0355],[.201,.2215,.025,.0335,.0315],[.213,.2165,.021,.0285,.0265],[.226,.2115,.016,.0235,.0205]]});   /* second look: the crown is high and domed over the rear of the head, the nape full */
   else if(kind==='gldM'||kind==='gldF')S=BSPEC.duck({k:.86,col:W2[kind],...(kind==='gldM'?{pnu:48,pnv:20,noCov:true}:{}),headBack:.03,headS:1.2,len:.85,deep:[1.05,1.4,1],billL:.036,billH:.0135,billW:.0095,billTaper:.45,billTaperH:.72,iris:0xf0d020,lo:.6,eye:[.208,.247],
     /* a goldeneye's head (photos, looked at three times): a tall triangle. The apex is mid-head, a little behind the eye; the forehead is one straight
        slope from the apex down onto the short deep bill; the back falls steeply, slightly puffed, to a thin nape. The eye sits high, near the forehead line */

@@ -164,6 +164,15 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
 ---
 
 ## 3. Done recently (newest first)
+- 2026-12-20 (v0.371): Eider heads redone for both sexes after photos (Jouko: "with the same scrutiny" as the goldeneye). Shape: one
+  long wedge, crown peaking over the rear third, forehead and bill in one straight line to the tip, underside nearly level; eye a
+  third of the way down. The bill starts further back (`billX0`), is deeper and broader at the base, droops (`gapeDrop`) and has a
+  shallower lower mandible (`billLow`); duck bills now end rounded, not square. `EIDLOBE` paints the bill's two lobes on the head
+  mesh, up the forehead almost to the eye, with the cheek's feather point under them. Drake: black cap with its lower edge through
+  the eye, white wedge up the nape, pale green nape patches, olive bill with a pale nail (`C.nail` keeps the duck builder from
+  painting the tip black). Female: speckled per vertex (sine bars moired on the mesh), paler face, grey bill and lobes. ALL BIRDS:
+  bill material roughness .38 -> .7 and envMapIntensity .12: with the full sky reflection every dark bill read as pale blue glass;
+  bills are meshed at the head's resolution; the bill-base filler sphere is smaller (it poked out under the eider's chin).
 - 2026-12-20 (v0.370): Jouko's fifth review ("head details need more attention, as long as the frame rate holds"). HEAD MESH: every
   near model (lo > .5) now builds its head at full resolution whatever its body `lo` (`S.hlo` overrides); far and colony models keep
   theirs. Adds about 2,000 triangles to each duck, wader, grebe, swan, cormorant and Caspian tern (budgets raised). Goldeneye head

@@ -1991,6 +1991,7 @@ const W2={
     wing:(u,v,i,f)=>i<0?[.10,.075,.055]:[.06,.05,.04],cov:()=>[.09,.07,.055]},
   swan:{bill:(t,up)=>t>.93||t<.05?[.012,.012,.014]:[.88,.2,.025],leg:[.02,.02,.022],tail:[.88,.88,.86],under:[.86,.86,.84],
     head:(t,ca,sa,x,y,z,sm,mixc)=>{const yu=.772-(x-.416)*.1,yl=.766-(x-.416)*.62,f=Math.max(sm(.451,.458,x),sm(.411,.42,x)*sm(yu+.003,yu-.003,y)*sm(yl-.004,yl+.003,y)*sm(.15,.35,Math.abs(sa)));return mixc([.9,.9,.88],[.012,.012,.014],f)},   /* black lores from the eye to the bill, blended edges */body:()=>[.88,.88,.86],wing:()=>[.86,.86,.84],cov:()=>[.88,.88,.86]}};
+const SWANP=-.38;   /* a mute swan at ease carries the bill pointing down, about 25 degrees below level, on an S-curved neck (photo cut-outs, posture audit) */
 function waterMake(kind){let S;
   if(kind==='eidM'||kind==='eidF'||kind==='eidD')S=BSPEC.duck({k:kind==='eidD'?.36:1.22,col:kind==='eidD'?{...W2.eidF,body:()=>[.05,.045,.04],head:()=>[.06,.05,.045]}:W2[kind],...(kind==='eidD'?{}:{headS:1.15,len:.87,deep:[1.06,1.6,1]}),...(kind==='eidF'?{pnu:48,pnv:12,noCov:true}:{}),hlo:kind==='eidD'?0:1.4,billX0:.226,billL:.054,billH:.031,billLow:.42,billTaperH:.9,billW:.012,billTaper:.5,gapeY:.204,gapeDrop:.0105,eye:[.191,.240],lo:kind==='eidD'?.35:.6,
     headUp:.014,headBack:.045,neckN:5,neckTop:[[.094,.137,.062,.056,.058],[.112,.146,.052,.044,.052],[.120,.165,.042,.039,.040],[.121,.186,.036,.044,.034],[.121,.205,.031,.047,.031],[.121,.222,.026,.036,.027],[.122,.238,.019,.021,.021]],muzzle:.18,noFill:true,
@@ -2005,11 +2006,11 @@ function waterMake(kind){let S;
     head:[[.100,.236,.012,.014,.017],[.110,.243,.0245,.0225,.030],[.122,.247,.0275,.0225,.033],[.133,.2505,.026,.0215,.029],[.143,.254,.0215,.0205,.0195],   /* the ruff: the rear of the head is deep and wide, hanging over the top of the neck */[.155,.253,.016,.016,.014],[.165,.25,.011,.011,.01],[.171,.248,.007,.007,.006]],
     bx:.172,bl:.05,by:.247,bdrop:.003,hu:t=>.0045*(1-.75*t),hl:t=>.0035*(1-.8*t),wu:t=>.0035*(1-.75*t),eye:[.152,.258,.0035],iris:0xc01010,
     wtop:[[.05,.142],[.02,.149],[-.03,.151],[-.08,.147],[-.12,.138],[-.15,.124]],wbot:[[.055,.1],[.04,.09],[0,.082],[-.05,.08],[-.1,.085],[-.145,.095]],tailAt:[-.165,.092],tailL:.02,tailW:.01,tailN:8,legX:-.13});
-  else S=BSPEC.lneck({k:1,col:W2.swan,lo:.55,tuck:false,
+  else S=BSPEC.lneck({k:1,col:{...W2.swan,head:(t,ca,sa,x,y,z,sm,mixc)=>W2.swan.head(t,ca,sa,x+.022,y,z,sm,mixc)},lo:.55,tuck:false,   /* head and upper neck .022 further back than first drawn: the paint follows */
     body:[[-.44,.26,.02,.02,.02],[-.41,.27,.09,.1,.09],[-.34,.26,.16,.2,.16],[-.22,.245,.2,.235,.19],[-.07,.235,.21,.22,.18],[.08,.235,.2,.19,.17],[.18,.24,.172,.152,.152],[.25,.256,.138,.125,.128],[.3,.288,.108,.098,.102]],   /* high rounded back rising to the rear, the wings arched over it, tail cocked */
-    neck:[[.335,.33,.086,.078,.082],[.36,.375,.07,.065,.067],[.372,.415,.058,.056,.056],[.375,.455,.05,.05,.05],[.355,.51,.047,.047,.047],[.32,.57,.044,.044,.044],[.305,.63,.042,.042,.042],[.315,.69,.04,.04,.04],[.347,.737,.036,.036,.036]],neckP:[.35,.742],   /* neck about 7-8 cm thick, head 8 cm deep: the bill as long as the rest of the head */
-    head:[[.306,.733,.024,.027,.03],[.326,.738,.0385,.04,.04],[.345,.744,.0425,.044,.0415],[.364,.75,.043,.045,.041],[.394,.757,.043,.044,.04],[.422,.753,.038,.037,.035],[.444,.744,.031,.03,.029],[.461,.7365,.0235,.024,.0225],[.468,.734,.02,.0215,.019]],   /* the back of the head wraps the top of the neck (no slit at the nape); the forehead slopes down to the bill */
-    bx:.46,bl:.095,by:.733,bdrop:.012,hu:t=>.026*(1-.6*t),hl:t=>.014*(1-.5*t),wu:t=>.02*(1-.3*t),eye:[.416,.768,.006],eyeSink:.6,
+    neck:[[.335,.33,.086,.078,.082],[.36,.375,.07,.065,.067],[.372,.415,.058,.056,.056],[.375,.455,.05,.05,.05],[.343,.51,.047,.047,.047],[.296,.57,.044,.044,.044],[.277,.63,.042,.042,.042],[.288,.692,.04,.04,.04],[.325,.737,.036,.036,.036]],neckP:[.328,.742],   /* neck about 7-8 cm thick, head 8 cm deep: the bill as long as the rest of the head */
+    head:[[.284,.733,.024,.019,.03],[.304,.738,.0385,.0355,.04],[.323,.744,.0425,.044,.0415],[.342,.75,.043,.045,.041],[.372,.757,.043,.044,.04],[.400,.753,.038,.037,.035],[.422,.744,.031,.03,.029],[.439,.7365,.0235,.024,.0225],[.446,.734,.02,.0215,.019]],   /* the back of the head wraps the top of the neck (no slit at the nape); the forehead slopes down to the bill */
+    bx:.438,bl:.095,by:.733,bdrop:.012,hu:t=>.026*(1-.6*t),hl:t=>.014*(1-.5*t),wu:t=>.02*(1-.3*t),eye:[.394,.768,.006],eyeSink:.6,
     wtop:[[.07,.39],[.02,.415],[-.06,.435],[-.16,.448],[-.26,.448],[-.35,.425],[-.43,.385]],wbot:[[.08,.3],[.06,.25],[0,.22],[-.1,.21],[-.2,.22],[-.3,.25],[-.41,.3]],tailAt:[-.43,.27],tailRest:1.3,tailL:.14,tailW:.04,tailN:18,legX:-.08});
   if(kind==='eidD'){const m=birdModel(S);return birdBake(m,{noLegs:true,far:true})}
   const m=birdEyesToBill(birdModel(S));
@@ -2027,6 +2028,7 @@ function waterMake(kind){let S;
       WATER.barM=bars(M.feather,3,2,11);WATER.barF=bars(M.flight,10,4,5)}   /* the folded wing (scapulars, coverts) gets the same marks, smaller: its texture is laid coarser */
     m.g.traverse(o=>{if(o.isMesh&&(o.material===M.feather||o.material===M.flight)){let a=o.parent,inHead=false;while(a){if(a===m.headG)inHead=true;a=a.parent}if(!inHead)o.material=o.material===M.feather?WATER.barM:WATER.barF}})}
   for(const l of m.legs)l.visible=false;m.g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(m.g);
+  if(kind==='swan')m.headG.rotation.z=SWANP;
   if(m.setRelax&&self.__RELAX)m.setRelax(self.__RELAX);
   const wl=floatY(m,{eidM:.25,eidF:.27,gldM:.32,gldF:.32,grebe:.42,swan:.27}[kind]??.36);
   return{m,S,kind,goo:false,x:0,z:0,yaw:Math.random()*6.3,st:'swim',t:5+Math.random()*30,y:SEA,wl}}
@@ -2059,7 +2061,7 @@ function waterUpdate(dt){if(!WATER.built){if(!TER||!WMASK)return;if(Math.hypot(c
       case'under':{const v=gr?1.1:.8;let nx=d.x+Math.cos(d.yaw)*dt*v,nz=d.z-Math.sin(d.yaw)*dt*v;if(!isWater(nx,nz)||colIslF(nx,nz)>-.5||seabed(nx,nz).y>SEA-.5){d.yaw+=Math.PI*.7;nx=d.x;nz=d.z}d.x=nx;d.z=nz;if(d.t<=0){d.st='surf';d.t=.5;try{if(!RIP.m.length)ripInit();ripAdd(d.x,d.z,.06,.4,.7,.25)}catch(e){}}break}
       case'surf':{dy=-.1*d.t/.5;if(d.t<=0){d.st='swim';d.t=6+Math.random()*20}break}}
     const s2=d.st==='under'?0:rideSwell(d,tt,dt,.9);g.rotation.order='YXZ';g.position.set(d.x,SEA-d.wl*(d.S.k||1)/(d.S.k||1)+s2+dy,d.z);g.rotation.set(d.rr||0,d.yaw,(d.rp||0)+pitch);
-    if(!sw&&!gr)duckRelax(d,dt,.28,thr);const hg=d.m.headG;hg.rotation.y+=(headY-hg.rotation.y)*Math.min(1,dt*3);hg.rotation.z+=(headP-hg.rotation.z)*Math.min(1,dt*4);
+    if(!sw&&!gr)duckRelax(d,dt,.28,thr);const hg=d.m.headG;hg.rotation.y+=(headY-hg.rotation.y)*Math.min(1,dt*3);hg.rotation.z+=(headP+(sw?SWANP:0)-hg.rotation.z)*Math.min(1,dt*4);
     if(BINO.on)birdBino(sw?'mutswa':gr?'grcgre':eid?'eider':'golden',d.x,SEA+.2,d.z);voiceTick(d,sw?'mutswa':gr?'grcgre':eid?'eider':'golden',dt,thr,d.x,SEA+.2,d.z)}
   /* the ducklings: bunched round the ducks, dashing after insects, bobbing, diving for a second or two */
   if(WATER.dmesh&&WATER.brood.length){const dm=new THREE.Object3D();WATER.brood.forEach((b,i)=>{const L=b.lead;if(L){swimStep(b,dt,{v:.45,home:[L.x,L.z],r:1.6,sp:'chick'});}const y=SEA-.03+rideSwell(b,tt,dt,1);dm.position.set(b.x,y,b.z);dm.rotation.set(b.rr||0,b.yaw,b.rp||0,'YXZ');dm.updateMatrix();for(const im of WATER.dmesh)im.setMatrixAt(i,dm.matrix)});

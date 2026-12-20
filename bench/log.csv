@@ -138,3 +138,7 @@ date,version,spot,draw_calls,triangles,load_s,backend,errors,note
 2026-12-20,v0.386,kalasatama,1711,7452227,114,webgpu,0,"v0.386 waders head on shoulders"
 2026-12-20,v0.386,islet,1653,6247194,113,webgpu,0,"v0.386 waders head on shoulders"
 2026-12-20,v0.386,mustikkamaa,858,3784374,114,webgpu,0,"v0.386 waders head on shoulders"
+2026-12-20,v0.387,korkeasaari,1135,4501571,113,webgpu,0,"v0.387 swan carriage"
+2026-12-20,v0.387,kalasatama,1865,7677801,116,webgpu,0,"v0.387 swan carriage"
+2026-12-20,v0.387,islet,1582,6193658,109,webgpu,0,"v0.387 swan carriage"
+2026-12-20,v0.387,mustikkamaa,889,3791308,119,webgpu,0,"v0.387 swan carriage"

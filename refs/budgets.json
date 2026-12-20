@@ -173,11 +173,11 @@
  },
  "goosan": {
   "near": 9136,
-  "draws_near": 8
+  "draws_near": 9
  },
  "tufduc": {
   "near": 9208,
-  "draws_near": 11
+  "draws_near": 9
  },
  "eider": {
   "near": 15120,
@@ -185,7 +185,7 @@
  },
  "goldeneye": {
   "near": 12384,
-  "draws_near": 7
+  "draws_near": 8
  },
  "grebe": {
   "near": 9096,

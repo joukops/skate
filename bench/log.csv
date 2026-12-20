@@ -84,3 +84,7 @@ date,version,spot,draw_calls,triangles,load_s,backend,errors,note
 2026-12-20,v0.368,kalasatama,1877,7604809,115,webgpu,0,"v0.368 birds round 4, auto tuck"
 2026-12-20,v0.368,islet,1701,5863950,112,webgpu,0,"v0.368 birds round 4, auto tuck"
 2026-12-20,v0.368,mustikkamaa,1341,6779740,111,webgpu,0,"v0.368 birds round 4, auto tuck"
+2026-12-20,v0.370,korkeasaari,1549,7079035,114,webgpu,0,"v0.370 full-detail bird heads"
+2026-12-20,v0.370,kalasatama,1101,4472424,127,webgpu,0,"v0.370 full-detail bird heads"
+2026-12-20,v0.370,islet,1533,5898248,137,webgpu,0,"v0.370 full-detail bird heads"
+2026-12-20,v0.370,mustikkamaa,840,3757391,116,webgpu,0,"v0.370 full-detail bird heads"

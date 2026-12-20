@@ -164,6 +164,14 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
 ---
 
 ## 3. Done recently (newest first)
+- 2026-12-20 (v0.370): Jouko's fifth review ("head details need more attention, as long as the frame rate holds"). HEAD MESH: every
+  near model (lo > .5) now builds its head at full resolution whatever its body `lo` (`S.hlo` overrides); far and colony models keep
+  theirs. Adds about 2,000 triangles to each duck, wader, grebe, swan, cormorant and Caspian tern (budgets raised). Goldeneye head
+  redone after photos: a tall triangle with the apex mid-head a little behind the eye, straight forehead slope onto the bill, eye
+  high near the forehead line, nape lowered over the neck end; the drake's black back now runs up the hindneck to the head.
+  Oystercatcher eye ring orange-red. Soft pattern edges (`CSM/CBX/CMX` helpers above WCOL) on ringed plover, sandpiper, wheatear and
+  grebe heads. Gulls: neck slimmer just under the head (no shoulder at the nape); the red gonys spot is an oval on each side of the
+  lower mandible (bill colour functions now get a third argument `sa`: 0 at the cutting edge, 1 on the ridge or keel).
 - 2026-12-20 (v0.369): Sea stripes and grid gone (Jouko: "stripes or gridlike patterns" on the sea). Causes found in the sea lab:
   (1) the ripple normal map (waterNormals, blk_T.js) was 56 wave trains with a few long strong ones, tiled every 8.5 m and 3.3 m on
   the same axes, so its repeat showed as a fine grid mid-distance and as radial streaks from a low eye; (2) gusts/slicks sampled that

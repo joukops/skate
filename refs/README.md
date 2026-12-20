@@ -43,6 +43,7 @@ before showing a bird: nape and throat run into the body without a ledge, the he
 meet, the bill grows out of the feathers, the whole eye is visible and sits where the photos have it (ducks: on the edge
 of the cap, not on the crown), and the head outline is the species' own (goldeneye: peak behind the eye; swan: knob).
 Check each of Jouko's remarks against the reference photos, then show the bird on the full sheet with the others.
+Heads are built at full mesh resolution on every near model (`lo` > .5), because that is where the eye goes first.
 Lab renders must be a multiple of 32 px wide (640, 896, 1600): other sizes come back empty.
 
 ## What was learnt setting it up (2026-12-19)

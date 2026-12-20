@@ -61,6 +61,10 @@ Map bounding box (same in the template, osm.mjs, city.mjs, tiles.mjs, ortho.mjs)
   `Play: https://joukops.github.io/skate/ (v0.NNN)` (build.py writes it); keep this WORKLOG updated with every push.
 - Birds: no new bird models; refine the existing ones only. Feet of birds and every object must never sink into the ground.
 - Shadows option 2 (separate static and moving-object shadow maps): owner chose it 2026-12-19 (built in v0.342, SUNS). Moving things must always cast shadows.
+- Animations (owner's rule 2026-12-20): before making or redoing ANY animation (walking, flying, swimming, riding, people, vehicles),
+  look for video of the real thing and design from it (frame-by-frame stills plus measured numbers from studies). Wikimedia Commons
+  search with `filemime:webm` finds videos; upload.wikimedia.org returns 429 fast, so wait ~75 s between fetches and send a
+  descriptive User-Agent + Referer; the transcoded 480p file works. Say in the hand-over which videos were used.
 - Credits shown in the game: OpenStreetMap contributors; Helsinki 3D and aerial photos © City of Helsinki, CC BY 4.0;
   textures ambientCG (CC0).
 

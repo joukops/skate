@@ -104,6 +104,8 @@ Map bounding box (same in the template, osm.mjs, city.mjs, tiles.mjs, ortho.mjs)
   score against the photos; exit code 2 when over `refs/budgets.json`), `tools/lab/budgets.py`, `tools/bench/bench.js`
   (real map, WebGPU Ultra, fixed spots korkeasaari / kalasatama / islet / mustikkamaa -> `bench/log.csv`).
   Models (CLIP ViT-B/32 ONNX, IS-Net) download to /opt/labmodels via `python3 tools/lab/models.py`; needs `pip install scipy regex`.
+- **Sea lab:** `python3 tools/sealab.py` -> sealab.html: the game's sea shader (copied from tools/src at build) on open water, WebGPU,
+  weather presets; headless shots with `node tools/sealab/shot.js` (seconds, unlike the full map). Pass another checkout's path to build a before page.
 - **Tree lab:** `python3 tools/treelab.py` writes `treelab.html` (repo root, also live at joukops.github.io/skate/treelab.html) from
   the game's own tree code (tools/src, from `let treeMeshes` to `treeXf`) plus `tools/treelab_tpl.html` (WebGPU, orbit camera).
   `treelab.html?sp=kuusi&v=0` one tree, `&row=1` all variants, `&far=2` near and far versions, `?all=1` every species,
@@ -162,6 +164,16 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
 ---
 
 ## 3. Done recently (newest first)
+- 2026-12-20 (v0.369): Sea stripes and grid gone (Jouko: "stripes or gridlike patterns" on the sea). Causes found in the sea lab:
+  (1) the ripple normal map (waterNormals, blk_T.js) was 56 wave trains with a few long strong ones, tiled every 8.5 m and 3.3 m on
+  the same axes, so its repeat showed as a fine grid mid-distance and as radial streaks from a low eye; (2) gusts/slicks sampled that
+  same map stretched to 640/377 m, which made banded patches; (3) the four analytic swell trains alias into bands and moire far out.
+  Fix: waterNormals is now 360 trains over 2.5-40 per tile (built per axis, a few ms, slopes scaled to the old strength); new
+  seaNoise() (128 px value noise, 3 fields) drives gusts, wave groups (each swell train's height drifts in ~50 m patches) and a 4.5 m
+  wobble of the ripple coordinates; the two chop layers and the glitter layer are each turned an odd angle (slopes turned back);
+  each swell train fades out once a pixel covers ~5-20% of its wavelength (fp); crest light is broken up by the chop. Cost: 2 extra
+  texture reads per water pixel. New tool: `python3 tools/sealab.py [othercheckout out.html]` -> sealab.html (the game's own sea
+  shader on open water, WebGPU) and `node tools/sealab/shot.js out.png "cam=x,y,z,lx,ly,lz,fov&wx=sunny|partly|sunset|cloudy&mirror=0" w h [page]`.
 - 2026-12-20 (v0.368): Jouko's fourth review, checked against photos, and the bird workflow changed so new birds get these right.
   Fixed: swan lores and goldeneye cheek spot blended (no saw-tooth); great tit's eye now in the black cap above the white cheek;
   eider eye lower, on the cap edge; goldeneye head peaked behind the eye (rear-high triangle), male's side = white panel with slanting

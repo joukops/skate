@@ -38,12 +38,29 @@ function glassCanvas(){const c=mk(256,128),g=c.getContext('2d');const gr=g.creat
   g.fillStyle='#1b2025';for(let x=0;x<256;x+=16)g.fillRect(x,0,2,128);for(let y=0;y<128;y+=42)g.fillRect(0,y,256,3);return c}
 function barkCanvas(){const c=mk(64,128),g=c.getContext('2d');g.fillStyle='#6a6258';g.fillRect(0,0,64,128);g.strokeStyle='rgba(30,22,16,.55)';for(let i=0;i<40;i++){const x=rnd(0,64);g.beginPath();g.moveTo(x,0);g.lineTo(x+rnd(-4,4),128);g.stroke()}speckle(g,64,128,500);return c}
 function tuftCanvas(){const c=mk(64,64),g=c.getContext('2d');for(let i=0;i<26;i++){const x=rnd(6,58),h=rnd(26,60),b=rnd(-10,10);g.strokeStyle=`rgb(${rnd(70,130)|0},${rnd(110,160)|0},${rnd(30,60)|0})`;g.lineWidth=rnd(1.5,3);g.beginPath();g.moveTo(x,64);g.quadraticCurveTo(x+b*.3,64-h*.6,x+b,64-h);g.stroke()}return c}
-function waterNormals(){const N=256,c=mk(N,N),g=c.getContext('2d'),img=g.createImageData(N,N),W=[];
-  /* a ripple spectrum: many tileable wave trains in random directions, smaller ones weaker, so it reads as noise rather than a grid */
-  for(let i=0;i<56;i++){const r=2+Math.pow(Math.random(),1.6)*22,an=Math.random()*6.2832;let kx=Math.round(Math.cos(an)*r),ky=Math.round(Math.sin(an)*r);if(!kx&&!ky)kx=2;W.push({kx,ky,a:rnd(.5,1)/Math.pow(Math.hypot(kx,ky),1.25)*3.2,p:rnd(0,6.28)})}
-  for(let y=0;y<N;y++)for(let x=0;x<N;x++){let dx=0,dy=0;for(const w of W){const c2=Math.cos(6.2832*(w.kx*x/N+w.ky*y/N)+w.p)*w.a;dx+=c2*w.kx;dy+=c2*w.ky}
-    const nx=-dx*.06,ny=-dy*.06,l=Math.hypot(nx,ny,1);const o=(y*N+x)*4;img.data[o]=(nx/l*.5+.5)*255;img.data[o+1]=(ny/l*.5+.5)*255;img.data[o+2]=(1/l*.5+.5)*255;img.data[o+3]=255}
+function waterNormals(){const N=256,c=mk(N,N),g=c.getContext('2d'),img=g.createImageData(N,N),W=[],TP=6.2832;
+  /* a ripple spectrum: 360 tileable wave trains in random directions over a wide band of sizes (2.5-40 per tile), smaller ones weaker,
+     none strong enough to stand out, so the repeat reads as noise and not as stripes or a grid (the old 56 trains had a few long ones
+     that showed as lines). Cosines split per axis (cos(a+b)=...) so building it takes a few ms. Slopes scaled to the old map's strength. */
+  for(let i=0;i<360;i++){const r=2.5*Math.pow(16,Math.random()),an=Math.random()*TP;let kx=Math.round(Math.cos(an)*r),ky=Math.round(Math.sin(an)*r);if(!kx&&!ky)kx=3;
+    const a=rnd(.4,1)/Math.pow(Math.hypot(kx,ky),1.4),p=rnd(0,TP),cx=new Float32Array(N),sx=new Float32Array(N),cy=new Float32Array(N),sy=new Float32Array(N);
+    for(let j=0;j<N;j++){cx[j]=Math.cos(TP*kx*j/N);sx[j]=Math.sin(TP*kx*j/N);cy[j]=Math.cos(TP*ky*j/N+p)*a;sy[j]=Math.sin(TP*ky*j/N+p)*a}W.push({kx,ky,cx,sx,cy,sy})}
+  const DX=new Float32Array(N*N),DY=new Float32Array(N*N);
+  for(const w of W)for(let y=0;y<N;y++){const cyy=w.cy[y],syy=w.sy[y],o=y*N;for(let x=0;x<N;x++){const v=w.cx[x]*cyy-w.sx[x]*syy;DX[o+x]+=v*w.kx;DY[o+x]+=v*w.ky}}
+  let ss=0;for(let i=0;i<N*N;i++)ss+=DX[i]*DX[i]+DY[i]*DY[i];const K=.48/Math.sqrt(ss/(N*N));
+  for(let i=0;i<N*N;i++){const nx=-DX[i]*K,ny=-DY[i]*K,l=Math.hypot(nx,ny,1),o=i*4;img.data[o]=(nx/l*.5+.5)*255;img.data[o+1]=(ny/l*.5+.5)*255;img.data[o+2]=(1/l*.5+.5)*255;img.data[o+3]=255}
   g.putImageData(img,0,0);return c}
+/* smooth tileable noise for the sea (three independent fields in r, g, b; mean .5): wind gusts and slicks, wave groups in the swell, and
+   the wobble that hides the ripple map's repeat. Value noise in four octaves (4-32 cells a tile), so the blobs have no direction. */
+function seaNoise(){const N=128,c=mk(N,N),g=c.getContext('2d'),img=g.createImageData(N,N),q=t=>t*t*t*(t*(t*6-15)+10);
+  for(let ch=0;ch<3;ch++){const F=new Float32Array(N*N);
+    for(const[C,A]of [[4,1],[8,.5],[16,.25],[32,.12]]){const G=new Float32Array(C*C).map(()=>Math.random()),S=N/C;
+      for(let y=0;y<N;y++){const fy=y/S,j=Math.floor(fy),v=q(fy-j),j0=j%C*C,j1=(j+1)%C*C;
+        for(let x=0;x<N;x++){const fx=x/S,i=Math.floor(fx),u=q(fx-i),i0=i%C,i1=(i+1)%C;
+          F[y*N+x]+=A*((G[j0+i0]*(1-u)+G[j0+i1]*u)*(1-v)+(G[j1+i0]*(1-u)+G[j1+i1]*u)*v)}}}
+    let m=0,v=0;for(const f of F)m+=f;m/=N*N;for(const f of F)v+=(f-m)*(f-m);const sd=Math.sqrt(v/(N*N));
+    for(let i=0;i<N*N;i++)img.data[i*4+ch]=Math.max(0,Math.min(255,(.5+(F[i]-m)/sd*.16)*255))}
+  for(let i=0;i<N*N;i++)img.data[i*4+3]=255;g.putImageData(img,0,0);return c}
 
 const M=o=>new THREE.MeshStandardMaterial(Object.assign({roughness:.9,metalness:0},o));
 const wet=(m,w)=>{WETMATS.push([m,m.roughness,w]);return m};

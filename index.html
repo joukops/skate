@@ -151,7 +151,7 @@ button.pri{background:var(--yel);border-color:var(--yel);color:var(--ink);font-s
 <div id="diag"></div>
 
 <div id="stDiv" aria-hidden="true"></div>
-<div id="ver">v0.368 · 20.12. 03:48</div>
+<div id="ver">v0.369 · 20.12. 04:16</div>
 <div id="warm">Preparing the view…<br><small>the first moments can be slow</small></div>
 <div id="menu" class="ov" style="display:block"><div class="col"><div class="mL">
   <div class="crest"><i style="background:#0000bf"></i><i style="background:#009246"></i><i style="background:#ffe977"></i><i style="background:#f5a3c7"></i></div>
@@ -512,12 +512,29 @@ function glassCanvas(){const c=mk(256,128),g=c.getContext('2d');const gr=g.creat
   g.fillStyle='#1b2025';for(let x=0;x<256;x+=16)g.fillRect(x,0,2,128);for(let y=0;y<128;y+=42)g.fillRect(0,y,256,3);return c}
 function barkCanvas(){const c=mk(64,128),g=c.getContext('2d');g.fillStyle='#6a6258';g.fillRect(0,0,64,128);g.strokeStyle='rgba(30,22,16,.55)';for(let i=0;i<40;i++){const x=rnd(0,64);g.beginPath();g.moveTo(x,0);g.lineTo(x+rnd(-4,4),128);g.stroke()}speckle(g,64,128,500);return c}
 function tuftCanvas(){const c=mk(64,64),g=c.getContext('2d');for(let i=0;i<26;i++){const x=rnd(6,58),h=rnd(26,60),b=rnd(-10,10);g.strokeStyle=`rgb(${rnd(70,130)|0},${rnd(110,160)|0},${rnd(30,60)|0})`;g.lineWidth=rnd(1.5,3);g.beginPath();g.moveTo(x,64);g.quadraticCurveTo(x+b*.3,64-h*.6,x+b,64-h);g.stroke()}return c}
-function waterNormals(){const N=256,c=mk(N,N),g=c.getContext('2d'),img=g.createImageData(N,N),W=[];
-  /* a ripple spectrum: many tileable wave trains in random directions, smaller ones weaker, so it reads as noise rather than a grid */
-  for(let i=0;i<56;i++){const r=2+Math.pow(Math.random(),1.6)*22,an=Math.random()*6.2832;let kx=Math.round(Math.cos(an)*r),ky=Math.round(Math.sin(an)*r);if(!kx&&!ky)kx=2;W.push({kx,ky,a:rnd(.5,1)/Math.pow(Math.hypot(kx,ky),1.25)*3.2,p:rnd(0,6.28)})}
-  for(let y=0;y<N;y++)for(let x=0;x<N;x++){let dx=0,dy=0;for(const w of W){const c2=Math.cos(6.2832*(w.kx*x/N+w.ky*y/N)+w.p)*w.a;dx+=c2*w.kx;dy+=c2*w.ky}
-    const nx=-dx*.06,ny=-dy*.06,l=Math.hypot(nx,ny,1);const o=(y*N+x)*4;img.data[o]=(nx/l*.5+.5)*255;img.data[o+1]=(ny/l*.5+.5)*255;img.data[o+2]=(1/l*.5+.5)*255;img.data[o+3]=255}
+function waterNormals(){const N=256,c=mk(N,N),g=c.getContext('2d'),img=g.createImageData(N,N),W=[],TP=6.2832;
+  /* a ripple spectrum: 360 tileable wave trains in random directions over a wide band of sizes (2.5-40 per tile), smaller ones weaker,
+     none strong enough to stand out, so the repeat reads as noise and not as stripes or a grid (the old 56 trains had a few long ones
+     that showed as lines). Cosines split per axis (cos(a+b)=...) so building it takes a few ms. Slopes scaled to the old map's strength. */
+  for(let i=0;i<360;i++){const r=2.5*Math.pow(16,Math.random()),an=Math.random()*TP;let kx=Math.round(Math.cos(an)*r),ky=Math.round(Math.sin(an)*r);if(!kx&&!ky)kx=3;
+    const a=rnd(.4,1)/Math.pow(Math.hypot(kx,ky),1.4),p=rnd(0,TP),cx=new Float32Array(N),sx=new Float32Array(N),cy=new Float32Array(N),sy=new Float32Array(N);
+    for(let j=0;j<N;j++){cx[j]=Math.cos(TP*kx*j/N);sx[j]=Math.sin(TP*kx*j/N);cy[j]=Math.cos(TP*ky*j/N+p)*a;sy[j]=Math.sin(TP*ky*j/N+p)*a}W.push({kx,ky,cx,sx,cy,sy})}
+  const DX=new Float32Array(N*N),DY=new Float32Array(N*N);
+  for(const w of W)for(let y=0;y<N;y++){const cyy=w.cy[y],syy=w.sy[y],o=y*N;for(let x=0;x<N;x++){const v=w.cx[x]*cyy-w.sx[x]*syy;DX[o+x]+=v*w.kx;DY[o+x]+=v*w.ky}}
+  let ss=0;for(let i=0;i<N*N;i++)ss+=DX[i]*DX[i]+DY[i]*DY[i];const K=.48/Math.sqrt(ss/(N*N));
+  for(let i=0;i<N*N;i++){const nx=-DX[i]*K,ny=-DY[i]*K,l=Math.hypot(nx,ny,1),o=i*4;img.data[o]=(nx/l*.5+.5)*255;img.data[o+1]=(ny/l*.5+.5)*255;img.data[o+2]=(1/l*.5+.5)*255;img.data[o+3]=255}
   g.putImageData(img,0,0);return c}
+/* smooth tileable noise for the sea (three independent fields in r, g, b; mean .5): wind gusts and slicks, wave groups in the swell, and
+   the wobble that hides the ripple map's repeat. Value noise in four octaves (4-32 cells a tile), so the blobs have no direction. */
+function seaNoise(){const N=128,c=mk(N,N),g=c.getContext('2d'),img=g.createImageData(N,N),q=t=>t*t*t*(t*(t*6-15)+10);
+  for(let ch=0;ch<3;ch++){const F=new Float32Array(N*N);
+    for(const[C,A]of [[4,1],[8,.5],[16,.25],[32,.12]]){const G=new Float32Array(C*C).map(()=>Math.random()),S=N/C;
+      for(let y=0;y<N;y++){const fy=y/S,j=Math.floor(fy),v=q(fy-j),j0=j%C*C,j1=(j+1)%C*C;
+        for(let x=0;x<N;x++){const fx=x/S,i=Math.floor(fx),u=q(fx-i),i0=i%C,i1=(i+1)%C;
+          F[y*N+x]+=A*((G[j0+i0]*(1-u)+G[j0+i1]*u)*(1-v)+(G[j1+i0]*(1-u)+G[j1+i1]*u)*v)}}}
+    let m=0,v=0;for(const f of F)m+=f;m/=N*N;for(const f of F)v+=(f-m)*(f-m);const sd=Math.sqrt(v/(N*N));
+    for(let i=0;i<N*N;i++)img.data[i*4+ch]=Math.max(0,Math.min(255,(.5+(F[i]-m)/sd*.16)*255))}
+  for(let i=0;i<N*N;i++)img.data[i*4+3]=255;g.putImageData(img,0,0);return c}
 
 const M=o=>new THREE.MeshStandardMaterial(Object.assign({roughness:.9,metalness:0},o));
 const wet=(m,w)=>{WETMATS.push([m,m.roughness,w]);return m};
@@ -5218,31 +5235,38 @@ async function buildWorld(D){
   /* the sea: one cheap shader for every quality level. Long swell from analytic waves, chop from a scrolling normal map at two scales,
      slow patches of calmer and rougher water (wind gusts and slicks), fine glitter near the camera and a sun path of sparkles.
      Ultra also mirrors the scene (a half-resolution reflection); the others reflect the sky only, which saves a whole second render of the city. */
-  {const wg=new THREE.PlaneGeometry(14000,14000),WN=tex(waterNormals(),1,1,false);WN.generateMipmaps=true;const SBED=seabedTex();
+  {const wg=new THREE.PlaneGeometry(14000,14000),WN=tex(waterNormals(),1,1,false);WN.generateMipmaps=true;const SN=tex(seaNoise(),1,1,false);const SBED=seabedTex();
    const SEAU=window.SEAU={wind:uniform(.6),spec:uniform(1),sun:uniform(new THREE.Vector3(0,1,0)),sunC:uniform(new THREE.Color(1,.95,.88)),wcol:uniform(new THREE.Color(.12,.22,.22)),skyZ:uniform(new THREE.Color(.22,.42,.8)),skyH:uniform(new THREE.Color(1,1.1,1.3))};
    const{sin,cos,normalize,dot,max,pow,reflect,smoothstep,length,clamp}=TSL;
    const seaFrag=mirrorFn=>Fn(()=>{If(diyIn(positionWorld.xz),()=>{Discard()});
      const p=positionWorld.xz,t=TSL.time,W=SEAU.wind,E0=TSL.cameraPosition.sub(positionWorld),dist=length(E0),E=E0.div(dist);
      /* swell: four wave trains around the wind direction (from the south-west), deep-water speeds */
-     let sx=float(0),sz=float(0),h=float(0);
-     for(const[L,a,st]of [[26,0,.05],[13,.45,.045],[7.5,-.6,.04],[4.1,1.0,.03]]){const k=6.2832/L,w=Math.sqrt(9.81*k),dx=Math.cos(.65+a),dz=Math.sin(.65+a);
-       const ph=p.x.mul(dx*k).add(p.y.mul(dz*k)).sub(t.mul(w)),c=cos(ph).mul(W).mul(st);sx=sx.add(c.mul(dx));sz=sz.add(c.mul(dz));h=h.add(sin(ph).mul(st))}
+     /* each train comes in groups (a slowly drifting noise sets its height), so the crests don't run on as endless parallel stripes */
+     let sx=float(0),sz=float(0),h=float(0);const grp=texture(SN,p.div(210).add(vec2(t.mul(.011),t.mul(.006)))).rgb.sub(.5).mul(1.7).add(1).max(.25);
+     const fp=dist.mul(.0022).div(max(E.y,.03));   /* about one pixel's length on the water: a train fades out before it gets small enough to alias into bands and moire */
+     [[26,0,.05,grp.x],[13,.45,.045,grp.y],[7.5,-.6,.04,grp.z],[4.1,1.0,.03,float(2).sub(grp.x)]].forEach(([L,a,st,gk])=>{const k=6.2832/L,w=Math.sqrt(9.81*k),dx=Math.cos(.65+a),dz=Math.sin(.65+a);
+       const ph=p.x.mul(dx*k).add(p.y.mul(dz*k)).sub(t.mul(w)),am=gk.mul(st).mul(float(1).sub(smoothstep(L*.05,L*.2,fp))),c=cos(ph).mul(W).mul(am);sx=sx.add(c.mul(dx));sz=sz.add(c.mul(dz));h=h.add(sin(ph).mul(am))});
      const far=float(1).sub(smoothstep(250,900,dist)),near=float(1).sub(smoothstep(25,110,dist));
      /* gusts and slicks: big slow patches where the chop is stronger or weaker */
-     const g1=texture(WN,p.div(640).add(vec2(t.mul(.0042),t.mul(.0019)))).r,g2=texture(WN,p.div(377).sub(vec2(t.mul(.0023),t.mul(-.0031)))).g;
+     const g1=texture(SN,p.div(640).add(vec2(t.mul(.0042),t.mul(.0019)))).r,g2=texture(SN,p.div(377).sub(vec2(t.mul(.0023),t.mul(-.0031)))).g;   /* smooth noise, not the ripple map (whose long trains made banded patches) */
      const gust=smoothstep(.36,.66,g1.add(g2).mul(.5)),chopK=W.mul(.55).add(.25).mul(gust.mul(.95).add(.3));
-     const n1=texture(WN,p.div(8.5).add(vec2(t.mul(.031),t.mul(.022)))).xy.sub(.5),n2=texture(WN,p.div(3.3).sub(vec2(t.mul(.047),t.mul(-.018)))).xy.sub(.5);
+     /* the ripple map at two scales, each turned its own odd angle and wobbled a few metres by the smooth noise, so its 8.5 m and 3.3 m
+        repeats don't line up into a grid; the slopes are turned back into world directions */
+     const wob=texture(SN,p.div(71)).gb.sub(.5).mul(4.5),pw=p.add(wob);
+     const rotS=(n,c,s)=>vec2(n.x.mul(c).add(n.y.mul(s)),n.y.mul(c).sub(n.x.mul(s))),rotP=(q,c,s)=>vec2(q.x.mul(c).sub(q.y.mul(s)),q.x.mul(s).add(q.y.mul(c)));
+     const A1=[Math.cos(.61),Math.sin(.61)],A2=[Math.cos(-1.13),Math.sin(-1.13)],A3=[Math.cos(2.37),Math.sin(2.37)];
+     const n1=rotS(texture(WN,rotP(pw,...A1).div(8.5).add(vec2(t.mul(.031),t.mul(.022)))).xy.sub(.5),...A1),n2=rotS(texture(WN,rotP(pw,...A2).div(3.3).sub(vec2(t.mul(.047),t.mul(-.018)))).xy.sub(.5),...A2);
      const chop=n1.add(n2.mul(.8)).mul(chopK).mul(float(1).sub(smoothstep(25,320,dist)).mul(.8).add(.2));   /* ripples calm down with distance: far water reads as a smooth sheen, not shimmering stripes */
      sx=sx.mul(far).add(chop.x.mul(.55));sz=sz.mul(far).add(chop.y.mul(.55));
      const N=normalize(vec3(sx.negate(),1,sz.negate()));
-     const n3=texture(WN,p.div(1.15).add(vec2(t.mul(-.07),t.mul(.05)))).xy.sub(.5).mul(near).mul(chopK);   /* glitter: tiny ripples, only up close */
+     const n3=rotS(texture(WN,rotP(pw,...A3).div(1.15).add(vec2(t.mul(-.07),t.mul(.05)))).xy.sub(.5),...A3).mul(near).mul(chopK);   /* glitter: tiny ripples, only up close */
      const Ns=normalize(vec3(sx.negate().sub(n3.x.mul(.9)),1,sz.negate().sub(n3.y.mul(.9))));
      const cosT=max(dot(N,E),0),F=float(.02).add(pow(float(1).sub(cosT),5).mul(.98)),R=reflect(E.negate(),N);
      const sky=mix(SEAU.skyH,SEAU.skyZ,smoothstep(0,.55,max(R.y,0)));
      const refl=mirrorFn?mirrorFn(N,dist,sky):sky;
      const S=SEAU.sun,sunUp=smoothstep(-.03,.05,S.y),lit=max(S.y,0).mul(.6).add(.4);
      /* the water body: deep colour, a little green light through the wave crests that face the sun */
-     const crest=smoothstep(-.02,.09,h).mul(max(dot(normalize(vec3(S.x,0,S.z)),E.negate()),0).mul(.6).add(.4)).mul(far);
+     const crest=smoothstep(-.02,.09,h.add(n1.x.add(n2.y).mul(.12))).mul(   /* the ripples break up the crests' lattice */max(dot(normalize(vec3(S.x,0,S.z)),E.negate()),0).mul(.6).add(.4)).mul(far);
      const body=SEAU.wcol.mul(lit).add(vec3(.02,.11,.09).mul(crest).mul(sunUp).mul(lit));
      const rs=reflect(S.negate(),Ns),d=max(dot(E,rs),0);
      const spec=SEAU.sunC.mul(pow(d,900).mul(near.mul(22).add(3)).add(pow(d,120).mul(1.5)).add(pow(d,16).mul(.07))).mul(SEAU.spec).mul(sunUp);
@@ -7225,7 +7249,7 @@ function benchStep(raw){const B=BENCH;if(B.done||!(raw>0))return;
   if(!B.box){B.box=document.createElement('div');B.box.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:120;background:rgba(0,0,20,.82);color:#fff;font:15px/1.5 ui-monospace,monospace;padding:14px 18px;border-radius:10px;white-space:pre;pointer-events:none';document.body.appendChild(B.box)}
   const line=r=>r[0].padEnd(12)+String(r[1]).padStart(5)+' fps'+String(r[2]).padStart(6)+' low'+String(r[3]).padStart(7)+' draws'+String(r[4]).padStart(6)+'k tris  res '+r[5]+'  view '+r[6]+'%';
   if(B.i<0||B.t>12000){if(B.i>=0&&B.n){B.fr.sort((a,b)=>b-a);const low=B.fr[Math.floor(B.fr.length*.05)]||B.fr[0];B.res.push([B.spots[B.i][0],(1000*B.n/B.ms).toFixed(1),(1000/low).toFixed(1),B.dc,Math.round(B.tr/1000),(DPR||1).toFixed(2),Math.round(100*(window.VIEWK||1))])}
-    B.i++;if(B.i>=B.spots.length){B.done=true;window.__CAM=null;window.__BENCH=B.res;B.box.textContent='BENCHMARK v0.368 · 20.12. 03:48  '+quality.toUpperCase()+'  '+(renderer.backend.isWebGPUBackend?'WebGPU':'WebGL')+'\n'+B.res.map(line).join('\n')+'\n(fps = average, low = slowest 5% of frames)';return}
+    B.i++;if(B.i>=B.spots.length){B.done=true;window.__CAM=null;window.__BENCH=B.res;B.box.textContent='BENCHMARK v0.369 · 20.12. 04:16  '+quality.toUpperCase()+'  '+(renderer.backend.isWebGPUBackend?'WebGPU':'WebGL')+'\n'+B.res.map(line).join('\n')+'\n(fps = average, low = slowest 5% of frames)';return}
     benchGo(B.i);B.t=0;B.n=0;B.ms=0;B.dc=0;B.tr=0;B.fr=[]}
   B.t+=raw;if(B.t>4000){B.n++;B.ms+=raw;B.fr.push(raw);const I=window.__DC||[0,0];B.dc=Math.max(B.dc,I[0]||0);B.tr=Math.max(B.tr,I[1]||0)}
   B.box.textContent='BENCHMARK '+(B.i+1)+' / '+B.spots.length+'  '+B.spots[B.i][0]+'  '+Math.max(0,Math.ceil((12000-B.t)/1000))+' s\n'+B.res.map(line).join('\n')}

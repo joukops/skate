@@ -173,6 +173,19 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
 ---
 
 ## 3. Done recently (newest first)
+- 2026-12-20: Eider rebuilt from scratch (owner asked; the patched BSPEC.duck eider is retired for adults, ducklings 'eidD' still use
+  it). All of it is in `tools/src/blk_EI.js` (//@EI): one skin from tail tip to bill nail, defined by side-view ribs [top x,y, bottom x,y,
+  half width, squareness] (`EID_BODY`, `EID_HEAD`, measured on the owner's photos: head depth .58 of length, flat rear crown, vertical nape
+  flush with the hindneck, forehead and bill one line), neck = a Hermite between breast and head so no pose can make a notch or overhang.
+  Postures are morph targets from the same rib maker (`EID_POSE`, `EID_MORPH`: alert, fast, relax, yaw left/right, stand, sleep);
+  `m.pose({alert,fast,relax,stand,yaw,sleep})`, `m.stand(up,ph,amp,step)` shows the legs for walking ashore. Plumage is painted per texel
+  into a 1024 atlas per sex (`eidPaintM`, `eidPaintF`; female feathers drawn one by one, `eidFeathersF`), not vertex colours. About 7.4k
+  tris and ONE draw call per swimming bird (was 15k / 7). In game: `eiderLife` (pose from swim state, own pace and head turns per bird) and
+  `eiderAshore` (some haul out on the islet rocks: climb, stand, lie down and sleep, back to the water when the player comes near).
+  Lab: `SPECIMEN(0)` drake, `SPECIMEN(2)` female, `self.__EIDPOSE={alert:1}` before the page builds poses it. Tested WebGPU Ultra in the lab
+  and on the real map (islet bench: no errors). Pictures: species-lab/eider-scratch/. OPEN: walk and swim motion not yet checked against
+  video (Commons refused the downloads, 429), no flying eider yet, female barring should be bolder and wavier, drake tertials read a bit
+  like a comb, old eider code in blk_CO (W2.eidM/eidF, EIDCAP/EIDLOBE, WATER.barM/barF) is unused by adults and can go once this is approved.
 - 2026-12-20: Flight round 2 (owner: adjust the birds to the improved routine; flight side here, ground/water poses in the species
   thread). Swifts and swallows (AIR) now use flapPose: body + 4 instanced wing parts instead of three baked wing poses; FLAP.comswi
   7.6 Hz (radar), flapping ~25 % of the time, scythe glide with the hands swept back; FLAP.barswa deep beats, wrist flexed hard, half-folded

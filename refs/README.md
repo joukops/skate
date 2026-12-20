@@ -71,3 +71,8 @@ Write in the species' notes which videos were used and which states were checked
 - Birds cut out well with IS-Net. Side views standing are compared now; swimming and flying poses need their own renders.
 - Photos scored against other photos of the same species reach 80-90, not 100: that is the ceiling of this measure.
 - DINO weights are not reachable from the workspace (huggingface.co, dl.fbaipublicfiles.com blocked); CLIP is used alone.
+
+
+## Posture audit
+
+`python3 tools/lab/posture.py out.jpg KEY [KEY...]` (after `render.js KEY`): the mean silhouette of the photo cut-outs that match the model best (green) under the model's outline (red), and the head's position along the bird in photos and in the model. Run it for every new or changed bird before showing it: a head further forward or higher than the photos' means the neck is too stretched for a bird at ease. Fix with `birdHeadSet` (waders: opt `set`) or the duck opts `headBack`/`headUp`.

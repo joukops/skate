@@ -151,7 +151,7 @@ button.pri{background:var(--yel);border-color:var(--yel);color:var(--ink);font-s
 <div id="diag"></div>
 
 <div id="stDiv" aria-hidden="true"></div>
-<div id="ver">v0.385 · 20.12. 14:41</div>
+<div id="ver">v0.386 · 20.12. 15:02</div>
 <div id="warm">Preparing the view…<br><small>the first moments can be slow</small></div>
 <div id="menu" class="ov" style="display:block"><div class="col"><div class="mL">
   <div class="crest"><i style="background:#0000bf"></i><i style="background:#009246"></i><i style="background:#ffe977"></i><i style="background:#f5a3c7"></i></div>
@@ -2967,6 +2967,13 @@ const birdCarriage=(S,o)=>{const k=S.k||1;
     const n0=S.neck,n1=rot(n0);if(o.nk){n1[0]-=.008*k*o.nk;n1[1]+=.02*k*o.nk}const dx=n1[0]-n0[0],dy=n1[1]-n0[1];S.neck=n1;S.head=S.head.map(r=>[r[0]+dx,r[1]+dy,r[2],r[3],r[4]]);S.bill={...S.bill};S.bill.x0+=dx;S.bill.rictus+=dx;const g0=S.bill.gape;S.bill.gape=t=>g0(t)+dy;S.eye={...S.eye,x:S.eye.x+dx,y:S.eye.y+dy};
     const hc=S.headCol;S.headCol=(t,ca,sa,x,y,z)=>hc(t,ca,sa,x-dx,y-dy,z);S.hshift=[dx,dy];if(P.tib)S.legs={...S.legs,tib:P.tib*k};if(cr)S.legs={...S.legs,tars:S.legs.tars-cr};S.pitchUp=P.pitch}
   return S};
+/* birdHeadSet(S,{dx,dy,n,fat}): the head carried further back and lower than the spec drew it (units of the spec before k). The last n
+   body sections follow in a smooth ramp and thicken by fat, so no stalk of neck shows: standing birds at ease hold the head ON the
+   shoulders (posture audit against the photo cut-outs, tools/lab/posture.py, 2026-12-20). Eye, bill and head paint move along. */
+const birdHeadSet=(S,o)=>{const k=S.k||1,dx=(o.dx||0)*k,dy=(o.dy||0)*k,n=o.n||3,L=S.body.length;
+  S.body=S.body.map((r,i)=>{const w=clamp((i-(L-1-n))/n,0,1),e=w*w*(3-2*w),f=1+(o.fat||0)*Math.sin(Math.PI*w);return[r[0]+dx*e,r[1]+dy*e,r[2]*f,r[3]*(1+(f-1)*(o.top||0)),r[4]*f]});   /* fuller at the sides and breast only: a fatter top would stand up as a ruff */
+  S.neck=[S.neck[0]+dx,S.neck[1]+dy];S.head=S.head.map(r=>[r[0]+dx,r[1]+dy,r[2],r[3],r[4]]);S.bill={...S.bill,x0:S.bill.x0+dx,rictus:S.bill.rictus+dx};const g0=S.bill.gape;S.bill.gape=t=>g0(t)+dy;S.eye={...S.eye,x:S.eye.x+dx,y:S.eye.y+dy};
+  const hc=S.headCol;S.headCol=(t,ca,sa,x,y,z)=>hc(t,ca,sa,x-dx,y-dy,z);const h0=S.hshift||[0,0];S.hshift=[h0[0]+dx,h0[1]+dy];return S};
 const BSPEC={},ROBC={deep:[1.12,1.06,1.22],wst:1.12,posture:{pitch:0,crouch:.4,py:.055}};
 {const sm=(e0,e1,x)=>{const t=Math.min(1,Math.max(0,(x-e0)/(e1-e0)));return t*t*(3-2*t)},mixc=(a,b,k)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k];
  const WHITE=[.93,.94,.95],BLACK=[.018,.018,.022];
@@ -3993,7 +4000,7 @@ BSPEC.wader=(o={})=>{const k=o.k||1,K=a=>a.map(v=>v*k),sm=(e0,e1,x)=>{const t=Ma
   const body=Y([[-.085,.103,.006,.006,.006],[-.075,.104,.016,.013,.013],[-.055,.106,.027,.022,.025],[-.03,.108,.033,.027,.031],[-.005,.111,.034,.028,.033],[.02,.116,.031,.026,.030],[.038,.124,.025,.022,.024],...(o.thickNeck?[[.05,.135,.0215,.0215,.0205],[.057,.146,.0178,.019,.0165],[.0625,.1535,.015,.0168,.0118]]:[[.05,.135,.019,.018,.018],[.057,.147,.015,.015,.015]])]).map(r=>[r[0]*k,r[1]*k,r[2]*k*(o.fat||1),r[3]*k*(o.fat||1),r[4]*k*(o.fat||1)]);
   const head=Y([...(o.thickNeck?[[.054,.146,.0135,.0135,.0135],[.060,.155,.0158,.0155,.0158]]:[[.054,.146,.012,.012,.012],[.060,.155,.015,.015,.015]]),[.068,.161,.016,.016,.015],[.078,.162,.0145,.014,.013],[.086,.160,.011,.0105,.0095],[.091,.1585,.007,.0068,.006]]).map(K);
   const C=o.col,bl=o.billL,bh=o.billH||.0024,bw=o.billW||.0022;
-  return{k,lo:o.lo||1,noWings:!!o.noWings,sepWings:true,neck:K([.058,.148+dy]),ex:2.1,hex:2.2,uvK:60/k,body,head,
+  const R={k,lo:o.lo||1,noWings:!!o.noWings,sepWings:true,neck:K([.058,.148+dy]),ex:2.1,hex:2.2,uvK:60/k,body,head,
    bodyCol:(t,ca,sa,x,y,z)=>C.body(t,ca,sa,sm,mixc),headCol:(t,ca,sa,x,y,z)=>C.head(t,ca,sa,x/k,y/k-dy,sm,mixc),
    bill:{x0:.0915*k,len:bl*k,rictus:.0895*k,pu:.5,pl:.6,gape:t=>(.1578+dy-.0006*t)*k,hu:t=>(bh*(1-.55*t)+.0003)*k,hl:t=>(bh*.8*(1-.6*t)+.0003)*k,wu:t=>(bw*(1-.55*t)+.0003)*k,wl:t=>(bw*.95*(1-.55*t)+.0003)*k,col:(t,up)=>C.bill(t,up)},
    eye:{x:.0805*k,y:(.1648+dy)*k,r:(o.eyeR||.0032)*k,iris:o.iris||0x1a1008,ring:o.ring,ringW:o.ring?.0006*k:0,ringFit:true},
@@ -4002,7 +4009,8 @@ BSPEC.wader=(o={})=>{const k=o.k||1,K=a=>a.map(v=>v*k),sm=(e0,e1,x)=>{const t=Ma
    tail:{at:Y([[-.08,.104]])[0].map(v=>v*k),rest:1.9,n:12,len:(o.tailL||.055)*k,w:.012*k,round:.02,spread:.006*k,stack:.0012*k,col:(i,t,s)=>C.tail(i,t,s)},
    under:{col:C.under,s:K([.012,.006,.009]),p:Y([[-.082,.098,0]])[0].map(v=>v*k),r:.3},
    legs:{x:0,z:.009*k,tars:.048*k*ls,r0:.0016*k*(o.legT||1),r1:.0019*k*(o.legT||1),col:C.leg,tr:.0011*k*(o.legT||1),claw:.003*k,clawCol:[.05,.05,.05],toes:[[.45,.028*k],[0,.032*k],[.45,.026*k],[0,.006*k]],
-     thigh:{r0:.005*k,r1:.0022*k,h:.026*k*ls,col:C.thigh||C.leg,tilt:.1}}}};
+     thigh:{r0:.005*k,r1:.0022*k,h:.026*k*ls,col:C.thigh||C.leg,tilt:.1}}};
+  return o.set?birdHeadSet(R,o.set):R};   /* o.set: the head on the shoulders, as standing waders carry it */
 /* soft pattern edges on heads: hard thresholds per vertex saw-tooth along the mesh. CSM = smoothstep (edges may run downwards),
    CBX = a soft band a..b, CMX = mix */
 const CSM=(e0,e1,x)=>{const t=Math.min(1,Math.max(0,(x-e0)/(e1-e0)));return t*t*(3-2*t)},CBX=(v,a,b,e)=>CSM(a-e,a+e,v)*CSM(b+e,b-e,v),CMX=(a,b,f)=>[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f];
@@ -4048,10 +4056,10 @@ BSPEC.wheat=(o={})=>{const R=BSPEC.robin({raw:true}),sm=(e0,e1,x)=>{const t=Math
 const SHORE={list:[],built:false,pts:[]};
 function shorePoints(cx,cz,R,n){/* the water's edge on natural shores (where the shore stones lie), and the islet's rim */const out=[];for(const S of STONES){for(let i=0;i<S.P.length/2;i+=3){const x=S.P[i*2],z=S.P[i*2+1];if(Math.abs(x-cx)>R||Math.abs(z-cz)>R||isWater(x,z))continue;let w=0;for(let q=0;q<8;q++)if(isWater(x+Math.cos(q*.785)*2,z+Math.sin(q*.785)*2))w++;if(w<2||w>6)continue;const h=Hground(x,z);if(h<SEA-.1||h>SEA+1.2)continue;out.push([x,z]);if(out.length>=n)return out}}return out}
 function shoreMake(kind){const S=kind==='oyst'?BSPEC.wader({k:1.5,legS:.62,legT:1.6,fat:1.12,thickNeck:true,   /* a bull neck as thick as the head: the black hood runs into the body in one line (photos) */
-    billL:.05,billH:.0034,billW:.0026,iris:0xc81810,ring:[.8,.1,.02],col:WCOL.oyst,tailL:.05,lo:.7}):
-    kind==='sand'?BSPEC.wader({k:.72,legS:.55,billL:.034,billH:.0026,billW:.0024,col:WCOL.sand,tailL:.065,lo:.7}):
-    kind==='redsh'?BSPEC.wader({k:1,legS:1,billL:.043,col:WCOL.redsh,lo:.7}):
-    kind==='rinplo'?BSPEC.wader({k:.74,legS:.52,fat:1.24,billL:.016,billH:.0034,billW:.0028,eyeR:.0042,col:WCOL.rinplo,tailL:.05,lo:.7}):BSPEC.wheat({female:kind==='wheatF',lo:.8});
+    set:{dx:-.006,dy:-.010,fat:.3},billL:.05,billH:.0034,billW:.0026,iris:0xc81810,ring:[.8,.1,.02],col:WCOL.oyst,tailL:.05,lo:.7}):
+    kind==='sand'?BSPEC.wader({k:.72,legS:.55,set:{dx:-.008,dy:-.012,fat:.35},billL:.034,billH:.0026,billW:.0024,col:WCOL.sand,tailL:.065,lo:.7}):
+    kind==='redsh'?BSPEC.wader({k:1,legS:1,set:{dx:-.004,dy:-.004,fat:.3},billL:.043,col:WCOL.redsh,lo:.7}):
+    kind==='rinplo'?BSPEC.wader({k:.74,legS:.52,fat:1.24,set:{dx:-.006,dy:-.012,fat:.3},billL:.016,billH:.0034,billW:.0028,eyeR:.0042,col:WCOL.rinplo,tailL:.05,lo:.7}):BSPEC.wheat({female:kind==='wheatF',lo:.8});
   if(typeof FLAP!=='undefined'&&!FLAP.rinplo)FLAP.rinplo={...FLAP.sand,hz:9,gl:FLAP.redsh.gl,so:FLAP.redsh.so,fg:null};   /* plover: quick, steady, clipped beats, no glides */
   S.jointed=true;const m=legRig(birdEyesToBill(birdModel(S))),wk=kind.startsWith('wheat')?'wheat':kind,wings=[];
   for(const sd of [-1,1]){const w=wingGeo(WINGS[wk],sd),root=new THREE.Group(),hand=new THREE.Group(),M=birdMats(),ky=S.wing.top[1]?S.wing.top[1][1]:.1;root.position.set(S.wing.top[0][0]*.6,ky,(S.body[4][2]*.8)*sd);root.add(new THREE.Mesh(w.arm,M.flight));hand.position.set(...w.wrist);hand.add(new THREE.Mesh(w.hand,M.flight));root.add(hand);root.userData.hand=hand;root.visible=false;m.bodyG.add(root);wings.push(root)}
@@ -7369,7 +7377,7 @@ function benchStep(raw){const B=BENCH;if(B.done||!(raw>0))return;
   if(!B.box){B.box=document.createElement('div');B.box.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:120;background:rgba(0,0,20,.82);color:#fff;font:15px/1.5 ui-monospace,monospace;padding:14px 18px;border-radius:10px;white-space:pre;pointer-events:none';document.body.appendChild(B.box)}
   const line=r=>r[0].padEnd(12)+String(r[1]).padStart(5)+' fps'+String(r[2]).padStart(6)+' low'+String(r[3]).padStart(7)+' draws'+String(r[4]).padStart(6)+'k tris  res '+r[5]+'  view '+r[6]+'%';
   if(B.i<0||B.t>12000){if(B.i>=0&&B.n){B.fr.sort((a,b)=>b-a);const low=B.fr[Math.floor(B.fr.length*.05)]||B.fr[0];B.res.push([B.spots[B.i][0],(1000*B.n/B.ms).toFixed(1),(1000/low).toFixed(1),B.dc,Math.round(B.tr/1000),(DPR||1).toFixed(2),Math.round(100*(window.VIEWK||1))])}
-    B.i++;if(B.i>=B.spots.length){B.done=true;window.__CAM=null;window.__BENCH=B.res;B.box.textContent='BENCHMARK v0.385 · 20.12. 14:41  '+quality.toUpperCase()+'  '+(renderer.backend.isWebGPUBackend?'WebGPU':'WebGL')+'\n'+B.res.map(line).join('\n')+'\n(fps = average, low = slowest 5% of frames)';return}
+    B.i++;if(B.i>=B.spots.length){B.done=true;window.__CAM=null;window.__BENCH=B.res;B.box.textContent='BENCHMARK v0.386 · 20.12. 15:02  '+quality.toUpperCase()+'  '+(renderer.backend.isWebGPUBackend?'WebGPU':'WebGL')+'\n'+B.res.map(line).join('\n')+'\n(fps = average, low = slowest 5% of frames)';return}
     benchGo(B.i);B.t=0;B.n=0;B.ms=0;B.dc=0;B.tr=0;B.fr=[]}
   B.t+=raw;if(B.t>4000){B.n++;B.ms+=raw;B.fr.push(raw);const I=window.__DC||[0,0];B.dc=Math.max(B.dc,I[0]||0);B.tr=Math.max(B.tr,I[1]||0)}
   B.box.textContent='BENCHMARK '+(B.i+1)+' / '+B.spots.length+'  '+B.spots[B.i][0]+'  '+Math.max(0,Math.ceil((12000-B.t)/1000))+' s\n'+B.res.map(line).join('\n')}

@@ -100,3 +100,7 @@ date,version,spot,draw_calls,triangles,load_s,backend,errors,note
 2026-12-20,v0.373,kalasatama,1848,7748662,113,webgpu,0,"v0.373 eider second look"
 2026-12-20,v0.373,islet,1765,6087392,110,webgpu,0,"v0.373 eider second look"
 2026-12-20,v0.373,mustikkamaa,1466,6796224,109,webgpu,0,"v0.373 eider second look"
+2026-12-20,v0.374,korkeasaari,1039,4192072,131,webgpu,0,"v0.374 eider"
+2026-12-20,v0.374,kalasatama,1278,4687167,127,webgpu,0,"v0.374 eider"
+2026-12-20,v0.374,islet,953,3783764,117,webgpu,0,"v0.374 eider"
+2026-12-20,v0.374,mustikkamaa,1419,6820666,118,webgpu,0,"v0.374 eider"

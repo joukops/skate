@@ -2613,7 +2613,7 @@ function birdModel(S){const R=n=>Math.max(3,Math.round(n*(S.lo||1))),M=birdMats(
     return geo(P,I,null,C)};
   const up=new THREE.Mesh(bill(true),M.bill);up.position.sub(NECK);headG.add(up);
   /* the gape flange: closes the corner of the mouth where the bill meets the face */
-  {const g=solid(new THREE.SphereGeometry(1,12,8),B.col(0,false));g.scale(BL*(S.muzzle!==false?.07:.16),(B.hu(0)+B.hl(0))*(S.muzzle!==false?.4:.62),B.wu(0)*(S.muzzle!==false?.98:1.04));const fl=new THREE.Mesh(g,M.bill);fl.position.set(X0+BL*.02-NECK.x,B.gape(0)-NECK.y,0);headG.add(fl)}
+  if(!S.noFill){const g=solid(new THREE.SphereGeometry(1,12,8),B.col(0,false));g.scale(BL*(S.muzzle!==false?.07:.16),(B.hu(0)+B.hl(0))*(S.muzzle!==false?.4:.62),B.wu(0)*(S.muzzle!==false?.98:1.04));const fl=new THREE.Mesh(g,M.bill);fl.position.set(X0+BL*.02-NECK.x,B.gape(0)-NECK.y,0);headG.add(fl)}
   const RX=B.rictus;jaw.position.set(RX-NECK.x,B.gape(0)-NECK.y,0);headG.add(jaw);const lo=new THREE.Mesh(bill(false),M.bill);lo.position.set(-RX,-B.gape(0),0);jaw.add(lo);
   {const g=new THREE.PlaneGeometry(BL*.8,B.wu(0)*1.4);g.rotateX(-Math.PI/2);g.translate(BL*.45,.0003,0);const m=new THREE.Mesh(g,M.mouth);m.visible=false;jaw.add(m);jaw.userData.mouth=m}
   /* eyes, with the orbital ring */

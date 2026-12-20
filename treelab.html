@@ -1901,26 +1901,30 @@ BSPEC.lneck=(o={})=>{const k=o.k||1,K=a=>a.map(v=>v*k),C=o.col,sm=(e0,e1,x)=>{co
    under:{col:C.under,s:K([.03,.015,.02]),p:K([o.tailAt[0]+.005,o.tailAt[1]-.012,0]),r:.1},
    legs:{x:o.legX*k,z:.035*k,tars:.04*k,r0:.005*k,r1:.006*k,col:C.leg,tr:.0035*k,claw:.006*k,clawCol:[.05,.05,.05],toes:[[.45,.06*k],[.05,.07*k],[.4,.055*k],[0,.015*k]],web:C.leg,thigh:{r0:.01*k,r1:.009*k,h:.02*k,col:C.under,tilt:.1}}}};
 /* the eider's bill lobe on the side of the forehead: from x=.207 forward, between the forehead line / cap above and the cheek's feather point below */
-const EIDLOBE=(x,y,ye,as)=>{const yl=ye-.0065-CSM(.214,.236,x)*(ye-.0065-.2035);return CSM(.2035,.2075,x)*CSM(yl-.0012,yl+.0012,y)*Math.max(CSM(.2,.45,as)*CSM(ye+.0015,ye-.0005,y),CSM(.215,.219,x))};   /* behind x=.217 a lobe each side under the cap; ahead of it the bill's whole top; below, the cheek's feather point */
+const EIDLOBE=(x,y,ye,as,w=.0065)=>{const yl=ye-w-CSM(.214,.236,x)*(ye-w-.2035);return CSM(.2035,.2075,x)*CSM(yl-.0012,yl+.0012,y)*Math.max(CSM(.2,.45,as)*CSM(ye+.0015,ye-.0005,y),CSM(.215,.219,x))};   /* behind x=.217 a lobe each side under the cap; ahead of it the bill's whole top; below, the cheek's feather point */
 const W2={
   /* eider heads (photos, male and female studied side by side): one long wedge. The crown peaks over the rear third, then forehead and
      bill run down in ONE straight line to the tip; the underside is nearly level. The bill's two lobes reach far up the forehead, almost
      to the eye, and the cheek feathers run forward in a point under them to the nostril (EIDLOBE paints the lobes on the head mesh).
      Drake: black cap whose lower edge runs through the eye from the lobe to the nape, split at the rear by a white wedge up the
      nape; white cheek; a pale green patch each side of the nape; olive-yellow bill with a pale nail. */
-  eidM:{nail:true,bill:(t)=>CMX(CMX([.17,.155,.05],[.13,.15,.1],CSM(.1,.7,t)),[.24,.23,.15],CSM(.8,.9,t)),   /* darker than the lobe paint: the smooth bill renders brighter than the same colour under the feather texture */leg:[.4,.42,.3],tail:[.012,.012,.014],under:[.012,.012,.014],
-    head:(t,ca,sa,x,y,z,sm,mixc)=>{const W=[.88,.88,.86],as=Math.abs(sa),ye=.2238+.09*Math.max(0,x-.193);
-      let c=mixc(W,[.4,.6,.32],sm(.182,.168,x)*sm(.196,.205,y)*sm(ye+.001,ye-.004,y)*sm(.25,.5,as)*.9);            /* green nape patch */
+  eidM:{nail:true,bill:(t)=>CMX(CMX([.26,.24,.08],[.2,.22,.14],CSM(.1,.7,t)),[.3,.29,.2],CSM(.8,.9,t)),   /* darker than the lobe paint: the smooth bill renders brighter than the same colour under the feather texture */leg:[.4,.42,.3],tail:[.012,.012,.014],under:[.012,.012,.014],
+    head:(t,ca,sa,x,y,z,sm,mixc)=>{const W=[.88,.88,.86],as=Math.abs(sa),ye=.2275+.03*Math.max(0,x-.193);
+      let c=mixc(W,[.34,.54,.27],sm(.188,.176,x)*sm(.197,.206,y)*sm(ye+.001,ye-.003,y)*sm(.18,.4,as));c=mixc(c,W,sm(.0022,.0008,Math.abs(y-.213-(x-.17)*.5))*sm(.186,.176,x)*.7);   /* pale green nape patch each side, a white line through it */
       c=mixc(c,[.012,.012,.014],sm(ye-.0016,ye+.0016,y)*sm(.222,.214,x)*(1-sm(.172,.158,x)*sm(.42,.16,as)*sm(0,.3,ca)));   /* cap, with the white wedge up the nape */
       return mixc(c,[.3,.29,.12],EIDLOBE(x,y,ye,as))},
-    body:(t,ca,sa,x,y,z,sm,mixc)=>{const W=[.88,.88,.86],B=[.012,.012,.014],P=[.85,.74,.6];if(t<.22)return B;if(t>.82)return mixc(W,P,sm(.82,.9,t)*sm(.2,-.4,ca));return ca>-.05?W:B},
+    body:(t,ca,sa,x,y,z,sm,mixc)=>{const W=[.88,.88,.86],B=[.012,.012,.014],P=[.8,.56,.38],as=Math.abs(sa);
+      let c=mixc(W,P,sm(.62,.74,t)*sm(.95,.86,t)*sm(.85,.45,ca));                 /* salmon-buff breast */
+      c=mixc(c,B,sm(.02,-.12,ca)*sm(.74,.66,t));c=mixc(c,B,sm(.25,.2,t));           /* black belly and flanks behind the breast; black stern */
+      return mixc(c,W,sm(.04,.025,Math.hypot(t-.25,(ca+.35)*.1))*sm(.4,.65,as))},     /* the round white patch on the side of the rump */
     wing:(u,v,i,f)=>i<0?(v>.75?[.012,.012,.014]:[.88,.88,.86]):[.015,.015,.017],cov:()=>[.88,.88,.86]},
   eidF:{nail:true,bill:(t)=>CMX([.085,.095,.09],[.16,.16,.14],CSM(.8,.9,t)),leg:[.35,.35,.28],tail:[.12,.07,.035],under:[.12,.07,.035],
-    head:(t,ca,sa,x,y,z,sm,mixc)=>{const as=Math.abs(sa),ye=.2238+.09*Math.max(0,x-.193),h=Math.sin(x*12989.8+y*78233+as*3719)*43758.5453,b=h-Math.floor(h);   /* speckle per vertex: sine bars moire on the mesh */   /* fine dark barring, paler face toward the bill, a faint pale line behind the eye */
-      let c=mixc([.27,.18,.105],[.11,.07,.042],sm(.3,.9,b)*.6);c=mixc(c,[.34,.25,.16],sm(.19,.215,x)*.45);c=mixc(c,[.36,.27,.18],sm(.19,.176,x)*sm(.003,.001,Math.abs(y-ye+.001))*sm(.3,.5,as)*.5);
-      return mixc(c,[.17,.19,.18],EIDLOBE(x,y,ye,as))},
-    body:(t,ca,sa,x,y,z)=>{const s=Math.pow(Math.abs(Math.sin(x*160+Math.sin(z*90))),6)*.14;return[.25-s,.15-s*.7,.075-s*.4]},
-    wing:(u,v,i,f)=>i<0?(Math.sin(u*60)>.5?[.11,.065,.03]:[.24,.14,.07]):[.08,.05,.03],cov:(u,v)=>Math.sin(u*70+v*20)>.4?[.11,.065,.03]:[.24,.14,.07]},
+    head:(t,ca,sa,x,y,z,sm,mixc)=>{const as=Math.abs(sa),ye=.2275+.03*Math.max(0,x-.193),h=Math.sin(x*12989.8+y*78233+as*3719)*43758.5453,b=h-Math.floor(h);   /* speckle per vertex: sine bars moire on the mesh */   /* fine dark barring, paler face toward the bill, a faint pale line behind the eye */
+      let c=mixc([.23,.155,.09],[.1,.065,.04],sm(.3,.9,b)*.6);c=mixc(c,[.34,.25,.16],sm(.19,.215,x)*.45);c=mixc(c,[.36,.27,.18],sm(.19,.176,x)*sm(.003,.001,Math.abs(y-ye+.001))*sm(.3,.5,as)*.5);
+      return mixc(c,[.12,.13,.12],EIDLOBE(x,y,ye,as,.0042))},
+    body:(t,ca,sa,x,y,z,sm,mixc)=>mixc([.25,.165,.09],[.18,.115,.06],sm(-.2,.5,ca)),   /* warm buff-brown; the close dark barring comes from the barred feather texture (waterMake), vertex colours would moire */
+    wing:(u,v,i,f)=>i<0?W2.eidFPanel(u,v):[.07,.045,.028],cov:(u,v)=>W2.eidFPanel(u,v)},
+  eidFPanel:(u,v)=>{const b=.5+.5*Math.sin(u*126+v*5+Math.sin(v*9)*1.2);return CMX([.2,.13,.07],[.045,.03,.02],CSM(.35,.75,b))},   /* scapulars and coverts: dark centres, buff fringes, as soft bars (12 across a 48-column panel) */
   gldM:{bill:()=>[.02,.02,.022],leg:[.75,.55,.08],tail:[.03,.03,.033],under:[.85,.85,.84],
     head:(t,ca,sa,x,y,z,sm,mixc)=>{const d=Math.hypot(x-.222,(y-.214)*1.2);return mixc([.01,.028,.018],[.9,.9,.9],sm(.0155,.0095,d)*sm(.25,.45,Math.abs(sa)))},   /* the round white spot between eye and bill, with a blended edge (no saw-tooth) */
     /* the drake's side (photos): black back; a white scapular panel crossed by about six thin black lines slanting down to the rear; a thin
@@ -1948,8 +1952,8 @@ const W2={
   swan:{bill:(t,up)=>t>.93||t<.05?[.012,.012,.014]:[.88,.2,.025],leg:[.02,.02,.022],tail:[.88,.88,.86],under:[.86,.86,.84],
     head:(t,ca,sa,x,y,z,sm,mixc)=>{const yu=.772-(x-.416)*.1,yl=.766-(x-.416)*.62,f=Math.max(sm(.451,.458,x),sm(.411,.42,x)*sm(yu+.003,yu-.003,y)*sm(yl-.004,yl+.003,y)*sm(.15,.35,Math.abs(sa)));return mixc([.9,.9,.88],[.012,.012,.014],f)},   /* black lores from the eye to the bill, blended edges */body:()=>[.88,.88,.86],wing:()=>[.86,.86,.84],cov:()=>[.88,.88,.86]}};
 function waterMake(kind){let S;
-  if(kind==='eidM'||kind==='eidF'||kind==='eidD')S=BSPEC.duck({k:kind==='eidD'?.36:1.22,col:kind==='eidD'?{...W2.eidF,body:()=>[.05,.045,.04],head:()=>[.06,.05,.045]}:W2[kind],...(kind==='eidD'?{}:{headS:1.15,len:.9,deep:[1.05,1.4,1]}),billX0:.226,billL:.0414,billH:.0224,billLow:.55,billTaperH:.82,billW:.0138,billTaper:.55,gapeY:.2035,gapeDrop:.0104,eye:[.193,.2265],lo:kind==='eidD'?.35:.6,
-    head:[[.150,.214,.019,.019,.019],[.160,.218,.027,.0255,.027],[.172,.220,.029,.0265,.028],[.184,.2185,.0285,.0265,.0265],[.198,.214,.0255,.0236,.0225],[.212,.2105,.0195,.0198,.0195],[.226,.2065,.0138,.0165,.0155]]});
+  if(kind==='eidM'||kind==='eidF'||kind==='eidD')S=BSPEC.duck({k:kind==='eidD'?.36:1.22,col:kind==='eidD'?{...W2.eidF,body:()=>[.05,.045,.04],head:()=>[.06,.05,.045]}:W2[kind],...(kind==='eidD'?{}:{headS:1.15,len:.9,deep:[1.05,1.4,1]}),...(kind==='eidF'?{pnu:48,pnv:12,noCov:true}:{}),billX0:.226,billL:.05,billH:.0224,billLow:.55,billTaperH:.82,billW:.0138,billTaper:.55,gapeY:.2035,gapeDrop:.0104,eye:[.193,.2305],lo:kind==='eidD'?.35:.6,
+    head:[[.149,.216,.020,.021,.020],[.158,.221,.028,.028,.028],[.170,.2235,.0295,.0295,.030],[.183,.2215,.029,.029,.029],[.198,.2155,.0255,.0255,.024],[.212,.2105,.0195,.0215,.0195],[.226,.2065,.0138,.0165,.0155]]});   /* second look: the crown is high and domed over the rear of the head, the nape full */
   else if(kind==='gldM'||kind==='gldF')S=BSPEC.duck({k:.86,col:W2[kind],...(kind==='gldM'?{pnu:48,pnv:20,noCov:true}:{}),headS:1.2,len:.85,deep:[1.05,1.4,1],billL:.036,billH:.0135,billW:.0095,billTaper:.45,billTaperH:.72,iris:0xf0d020,lo:.6,eye:[.208,.247],
     /* a goldeneye's head (photos, looked at three times): a tall triangle. The apex is mid-head, a little behind the eye; the forehead is one straight
        slope from the apex down onto the short deep bill; the back falls steeply, slightly puffed, to a thin nape. The eye sits high, near the forehead line */
@@ -1968,6 +1972,15 @@ function waterMake(kind){let S;
     wtop:[[.07,.39],[.02,.415],[-.06,.435],[-.16,.448],[-.26,.448],[-.35,.425],[-.43,.385]],wbot:[[.08,.3],[.06,.25],[0,.22],[-.1,.21],[-.2,.22],[-.3,.25],[-.41,.3]],tailAt:[-.43,.27],tailRest:1.3,tailL:.14,tailW:.04,tailN:18,legX:-.08});
   if(kind==='eidD'){const m=birdModel(S);return birdBake(m,{noLegs:true,far:true})}
   const m=birdEyesToBill(birdModel(S));
+  if(kind==='eidF'){/* the duck is closely barred dark brown all over (photos). Bars a centimetre apart cannot be vertex colours on this mesh (they moire), so her
+       body gets the feather texture with wavy dark bars drawn over it: one more material, no more triangles */
+    const M=birdMats();if(!WATER.barM){const src=M.feather.map.image,w=src.width,h=src.height,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.drawImage(src,0,0);
+        g.globalCompositeOperation='multiply';const nb=6;let sd=11;const rn=()=>{sd=(sd*1664525+1013904223)>>>0;return sd/4294967296};
+        for(let b=0;b<nb;b++){const y0=(b+.5)*h/nb,ph=rn()*6.3,ph2=rn()*6.3,th=.17+rn()*.07;g.fillStyle='rgb(118,84,58)';g.beginPath();   /* six irregular wavy bars a tile; each feather's dark bar, not zebra stripes */
+          const yy=(x,o)=>y0+o*h/nb+Math.sin(x/w*Math.PI*6+ph)*h/nb*.14+Math.sin(x/w*Math.PI*14+ph2)*h/nb*.07+Math.sin(x/w*Math.PI*26+ph)*h/nb*.03;
+          for(let x=0;x<=w;x+=3)g.lineTo(x,yy(x,-th));for(let x=w;x>=0;x-=3)g.lineTo(x,yy(x+9,th));g.closePath();g.fill()}
+        const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.copy(M.feather.map.repeat);t.colorSpace=M.feather.map.colorSpace;t.anisotropy=8;WATER.barM=M.feather.clone();WATER.barM.map=t}
+    m.g.traverse(o=>{if(o.isMesh&&o.material===M.feather){let a=o.parent,inHead=false;while(a){if(a===m.headG)inHead=true;a=a.parent}if(!inHead)o.material=WATER.barM}})}
   if(kind==='swan'){/* the black knob sits on top of the bill base, against the forehead (photos): a rounded lump about a third of the head's depth; the neck swells into the breast as one loft, no added parts */
     const kn=new THREE.Mesh(new THREE.SphereGeometry(1,14,10),new THREE.MeshStandardMaterial({color:0x050506,roughness:.55}));kn.scale.set(.021,.0135,.0135);kn.position.set(.471,.7665,0).sub(m.headG.position);kn.rotation.z=-.25;m.headG.add(kn)}
   if(kind==='grebe'){/* the breeding "hairdo" (spring photos): a black crest of long loose feathers off the hind crown, a tuft each side, fanned

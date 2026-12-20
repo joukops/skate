@@ -164,6 +164,13 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
 ---
 
 ## 3. Done recently (newest first)
+- 2026-12-20 (v0.373): Eider, second look beside the photos (Jouko: head shape and plumage, male and female). Head: the crown was
+  too low, now high and domed over the rear with a full nape; bill a fifth longer; eye and cap edge raised with it; green nape patch
+  larger with a white line through it; drake's bill lighter olive-yellow. Drake body: salmon-buff breast, soft edges to the black
+  belly and stern, round white patch on the side of the rump. Duck: closely barred all over. Bars a centimetre apart moire as vertex
+  colours, so `waterMake('eidF')` swaps her feather material for a clone whose map has six irregular wavy dark bars a tile drawn
+  over the feather texture (`WATER.barM`, one more material, no more triangles); body vertex colour is plain warm brown; the folded
+  wing panel is finer (48x12) with soft dark-centre / buff-fringe bars (`W2.eidFPanel`); head darker, lobes thinner and greyer.
 - 2026-12-20 (v0.372): Great crested grebe's breeding head after spring photos (Jouko: "more of a hairdo"). The ruff is now part of
   the head loft (rear sections deep and wide, hanging over the top of the neck; the two half-sphere discs are gone), orange-chestnut
   behind the white face, darker to a black rim at the rear and lower edge. Crest: 14 flattened black spikes in two tufts off the

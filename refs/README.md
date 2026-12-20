@@ -46,6 +46,22 @@ Check each of Jouko's remarks against the reference photos, then show the bird o
 Heads are built at full mesh resolution on every near model (`lo` > .5), because that is where the eye goes first.
 Lab renders must be a multiple of 32 px wide (640, 896, 1600): other sizes come back empty.
 
+## Birds: postures and movement, checked from video (owner's rule 2026-12-20)
+Every bird built or rebuilt goes through this as part of the round, after the shape: find video of the species (Wikimedia Commons
+`filemime:webm` search; frame-by-frame stills with ffmpeg; numbers from studies where there are any) and check each state the
+species really has, its pose AND its movement, with natural variation (speed above all) per individual and over time:
+| State | Check |
+|---|---|
+| sleeping | head turned back into the scapulars or sunk in the shoulders, one leg drawn up (gulls, waders) or afloat, eyes shut; slow breathing |
+| standing / neutral | body angle, neck length shown, weight on both feet; idle looks about, preening, shaking, stretching |
+| alert | neck stretched up, sleeked feathers, head still then quick turns; alarm calls; the distance at which it flees |
+| walking / feeding | gait rate and stride, head bob (pigeons, waders) or none (gulls), pecking or probing rhythm |
+| swimming, slow and fast | how low it floats, the pull of each stroke, the bow wave; fast: neck forward, body lower, a surge per stroke |
+| take-off / landing | run on water (cormorant, swan, eider), jump (gulls, crows), braking flare, feet down |
+| flying | `flapPose` in tools/src/blk_FL.js: FLAP entry (beat rate, downstroke share, stroke depth, wrist fold, heave, glide habits) set from video; `node tools/lab/flight.js` pose sheet |
+| special | species' own hunting or display flight, e.g. hover-fishing ("flying on the spot" into the wind, tail spread, then a plunge): common tern, Caspian tern, also black-headed gull at times; dip-feeding gulls; diving from the surface (cormorant, goosander, eider, grebe); the swallows' and swifts' hawking |
+Write in the species' notes which videos were used and which states were checked; a state the species has but the game lacks goes in WORKLOG Open.
+
 ## What was learnt setting it up (2026-12-19)
 - iNaturalist photos are mostly close-ups. About 1 in 100 tree photos shows a free-standing tree whose outline can be cut
   out (sky method in report.py); the fetch tool therefore looks through ~1600 photos a season for trees and marks the

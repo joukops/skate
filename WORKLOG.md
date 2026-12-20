@@ -67,6 +67,9 @@ Map bounding box (same in the template, osm.mjs, city.mjs, tiles.mjs, ortho.mjs)
   descriptive User-Agent + Referer; the transcoded 480p file works. Say in the hand-over which videos were used.
   And give every animation natural variation (owner 2026-12-20), in speed especially: per individual and drifting over time
   (birds: `flySpd` for flight speed, `b.fv` in flapPose for beat rate, depth, fold, heave, size, beat-to-beat jitter).
+  Birds (owner 2026-12-20): part of every bird's build round is checking from video its postures and movement when sleeping,
+  standing/neutral, alert, swimming slow and fast, taking off/landing, flying, and its special behaviour (e.g. terns' hover-fishing):
+  checklist in refs/README.md.
 - Credits shown in the game: OpenStreetMap contributors; Helsinki 3D and aerial photos © City of Helsinki, CC BY 4.0;
   textures ambientCG (CC0).
 

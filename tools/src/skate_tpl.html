@@ -2473,7 +2473,7 @@ function crowModel(){const M=crowMats(),root=new THREE.Group(),bodyG=new THREE.G
   const bodyBlack=(t,ca,sa)=>{const f=Math.pow((1-ca)/2,1.4),rag=Math.sin(sa*9+t*40)*.016+Math.sin(sa*23+1.3)*.01,b=lerp(.9,.6,f)+rag;return Math.max(sm(b-.012,b+.012,t),sm(.86,.9,t))};   /* bib in front, hood only on top of the neck behind */
   bodyG.add(new THREE.Mesh(BODY.build(0,1,70,44,bodyBlack,true,false),M.feather));
   /* ---- head: from the back of the skull to the bill base, all black ---- */
-  const NECK=new THREE.Vector3(.066,.222,0);headG.position.copy(NECK);bodyG.add(headG);
+  const NECK=new THREE.Vector3(.066,.222,0);headG.name="birdhead";headG.position.copy(NECK);bodyG.add(headG);
   const HEAD=mkLoft([[.044,.206,.012,.012,.012],[.052,.222,.021,.021,.023],[.062,.240,.026,.025,.031],[.072,.247,.0275,.025,.034],[.084,.249,.028,.025,.033],[.096,.248,.026,.022,.027],
     [.106,.246,.0205,.017,.021],[.116,.2435,.0158,.0128,.0152],[.1235,.2415,.0108,.0108,.0098]],2.35);   /* the throat slopes from the gape down into the neck */
   {const g=HEAD.build(0,1,48,40,()=>1,true,true);g.translate(-NECK.x,-NECK.y,0);headG.add(new THREE.Mesh(g,M.feather))}
@@ -2585,13 +2585,23 @@ function birdModel(S){const R=n=>Math.max(3,Math.round(n*(S.lo||1))),M=birdMats(
     const zAt=(x,y,t1=1)=>{let best=0,bd=1e9;for(let k=0;k<=80;k++){const t=k/80*t1,c=cC.getPoint(t),d=Math.hypot(c.x-x,c.y-y);if(d<bd){bd=d;best=t}}const c=cC.getPoint(best),s=sC.getPoint(best),tg=cC.getTangent(best),off=(x-c.x)*-tg.y+(y-c.y)*tg.x,h=off>=0?s.y:s.z,u=Math.min(1,Math.abs(off)/h);return u>=1?0:s.x*Math.pow(1-Math.pow(u,ex),1/ex)};
     return{build,zAt}};
   /* body and head */
+  /* Shared rules from Jouko's reviews (2026-12-19/20), applied to every bird so a new model starts right:
+     1 the neck's end ring must sit INSIDE the head (else it shows as a jagged collar at the nape and throat): tucked here when a spec leaves it wide;
+     2 the face feathers run on to the bill (the muzzle, below); 3 a pale iris gets a black pupil; 4 a prominent eye ring is laid on the head surface (eye.ringFit).
+     The lab collects warnings in window.__BIRDLINT (render.js prints them): neck tucked, eye sunk, eye high on the head, no muzzle. */
+  const LINT=m=>{if(globalThis.__LINT)(globalThis.__BIRDLINT=globalThis.__BIRDLINT||[]).push(m)};
+  if(S.tuck!==false){const Lb=S.body[S.body.length-1];let h=S.head[0],bd=1e9;for(const q of S.head){const d=Math.hypot(q[0]-Lb[0],q[1]-Lb[1]);if(d<bd){bd=d;h=q}}
+    if(Lb[2]>h[2]*.88||Lb[3]>h[3]*.88||Lb[4]>h[4]*.88){const h2=S.head[Math.min(S.head.length-1,S.head.indexOf(h)+1)],f=.55,T=[Lb[0]+(h2[0]-Lb[0])*f,Lb[1]+(h2[1]-Lb[1])*f,Math.min(Lb[2],h2[2])*.72,Math.min(Lb[3],h2[3])*.72,Math.min(Lb[4],h2[4])*.72];
+      S={...S,body:[...S.body,T]};LINT('neck end was as wide as the head: tucked automatically (check the nape and throat in a head close-up)')}}
+  {const E=S.eye;let h=S.head[0],bd=1e9;for(const q of S.head){const d=Math.abs(q[0]-E.x);if(d<bd){bd=d;h=q}}const rel=(E.y-(h[1]-h[4]))/(h[3]+h[4]);
+    if(rel>.84)LINT('eye sits high on the head ('+rel.toFixed(2)+' of its depth): check photos');if((E.sink||.68)>.85)LINT('eye is sunk deep (sink '+E.sink+'): it may not show')}
   const BODY=mkLoft(S.body,S.ex||2.25);bodyG.add(new THREE.Mesh(BODY.build(R(64),R(40),S.bodyCol,true,false),M.feather));
-  const NECK=new THREE.Vector3(S.neck[0],S.neck[1],0);headG.position.copy(NECK);bodyG.add(headG);
+  const NECK=new THREE.Vector3(S.neck[0],S.neck[1],0);headG.name='birdhead';headG.position.copy(NECK);bodyG.add(headG);
   /* the muzzle: the face feathers run on to the base of the bill, so the forehead and chin meet the bill in one line instead of the
      head ending in a blunt step with the bill stuck on below it (photos of every species; Jouko 2026-12-20) */
   if(S.muzzle!==false){const Bm=S.bill,L=S.head[S.head.length-1],t0=S.muzzle||.07,need=2*Math.max(0,L[3]-Bm.hu(t0),L[4]-Bm.hl(t0),L[2]-Bm.wu(t0)),   /* a taper long enough for the step it has to bridge (a short one makes a rim round the bill), up to a fifth of the bill */
-      tm=Math.min(.22,Math.max(t0,(L[0]+need-Bm.x0)/Bm.len)),tx=Bm.x0+Bm.len*tm,gy=Bm.gape(tm),T=[tx,gy,Bm.wu(tm)*.98,Bm.hu(tm)*1.0,Bm.hl(tm)*1.02];
-    if(tx>L[0]+Bm.len*.02&&(L[3]>T[3]*1.1||L[4]>T[4]*1.1||L[2]>T[2]*1.1)){const mid=[.5,.5,.52,.52,.52].map((f,i)=>L[i]+(T[i]-L[i])*f);S={...S,head:[...S.head,mid,T]}}}
+      tm=Math.min(.22,Math.max(t0,(L[0]+need-Bm.x0)/Bm.len)),tx=Bm.x0+Bm.len*tm,gy=Bm.gape(tm),T=[tx,gy,Bm.wu(tm)*.92,Bm.hu(tm)*.9,Bm.hl(tm)*.9];   /* a little inside the bill: the feathers end flush, no rim */
+    if(tx>L[0]+Bm.len*.02&&(L[3]>T[3]*1.1||L[4]>T[4]*1.1||L[2]>T[2]*1.1)){const mid=[.5,.5,.52,.52,.52].map((f,i)=>L[i]+(T[i]-L[i])*f);S={...S,head:[...S.head,mid,T]}}else if(L[3]>Bm.hu(0)*1.3)LINT('no muzzle built: the head ends in a step at the bill')}
   const HEAD=mkLoft(S.head,S.hex||2.35);{const g=HEAD.build(R(44),R(36),S.headCol,true,S.muzzle!==false);g.translate(-NECK.x,-NECK.y,0);headG.add(new THREE.Mesh(g,M.feather))}
   /* bill */
   const B=S.bill,X0=B.x0,BL=B.len;
@@ -2615,15 +2625,16 @@ function birdModel(S){const R=n=>Math.max(3,Math.round(n*(S.lo||1))),M=birdMats(
   const wingP=S.sepWings?new THREE.Group():bodyG;if(S.sepWings)bodyG.add(wingP);const W=S.wing,tC=new THREE.CatmullRomCurve3(W.top.map(p=>new THREE.Vector3(p[0],p[1],0))),bC=new THREE.CatmullRomCurve3(W.bot.map(p=>new THREE.Vector3(p[0],p[1],0)));
   const wz=(x,y,u,v,sd,lift)=>{let z=BODY.zAt(x,y,.96);const over=sm(W.cross||.55,(W.cross||.55)+.3,u);return Math.max(z+W.gap+lift,W.gap*1.4+over*W.gap*(sd>0?1:0)+lift)+W.bulge*Math.sin(Math.PI*v)*(1-u*.7)};
   if(!S.noWings)for(const sd of [-1,1]){
-    {const P=[],U=[],C=[],I=[],NU=R(32),NV=R(10);for(let a=0;a<=NU;a++){const u=a/NU*W.panel,T=tC.getPoint(u),Bp=bC.getPoint(u);for(let b=0;b<=NV;b++){const v=b/NV,x=lerp(T.x,Bp.x,v),y=lerp(T.y,Bp.y,v);P.push(x,y,sd*wz(x,y,u,v,sd,0));U.push(v*1.4,u*1.5);C.push(...W.col(u,v,-1))}}
-      for(let a=0;a<NU;a++)for(let b=0;b<NV;b++){const q=a*(NV+1)+b;sd>0?I.push(q,q+1,q+NV+1,q+1,q+NV+2,q+NV+1):I.push(q,q+NV+1,q+1,q+1,q+NV+1,q+NV+2)}wingP.add(new THREE.Mesh(geo(P,I,U,C),M.flight))}
+    {const P=[],U=[],C=[],I=[],NU=W.pnu||R(32),NV=W.pnv||R(10);   /* pnu, pnv: a finer panel for a bird with a fine pattern on the folded wing (goldeneye) */
+      for(let a=0;a<=NU;a++){const u=a/NU*W.panel,T=tC.getPoint(u),Bp=bC.getPoint(u);for(let b=0;b<=NV;b++){const v=b/NV,x=lerp(T.x,Bp.x,v),y=lerp(T.y,Bp.y,v);P.push(x,y,sd*wz(x,y,u,v,sd,0));U.push(v*1.4,u*1.5);C.push(...W.col(u,v,-1))}}
+      for(let a=0;a<NU;a++)for(let b=0;b<NV;b++){const q=a*(NV+1)+b;if(W.pnu){/* quads split along the down-and-back diagonal, the way such a pattern runs */sd>0?I.push(q,q+1,q+NV+2,q,q+NV+2,q+NV+1):I.push(q,q+NV+2,q+1,q,q+NV+1,q+NV+2)}else sd>0?I.push(q,q+1,q+NV+1,q+1,q+NV+2,q+NV+1):I.push(q,q+NV+1,q+1,q+1,q+NV+1,q+NV+2)}wingP.add(new THREE.Mesh(geo(P,I,U,C),M.flight))}
     /* primaries: separate long feathers with a real width (W.fw, metres), staggered tips, each lying a little above the one below */
     const NP=W.np||6,cen=(u,v)=>{const T=tC.getPoint(u),Bp=bC.getPoint(u);return[lerp(T.x,Bp.x,v),lerp(T.y,Bp.y,v)]};
     for(let k=0;k<NP;k++){const vc=.2+k*(.6/(NP-1)),uE=1-k*W.stag,P=[],U=[],C=[],I=[],NU=R(22),fw=W.fw||W.gap*1.9;for(let a=0;a<=NU;a++){const u=lerp(W.p0||.42,uE,a/NU),f=a/NU,c=cen(u,vc),c2=cen(Math.min(1,u+.01),vc),tx=c2[0]-c[0],ty=c2[1]-c[1],tl=Math.hypot(tx,ty)||1,nx=-ty/tl,ny=tx/tl;
         const hw=fw*(f<.84?1:Math.sqrt(Math.max(0,1-((f-.84)/.16)**2)))+fw*.08;for(const s of [-1,1]){const x=c[0]+nx*hw*s,y=c[1]+ny*hw*s;P.push(x,y,sd*wz(x,y,u,vc,sd,W.gap*.22*(NP-k)));U.push((s+1)/2*.14+k*.14,f);C.push(...W.col(u,vc,k,f))}}
       for(let a=0;a<NU;a++){const q=a*2;sd>0?I.push(q,q+1,q+2,q+1,q+3,q+2):I.push(q,q+2,q+1,q+1,q+2,q+3)}wingP.add(new THREE.Mesh(geo(P,I,U,C),M.flight))}
     /* coverts and scapulars: soft body feathers over the wing's front and top */
-    for(const[u0,u1,v0,v1,lift,colf]of [[0,.3,0,.6,.7,W.covCol],[.02,.38,-.08,.14,.85,W.scapCol]]){const P=[],I=[],C=[],U=[],NU=R(18),NV=4;for(let a=0;a<=NU;a++){const u=u0+a/NU*(u1-u0),T=tC.getPoint(u),Bp=bC.getPoint(u);for(let b=0;b<=NV;b++){const v=v0+b/NV*(v1-v0),x=lerp(T.x,Bp.x,v),y=lerp(T.y,Bp.y,v)+(v<0?.001:0);P.push(x,y,sd*wz(x,y,u,Math.max(0,v),sd,W.gap*lift));C.push(...colf(u,v));U.push(b/NV*2,u*6)}}
+    for(const[u0,u1,v0,v1,lift,colf]of [[0,.3,0,.6,.7,W.covCol],[.02,.38,-.08,.14,.85,W.scapCol]]){if(W.noCov&&colf===W.covCol&&v1>.5)continue;const P=[],I=[],C=[],U=[],NU=R(18),NV=4;for(let a=0;a<=NU;a++){const u=u0+a/NU*(u1-u0),T=tC.getPoint(u),Bp=bC.getPoint(u);for(let b=0;b<=NV;b++){const v=v0+b/NV*(v1-v0),x=lerp(T.x,Bp.x,v),y=lerp(T.y,Bp.y,v)+(v<0?.001:0);P.push(x,y,sd*wz(x,y,u,Math.max(0,v),sd,W.gap*lift));C.push(...colf(u,v));U.push(b/NV*2,u*6)}}
       for(let a=0;a<NU;a++)for(let b=0;b<NV;b++){const q=a*(NV+1)+b;sd>0?I.push(q,q+1,q+NV+1,q+1,q+NV+2,q+NV+1):I.push(q,q+NV+1,q+1,q+1,q+NV+1,q+NV+2)}wingP.add(new THREE.Mesh(geo(P,I,U,C),M.feather))}}
   /* tail */
   const TL=S.tail;tailG.position.set(TL.at[0],TL.at[1],0);tailG.rotation.z=2.5;bodyG.add(tailG);const tI=new THREE.Group();tI.rotation.z=TL.rest-2.5;tailG.add(tI);
@@ -2851,7 +2862,7 @@ const BSPEC={},ROBC={deep:[1.12,1.06,1.22],wst:1.12,posture:{pitch:0,crouch:.4,p
  /* talitiainen, great tit: black head and throat, big white cheeks, a black stripe down the yellow breast, olive-green back, blue-grey wings with a white bar, white outer tail feathers */
  const BK=[.015,.015,.018],WH=[.86,.86,.84],YE=[.60,.50,.07],OL=[.17,.23,.08],BG=[.15,.20,.25];
  BSPEC.gretit=()=>pass({car:{deep:[1.14,1.08,1.24],wst:1.12,crouch:.4},k:.95,slim:.9,tl:1.15,bill:{len:.0085,d:.0048,w:.0024,p:.75,col:()=>[.03,.03,.035]},legCol:[.24,.28,.33],thigh:[.4,.42,.38],under:WH,
-   headCol:(h,t,ca,sa,x)=>{let c=BK;c=mixc(c,WH,h.cheek*(1-h.throat)*sm(.043,.039,x)*sm(.42,.22,ca));return c},   /* black lores and crown to the bill; the white cheek below the eye */
+   headCol:(h,t,ca,sa,x,y)=>{let c=BK;c=mixc(c,WH,sm(.3,.6,Math.abs(sa))*sm(-.82,-.6,ca)*sm(.0965,.094,y)*sm(.021,.026,x)*sm(.043,.039,x));return c},   /* the cap comes down past the eye: the eye sits in the black, the white cheek below and behind it (photos) */   /* black lores and crown to the bill; the white cheek below the eye */
    bodyCol:(t,ca,sa)=>{let c=mixc(YE,OL,sm(.0,.45,ca));c=mixc(c,BK,sm(.86,.92,t)*sm(.3,-.2,ca));const sw=.14+.12*(1-t),stripe=sm(sw+.06,sw,Math.abs(sa))*sm(-.2,-.5,ca)*sm(.12,.25,t);c=mixc(c,BK,Math.min(1,stripe));c=mixc(c,WH,sm(.25,.1,t)*sm(0,-.5,ca)*.6);return c},
    wingCol:(u,v,i,f)=>{if(i<0){let c=BG;if(u>.3&&u<.36)c=WH;if(v<.12&&u>.35)c=mixc(c,WH,.6);return c}return mixc(BG,[.1,.11,.13],sm(.4,.7,f))},covCol:()=>BG,scapCol:()=>OL,
    tailCol:(k2,t,sd)=>(k2===0||k2===11)&&sd!==0?mixc(BG,WH,.8):mixc(BG,[.06,.07,.09],.5)});   /* dark tail, white outer edges */

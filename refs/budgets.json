@@ -116,79 +116,79 @@
   "draws_near": 16
  },
  "magpie": {
-  "near": 16848,
+  "near": 16908,
   "draws_near": 14
  },
  "jackda": {
-  "near": 16848,
-  "draws_near": 14
+  "near": 17188,
+  "draws_near": 15
  },
  "rocpig": {
-  "near": 16760,
-  "draws_near": 14
+  "near": 17100,
+  "draws_near": 15
  },
  "gretit": {
-  "near": 16760,
+  "near": 16820,
   "draws_near": 14
  },
  "houspa": {
-  "near": 16760,
+  "near": 16820,
   "draws_near": 14
  },
  "blackb": {
-  "near": 16760,
+  "near": 16820,
   "draws_near": 14
  },
  "robin": {
-  "near": 16760,
+  "near": 16820,
   "draws_near": 14
  },
  "bhgul": {
-  "near": 16904,
+  "near": 16964,
   "draws_near": 16
  },
  "comgul": {
-  "near": 16904,
+  "near": 16964,
   "draws_near": 16
  },
  "hergul": {
-  "near": 16904,
-  "draws_near": 16
+  "near": 17244,
+  "draws_near": 17
  },
  "lbbgul": {
-  "near": 16904,
-  "draws_near": 16
+  "near": 17244,
+  "draws_near": 17
  },
  "gbbgul": {
-  "near": 16904,
-  "draws_near": 16
+  "near": 17244,
+  "draws_near": 17
  },
  "comter": {
-  "near": 16904,
+  "near": 16964,
   "draws_near": 16
  },
  "cormor": {
-  "near": 8995,
+  "near": 9025,
   "draws_near": 14
  },
  "goosan": {
-  "near": 6060,
+  "near": 6094,
   "draws_near": 8
  },
  "tufduc": {
-  "near": 6026,
+  "near": 6166,
   "draws_near": 11
  },
  "eider": {
-  "near": 5994,
+  "near": 6038,
   "draws_near": 7
  },
  "goldeneye": {
-  "near": 5994,
+  "near": 10000,
   "draws_near": 7
  },
  "grebe": {
-  "near": 5914,
+  "near": 6054,
   "draws_near": 11
  },
  "swan": {
@@ -196,19 +196,19 @@
   "draws_near": 9
  },
  "oyster": {
-  "near": 9555,
+  "near": 9745,
   "draws_near": 19
  },
  "comsan": {
-  "near": 8851,
+  "near": 8901,
   "draws_near": 19
  },
  "redsha": {
-  "near": 8851,
+  "near": 8901,
   "draws_near": 19
  },
  "wheate": {
-  "near": 11850,
+  "near": 11897,
   "draws_near": 19
  },
  "kotkansiipi": {

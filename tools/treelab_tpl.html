@@ -102,7 +102,9 @@ window.FLIGHT=async(sp,poses,o={})=>{for(const k in SPEC.birds)SPEC.birds[k].vis
 /* the same for a live-model bird with the jointed leg rig (shore birds): RIGWALK(kind,p,{v,f,...}) */
 window.RIGWALK=async(kind,p,o={})=>{SPEC.rw=SPEC.rw||{};let b=SPEC.rw[kind];if(!b){b=SPEC.rw[kind]=shoreMake(kind);SPEC.birds[901+Object.keys(SPEC.rw).length]=b.m.g;b.slot=901+Object.keys(SPEC.rw).length;b.m.g.position.set(0,0,0);b.m.g.rotation.set(0,0,0)}
   const T=b.m.rig[0].T,v=o.v||.3,f=o.f||Math.max(1.2,v*.6/(1.15*T));b.m.rig.forEach((R,i)=>legRigPose(R,p+i*.5,v,f,o.wa??1));b.m.g.updateMatrixWorld(true);return SPECIMEN(b.slot,o)};
+window.__LINT=1;window.LABMODE=()=>SPEC.sp.lab.mode;
 window.SPECIMEN=async(i,o={})=>{specShow(i,o);const{b,tris:tr,draws}=specBox(),c=b.getCenter(new THREE.Vector3()),sz=b.getSize(new THREE.Vector3()),S=o.size||512;
+  if(o.head){let H=null;scene.traverseVisible(q=>{if(!H&&q.name==='birdhead')H=q});if(H){const hb=new THREE.Box3().setFromObject(H),hs=hb.getSize(new THREE.Vector3());hb.getCenter(c);o={...o,r:o.r||Math.max(hs.x,hs.y)*.8}}}   /* head:true = close-up of a bird's head and neck joint */
   const az=(o.az??(SPEC.sp.lab.mode==='bird'?(i%2?180:0)+(hash2(i,1)-.5)*50:hash2(i,1)*360))*Math.PI/180,el=(o.el??SPEC.sp.lab.el??4)*Math.PI/180,hw=Math.abs(sz.x*Math.cos(az))+Math.abs(sz.z*Math.sin(az)),r=o.r||.5*Math.max(sz.y,hw)*1.1,fov=12,d=r/Math.tan(fov*Math.PI/360);
   if(o.c)c.set(...o.c);if(o.cf)c.set(b.min.x+sz.x*o.cf[0],b.min.y+sz.y*o.cf[1],b.min.z+sz.z*(o.cf[2]??.5));   /* cf: centre as a fraction of the model's box, for close-ups of a part */
   camera.fov=fov;camera.near=d*.2;camera.far=d*3;camera.position.set(c.x+Math.sin(az)*Math.cos(el)*d,c.y+Math.sin(el)*d,c.z+Math.cos(az)*Math.cos(el)*d);camera.lookAt(c);camera.aspect=1;camera.updateProjectionMatrix();

@@ -142,3 +142,19 @@ date,version,species,season,score,shape,outline,colour,ai,photos,tris_near,tris_
 2026-12-20,v0.367,rinplo,summer,89,98,100,100,66,30,8901,,,18,"v0.367 feathered muzzle to the bill, pupils"
 2026-12-20,v0.367,comswi,summer,79,50,96,73,91,30,4606,,,3,"v0.367 feathered muzzle to the bill, pupils"
 2026-12-20,v0.367,barswa,summer,70,46,93,96,56,30,4606,,,3,"v0.367 feathered muzzle to the bill, pupils"
+2026-12-20,v0.368,goldeneye,spring,95,89,100,96,95,30,9342,,,7,"round 4: head, eye, plumage, neck"
+2026-12-20,v0.368,eider,spring,85,78,99,79,84,30,6038,,,7,"round 4: head, eye, plumage, neck"
+2026-12-20,v0.368,swan,spring,87,67,100,74,100,30,5678,,,8,"round 4: head, eye, plumage, neck"
+2026-12-20,v0.368,grebe,spring,81,67,100,100,64,30,6054,,,11,"round 4: head, eye, plumage, neck"
+2026-12-20,v0.368,gretit,summer,85,67,90,84,96,30,16820,,,14,round 4: shared neck rule
+2026-12-20,v0.368,hergul,summer,90,63,100,100,99,10,17244,,,17,round 4: shared neck rule
+2026-12-20,v0.368,oyster,summer,93,78,100,96,97,30,9745,,,19,round 4: shared neck rule
+2026-12-20,v0.368,magpie,summer,92,74,97,98,100,30,16908,,,14,round 4: shared neck rule
+2026-12-20,v0.368,jackda,summer,87,63,93,100,94,30,17188,,,15,round 4: shared neck rule
+2026-12-20,v0.368,rocpig,summer,84,56,100,80,96,30,17100,,,15,round 4: shared neck rule
+2026-12-20,v0.368,cormor,summer,86,70,94,77,99,30,9025,,,14,round 4: shared neck rule
+2026-12-20,v0.368,comsan,summer,89,78,100,96,84,30,8901,,,18,round 4: shared neck rule
+2026-12-20,v0.368,redsha,summer,91,76,97,96,94,30,8901,,,18,round 4: shared neck rule
+2026-12-20,v0.368,rinplo,summer,91,100,100,100,69,30,8901,,,18,round 4: shared neck rule
+2026-12-20,v0.368,bhgul,summer,94,83,100,89,100,15,16964,,,16,round 4: shared neck rule
+2026-12-20,v0.368,comgul,summer,93,82,100,89,98,19,16964,,,16,round 4: shared neck rule

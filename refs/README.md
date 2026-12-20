@@ -25,6 +25,26 @@ python3 tools/build.py && node tools/bench/bench.js --note "what changed" # in-g
 ```
 `report.py` explains each number at the top of the file. `tools/lab/out/<key>/report.jpg` shows photos, renders and numbers.
 
+## Birds: shape rules the builder applies, and what to look at (2026-12-20)
+Jouko reviewed all 29 birds four times and judged shape first. Nearly every remark was one of six mistakes that many
+birds shared, so `birdModel` now prevents them and the lab shows them:
+
+| Mistake | What the builder does now | Opt out / tune |
+|---|---|---|
+| Collar or step where the neck meets the head (the neck's end ring as wide as the head) | adds a last, smaller body section inside the head when the end is wider than 88 % of the head there | `tuck:false` when fitted by hand |
+| Forehead and chin drop to the bill in a step | feathered muzzle: two extra head sections taper from the head onto the bill base | `muzzle:false`, or `muzzle:t` for where it ends |
+| Pale eye without a pupil | black pupil on any iris that is not dark | `eye.pupil:false` |
+| Eye ring half sunk in the head | `eye.ringFit:true` lays the ring on the head surface | |
+| Eye sunk, covered, or too high on the head | LINT line when the eye sits above 84 % of the head's height or is sunk deeper than .85 | place it after photos |
+| Saw-tooth colour edges (cap, cheek spot, lores) | none: write patterns with `sm()` blends about one vertex spacing wide, never hard thresholds | finer mesh (`pnu`, `pnv`) for thin lines |
+
+`render.js` prints the builder's `LINT` lines and writes `head_side.png` and `head_34.png` for every bird. Look at both
+before showing a bird: nape and throat run into the body without a ledge, the head is wider than the neck where they
+meet, the bill grows out of the feathers, the whole eye is visible and sits where the photos have it (ducks: on the edge
+of the cap, not on the crown), and the head outline is the species' own (goldeneye: peak behind the eye; swan: knob).
+Check each of Jouko's remarks against the reference photos, then show the bird on the full sheet with the others.
+Lab renders must be a multiple of 32 px wide (640, 896, 1600): other sizes come back empty.
+
 ## What was learnt setting it up (2026-12-19)
 - iNaturalist photos are mostly close-ups. About 1 in 100 tree photos shows a free-standing tree whose outline can be cut
   out (sky method in report.py); the fetch tool therefore looks through ~1600 photos a season for trees and marks the

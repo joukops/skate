@@ -80,3 +80,7 @@ date,version,spot,draw_calls,triangles,load_s,backend,errors,note
 2026-12-20,v0.367,kalasatama,1841,7728647,118,webgpu,0,"v0.367 muzzle, pupils, tern cap, duck necks"
 2026-12-20,v0.367,islet,1716,5933191,116,webgpu,0,"v0.367 muzzle, pupils, tern cap, duck necks"
 2026-12-20,v0.367,mustikkamaa,862,3764662,117,webgpu,0,"v0.367 muzzle, pupils, tern cap, duck necks"
+2026-12-20,v0.368,korkeasaari,1599,7032127,113,webgpu,0,"v0.368 birds round 4, auto tuck"
+2026-12-20,v0.368,kalasatama,1877,7604809,115,webgpu,0,"v0.368 birds round 4, auto tuck"
+2026-12-20,v0.368,islet,1701,5863950,112,webgpu,0,"v0.368 birds round 4, auto tuck"
+2026-12-20,v0.368,mustikkamaa,1341,6779740,111,webgpu,0,"v0.368 birds round 4, auto tuck"

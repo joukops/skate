@@ -162,6 +162,17 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
 ---
 
 ## 3. Done recently (newest first)
+- 2026-12-20 (v0.368): Jouko's fourth review, checked against photos, and the bird workflow changed so new birds get these right.
+  Fixed: swan lores and goldeneye cheek spot blended (no saw-tooth); great tit's eye now in the black cap above the white cheek;
+  eider eye lower, on the cap edge; goldeneye head peaked behind the eye (rear-high triangle), male's side = white panel with slanting
+  black scapular lines, black back and stern (`W2.gldPanel`, wing panel mesh 48x20 via `pnu/pnv`, quads split along the lines,
+  `noCov`); grebe: slender neck (13 mm at the top) under a head twice as deep with its ruff; swan: back of the head rounded over the
+  neck end (no ledge at the nape). Builder rules in `birdModel`: AUTO TUCK adds a smaller last body section inside the head when the
+  neck's end ring is wider than 88 % of the head (`tuck:false` to opt out; swan is fitted by hand), `LINT()` warnings for a high or
+  sunk eye and a missing muzzle (collected in `__BIRDLINT` when `__LINT` is set; the lab sets it). Lab: `SPECIMEN(i,{head:true})`
+  frames the head (group named `birdhead`); `render.js` writes `head_side.png` / `head_34.png` for birds and prints LINT lines.
+  Checklist and rule table: refs/README.md "Birds: shape rules". Bird budgets raised to the current counts (muzzle, pupil and tuck
+  add 1-2 % triangles; pupil adds a draw on pale-eyed birds; goldeneye male 10k for the fine wing panel).
 - 2026-12-20 (v0.367): Jouko's third review, all checked against photos. (1) MUZZLE, every bird: birdModel appends two head sections
   that taper from the last head section to the bill's own cross-section at t=.07-.22 (longer when the step is bigger), and closes the
   end from both sides; the bill-base filler sphere is smaller. The forehead and chin now run into the bill; before, the head ended in
@@ -170,7 +181,7 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
   suppress); `ringFit` now on for gulls and waders (oystercatcher's ring was half sunk). (3) Colour edges: per-vertex hard thresholds
   saw-tooth along the mesh; blend over about one vertex spacing instead (tern cap +-.005, eider head). Still hard-edged: swan lores,
   goldeneye cheek spot, grebe head. (4) Ducks: neck end ring tucked inside the head (was a collar), tufted duck and eider bills deeper
-  with `billTaperH`. Lab gotcha: `SPECIMEN` close-ups with r below about .04 come out empty; render large and crop instead.
+  with `billTaperH`. Lab gotcha: `SPECIMEN` renders come out empty when the size is not a multiple of 32 px (700 and 900 fail; 640, 896, 1600 work).
 - 2026-12-19 (v0.366): Jouko's second review. Gull necks: the body loft's end ring was wider than the head and stood out as a jagged
   collar at the nape and throat; the last neck section in `gull()` now tucks inside the head (all gulls and both terns). Rule for
   every bird: the last body section must be smaller than the head around it. Blackbird male: `eye.ringFit` lays the orbital ring on

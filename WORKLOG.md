@@ -173,6 +173,13 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
 ---
 
 ## 3. Done recently (newest first)
+- 2026-12-20: STOPPED HERE (owner paused the bird rebuild to save usage). Done on the one-skin method: eider, goldeneye, goosander, tufted
+  duck. Next when resumed: swan and grebe, then gulls/terns/cormorant, waders, city and small birds, swift/swallow, then the old-vs-new table
+  (old renders must be re-made with `self.__OLDBIRDS=1` or from v0.389; old scores = last line per species in refs/scores.csv).
+  Swan notes: best photo refs/swan.json spring usable index 29 (id 660695582), key points tail=235,429 N0=631,417 C0=712,400 N1=639,185
+  C1=676,210 bill=766,232 br=704,452, --len .95 --x0 -.42; grebe: spring index 25 with --flip. The builder's neck is a short curve between
+  two outlines: a long neck needs a centre line with a thickness profile (add to skKeyRibs: S.neckR) and its own ring density, and
+  trace.py's breast fan breaks when the neck base is as wide as the swan's (C0 far ahead of N0): fix both before the swan.
 - 2026-12-20: One-skin birds, shared builder (owner approved rebuilding every bird the eider's way). `tools/src/blk_OS.js` (//@OS): a species is
   a spec in `SKB` (body and head rib tables, postures, eye, per-texel paint for each sex, optional canvas pass and add-ons); `skModel(SKB.key,sex)`
   gives the same interface as the eider (m.g, m.pose({alert,fast,relax,yaw,sleep,+extras})), `skLife` drives it on the water. Head-attached add-ons

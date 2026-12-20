@@ -27,6 +27,10 @@ const FLAP={
   oyst:{hz:5,d:.52,up:.45,dn:-.48,lag:.07,ha:.2,fold:.25,af:.1,tw:.15,bob:.008,gl:{e:.02,he:-.1,s:-.1,f:.3},so:{e:.05,he:-.05,s:0,f:.1},fg:null},
   sand:{hz:11,d:.5,up:.35,dn:-.5,lag:.05,ha:.15,fold:.12,af:.05,tw:.12,bob:.006,gl:{e:-.22,he:-.22,s:-.05,f:.2},so:{e:-.2,he:-.2,s:0,f:.15},fg:[.7,.6]},
   redsh:{hz:6,d:.5,up:.6,dn:-.55,lag:.07,ha:.22,fold:.35,af:.12,tw:.15,bob:.01,gl:{e:.05,he:-.12,s:-.1,f:.3},so:{e:.05,he:-.05,s:0,f:.1},fg:[2,.5]},
+  /* tervapääsky: stiff scythe wings, flickering bursts (7.6 Hz on radar), flapping only ~25 % of the time with little wrist flexion, then long glides with the hands swept back;
+     haarapääsky: deep beats, the wrist flexed hard on the upstroke, swoops on half-folded wings (Henningsson et al. 2008-2009; Park et al. 2001) */
+  comswi:{hz:7.6,d:.52,up:.55,dn:-.45,lag:.04,ha:.12,fold:.22,af:.06,tw:.12,bob:.004,gl:{e:.04,he:-.03,s:-.12,f:.45},so:{e:.06,he:0,s:-.05,f:.3},fg:null},
+  barswa:{hz:7.5,d:.5,up:.85,dn:-.7,lag:.07,ha:.2,fold:.8,af:.2,tw:.2,bob:.008,gl:{e:.08,he:-.04,s:-.2,f:.55},so:{e:.1,he:0,s:-.1,f:.35},fg:null},
   wheat:{hz:13,d:.5,up:.9,dn:-.7,lag:.06,ha:.2,fold:.7,af:.2,tw:.2,bob:.01,gl:{e:.1,he:0,s:-.4,f:1.1},so:{e:.1,he:0,s:-.4,f:1.1},fg:[.35,.12]}};
 const FLAPQ={a:new THREE.Quaternion(),b:new THREE.Quaternion(),c:new THREE.Quaternion(),X:new THREE.Vector3(1,0,0),Y:new THREE.Vector3(0,1,0),Z:new THREE.Vector3(0,0,1)};
 /* the flex-glide (hands swept right back, fast) and the dive (wings tucked back along the body) */
@@ -137,19 +141,24 @@ function flyersUpdate(dt){if(state!=='play'&&state!=='pause')return;if(!FLY.buil
     /* steering */let dx=b.tx-b.x,dz=b.tz-b.z,d=Math.hypot(dx,dz),ty=b.ty,vT=b.cr,turnR=1.1,mode='flap';
     if(b.task==='follow'){const L=b.lead;if(!L||!L.on||L.task==='land'){b.task='cruise';b.lead=null}else{b.tx=L.x+b.ox;b.tz=L.z+b.oz;ty=L.y+b.oy;dx=b.tx-b.x;dz=b.tz-b.z;d=Math.hypot(dx,dz);vT=L.v*(d>8?1.25:d<3?.85:1);turnR=1.6}}
     if(b.task==='take'){b.t+=h;mode='take';vT=Math.min(b.cr,2+b.t*4);ty=b.y+3;turnR=.8;if(b.t>1.6){b.task='cruise';b.cr=S.v[0]+Math.random()*(S.v[1]-S.v[0])}}
+    else if(b.task==='dip'){/* dip-feeding (black-headed and common gulls over calm water): slow down low over the water, hang on deep beats into the
+       wind, drop to the surface, pick something off it with the bill, up again; two or three goes, then on */b.t-=h;turnR=2;vT=.8;
+      const W=WINDYAW;b.tx=b.x+Math.cos(W)*20;b.tz=b.z-Math.sin(W)*20;dx=b.tx-b.x;dz=b.tz-b.z;d=20;
+      const ph=b.dph=(b.dph||0)+h;ty=ph%3.2<2.2?SEA+1.2+.4*Math.sin(ph*2):SEA+.18;mode='hover';if(b.t<=0||!isWater(b.x,b.z)){b.task='cruise';const q=flySpot(b.sp,60,260,cp.x,cp.z);b.tx=q[0];b.tz=q[1];b.ty=flyAlt(b,q[0],q[1])}}
     else if(b.task==='circle'){/* gulls soaring: wide circles, slowly gaining height, then away in a long glide */b.t-=h;b.ca=(b.ca||0)+h*b.v/b.cr2*b.cdir;b.tx=b.cx+Math.cos(b.ca)*b.cr2;b.tz=b.cz+Math.sin(b.ca)*b.cr2;dx=b.tx-b.x;dz=b.tz-b.z;d=Math.hypot(dx,dz);ty=b.y+.6;mode='soar';turnR=1.4;vT=S.v[0];
       if(b.t<=0){b.task='cruise';const q=flySpot(b.sp,80,300,cp.x,cp.z);b.tx=q[0];b.tz=q[1];b.ty=flyAlt(b,q[0],q[1])}}
     else if(b.task==='land'){/* coming in: down to the spot, slowing, and a last steep braking with big beats and the body up */const c=b.sit;
       if(!c||!c.landing){b.task='cruise';b.sit=null}else{ty=b.ty+Math.min(25,Math.max(0,d-4)*.35);vT=d<10?Math.max(1.2,d*.7):b.cr;turnR=d<20?2.6:1.3;mode=d<7?'land':ty<b.y-1.5?'glide':'flap';
         if(d<.35&&Math.abs(b.y-b.ty)<.3){b.x=b.tx;b.z=b.tz;flyEnd(b,true);b.on=false;b.wait=6+Math.random()*10;continue}if(Math.hypot(b.x-cp.x,b.z-cp.z)>500){flyEnd(b,false);b.on=false;b.wait=2;continue}}}
     else if(b.task==='cruise'&&d<20){/* arrived: on to another spot, or (gulls) circle up for a while, or away out of the area */const r=Math.random();
-      if(b.sp!=='hoocro'&&r<.35){b.task='circle';b.cx=b.x+Math.cos(b.yaw+1.57)*25;b.cz=b.z-Math.sin(b.yaw+1.57)*25;b.cr2=15+Math.random()*25;b.cdir=Math.random()<.5?1:-1;b.ca=Math.atan2(b.z-b.cz,b.x-b.cx);b.t=15+Math.random()*35}
+      if((b.sp==='bhgul'||b.sp==='comgul')&&r<.25&&isWater(b.x,b.z)&&(typeof cur==='undefined'||!cur||(cur.wave||1)<2.5)){b.task='dip';b.t=6+Math.random()*6;b.dph=0}
+      else if(b.sp!=='hoocro'&&r<.35){b.task='circle';b.cx=b.x+Math.cos(b.yaw+1.57)*25;b.cz=b.z-Math.sin(b.yaw+1.57)*25;b.cr2=15+Math.random()*25;b.cdir=Math.random()<.5?1:-1;b.ca=Math.atan2(b.z-b.cz,b.x-b.cx);b.t=15+Math.random()*35}
       else{const q=r<.75?flySpot(b.sp,60,260,cp.x,cp.z):flySpot(b.sp,450,520,cp.x,cp.z);b.tx=q[0];b.tz=q[1];b.ty=flyAlt(b,q[0],q[1])}}
-    /* keep above the roofs and trees, here and 25 m ahead */const fx=Math.cos(b.yaw),fz=-Math.sin(b.yaw);if(b.task!=='land'||d>12){const fl=Math.max(flyFloor(b.x,b.z,b.sp),flyFloor(b.x+fx*25,b.z+fz*25,b.sp));if(ty<fl+1)ty=fl+1;if(b.y<fl-1&&b.task!=='take')b.y+=(fl-1-b.y)*Math.min(1,h*2)}
+    /* keep above the roofs and trees, here and 25 m ahead */const fx=Math.cos(b.yaw),fz=-Math.sin(b.yaw);if(b.task!=='dip'&&(b.task!=='land'||d>12)){const fl=Math.max(flyFloor(b.x,b.z,b.sp),flyFloor(b.x+fx*25,b.z+fz*25,b.sp));if(ty<fl+1)ty=fl+1;if(b.y<fl-1&&b.task!=='take')b.y+=(fl-1-b.y)*Math.min(1,h*2)}
     const want=Math.atan2(-dz,dx);let dy=((want-b.yaw+Math.PI*3)%(Math.PI*2))-Math.PI;const turn=clamp(dy,-turnR*h,turnR*h);b.yaw+=turn;
     b.roll+=(-clamp(turn/Math.max(h,1e-3)*b.v*.09,-.8,.8)-b.roll)*Math.min(1,h*3);
     if(b.task!=='land'&&b.task!=='take')vT*=flySpd(b);b.v+=(vT-b.v)*Math.min(1,h*(b.task==='land'?2.5:1));b.x+=Math.cos(b.yaw)*b.v*h;b.z-=Math.sin(b.yaw)*b.v*h;
-    const vy=clamp((ty-b.y)*.5,b.task==='land'?-4:-2.5,b.task==='take'?3:2);b.y+=vy*h;
+    const vy=clamp((ty-b.y)*(b.task==='dip'?1.6:.5),b.task==='land'?-4:-2.5,b.task==='take'?3:2);b.y+=vy*h;
     if(mode==='flap'){if(vy>.7)mode='climb';else if(vy<-1.2)mode=b.sp==='hoocro'?'glide':'flex';else if(b.sp!=='hoocro'&&flapGlide(b.sp,b,h))mode=(typeof cur!=='undefined'&&cur&&cur.wind||1)>1.6?'flex':'glide'}
     b.mode=mode;b.pitch+=(clamp(vy*.06,-.3,.25)-b.pitch)*Math.min(1,h*3);
     /* out of the area: gone, and another comes in later */const dc=Math.hypot(b.x-cp.x,b.z-cp.z);if(dc>560||b.y>400){flyEnd(b,false);b.on=false;b.wait=3+Math.random()*12;continue}

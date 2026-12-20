@@ -436,7 +436,7 @@ function ternUpdate(h,A,D,tt){if(!TERN.on)return;const M=TERN.mesh,dm=TERN.dm,e=
     switch(b.st){
       case'patrol':{steer(b,1.4);b.v+=(6.5*flySpd(b)-b.v)*Math.min(1,h);if(Math.hypot(b.tx-b.x,b.tz-b.z)<6)ternNext(b);b.pitch+=((-.12)-b.pitch)*Math.min(1,h*2);
         /* the bouncing flight: the heave of each downstroke comes from flapPose (FLAP.comter.bob) */b.y+=(b.ty-b.y)*Math.min(1,h*.9);if(flapGlide('comter',b,h))tmode='glide';
-        if(!b.fish&&Math.random()<h*.07&&isWater(b.x,b.z)){b.st='hover';b.hx=b.x+Math.cos(b.yaw)*3;b.hz=b.z-Math.sin(b.yaw)*3;b.hy=SEA+5+Math.random()*5;b.ht=1.5+Math.random()*3;b.steps=Math.random()<.5?1:0}
+        if(!b.fish&&Math.random()<h*.07&&isWater(b.x,b.z)){b.st='hover';b.hx=b.x+Math.cos(b.yaw)*3;b.hz=b.z-Math.sin(b.yaw)*3;b.hy=SEA+5+Math.random()*5;b.ht=1.5+Math.random()*3;b.steps=Math.random()<.2?1:0}   /* the common tern mostly dives straight from the hover; the stepped hover is more the Arctic tern's */
         if(b.t<=0&&b.nest!==undefined){b.st='home';const n=TERN.nests[b.nest];b.tx=n.x;b.tz=n.z;b.ty=n.y+3}
         if(A>b.tol+.1&&(COL.prox||0)>.2){b.st='mob';b.t=6+Math.random()*8}break}
       case'hover':{/* hanging in the air over the fish, facing into the wind, fast shallow beats, tail spread */b.v+=(0-b.v)*Math.min(1,h*2.5);b.x+=(b.hx-b.x)*Math.min(1,h*1.5);b.z+=(b.hz-b.z)*Math.min(1,h*1.5);b.y+=(b.hy-b.y)*Math.min(1,h*1.8);
@@ -901,20 +901,18 @@ function airGeo(sp){const R=BSPEC.robin({raw:true}),sw=sp==='comswi',D=[.045,.03
     col:sw?()=>D:(i,t)=>t>.5&&t<.6?[.8,.8,.8]:BL};
   const B=birdBake(birdModel(R),{noLegs:true}),mats=B.mats,rot=new THREE.Matrix4().makeRotationZ(-.72),f=sw?1.15:1.05;
   const body={};for(const k of ['fe','fl','ba']){const g=B.body[k];if(g){g.applyMatrix4(rot);g.scale(sw?1.28:1.15,sw?.74:.84,sw?.76:.84)}   /* slim: the swift a cigar, the swallow slender */body[k]=g}
-  const sh=new THREE.Vector3(.004,.068,0).applyMatrix4(rot).multiply(new THREE.Vector3(sw?1.28:1.15,sw?.74:.84,1)),out=[];
-  for(const a of [.75,0,-.6]){const fl=body.fl?[body.fl.clone()]:[];for(const sd of [-1,1]){const w=wingGeo(WINGS[sp],sd),mA=new THREE.Matrix4().makeTranslation(sh.x,sh.y,sh.z+sd*.012).multiply(new THREE.Matrix4().makeRotationX(-sd*a));
-      const ga=w.arm.clone().applyMatrix4(mA),gh=w.hand.clone().applyMatrix4(mA.clone().multiply(new THREE.Matrix4().makeTranslation(...w.wrist)).multiply(new THREE.Matrix4().makeRotationX(-sd*a*.4)));
-      for(const g of [ga,gh]){for(const n of Object.keys(g.attributes))if(!['position','normal','color','uv'].includes(n))g.deleteAttribute(n);if(!g.attributes.uv)g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(g.attributes.position.count*2),2));fl.push(g)}}
-    if(body.fl){const n0=Object.keys(body.fl.attributes);for(const g of fl)for(const n of Object.keys(g.attributes))if(!n0.includes(n))g.deleteAttribute(n)}
-    out.push({fe:body.fe,fl:birdBake.mergeList(fl),ba:body.ba})}
-  return{poses:out,mats}}
+  const sh=new THREE.Vector3(.004,.068,0).applyMatrix4(rot).multiply(new THREE.Vector3(sw?1.28:1.15,sw?.74:.84,1));
+  /* the wings are their own instanced parts, moved by the shared wingbeat model (flapPose in blk_FL.js) */
+  const wings={};for(const sd of [-1,1]){const w=wingGeo(WINGS[sp],sd);wings['a'+sd]=w.arm;wings['h'+sd]=w.hand;wings['wr'+sd]=w.wrist}
+  return{body,wings,sh:[sh.x,sh.y,sh.z+.012],mats}}
 function airBuild(){AIR.built=true;try{const mo=MONTH(),c=COLONY.c;const grp=new THREE.Group();grp.userData.noGround=true;scene.add(grp);AIR.grp=grp;
-    const mk=(sp,n)=>{const G=airGeo(sp);AIR.mesh[sp]=G.poses.map(P=>{const o={};for(const k of ['fe','fl','ba'])if(P[k]){const im=new THREE.InstancedMesh(P[k],G.mats[k],n);im.count=0;im.frustumCulled=false;im.castShadow=false;im.userData.keep=true;grp.add(im);o[k]=im}return o})};
+    const mk=(sp,n)=>{const G=airGeo(sp),I=(g,m)=>{const im=new THREE.InstancedMesh(g,m,n);im.count=0;im.visible=false;im.frustumCulled=false;im.castShadow=true;im.userData.keep=true;grp.add(im);return im},o={ims:[],w:{},sh:G.sh};
+      for(const k of ['fe','fl','ba'])if(G.body[k])o.ims.push(I(G.body[k],G.mats[k]));for(const sd of [-1,1]){o.w['a'+sd]=I(G.wings['a'+sd],G.mats.fl);o.w['h'+sd]=I(G.wings['h'+sd],G.mats.fl);o['wr'+sd]=G.wings['wr'+sd]}AIR.mesh[sp]=o};
     if(mo>=4&&mo<=7){const n=10+((Math.random()*14)|0);mk('comswi',n);AIR.swc={x:c[0]+80,z:c[1]-60,t:0};for(let i=0;i<n;i++)AIR.list.push({sp:'comswi',x:c[0]+(Math.random()-.5)*150,z:c[1]+(Math.random()-.5)*150,y:SEA+30+Math.random()*25,yaw:Math.random()*6.3,v:9,r:20+Math.random()*50,ph:Math.random()*6,dir:Math.random()<.8?1:-1,party:0,pitch:0,roll:0,bt:Math.random()*2})}
     if(mo>=4&&mo<=8){const n=4+((Math.random()*5)|0);mk('barswa',n);const L=TERN.shore&&TERN.shore.length?TERN.shore:[[c[0]+40,c[1]]];for(let i=0;i<n;i++){const p=L[(Math.random()*L.length)|0];AIR.list.push({sp:'barswa',x:p[0],z:p[1],y:SEA+1.5,yaw:Math.random()*6.3,v:8,ph:Math.random()*6,home:p,pitch:0,roll:0,bt:Math.random()*2,turn:0,tt:0})}}
   }catch(e){console.error('swifts',e);report&&report('swifts and swallows: '+e.message)}}
 function airUpdate(dt){if(!AIR.built){if(TERN.shore&&TERN.shore.length&&Math.hypot(camera.position.x-COLONY.c[0],camera.position.z-COLONY.c[1])<1500)airBuild();return}
-  const tt=performance.now()/1000,cp=camera.position,cnt={comswi:[0,0,0],barswa:[0,0,0]},m4=AIR.m4||(AIR.m4=new THREE.Matrix4()),q=AIR.q||(AIR.q=new THREE.Quaternion()),e=AIR.e||(AIR.e=new THREE.Euler(0,0,0,'YXZ')),v3=AIR.v||(AIR.v=new THREE.Vector3()),one=AIR.one||(AIR.one=new THREE.Vector3(1,1,1));
+  const tt=performance.now()/1000,cp=camera.position,cnt={comswi:0,barswa:0},m4=AIR.m4||(AIR.m4=new THREE.Matrix4()),q=AIR.q||(AIR.q=new THREE.Quaternion()),e=AIR.e||(AIR.e=new THREE.Euler(0,0,0,'YXZ')),v3=AIR.v||(AIR.v=new THREE.Vector3()),one=AIR.one||(AIR.one=new THREE.Vector3(1,1,1));
   if(AIR.swc){const C=AIR.swc;C.t-=dt;if(C.t<=0){C.t=20+Math.random()*40;const a=Math.random()*6.3,r=Math.random()*250;C.tx=COLONY.c[0]+Math.cos(a)*r;C.tz=COLONY.c[1]+Math.sin(a)*r;
       /* now and then a screaming party: a few birds drop low and race round together */if(Math.random()<.35){const L=AIR.list.filter(b=>b.sp==='comswi');const k=3+((Math.random()*5)|0);for(let i=0;i<k&&i<L.length;i++)L[(Math.random()*L.length)|0].party=12+Math.random()*10}}
     C.x+=((C.tx??C.x)-C.x)*Math.min(1,dt*.05);C.z+=((C.tz??C.z)-C.z)*Math.min(1,dt*.05)}
@@ -927,12 +925,18 @@ function airUpdate(dt){if(!AIR.built){if(TERN.shore&&TERN.shore.length&&Math.hyp
     b.v+=(V-b.v)*Math.min(1,dt);b.x+=Math.cos(b.yaw)*b.v*dt;b.z-=Math.sin(b.yaw)*b.v*dt;const vy=clamp((ty-b.y)*.8,-4,3);b.y+=vy*dt;b.pitch=clamp(vy*.06,-.4,.3);
     if(b.sp==='barswa'&&isWater(b.x,b.z)===false&&Hground(b.x,b.z)>b.y-.5)b.y=Hground(b.x,b.z)+.5;
     const d=Math.hypot(cp.x-b.x,cp.z-b.z);if(d>(BINO.on?900:350))continue;
-    const hz=b.sp==='comswi'?9:7.5,ph=Math.sin(tt*hz*6.283+b.ph),pose=beat?(ph>.35?0:ph<-.35?2:1):1;
-    e.set(b.roll,b.yaw,b.pitch);q.setFromEuler(e);m4.compose(v3.set(b.x,b.y,b.z),q,one);const M=AIR.mesh[b.sp][pose],i=cnt[b.sp][pose]++;for(const k in M)M[k].setMatrixAt(i,m4)}
-  for(const sp in AIR.mesh)AIR.mesh[sp].forEach((M,p)=>{for(const k in M){M[k].count=cnt[sp][p];M[k].instanceMatrix.needsUpdate=true;M[k].visible=cnt[sp][p]>0}})}
+    /* swift: flickering bursts and long glides on scythe wings swept back; swallow: deep beats with the wrists flexed hard on the upstroke,
+       a half-folded swoop on every swerve (flapPose: FLAP.comswi / FLAP.barswa) */
+    const M=AIR.mesh[b.sp];if(!M)continue;const mode=beat?(vy>.8?'climb':'flap'):(b.sp==='barswa'&&Math.abs(dyaw)>1.5||b.party>0?'flex':'glide'),P=flapPose(b.sp,b,dt,mode),i=cnt[b.sp]++;
+    e.set(b.roll,b.yaw,b.pitch+P.bp*.5);q.setFromEuler(e);m4.compose(v3.set(b.x,b.y+P.y,b.z),q,one.setScalar(P.s0||1));one.set(1,1,1);for(const im of M.ims)im.setMatrixAt(i,m4);
+    const qa=AIR.qa||(AIR.qa=new THREE.Quaternion()),qh=AIR.qh||(AIR.qh=new THREE.Quaternion()),m5=AIR.m5||(AIR.m5=new THREE.Matrix4()),m6=AIR.m6||(AIR.m6=new THREE.Matrix4());
+    for(const sd of [-1,1]){wingQ(P,sd,qa,qh);m5.compose(v3.set(M.sh[0],M.sh[1],M.sh[2]*sd),qa,one).premultiply(m4);M.w['a'+sd].setMatrixAt(i,m5);const W=M['wr'+sd];m6.compose(v3.set(W[0],W[1],W[2]),qh,one).premultiply(m5);M.w['h'+sd].setMatrixAt(i,m6)}}
+  for(const sp in AIR.mesh){const M=AIR.mesh[sp],n=cnt[sp];for(const im of M.ims.concat(Object.values(M.w)))if(im&&im.isInstancedMesh){im.count=n;im.instanceMatrix.needsUpdate=true;im.visible=n>0}}}
 if(/test/.test(location.hash))window.__AIR=AIR;
 /* one bird as a plain object in wing pose 0 (up), 1 (level) or 2 (down): for the species lab */
-function airModel(sp,pose=1){const G=airGeo(sp),g=new THREE.Group();for(const k of ['fe','fl','ba'])if(G.poses[pose][k])g.add(new THREE.Mesh(G.poses[pose][k],G.mats[k]));return g}
+function airModel(sp,pose=1){const G=airGeo(sp),g=new THREE.Group();for(const k of ['fe','fl','ba'])if(G.body[k])g.add(new THREE.Mesh(G.body[k],G.mats[k]));   /* the lab's specimen: pose 0 wings up, 1 level (mid-stroke), 2 down */
+  const P=flapPose(sp,{wph:[0,.27,.5][pose]??.27,gw:0},0,'flap'),wings=[];for(const sd of [-1,1]){const root=new THREE.Group(),hand=new THREE.Group();root.position.set(G.sh[0],G.sh[1],G.sh[2]*sd);root.add(new THREE.Mesh(G.wings['a'+sd],G.mats.fl));hand.position.set(...G.wings['wr'+sd]);hand.add(new THREE.Mesh(G.wings['h'+sd],G.mats.fl));root.add(hand);root.userData.hand=hand;g.add(root);wings.push(root)}
+  wingSet(wings,P);for(const w of wings)w.userData.hand=null;return g}
 /* how often each calls (seconds): [calm, alarmed or flying] */
 const BVOICE={comter:[9,1.6],goosan:[150,40],tufduc:[200,60],oyster:[35,1.8],comsan:[60,2.5],redsha:[60,1.6],rinplo:[25,2],caster:[35,6],comswi:[40,3],barswa:[30,10],wheate:[14,5],cormor:[400,400],eider:[30,30],golden:[120,40],grcgre:[90,40],mutswa:[300,120]};
 function voiceTick(b,code,dt,hot,x,y,z){const V=BVOICE[code]||[60,10];if(b.vT===undefined)b.vT=Math.random()*V[0];if((b.vT-=dt)>0)return;b.vT=(hot?V[1]:V[0])*(.6+Math.random()*.8);birdCall(code,x,y,z,hot?.9:.7,code==='mutswa'||code==='eider'?9:6)}

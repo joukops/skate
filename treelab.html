@@ -1392,7 +1392,7 @@ function ternUpdate(h,A,D,tt){if(!TERN.on)return;const M=TERN.mesh,dm=TERN.dm,e=
     switch(b.st){
       case'patrol':{steer(b,1.4);b.v+=(6.5*flySpd(b)-b.v)*Math.min(1,h);if(Math.hypot(b.tx-b.x,b.tz-b.z)<6)ternNext(b);b.pitch+=((-.12)-b.pitch)*Math.min(1,h*2);
         /* the bouncing flight: the heave of each downstroke comes from flapPose (FLAP.comter.bob) */b.y+=(b.ty-b.y)*Math.min(1,h*.9);if(flapGlide('comter',b,h))tmode='glide';
-        if(!b.fish&&Math.random()<h*.07&&isWater(b.x,b.z)){b.st='hover';b.hx=b.x+Math.cos(b.yaw)*3;b.hz=b.z-Math.sin(b.yaw)*3;b.hy=SEA+5+Math.random()*5;b.ht=1.5+Math.random()*3;b.steps=Math.random()<.5?1:0}
+        if(!b.fish&&Math.random()<h*.07&&isWater(b.x,b.z)){b.st='hover';b.hx=b.x+Math.cos(b.yaw)*3;b.hz=b.z-Math.sin(b.yaw)*3;b.hy=SEA+5+Math.random()*5;b.ht=1.5+Math.random()*3;b.steps=Math.random()<.2?1:0}   /* the common tern mostly dives straight from the hover; the stepped hover is more the Arctic tern's */
         if(b.t<=0&&b.nest!==undefined){b.st='home';const n=TERN.nests[b.nest];b.tx=n.x;b.tz=n.z;b.ty=n.y+3}
         if(A>b.tol+.1&&(COL.prox||0)>.2){b.st='mob';b.t=6+Math.random()*8}break}
       case'hover':{/* hanging in the air over the fish, facing into the wind, fast shallow beats, tail spread */b.v+=(0-b.v)*Math.min(1,h*2.5);b.x+=(b.hx-b.x)*Math.min(1,h*1.5);b.z+=(b.hz-b.z)*Math.min(1,h*1.5);b.y+=(b.hy-b.y)*Math.min(1,h*1.8);
@@ -1742,6 +1742,14 @@ function shoreBuild(){SHORE.built=true;try{const m=MONTH();const c=COLONY.c;
     if(m>=4&&m<=7){const a=add('rinplo',isl,'isl'),b2=add('rinplo',isl,'isl');if(a&&b2){b2.mate=a;b2.x=a.x+1.5;b2.z=a.z-.6}add('rinplo',kor.length?kor:isl,'kor')}
     if(m>=3&&m<=8){const w=add('wheatM',isl,'isl'),f=add('wheatF',isl,'isl');if(w&&f)f.mate=w;if(Math.random()<.6)add('wheatM',kor.length?kor:isl,'kor')}
   }catch(e){console.warn('shore',e);report&&report('shore birds: '+e.message)}}
+/* How each shore bird walks, read frame by frame from video (Wikimedia Commons: "Foeragerende oeverloper-4961816.webm" common sandpiper,
+   25 fps; "Redshank.webm", 30 fps; oystercatcher and plover footage was too distant for the legs, their numbers are from the bird's
+   progress across the frame). Waders do not march: they take a step or two, stand, look or peck, and go on. v: speed while stepping (m/s);
+   f: step cycles a second (a sandpiper's foot swings for ~0.3 s, one step every 0.45 s); burst/pause: seconds stepping and standing
+   within a walk; nod: the body tipped forward while walking (the sandpiper pecks as it goes, rear end high and teetering).
+   Each bird has its own pace (b.vk, +-20 %) and it drifts. */
+const SGAIT={sand:{v:.13,f:1.1,burst:[.8,2.4],pause:[.25,.9],nod:-.26},redsh:{v:.2,f:1,burst:[.5,1.7],pause:[.5,1.6],nod:-.06},oyst:{v:.3,f:1.25,burst:[1.5,5],pause:[.4,1.3],nod:-.04},
+  rinplo:{v:.35,f:2.4,burst:[.4,1],pause:[.4,1.2],nod:0},wheat:{v:.55,f:3,burst:[.3,.8],pause:[.3,1],nod:0}};
 function shoreUpdate(dt){try{caspUpdate(dt)}catch(e){if(!CASP.err){CASP.err=1;console.error('caspian tern',e);report&&report('caspian tern: '+e.message)}}try{airUpdate(dt)}catch(e){if(!AIR.err){AIR.err=1;console.error('swifts and swallows',e);report&&report('swifts and swallows: '+e.message)}}if(!SHORE.built){if(!TER||!WMASK||!STONES||!STONES.length)return;if(Math.hypot(camera.position.x-COLONY.c[0],camera.position.z-COLONY.c[1])<1500)shoreBuild();return}
   const tt=performance.now()/1000,cp=camera.position;
   for(const b of SHORE.list){const g=b.m.g,dist=Math.hypot(cp.x-b.x,cp.z-b.z),vis=dist<(BINO.on?1200:160);g.visible=vis;b.t-=dt;
@@ -1755,11 +1763,12 @@ function shoreUpdate(dt){try{caspUpdate(dt)}catch(e){if(!CASP.err){CASP.err=1;co
         if(b.t<=0){const r=Math.random();if(wheat){if(r<.3){b.st='flut';b.t=.9;b.y0=b.y}else if(r<.55)shoreFlyTo(b,8,30);else{b.st='walk';b.t=.6+Math.random()*1.2;b.yaw+=(Math.random()-.5)*2}}
           else if(b.kind==='rinplo'){/* run, stop dead, look, peck: the plover's way of feeding */if(r<.6){b.st='run';b.t=.4+Math.random()*.7;b.yaw+=(Math.random()-.5)*1.4}else if(r<.85){b.st='feed';b.t=.35+Math.random()*.4}else if(r<.93)shoreFlyTo(b,15,90);else b.t=1+Math.random()*3}
           else if(r<.65){b.st='walk';b.t=2+Math.random()*6;b.yaw+=(Math.random()-.5)*1.6}else if(r<.85){b.st='feed';b.t=1+Math.random()*3}else if(r<.93)shoreFlyTo(b,25,120);else b.t=1+Math.random()*4}break}
-      case'walk':{/* along the shore: a step at a time, turning back where it meets the water or steep rock */walking=true;const v=wheat?.6:b.kind==='sand'?.45:b.kind==='oyst'?.28:.35;const nx=b.x+Math.cos(b.yaw)*v*dt,nz=b.z-Math.sin(b.yaw)*v*dt,gh=shoreGround(nx,nz);
+      case'walk':{/* along the shore: a step at a time, turning back where it meets the water or steep rock */const G=SGAIT[wheat?'wheat':b.kind]||SGAIT.redsh;if(b.vk===undefined){b.vk=.8+Math.random()*.4;b.vph=Math.random()*6.3}if((b.wb=(b.wb??0)-dt)<=0){b.wgo=!b.wgo;const R=b.wgo?G.burst:G.pause;b.wb=R[0]+Math.random()*(R[1]-R[0])}walking=b.wgo;pitch=(G.nod||0)*(b.wa||0);
+        const v=walking?G.v*b.vk*(1+.1*Math.sin(tt*.06+b.vph)):0;b.wv=v;const nx=b.x+Math.cos(b.yaw)*v*dt,nz=b.z-Math.sin(b.yaw)*v*dt,gh=shoreGround(nx,nz);
         if(isWater(nx,nz)&&!(colIslF(nx,nz)>0)||gh>SEA+1.5||Math.abs(gh-b.y)>.12){b.yaw+=Math.PI*(.5+Math.random()*.6)}else{b.x=nx;b.z=nz}
         if(b.mate&&Math.hypot(b.mate.x-b.x,b.mate.z-b.z)>3)b.yaw=Math.atan2(-(b.mate.z-b.z),b.mate.x-b.x);
-        if(b.kind==='sand')pitch=.1*Math.sin(tt*5.5+b.ph);if(b.t<=0){b.st=Math.random()<.5?'feed':'stand';b.t=1+Math.random()*4}break}
-      case'run':{/* ringed plover: a fast little run, then a dead stop */walking=true;const v=1.1,nx=b.x+Math.cos(b.yaw)*v*dt,nz=b.z-Math.sin(b.yaw)*v*dt,gh=shoreGround(nx,nz);
+        if(b.kind==='sand')pitch+=.1*Math.sin(tt*5.5+b.ph);if(b.t<=0){b.st=Math.random()<.5?'feed':'stand';b.t=1+Math.random()*4}break}
+      case'run':{/* ringed plover: a fast little run, then a dead stop */walking=true;if(b.vk===undefined){b.vk=.8+Math.random()*.4;b.vph=Math.random()*6.3}const v=1.1*b.vk,nx=b.x+Math.cos(b.yaw)*v*dt,nz=b.z-Math.sin(b.yaw)*v*dt,gh=shoreGround(nx,nz);
         if(isWater(nx,nz)&&!(colIslF(nx,nz)>0)||gh>SEA+1.5||Math.abs(gh-b.y)>.1){b.yaw+=Math.PI*(.5+Math.random()*.6);b.t=0}else{b.x=nx;b.z=nz}if(b.t<=0){b.st='stand';b.t=.6+Math.random()*2.5}break}
       case'feed':{/* probing (oystercatcher hammers, redshank and sandpiper peck and probe, wheatear drops to the ground; the plover one quick tilt) */const q=Math.sin(tt*(b.kind==='oyst'?7:5)+b.ph);pitch=b.kind==='rinplo'?-.75:-.5-.25*Math.max(0,q);headP=b.kind==='rinplo'?-.3:-.5;if(b.t<=0){b.st='stand';b.t=b.kind==='rinplo'?.5+Math.random()*2:1+Math.random()*5}break}
       case'flut':{/* wheatear after an insect: up a metre and back */const u=1-b.t/.9;dy=Math.sin(u*Math.PI)*1.1;b.wingA=Math.sin(tt*60)*.8;if(b.t<=0){b.st='stand';b.t=1+Math.random()*4}break}
@@ -1769,7 +1778,7 @@ function shoreUpdate(dt){try{caspUpdate(dt)}catch(e){if(!CASP.err){CASP.err=1;co
     if(b.st!=='fly'&&b.st!=='flut'){const gy=shoreGround(b.x,b.z);b.y=gy;}
     if(!vis)continue;g.rotation.order='YXZ';g.position.set(b.x,b.y+dy,b.z);g.rotation.set(0,b.yaw,pitch+(b.st==='fly'?-.05:0));
     /* walking: the legs bend and the feet stay planted (legRigPose; stride from the speed, a quick cadence for the small birds) */
-    {b.wa=(b.wa||0)+((walking?1:0)-(b.wa||0))*Math.min(1,dt*8);const v=b.st==='run'?1.1:wheat?.6:b.kind==='sand'?.45:b.kind==='oyst'?.28:.35,T=m.rig[0].T,f=Math.max(1.2,v*.6/(1.15*T));if(b.wa>.01)b.wph=(b.wph||0)+dt*f;m.rig.forEach((R,i)=>legRigPose(R,(b.wph||0)+i*.5,v,f,b.wa))}
+    {b.wa=(b.wa||0)+((walking?1:0)-(b.wa||0))*Math.min(1,dt*8);const G=SGAIT[wheat?'wheat':b.kind]||SGAIT.redsh,v=b.st==='run'?1.1*(b.vk||1):(b.wv||G.v),T=m.rig[0].T,f=b.st==='run'?Math.max(1.2,v*.6/(1.15*T)):Math.max(G.f*Math.sqrt(b.vk||1),v*.6/(1.4*T));if(b.wa>.01)b.wph=(b.wph||0)+dt*f;m.rig.forEach((R,i)=>legRigPose(R,(b.wph||0)+i*.5,v,f,b.wa))}
     for(const L of b.legs)L.l.visible=b.st!=='fly'&&b.st!=='flut';
     if((b.hT=(b.hT??0)-dt)<=0){b.hT=.4+Math.random()*2.2;b.hY=(Math.random()-.5)*(b.st==='stand'?2:.8);b.hP=(Math.random()-.5)*.4}b.m.headG.rotation.y+=(((b.st==='feed'||b.st==='fly')?0:b.hY||0)-b.m.headG.rotation.y)*Math.min(1,dt*18);b.m.headG.rotation.z+=(headP+(b.st==='stand'?(b.hP||0):0)-b.m.headG.rotation.z)*Math.min(1,dt*14);if(b.m.tailG)b.m.tailG.rotation.z=2.5+(b.S.tail.rest-2.5)-tailT;
     if(b.st==='fly'||b.st==='flut'){/* wingbeats: sandpiper stiff flickers with glides on down-bowed wings; oystercatcher fast shallow beats; redshank jerky */for(const w of b.wings)w.visible=true;if(b.m.wingsG)b.m.wingsG.visible=false;
@@ -1848,20 +1857,18 @@ function airGeo(sp){const R=BSPEC.robin({raw:true}),sw=sp==='comswi',D=[.045,.03
     col:sw?()=>D:(i,t)=>t>.5&&t<.6?[.8,.8,.8]:BL};
   const B=birdBake(birdModel(R),{noLegs:true}),mats=B.mats,rot=new THREE.Matrix4().makeRotationZ(-.72),f=sw?1.15:1.05;
   const body={};for(const k of ['fe','fl','ba']){const g=B.body[k];if(g){g.applyMatrix4(rot);g.scale(sw?1.28:1.15,sw?.74:.84,sw?.76:.84)}   /* slim: the swift a cigar, the swallow slender */body[k]=g}
-  const sh=new THREE.Vector3(.004,.068,0).applyMatrix4(rot).multiply(new THREE.Vector3(sw?1.28:1.15,sw?.74:.84,1)),out=[];
-  for(const a of [.75,0,-.6]){const fl=body.fl?[body.fl.clone()]:[];for(const sd of [-1,1]){const w=wingGeo(WINGS[sp],sd),mA=new THREE.Matrix4().makeTranslation(sh.x,sh.y,sh.z+sd*.012).multiply(new THREE.Matrix4().makeRotationX(-sd*a));
-      const ga=w.arm.clone().applyMatrix4(mA),gh=w.hand.clone().applyMatrix4(mA.clone().multiply(new THREE.Matrix4().makeTranslation(...w.wrist)).multiply(new THREE.Matrix4().makeRotationX(-sd*a*.4)));
-      for(const g of [ga,gh]){for(const n of Object.keys(g.attributes))if(!['position','normal','color','uv'].includes(n))g.deleteAttribute(n);if(!g.attributes.uv)g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(g.attributes.position.count*2),2));fl.push(g)}}
-    if(body.fl){const n0=Object.keys(body.fl.attributes);for(const g of fl)for(const n of Object.keys(g.attributes))if(!n0.includes(n))g.deleteAttribute(n)}
-    out.push({fe:body.fe,fl:birdBake.mergeList(fl),ba:body.ba})}
-  return{poses:out,mats}}
+  const sh=new THREE.Vector3(.004,.068,0).applyMatrix4(rot).multiply(new THREE.Vector3(sw?1.28:1.15,sw?.74:.84,1));
+  /* the wings are their own instanced parts, moved by the shared wingbeat model (flapPose in blk_FL.js) */
+  const wings={};for(const sd of [-1,1]){const w=wingGeo(WINGS[sp],sd);wings['a'+sd]=w.arm;wings['h'+sd]=w.hand;wings['wr'+sd]=w.wrist}
+  return{body,wings,sh:[sh.x,sh.y,sh.z+.012],mats}}
 function airBuild(){AIR.built=true;try{const mo=MONTH(),c=COLONY.c;const grp=new THREE.Group();grp.userData.noGround=true;scene.add(grp);AIR.grp=grp;
-    const mk=(sp,n)=>{const G=airGeo(sp);AIR.mesh[sp]=G.poses.map(P=>{const o={};for(const k of ['fe','fl','ba'])if(P[k]){const im=new THREE.InstancedMesh(P[k],G.mats[k],n);im.count=0;im.frustumCulled=false;im.castShadow=false;im.userData.keep=true;grp.add(im);o[k]=im}return o})};
+    const mk=(sp,n)=>{const G=airGeo(sp),I=(g,m)=>{const im=new THREE.InstancedMesh(g,m,n);im.count=0;im.visible=false;im.frustumCulled=false;im.castShadow=true;im.userData.keep=true;grp.add(im);return im},o={ims:[],w:{},sh:G.sh};
+      for(const k of ['fe','fl','ba'])if(G.body[k])o.ims.push(I(G.body[k],G.mats[k]));for(const sd of [-1,1]){o.w['a'+sd]=I(G.wings['a'+sd],G.mats.fl);o.w['h'+sd]=I(G.wings['h'+sd],G.mats.fl);o['wr'+sd]=G.wings['wr'+sd]}AIR.mesh[sp]=o};
     if(mo>=4&&mo<=7){const n=10+((Math.random()*14)|0);mk('comswi',n);AIR.swc={x:c[0]+80,z:c[1]-60,t:0};for(let i=0;i<n;i++)AIR.list.push({sp:'comswi',x:c[0]+(Math.random()-.5)*150,z:c[1]+(Math.random()-.5)*150,y:SEA+30+Math.random()*25,yaw:Math.random()*6.3,v:9,r:20+Math.random()*50,ph:Math.random()*6,dir:Math.random()<.8?1:-1,party:0,pitch:0,roll:0,bt:Math.random()*2})}
     if(mo>=4&&mo<=8){const n=4+((Math.random()*5)|0);mk('barswa',n);const L=TERN.shore&&TERN.shore.length?TERN.shore:[[c[0]+40,c[1]]];for(let i=0;i<n;i++){const p=L[(Math.random()*L.length)|0];AIR.list.push({sp:'barswa',x:p[0],z:p[1],y:SEA+1.5,yaw:Math.random()*6.3,v:8,ph:Math.random()*6,home:p,pitch:0,roll:0,bt:Math.random()*2,turn:0,tt:0})}}
   }catch(e){console.error('swifts',e);report&&report('swifts and swallows: '+e.message)}}
 function airUpdate(dt){if(!AIR.built){if(TERN.shore&&TERN.shore.length&&Math.hypot(camera.position.x-COLONY.c[0],camera.position.z-COLONY.c[1])<1500)airBuild();return}
-  const tt=performance.now()/1000,cp=camera.position,cnt={comswi:[0,0,0],barswa:[0,0,0]},m4=AIR.m4||(AIR.m4=new THREE.Matrix4()),q=AIR.q||(AIR.q=new THREE.Quaternion()),e=AIR.e||(AIR.e=new THREE.Euler(0,0,0,'YXZ')),v3=AIR.v||(AIR.v=new THREE.Vector3()),one=AIR.one||(AIR.one=new THREE.Vector3(1,1,1));
+  const tt=performance.now()/1000,cp=camera.position,cnt={comswi:0,barswa:0},m4=AIR.m4||(AIR.m4=new THREE.Matrix4()),q=AIR.q||(AIR.q=new THREE.Quaternion()),e=AIR.e||(AIR.e=new THREE.Euler(0,0,0,'YXZ')),v3=AIR.v||(AIR.v=new THREE.Vector3()),one=AIR.one||(AIR.one=new THREE.Vector3(1,1,1));
   if(AIR.swc){const C=AIR.swc;C.t-=dt;if(C.t<=0){C.t=20+Math.random()*40;const a=Math.random()*6.3,r=Math.random()*250;C.tx=COLONY.c[0]+Math.cos(a)*r;C.tz=COLONY.c[1]+Math.sin(a)*r;
       /* now and then a screaming party: a few birds drop low and race round together */if(Math.random()<.35){const L=AIR.list.filter(b=>b.sp==='comswi');const k=3+((Math.random()*5)|0);for(let i=0;i<k&&i<L.length;i++)L[(Math.random()*L.length)|0].party=12+Math.random()*10}}
     C.x+=((C.tx??C.x)-C.x)*Math.min(1,dt*.05);C.z+=((C.tz??C.z)-C.z)*Math.min(1,dt*.05)}
@@ -1874,12 +1881,18 @@ function airUpdate(dt){if(!AIR.built){if(TERN.shore&&TERN.shore.length&&Math.hyp
     b.v+=(V-b.v)*Math.min(1,dt);b.x+=Math.cos(b.yaw)*b.v*dt;b.z-=Math.sin(b.yaw)*b.v*dt;const vy=clamp((ty-b.y)*.8,-4,3);b.y+=vy*dt;b.pitch=clamp(vy*.06,-.4,.3);
     if(b.sp==='barswa'&&isWater(b.x,b.z)===false&&Hground(b.x,b.z)>b.y-.5)b.y=Hground(b.x,b.z)+.5;
     const d=Math.hypot(cp.x-b.x,cp.z-b.z);if(d>(BINO.on?900:350))continue;
-    const hz=b.sp==='comswi'?9:7.5,ph=Math.sin(tt*hz*6.283+b.ph),pose=beat?(ph>.35?0:ph<-.35?2:1):1;
-    e.set(b.roll,b.yaw,b.pitch);q.setFromEuler(e);m4.compose(v3.set(b.x,b.y,b.z),q,one);const M=AIR.mesh[b.sp][pose],i=cnt[b.sp][pose]++;for(const k in M)M[k].setMatrixAt(i,m4)}
-  for(const sp in AIR.mesh)AIR.mesh[sp].forEach((M,p)=>{for(const k in M){M[k].count=cnt[sp][p];M[k].instanceMatrix.needsUpdate=true;M[k].visible=cnt[sp][p]>0}})}
+    /* swift: flickering bursts and long glides on scythe wings swept back; swallow: deep beats with the wrists flexed hard on the upstroke,
+       a half-folded swoop on every swerve (flapPose: FLAP.comswi / FLAP.barswa) */
+    const M=AIR.mesh[b.sp];if(!M)continue;const mode=beat?(vy>.8?'climb':'flap'):(b.sp==='barswa'&&Math.abs(dyaw)>1.5||b.party>0?'flex':'glide'),P=flapPose(b.sp,b,dt,mode),i=cnt[b.sp]++;
+    e.set(b.roll,b.yaw,b.pitch+P.bp*.5);q.setFromEuler(e);m4.compose(v3.set(b.x,b.y+P.y,b.z),q,one.setScalar(P.s0||1));one.set(1,1,1);for(const im of M.ims)im.setMatrixAt(i,m4);
+    const qa=AIR.qa||(AIR.qa=new THREE.Quaternion()),qh=AIR.qh||(AIR.qh=new THREE.Quaternion()),m5=AIR.m5||(AIR.m5=new THREE.Matrix4()),m6=AIR.m6||(AIR.m6=new THREE.Matrix4());
+    for(const sd of [-1,1]){wingQ(P,sd,qa,qh);m5.compose(v3.set(M.sh[0],M.sh[1],M.sh[2]*sd),qa,one).premultiply(m4);M.w['a'+sd].setMatrixAt(i,m5);const W=M['wr'+sd];m6.compose(v3.set(W[0],W[1],W[2]),qh,one).premultiply(m5);M.w['h'+sd].setMatrixAt(i,m6)}}
+  for(const sp in AIR.mesh){const M=AIR.mesh[sp],n=cnt[sp];for(const im of M.ims.concat(Object.values(M.w)))if(im&&im.isInstancedMesh){im.count=n;im.instanceMatrix.needsUpdate=true;im.visible=n>0}}}
 if(/test/.test(location.hash))window.__AIR=AIR;
 /* one bird as a plain object in wing pose 0 (up), 1 (level) or 2 (down): for the species lab */
-function airModel(sp,pose=1){const G=airGeo(sp),g=new THREE.Group();for(const k of ['fe','fl','ba'])if(G.poses[pose][k])g.add(new THREE.Mesh(G.poses[pose][k],G.mats[k]));return g}
+function airModel(sp,pose=1){const G=airGeo(sp),g=new THREE.Group();for(const k of ['fe','fl','ba'])if(G.body[k])g.add(new THREE.Mesh(G.body[k],G.mats[k]));   /* the lab's specimen: pose 0 wings up, 1 level (mid-stroke), 2 down */
+  const P=flapPose(sp,{wph:[0,.27,.5][pose]??.27,gw:0},0,'flap'),wings=[];for(const sd of [-1,1]){const root=new THREE.Group(),hand=new THREE.Group();root.position.set(G.sh[0],G.sh[1],G.sh[2]*sd);root.add(new THREE.Mesh(G.wings['a'+sd],G.mats.fl));hand.position.set(...G.wings['wr'+sd]);hand.add(new THREE.Mesh(G.wings['h'+sd],G.mats.fl));root.add(hand);root.userData.hand=hand;g.add(root);wings.push(root)}
+  wingSet(wings,P);for(const w of wings)w.userData.hand=null;return g}
 /* how often each calls (seconds): [calm, alarmed or flying] */
 const BVOICE={comter:[9,1.6],goosan:[150,40],tufduc:[200,60],oyster:[35,1.8],comsan:[60,2.5],redsha:[60,1.6],rinplo:[25,2],caster:[35,6],comswi:[40,3],barswa:[30,10],wheate:[14,5],cormor:[400,400],eider:[30,30],golden:[120,40],grcgre:[90,40],mutswa:[300,120]};
 function voiceTick(b,code,dt,hot,x,y,z){const V=BVOICE[code]||[60,10];if(b.vT===undefined)b.vT=Math.random()*V[0];if((b.vT-=dt)>0)return;b.vT=(hot?V[1]:V[0])*(.6+Math.random()*.8);birdCall(code,x,y,z,hot?.9:.7,code==='mutswa'||code==='eider'?9:6)}
@@ -2073,6 +2086,10 @@ const FLAP={
   oyst:{hz:5,d:.52,up:.45,dn:-.48,lag:.07,ha:.2,fold:.25,af:.1,tw:.15,bob:.008,gl:{e:.02,he:-.1,s:-.1,f:.3},so:{e:.05,he:-.05,s:0,f:.1},fg:null},
   sand:{hz:11,d:.5,up:.35,dn:-.5,lag:.05,ha:.15,fold:.12,af:.05,tw:.12,bob:.006,gl:{e:-.22,he:-.22,s:-.05,f:.2},so:{e:-.2,he:-.2,s:0,f:.15},fg:[.7,.6]},
   redsh:{hz:6,d:.5,up:.6,dn:-.55,lag:.07,ha:.22,fold:.35,af:.12,tw:.15,bob:.01,gl:{e:.05,he:-.12,s:-.1,f:.3},so:{e:.05,he:-.05,s:0,f:.1},fg:[2,.5]},
+  /* tervapääsky: stiff scythe wings, flickering bursts (7.6 Hz on radar), flapping only ~25 % of the time with little wrist flexion, then long glides with the hands swept back;
+     haarapääsky: deep beats, the wrist flexed hard on the upstroke, swoops on half-folded wings (Henningsson et al. 2008-2009; Park et al. 2001) */
+  comswi:{hz:7.6,d:.52,up:.55,dn:-.45,lag:.04,ha:.12,fold:.22,af:.06,tw:.12,bob:.004,gl:{e:.04,he:-.03,s:-.12,f:.45},so:{e:.06,he:0,s:-.05,f:.3},fg:null},
+  barswa:{hz:7.5,d:.5,up:.85,dn:-.7,lag:.07,ha:.2,fold:.8,af:.2,tw:.2,bob:.008,gl:{e:.08,he:-.04,s:-.2,f:.55},so:{e:.1,he:0,s:-.1,f:.35},fg:null},
   wheat:{hz:13,d:.5,up:.9,dn:-.7,lag:.06,ha:.2,fold:.7,af:.2,tw:.2,bob:.01,gl:{e:.1,he:0,s:-.4,f:1.1},so:{e:.1,he:0,s:-.4,f:1.1},fg:[.35,.12]}};
 const FLAPQ={a:new THREE.Quaternion(),b:new THREE.Quaternion(),c:new THREE.Quaternion(),X:new THREE.Vector3(1,0,0),Y:new THREE.Vector3(0,1,0),Z:new THREE.Vector3(0,0,1)};
 /* the flex-glide (hands swept right back, fast) and the dive (wings tucked back along the body) */
@@ -2183,19 +2200,24 @@ function flyersUpdate(dt){if(state!=='play'&&state!=='pause')return;if(!FLY.buil
     /* steering */let dx=b.tx-b.x,dz=b.tz-b.z,d=Math.hypot(dx,dz),ty=b.ty,vT=b.cr,turnR=1.1,mode='flap';
     if(b.task==='follow'){const L=b.lead;if(!L||!L.on||L.task==='land'){b.task='cruise';b.lead=null}else{b.tx=L.x+b.ox;b.tz=L.z+b.oz;ty=L.y+b.oy;dx=b.tx-b.x;dz=b.tz-b.z;d=Math.hypot(dx,dz);vT=L.v*(d>8?1.25:d<3?.85:1);turnR=1.6}}
     if(b.task==='take'){b.t+=h;mode='take';vT=Math.min(b.cr,2+b.t*4);ty=b.y+3;turnR=.8;if(b.t>1.6){b.task='cruise';b.cr=S.v[0]+Math.random()*(S.v[1]-S.v[0])}}
+    else if(b.task==='dip'){/* dip-feeding (black-headed and common gulls over calm water): slow down low over the water, hang on deep beats into the
+       wind, drop to the surface, pick something off it with the bill, up again; two or three goes, then on */b.t-=h;turnR=2;vT=.8;
+      const W=WINDYAW;b.tx=b.x+Math.cos(W)*20;b.tz=b.z-Math.sin(W)*20;dx=b.tx-b.x;dz=b.tz-b.z;d=20;
+      const ph=b.dph=(b.dph||0)+h;ty=ph%3.2<2.2?SEA+1.2+.4*Math.sin(ph*2):SEA+.18;mode='hover';if(b.t<=0||!isWater(b.x,b.z)){b.task='cruise';const q=flySpot(b.sp,60,260,cp.x,cp.z);b.tx=q[0];b.tz=q[1];b.ty=flyAlt(b,q[0],q[1])}}
     else if(b.task==='circle'){/* gulls soaring: wide circles, slowly gaining height, then away in a long glide */b.t-=h;b.ca=(b.ca||0)+h*b.v/b.cr2*b.cdir;b.tx=b.cx+Math.cos(b.ca)*b.cr2;b.tz=b.cz+Math.sin(b.ca)*b.cr2;dx=b.tx-b.x;dz=b.tz-b.z;d=Math.hypot(dx,dz);ty=b.y+.6;mode='soar';turnR=1.4;vT=S.v[0];
       if(b.t<=0){b.task='cruise';const q=flySpot(b.sp,80,300,cp.x,cp.z);b.tx=q[0];b.tz=q[1];b.ty=flyAlt(b,q[0],q[1])}}
     else if(b.task==='land'){/* coming in: down to the spot, slowing, and a last steep braking with big beats and the body up */const c=b.sit;
       if(!c||!c.landing){b.task='cruise';b.sit=null}else{ty=b.ty+Math.min(25,Math.max(0,d-4)*.35);vT=d<10?Math.max(1.2,d*.7):b.cr;turnR=d<20?2.6:1.3;mode=d<7?'land':ty<b.y-1.5?'glide':'flap';
         if(d<.35&&Math.abs(b.y-b.ty)<.3){b.x=b.tx;b.z=b.tz;flyEnd(b,true);b.on=false;b.wait=6+Math.random()*10;continue}if(Math.hypot(b.x-cp.x,b.z-cp.z)>500){flyEnd(b,false);b.on=false;b.wait=2;continue}}}
     else if(b.task==='cruise'&&d<20){/* arrived: on to another spot, or (gulls) circle up for a while, or away out of the area */const r=Math.random();
-      if(b.sp!=='hoocro'&&r<.35){b.task='circle';b.cx=b.x+Math.cos(b.yaw+1.57)*25;b.cz=b.z-Math.sin(b.yaw+1.57)*25;b.cr2=15+Math.random()*25;b.cdir=Math.random()<.5?1:-1;b.ca=Math.atan2(b.z-b.cz,b.x-b.cx);b.t=15+Math.random()*35}
+      if((b.sp==='bhgul'||b.sp==='comgul')&&r<.25&&isWater(b.x,b.z)&&(typeof cur==='undefined'||!cur||(cur.wave||1)<2.5)){b.task='dip';b.t=6+Math.random()*6;b.dph=0}
+      else if(b.sp!=='hoocro'&&r<.35){b.task='circle';b.cx=b.x+Math.cos(b.yaw+1.57)*25;b.cz=b.z-Math.sin(b.yaw+1.57)*25;b.cr2=15+Math.random()*25;b.cdir=Math.random()<.5?1:-1;b.ca=Math.atan2(b.z-b.cz,b.x-b.cx);b.t=15+Math.random()*35}
       else{const q=r<.75?flySpot(b.sp,60,260,cp.x,cp.z):flySpot(b.sp,450,520,cp.x,cp.z);b.tx=q[0];b.tz=q[1];b.ty=flyAlt(b,q[0],q[1])}}
-    /* keep above the roofs and trees, here and 25 m ahead */const fx=Math.cos(b.yaw),fz=-Math.sin(b.yaw);if(b.task!=='land'||d>12){const fl=Math.max(flyFloor(b.x,b.z,b.sp),flyFloor(b.x+fx*25,b.z+fz*25,b.sp));if(ty<fl+1)ty=fl+1;if(b.y<fl-1&&b.task!=='take')b.y+=(fl-1-b.y)*Math.min(1,h*2)}
+    /* keep above the roofs and trees, here and 25 m ahead */const fx=Math.cos(b.yaw),fz=-Math.sin(b.yaw);if(b.task!=='dip'&&(b.task!=='land'||d>12)){const fl=Math.max(flyFloor(b.x,b.z,b.sp),flyFloor(b.x+fx*25,b.z+fz*25,b.sp));if(ty<fl+1)ty=fl+1;if(b.y<fl-1&&b.task!=='take')b.y+=(fl-1-b.y)*Math.min(1,h*2)}
     const want=Math.atan2(-dz,dx);let dy=((want-b.yaw+Math.PI*3)%(Math.PI*2))-Math.PI;const turn=clamp(dy,-turnR*h,turnR*h);b.yaw+=turn;
     b.roll+=(-clamp(turn/Math.max(h,1e-3)*b.v*.09,-.8,.8)-b.roll)*Math.min(1,h*3);
     if(b.task!=='land'&&b.task!=='take')vT*=flySpd(b);b.v+=(vT-b.v)*Math.min(1,h*(b.task==='land'?2.5:1));b.x+=Math.cos(b.yaw)*b.v*h;b.z-=Math.sin(b.yaw)*b.v*h;
-    const vy=clamp((ty-b.y)*.5,b.task==='land'?-4:-2.5,b.task==='take'?3:2);b.y+=vy*h;
+    const vy=clamp((ty-b.y)*(b.task==='dip'?1.6:.5),b.task==='land'?-4:-2.5,b.task==='take'?3:2);b.y+=vy*h;
     if(mode==='flap'){if(vy>.7)mode='climb';else if(vy<-1.2)mode=b.sp==='hoocro'?'glide':'flex';else if(b.sp!=='hoocro'&&flapGlide(b.sp,b,h))mode=(typeof cur!=='undefined'&&cur&&cur.wind||1)>1.6?'flex':'glide'}
     b.mode=mode;b.pitch+=(clamp(vy*.06,-.3,.25)-b.pitch)*Math.min(1,h*3);
     /* out of the area: gone, and another comes in later */const dc=Math.hypot(b.x-cp.x,b.z-cp.z);if(dc>560||b.y>400){flyEnd(b,false);b.on=false;b.wait=3+Math.random()*12;continue}

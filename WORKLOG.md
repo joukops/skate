@@ -173,6 +173,13 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
 ---
 
 ## 3. Done recently (newest first)
+- 2026-12-20: Flight round 2 (owner: adjust the birds to the improved routine; flight side here, ground/water poses in the species
+  thread). Swifts and swallows (AIR) now use flapPose: body + 4 instanced wing parts instead of three baked wing poses; FLAP.comswi
+  7.6 Hz (radar), flapping ~25 % of the time, scythe glide with the hands swept back; FLAP.barswa deep beats, wrist flexed hard, half-folded
+  swoops on swerves; `airModel(sp,pose)` for the lab poses them the same way. Dip-feeding for black-headed and common gulls over calm
+  water (city fliers task 'dip': hang into the wind on deep beats, drop to the surface, up again). Common tern: mostly straight dives from
+  the hover (stepped hover 20 %, it is more the Arctic tern's). Videos looked at: Commons "Charran zambullida", "BarnSwallowSlowMo960",
+  "Common Tern in Bakkhali ... 01" (most Commons bird videos are far shots; the Helsinki gull slow-motion film stays the best one).
 - 2026-12-20 (v0.373): Eider, second look beside the photos (Jouko: head shape and plumage, male and female). Head: the crown was
 - 2026-12-20 (v0.374): Eider redone after Jouko's six reference pictures, model and photos side by side first. Head: a long flat-sided wedge (narrower than deep, square nape, crown peak over the rear third, forehead and bill one straight line, level underside), head mesh 1.4x finer (duck opt `hlo`), no filler ball at the bill base (`noFill`), longer muzzle, thin lower mandible. Paint helpers EIDT/EIDCAP/EIDLOBE in blk_CO.js: drake's cap edge from nape through the eye and on under the lobe to a point at the nostril, narrow pointed ochre lobes, white cheek point on the bill side, green nape patch running down the rear neck, peach breast, black flank up to the white back, rump patch higher. Duck: speckled grey-buff head, feather texture with jittered black crescents and chevrons (WATER.barM body, WATER.barF folded wing, coarser). Body higher on the water (deep 1.6, waterline .25/.27). Report 91 (was 88), near model 15.1k tris (budget raised). Not done: the drake's long white sickle tertials.
 - 2026-12-20 (v0.375): Eider nape (Jouko: the back of the head bulged out behind the neck; it should run straight on down). Photos: the rear crown drops straight into the hind neck and the neck stands under the rear half of the head. Duck opt `neckTop` replaces the last four body sections: an upright neck column whose rear line is flush with the nape and whose end tapers inside the head; rear head sections pulled in. Report 91.

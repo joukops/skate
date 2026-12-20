@@ -2595,7 +2595,13 @@ function birdModel(S){const R=n=>Math.max(3,Math.round(n*(S.lo||1))),M=birdMats(
       S={...S,body:[...S.body,T]};LINT('neck end was as wide as the head: tucked automatically (check the nape and throat in a head close-up)')}}
   {const E=S.eye;let h=S.head[0],bd=1e9;for(const q of S.head){const d=Math.abs(q[0]-E.x);if(d<bd){bd=d;h=q}}const rel=(E.y-(h[1]-h[4]))/(h[3]+h[4]);
     if(rel>.84)LINT('eye sits high on the head ('+rel.toFixed(2)+' of its depth): check photos');if((E.sink||.68)>.85)LINT('eye is sunk deep (sink '+E.sink+'): it may not show')}
-  const BODY=mkLoft(S.body,S.ex||2.25);bodyG.add(new THREE.Mesh(BODY.build(R(64),R(40),S.bodyCol,true,false),M.feather));
+  const BODY=mkLoft(S.body,S.ex||2.25),bodyM=new THREE.Mesh(BODY.build(R(64),R(40),S.bodyCol,true,false),M.feather);bodyG.add(bodyM);
+  /* S.relax {i0,dx,dy,fat}: a second, relaxed carriage as a morph of the body loft (photos of loafing ducks: the head drawn back and down
+     onto the shoulders, the neck gone into a full breast). Sections after i0 slide by (dx,dy), eased, and fatten; the head follows the
+     neck's end. setRelax(0..1) blends: no extra triangles, the body stays its own mesh (one more draw call). */
+  let setRelax=null;if(S.relax){const n=S.body.length,q=S.relax,RB=S.body.map((r,i)=>{if(i<=q.i0)return r;const w=(i-q.i0)/(n-1-q.i0),e=w*w*(3-2*w),fa=1+(q.fat||0)*Math.sin(Math.PI*Math.min(1,w*1.15));return[r[0]+q.dx*e,r[1]+q.dy*e,r[2]*fa,r[3]*fa,r[4]*fa]}),
+      g2=mkLoft(RB,S.ex||2.25).build(R(64),R(40),S.bodyCol,true,false),g=bodyM.geometry;g.morphAttributes.position=[g2.attributes.position];if(g2.attributes.normal&&g.attributes.normal)g.morphAttributes.normal=[g2.attributes.normal];g.morphTargetsRelative=false;bodyM.updateMorphTargets();bodyM.userData.keep=true;
+    setRelax=r=>{bodyM.morphTargetInfluences[0]=r;headG.position.set(S.neck[0]+q.dx*r,S.neck[1]+q.dy*r,0)}}
   const NECK=new THREE.Vector3(S.neck[0],S.neck[1],0);headG.name='birdhead';headG.position.copy(NECK);bodyG.add(headG);
   /* the muzzle: the face feathers run on to the base of the bill, so the forehead and chin meet the bill in one line instead of the
      head ending in a blunt step with the bill stuck on below it (photos of every species; Jouko 2026-12-20) */
@@ -2672,7 +2678,7 @@ function birdModel(S){const R=n=>Math.max(3,Math.round(n*(S.lo||1))),M=birdMats(
     if(LG.web){const P=[],I=[],C=[];const add=(A,Bq)=>{const o=P.length/3;for(let i=0;i<=7;i++){const p=A[i],q=Bq[i];P.push(p.x,p.y+.0003,p.z,q.x,q.y+.0003,q.z);C.push(...LG.web,...LG.web)}for(let i=0;i<7;i++){const q=o+i*2;I.push(q,q+2,q+1,q+1,q+2,q+3)}};
       const cut=(pts,f)=>pts.map((p,i)=>i<=7?p.clone().multiplyScalar(i/7<f?1:1):p);add(a,b);add(b,c);lg.add(new THREE.Mesh(geo(P,I,null,C),M.web))}}
   root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
-  return birdMerge({g:root,bodyG,headG,jaw,tailG,legs,spec:S,wingsG:S.sepWings?wingP:null})}
+  return birdMerge({g:root,bodyG,headG,jaw,tailG,legs,spec:S,setRelax,wingsG:S.sepWings?wingP:null})}
 /* fewer draw calls: inside each moving part (body, head, jaw, tail, each leg) the meshes that share a material are merged into one */
 function birdMerge(m){const parts=[m.bodyG,m.headG,m.jaw,m.tailG,...m.legs,...(m.wingsG?[m.wingsG]:[])],isPart=o=>parts.includes(o);
   for(const P of parts){const own=[];P.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(P.matrixWorld).invert();

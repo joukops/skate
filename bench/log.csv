@@ -112,3 +112,7 @@ date,version,spot,draw_calls,triangles,load_s,backend,errors,note
 2026-12-20,v0.376,kalasatama,1929,7706000,112,webgpu,0,"v0.376 eider nape"
 2026-12-20,v0.376,islet,941,3631762,111,webgpu,0,"v0.376 eider nape"
 2026-12-20,v0.376,mustikkamaa,1129,6075224,116,webgpu,0,"v0.376 eider nape"
+2026-12-20,v0.379,korkeasaari,1535,7003488,118,webgpu,0,"v0.379 duck relax morph"
+2026-12-20,v0.379,kalasatama,1829,7545902,114,webgpu,0,"v0.379 duck relax morph"
+2026-12-20,v0.379,islet,956,3723863,118,webgpu,0,"v0.379 duck relax morph"
+2026-12-20,v0.379,mustikkamaa,1385,6851142,114,webgpu,0,"v0.379 duck relax morph"

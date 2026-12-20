@@ -182,3 +182,11 @@ date,version,species,season,score,shape,outline,colour,ai,photos,tris_near,tris_
 2026-12-20,v0.386,redsha,summer,91,72,100,96,94,30,11272,,,18,"v0.386 head on the shoulders, milder"
 2026-12-20,v0.387,swan,spring,87,69,100,74,100,30,8698,,,7,"v0.387 S-neck, bill down"
 2026-12-20,v0.388,goosan,spring,87,56,100,94,98,30,9136,,,9,v0.388 head lower and further back
+2026-12-20,v0.390,manty,summer,81,81,100,63,78,24,6232,,,5,baseline before rebuild
+2026-12-20,v0.390,manty,summer,81,87,100,57,75,24,13482,,,5,"five characters, try 1"
+2026-12-20,v0.390,manty,summer,84,85,100,62,84,24,10792,,,5,"five characters, try 2 (card count held)"
+2026-12-20,v0.390,manty,summer,86,85,100,77,80,24,8104,,,5,"five characters, try 3 (sparser, greyer)"
+2026-12-20,v0.390,manty,summer,85,85,100,79,75,24,7456,,,5,five characters (v0.390)
+2026-12-20,v0.390,manty,winter,82,91,100,66,70,30,7456,,,5,five characters (v0.390)
+2026-12-20,v0.390,manty,spring,80,87,100,61,69,21,7456,,,5,five characters (v0.390)
+2026-12-20,v0.390,manty,autumn,85,80,100,71,85,25,7456,,,5,five characters (v0.390)

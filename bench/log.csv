@@ -116,3 +116,6 @@ date,version,spot,draw_calls,triangles,load_s,backend,errors,note
 2026-12-20,v0.379,kalasatama,1829,7545902,114,webgpu,0,"v0.379 duck relax morph"
 2026-12-20,v0.379,islet,956,3723863,118,webgpu,0,"v0.379 duck relax morph"
 2026-12-20,v0.379,mustikkamaa,1385,6851142,114,webgpu,0,"v0.379 duck relax morph"
+2026-12-20,v0.380,korkeasaari,1677,7233756,110,webgpu,0,"v0.380 wader gait"
+2026-12-20,v0.380,kalasatama,1850,7895705,109,webgpu,0,"v0.380 wader gait"
+2026-12-20,v0.380,islet,1754,6473054,111,webgpu,0,"v0.380 wader gait"

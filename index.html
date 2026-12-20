@@ -151,7 +151,7 @@ button.pri{background:var(--yel);border-color:var(--yel);color:var(--ink);font-s
 <div id="diag"></div>
 
 <div id="stDiv" aria-hidden="true"></div>
-<div id="ver">v0.379 · 20.12. 13:07</div>
+<div id="ver">v0.380 · 20.12. 13:35</div>
 <div id="warm">Preparing the view…<br><small>the first moments can be slow</small></div>
 <div id="menu" class="ov" style="display:block"><div class="col"><div class="mL">
   <div class="crest"><i style="background:#0000bf"></i><i style="background:#009246"></i><i style="background:#ffe977"></i><i style="background:#f5a3c7"></i></div>
@@ -4034,6 +4034,14 @@ function shoreBuild(){SHORE.built=true;try{const m=MONTH();const c=COLONY.c;
     if(m>=4&&m<=7){const a=add('rinplo',isl,'isl'),b2=add('rinplo',isl,'isl');if(a&&b2){b2.mate=a;b2.x=a.x+1.5;b2.z=a.z-.6}add('rinplo',kor.length?kor:isl,'kor')}
     if(m>=3&&m<=8){const w=add('wheatM',isl,'isl'),f=add('wheatF',isl,'isl');if(w&&f)f.mate=w;if(Math.random()<.6)add('wheatM',kor.length?kor:isl,'kor')}
   }catch(e){console.warn('shore',e);report&&report('shore birds: '+e.message)}}
+/* How each shore bird walks, read frame by frame from video (Wikimedia Commons: "Foeragerende oeverloper-4961816.webm" common sandpiper,
+   25 fps; "Redshank.webm", 30 fps; oystercatcher and plover footage was too distant for the legs, their numbers are from the bird's
+   progress across the frame). Waders do not march: they take a step or two, stand, look or peck, and go on. v: speed while stepping (m/s);
+   f: step cycles a second (a sandpiper's foot swings for ~0.3 s, one step every 0.45 s); burst/pause: seconds stepping and standing
+   within a walk; nod: the body tipped forward while walking (the sandpiper pecks as it goes, rear end high and teetering).
+   Each bird has its own pace (b.vk, +-20 %) and it drifts. */
+const SGAIT={sand:{v:.13,f:1.1,burst:[.8,2.4],pause:[.25,.9],nod:-.26},redsh:{v:.2,f:1,burst:[.5,1.7],pause:[.5,1.6],nod:-.06},oyst:{v:.3,f:1.25,burst:[1.5,5],pause:[.4,1.3],nod:-.04},
+  rinplo:{v:.35,f:2.4,burst:[.4,1],pause:[.4,1.2],nod:0},wheat:{v:.55,f:3,burst:[.3,.8],pause:[.3,1],nod:0}};
 function shoreUpdate(dt){try{caspUpdate(dt)}catch(e){if(!CASP.err){CASP.err=1;console.error('caspian tern',e);report&&report('caspian tern: '+e.message)}}try{airUpdate(dt)}catch(e){if(!AIR.err){AIR.err=1;console.error('swifts and swallows',e);report&&report('swifts and swallows: '+e.message)}}if(!SHORE.built){if(!TER||!WMASK||!STONES||!STONES.length)return;if(Math.hypot(camera.position.x-COLONY.c[0],camera.position.z-COLONY.c[1])<1500)shoreBuild();return}
   const tt=performance.now()/1000,cp=camera.position;
   for(const b of SHORE.list){const g=b.m.g,dist=Math.hypot(cp.x-b.x,cp.z-b.z),vis=dist<(BINO.on?1200:160);g.visible=vis;b.t-=dt;
@@ -4047,11 +4055,12 @@ function shoreUpdate(dt){try{caspUpdate(dt)}catch(e){if(!CASP.err){CASP.err=1;co
         if(b.t<=0){const r=Math.random();if(wheat){if(r<.3){b.st='flut';b.t=.9;b.y0=b.y}else if(r<.55)shoreFlyTo(b,8,30);else{b.st='walk';b.t=.6+Math.random()*1.2;b.yaw+=(Math.random()-.5)*2}}
           else if(b.kind==='rinplo'){/* run, stop dead, look, peck: the plover's way of feeding */if(r<.6){b.st='run';b.t=.4+Math.random()*.7;b.yaw+=(Math.random()-.5)*1.4}else if(r<.85){b.st='feed';b.t=.35+Math.random()*.4}else if(r<.93)shoreFlyTo(b,15,90);else b.t=1+Math.random()*3}
           else if(r<.65){b.st='walk';b.t=2+Math.random()*6;b.yaw+=(Math.random()-.5)*1.6}else if(r<.85){b.st='feed';b.t=1+Math.random()*3}else if(r<.93)shoreFlyTo(b,25,120);else b.t=1+Math.random()*4}break}
-      case'walk':{/* along the shore: a step at a time, turning back where it meets the water or steep rock */walking=true;const v=wheat?.6:b.kind==='sand'?.45:b.kind==='oyst'?.28:.35;const nx=b.x+Math.cos(b.yaw)*v*dt,nz=b.z-Math.sin(b.yaw)*v*dt,gh=shoreGround(nx,nz);
+      case'walk':{/* along the shore: a step at a time, turning back where it meets the water or steep rock */const G=SGAIT[wheat?'wheat':b.kind]||SGAIT.redsh;if(b.vk===undefined){b.vk=.8+Math.random()*.4;b.vph=Math.random()*6.3}if((b.wb=(b.wb??0)-dt)<=0){b.wgo=!b.wgo;const R=b.wgo?G.burst:G.pause;b.wb=R[0]+Math.random()*(R[1]-R[0])}walking=b.wgo;pitch=(G.nod||0)*(b.wa||0);
+        const v=walking?G.v*b.vk*(1+.1*Math.sin(tt*.06+b.vph)):0;b.wv=v;const nx=b.x+Math.cos(b.yaw)*v*dt,nz=b.z-Math.sin(b.yaw)*v*dt,gh=shoreGround(nx,nz);
         if(isWater(nx,nz)&&!(colIslF(nx,nz)>0)||gh>SEA+1.5||Math.abs(gh-b.y)>.12){b.yaw+=Math.PI*(.5+Math.random()*.6)}else{b.x=nx;b.z=nz}
         if(b.mate&&Math.hypot(b.mate.x-b.x,b.mate.z-b.z)>3)b.yaw=Math.atan2(-(b.mate.z-b.z),b.mate.x-b.x);
-        if(b.kind==='sand')pitch=.1*Math.sin(tt*5.5+b.ph);if(b.t<=0){b.st=Math.random()<.5?'feed':'stand';b.t=1+Math.random()*4}break}
-      case'run':{/* ringed plover: a fast little run, then a dead stop */walking=true;const v=1.1,nx=b.x+Math.cos(b.yaw)*v*dt,nz=b.z-Math.sin(b.yaw)*v*dt,gh=shoreGround(nx,nz);
+        if(b.kind==='sand')pitch+=.1*Math.sin(tt*5.5+b.ph);if(b.t<=0){b.st=Math.random()<.5?'feed':'stand';b.t=1+Math.random()*4}break}
+      case'run':{/* ringed plover: a fast little run, then a dead stop */walking=true;if(b.vk===undefined){b.vk=.8+Math.random()*.4;b.vph=Math.random()*6.3}const v=1.1*b.vk,nx=b.x+Math.cos(b.yaw)*v*dt,nz=b.z-Math.sin(b.yaw)*v*dt,gh=shoreGround(nx,nz);
         if(isWater(nx,nz)&&!(colIslF(nx,nz)>0)||gh>SEA+1.5||Math.abs(gh-b.y)>.1){b.yaw+=Math.PI*(.5+Math.random()*.6);b.t=0}else{b.x=nx;b.z=nz}if(b.t<=0){b.st='stand';b.t=.6+Math.random()*2.5}break}
       case'feed':{/* probing (oystercatcher hammers, redshank and sandpiper peck and probe, wheatear drops to the ground; the plover one quick tilt) */const q=Math.sin(tt*(b.kind==='oyst'?7:5)+b.ph);pitch=b.kind==='rinplo'?-.75:-.5-.25*Math.max(0,q);headP=b.kind==='rinplo'?-.3:-.5;if(b.t<=0){b.st='stand';b.t=b.kind==='rinplo'?.5+Math.random()*2:1+Math.random()*5}break}
       case'flut':{/* wheatear after an insect: up a metre and back */const u=1-b.t/.9;dy=Math.sin(u*Math.PI)*1.1;b.wingA=Math.sin(tt*60)*.8;if(b.t<=0){b.st='stand';b.t=1+Math.random()*4}break}
@@ -4061,7 +4070,7 @@ function shoreUpdate(dt){try{caspUpdate(dt)}catch(e){if(!CASP.err){CASP.err=1;co
     if(b.st!=='fly'&&b.st!=='flut'){const gy=shoreGround(b.x,b.z);b.y=gy;}
     if(!vis)continue;g.rotation.order='YXZ';g.position.set(b.x,b.y+dy,b.z);g.rotation.set(0,b.yaw,pitch+(b.st==='fly'?-.05:0));
     /* walking: the legs bend and the feet stay planted (legRigPose; stride from the speed, a quick cadence for the small birds) */
-    {b.wa=(b.wa||0)+((walking?1:0)-(b.wa||0))*Math.min(1,dt*8);const v=b.st==='run'?1.1:wheat?.6:b.kind==='sand'?.45:b.kind==='oyst'?.28:.35,T=m.rig[0].T,f=Math.max(1.2,v*.6/(1.15*T));if(b.wa>.01)b.wph=(b.wph||0)+dt*f;m.rig.forEach((R,i)=>legRigPose(R,(b.wph||0)+i*.5,v,f,b.wa))}
+    {b.wa=(b.wa||0)+((walking?1:0)-(b.wa||0))*Math.min(1,dt*8);const G=SGAIT[wheat?'wheat':b.kind]||SGAIT.redsh,v=b.st==='run'?1.1*(b.vk||1):(b.wv||G.v),T=m.rig[0].T,f=b.st==='run'?Math.max(1.2,v*.6/(1.15*T)):Math.max(G.f*Math.sqrt(b.vk||1),v*.6/(1.4*T));if(b.wa>.01)b.wph=(b.wph||0)+dt*f;m.rig.forEach((R,i)=>legRigPose(R,(b.wph||0)+i*.5,v,f,b.wa))}
     for(const L of b.legs)L.l.visible=b.st!=='fly'&&b.st!=='flut';
     if((b.hT=(b.hT??0)-dt)<=0){b.hT=.4+Math.random()*2.2;b.hY=(Math.random()-.5)*(b.st==='stand'?2:.8);b.hP=(Math.random()-.5)*.4}b.m.headG.rotation.y+=(((b.st==='feed'||b.st==='fly')?0:b.hY||0)-b.m.headG.rotation.y)*Math.min(1,dt*18);b.m.headG.rotation.z+=(headP+(b.st==='stand'?(b.hP||0):0)-b.m.headG.rotation.z)*Math.min(1,dt*14);if(b.m.tailG)b.m.tailG.rotation.z=2.5+(b.S.tail.rest-2.5)-tailT;
     if(b.st==='fly'||b.st==='flut'){/* wingbeats: sandpiper stiff flickers with glides on down-bowed wings; oystercatcher fast shallow beats; redshank jerky */for(const w of b.wings)w.visible=true;if(b.m.wingsG)b.m.wingsG.visible=false;
@@ -7312,7 +7321,7 @@ function benchStep(raw){const B=BENCH;if(B.done||!(raw>0))return;
   if(!B.box){B.box=document.createElement('div');B.box.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:120;background:rgba(0,0,20,.82);color:#fff;font:15px/1.5 ui-monospace,monospace;padding:14px 18px;border-radius:10px;white-space:pre;pointer-events:none';document.body.appendChild(B.box)}
   const line=r=>r[0].padEnd(12)+String(r[1]).padStart(5)+' fps'+String(r[2]).padStart(6)+' low'+String(r[3]).padStart(7)+' draws'+String(r[4]).padStart(6)+'k tris  res '+r[5]+'  view '+r[6]+'%';
   if(B.i<0||B.t>12000){if(B.i>=0&&B.n){B.fr.sort((a,b)=>b-a);const low=B.fr[Math.floor(B.fr.length*.05)]||B.fr[0];B.res.push([B.spots[B.i][0],(1000*B.n/B.ms).toFixed(1),(1000/low).toFixed(1),B.dc,Math.round(B.tr/1000),(DPR||1).toFixed(2),Math.round(100*(window.VIEWK||1))])}
-    B.i++;if(B.i>=B.spots.length){B.done=true;window.__CAM=null;window.__BENCH=B.res;B.box.textContent='BENCHMARK v0.379 · 20.12. 13:07  '+quality.toUpperCase()+'  '+(renderer.backend.isWebGPUBackend?'WebGPU':'WebGL')+'\n'+B.res.map(line).join('\n')+'\n(fps = average, low = slowest 5% of frames)';return}
+    B.i++;if(B.i>=B.spots.length){B.done=true;window.__CAM=null;window.__BENCH=B.res;B.box.textContent='BENCHMARK v0.380 · 20.12. 13:35  '+quality.toUpperCase()+'  '+(renderer.backend.isWebGPUBackend?'WebGPU':'WebGL')+'\n'+B.res.map(line).join('\n')+'\n(fps = average, low = slowest 5% of frames)';return}
     benchGo(B.i);B.t=0;B.n=0;B.ms=0;B.dc=0;B.tr=0;B.fr=[]}
   B.t+=raw;if(B.t>4000){B.n++;B.ms+=raw;B.fr.push(raw);const I=window.__DC||[0,0];B.dc=Math.max(B.dc,I[0]||0);B.tr=Math.max(B.tr,I[1]||0)}
   B.box.textContent='BENCHMARK '+(B.i+1)+' / '+B.spots.length+'  '+B.spots[B.i][0]+'  '+Math.max(0,Math.ceil((12000-B.t)/1000))+' s\n'+B.res.map(line).join('\n')}

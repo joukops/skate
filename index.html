@@ -151,7 +151,7 @@ button.pri{background:var(--yel);border-color:var(--yel);color:var(--ink);font-s
 <div id="diag"></div>
 
 <div id="stDiv" aria-hidden="true"></div>
-<div id="ver">v0.393 · 20.12. 16:42</div>
+<div id="ver">v0.394 · 25.12. 02:32</div>
 <div id="warm">Preparing the view…<br><small>the first moments can be slow</small></div>
 <div id="menu" class="ov" style="display:block"><div class="col"><div class="mL">
   <div class="crest"><i style="background:#0000bf"></i><i style="background:#009246"></i><i style="background:#ffe977"></i><i style="background:#f5a3c7"></i></div>
@@ -291,6 +291,11 @@ catch(e){let back=false;try{back=sessionStorage.getItem('skh-glfb')==='1'&&sessi
   $('status').textContent='The graphics could not start (the browser’s GPU may have crashed). Close other heavy tabs or restart Chrome, then reload. Fast graphics uses less memory.';throw e}
 try{sessionStorage.removeItem('skh-glback')}catch(_){}
 const BACKEND=renderer.backend.isWebGPUBackend?'WebGPU':'WebGL 2';
+/* three r170 keeps one built shader, with the instance buffer inside it, for all objects whose material and geometry look alike, and tells
+   instanced meshes apart only when they hold more than one instance at their first draw. Two flocks that each start with one bird in view
+   then share a buffer: one species is drawn at the other's places, and once it outgrows that buffer WebGPU throws the whole frame away
+   ("Instance range ... requires a larger buffer"). Every instanced mesh gets its own entry. */
+{const N=renderer._nodes;if(N&&N.getForRenderCacheKey){const key=N.getForRenderCacheKey;N.getForRenderCacheKey=function(o){const k=key.call(this,o);return o.object&&o.object.isInstancedMesh?k+'|im'+o.object.id:k}}}
 /* WebGPU: one invalid draw (or a lost GPU device) empties the whole frame to the clear colour. Show what the GPU says, and
    if the device is lost, reload once on WebGL 2 instead of leaving an empty light-blue screen */
 if(BACKEND==='WebGPU'){const dev=renderer.backend.device;let ng=0;
@@ -4114,7 +4119,7 @@ function shoreUpdate(dt){try{caspUpdate(dt)}catch(e){if(!CASP.err){CASP.err=1;co
     if(b.st!=='fly'&&b.st!=='flut'){const gy=shoreGround(b.x,b.z);b.y=gy;}
     if(!vis)continue;g.rotation.order='YXZ';g.position.set(b.x,b.y+dy,b.z);g.rotation.set(0,b.yaw,pitch+(b.st==='fly'?-.05:0));
     /* walking: the legs bend and the feet stay planted (legRigPose; stride from the speed, a quick cadence for the small birds) */
-    {b.wa=(b.wa||0)+((walking?1:0)-(b.wa||0))*Math.min(1,dt*8);const G=SGAIT[wheat?'wheat':b.kind]||SGAIT.redsh,v=b.st==='run'?1.1*(b.vk||1):(b.wv||G.v),T=m.rig[0].T,f=b.st==='run'?Math.max(1.2,v*.6/(1.15*T)):Math.max(G.f*Math.sqrt(b.vk||1),v*.6/(1.4*T));if(b.wa>.01)b.wph=(b.wph||0)+dt*f;m.rig.forEach((R,i)=>legRigPose(R,(b.wph||0)+i*.5,v,f,b.wa))}
+    {b.wa=(b.wa||0)+((walking?1:0)-(b.wa||0))*Math.min(1,dt*8);const G=SGAIT[wheat?'wheat':b.kind]||SGAIT.redsh,v=b.st==='run'?1.1*(b.vk||1):(b.wv||G.v),T=b.m.rig[0].T,f=b.st==='run'?Math.max(1.2,v*.6/(1.15*T)):Math.max(G.f*Math.sqrt(b.vk||1),v*.6/(1.4*T));if(b.wa>.01)b.wph=(b.wph||0)+dt*f;b.m.rig.forEach((R,i)=>legRigPose(R,(b.wph||0)+i*.5,v,f,b.wa))}
     for(const L of b.legs)L.l.visible=b.st!=='fly'&&b.st!=='flut';
     if((b.hT=(b.hT??0)-dt)<=0){b.hT=.4+Math.random()*2.2;b.hY=(Math.random()-.5)*(b.st==='stand'?2:.8);b.hP=(Math.random()-.5)*.4}b.m.headG.rotation.y+=(((b.st==='feed'||b.st==='fly')?0:b.hY||0)-b.m.headG.rotation.y)*Math.min(1,dt*18);b.m.headG.rotation.z+=(headP+(b.st==='stand'?(b.hP||0):0)-b.m.headG.rotation.z)*Math.min(1,dt*14);if(b.m.tailG)b.m.tailG.rotation.z=2.5+(b.S.tail.rest-2.5)-tailT;
     if(b.st==='fly'||b.st==='flut'){/* wingbeats: sandpiper stiff flickers with glides on down-bowed wings; oystercatcher fast shallow beats; redshank jerky */for(const w of b.wings)w.visible=true;if(b.m.wingsG)b.m.wingsG.visible=false;
@@ -8075,7 +8080,7 @@ function benchStep(raw){const B=BENCH;if(B.done||!(raw>0))return;
   if(!B.box){B.box=document.createElement('div');B.box.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:120;background:rgba(0,0,20,.82);color:#fff;font:15px/1.5 ui-monospace,monospace;padding:14px 18px;border-radius:10px;white-space:pre;pointer-events:none';document.body.appendChild(B.box)}
   const line=r=>r[0].padEnd(12)+String(r[1]).padStart(5)+' fps'+String(r[2]).padStart(6)+' low'+String(r[3]).padStart(7)+' draws'+String(r[4]).padStart(6)+'k tris  res '+r[5]+'  view '+r[6]+'%';
   if(B.i<0||B.t>12000){if(B.i>=0&&B.n){B.fr.sort((a,b)=>b-a);const low=B.fr[Math.floor(B.fr.length*.05)]||B.fr[0];B.res.push([B.spots[B.i][0],(1000*B.n/B.ms).toFixed(1),(1000/low).toFixed(1),B.dc,Math.round(B.tr/1000),(DPR||1).toFixed(2),Math.round(100*(window.VIEWK||1))])}
-    B.i++;if(B.i>=B.spots.length){B.done=true;window.__CAM=null;window.__BENCH=B.res;B.box.textContent='BENCHMARK v0.393 · 20.12. 16:42  '+quality.toUpperCase()+'  '+(renderer.backend.isWebGPUBackend?'WebGPU':'WebGL')+'\n'+B.res.map(line).join('\n')+'\n(fps = average, low = slowest 5% of frames)';return}
+    B.i++;if(B.i>=B.spots.length){B.done=true;window.__CAM=null;window.__BENCH=B.res;B.box.textContent='BENCHMARK v0.394 · 25.12. 02:32  '+quality.toUpperCase()+'  '+(renderer.backend.isWebGPUBackend?'WebGPU':'WebGL')+'\n'+B.res.map(line).join('\n')+'\n(fps = average, low = slowest 5% of frames)';return}
     benchGo(B.i);B.t=0;B.n=0;B.ms=0;B.dc=0;B.tr=0;B.fr=[]}
   B.t+=raw;if(B.t>4000){B.n++;B.ms+=raw;B.fr.push(raw);const I=window.__DC||[0,0];B.dc=Math.max(B.dc,I[0]||0);B.tr=Math.max(B.tr,I[1]||0)}
   B.box.textContent='BENCHMARK '+(B.i+1)+' / '+B.spots.length+'  '+B.spots[B.i][0]+'  '+Math.max(0,Math.ceil((12000-B.t)/1000))+' s\n'+B.res.map(line).join('\n')}

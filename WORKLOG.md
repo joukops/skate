@@ -233,6 +233,14 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
   colours, so `waterMake('eidF')` swaps her feather material for a clone whose map has six irregular wavy dark bars a tile drawn
   over the feather texture (`WATER.barM`, one more material, no more triangles); body vertex colour is plain warm brown; the folded
   wing panel is finer (48x12) with soft dark-centre / buff-fringe bars (`W2.eidFPanel`); head darker, lobes thinner and greyer.
+- 2026-12-25 (v0.394): The red error banner at Korkeasaari (Jouko's v0.393 screenshots). (1) "shore: m is not defined": shoreUpdate used
+  `m.rig` for `b.m.rig` in the walking code, so the first shore bird within 160 m stopped the update of all of them. (2) "Instance range
+  ... requires a larger buffer": three r170 caches the built shader WITH its instance buffer by material + geometry layout and adds the
+  mesh's id only when count > 1 at the first draw. The birds share one material set, so meshes first drawn with one bird shared a buffer
+  (drawn at another species' places; past its size WebGPU drops the frame). blk_W.js now gives every InstancedMesh its own cache entry
+  (renderer._nodes.getForRenderCacheKey), so per-mesh customProgramCacheKey tricks are no longer needed for new ones. WebGPU Ultra headless
+  at Korkeasaari: meshes on a wrong buffer 163 -> 0, no errors; the exact GPU message reproduced in a two-mesh page and gone with the fix.
+  Quick check for undefined names after a build: eslint `no-undef` on /tmp/sk.mjs.
 - 2026-12-20 (v0.372): Great crested grebe's breeding head after spring photos (Jouko: "more of a hairdo"). The ruff is now part of
   the head loft (rear sections deep and wide, hanging over the top of the neck; the two half-sphere discs are gone), orange-chestnut
   behind the white face, darker to a black rim at the rear and lower edge. Crest: 14 flattened black spikes in two tufts off the

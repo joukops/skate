@@ -12,6 +12,11 @@ catch(e){let back=false;try{back=sessionStorage.getItem('skh-glfb')==='1'&&sessi
   $('status').textContent='The graphics could not start (the browser’s GPU may have crashed). Close other heavy tabs or restart Chrome, then reload. Fast graphics uses less memory.';throw e}
 try{sessionStorage.removeItem('skh-glback')}catch(_){}
 const BACKEND=renderer.backend.isWebGPUBackend?'WebGPU':'WebGL 2';
+/* three r170 keeps one built shader, with the instance buffer inside it, for all objects whose material and geometry look alike, and tells
+   instanced meshes apart only when they hold more than one instance at their first draw. Two flocks that each start with one bird in view
+   then share a buffer: one species is drawn at the other's places, and once it outgrows that buffer WebGPU throws the whole frame away
+   ("Instance range ... requires a larger buffer"). Every instanced mesh gets its own entry. */
+{const N=renderer._nodes;if(N&&N.getForRenderCacheKey){const key=N.getForRenderCacheKey;N.getForRenderCacheKey=function(o){const k=key.call(this,o);return o.object&&o.object.isInstancedMesh?k+'|im'+o.object.id:k}}}
 /* WebGPU: one invalid draw (or a lost GPU device) empties the whole frame to the clear colour. Show what the GPU says, and
    if the device is lost, reload once on WebGL 2 instead of leaving an empty light-blue screen */
 if(BACKEND==='WebGPU'){const dev=renderer.backend.device;let ng=0;

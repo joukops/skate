@@ -645,7 +645,7 @@
    ],
    "lab": {
     "mode": "bird",
-    "make": "birdModel(BSPEC.comter())"
+    "make": "self.__OLDBIRDS?birdModel(BSPEC.comter()):skCity(\"comter\")"
    }
   },
   {

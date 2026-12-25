@@ -187,6 +187,11 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
   water's mirror uv. Headless Korkeasaari, WebGPU Ultra: 1936 draws / 9.9M tris -> 1075 / 6.5M, same picture. `#stnofar` turns the far
   pass off (A/B).
 - 2026-12-20: STOPPED HERE (owner paused the bird rebuild to save usage). Done on the one-skin method: eider, goldeneye, goosander, tufted
+- 2026-12-25: Common tern as a one-skin bird (`SKB.comter` through skGull, photo 47647225 mirrored; black cap from two landmarks); the
+  Caspian tern (`SKB.caster`) is the same ribs with its own bill colours and legs, scaled by caspMake's group scale: NOT traced from its own
+  photo yet (its bill should be much heavier). Islet: the near standing and sitting terns are instanced still skins (skStatic, legs of the
+  old model as their own instances); far and flying terns are still the old model. skCity leaves the bird's own head movement off in the
+  lab (`__LINT`), so lab pictures show the neutral posture. Checked: in-game WebGPU Ultra picture of a standing tern, errs [].
 - 2026-12-25: Common, herring, lesser and great black-backed gull as one-skin birds. `skGull(o)` (blk_OS) makes a gull spec from the traced
   ribs and the photo's landmarks (wing edge curve, wing bend line, primaries, bill base line, eye): see its comment. comgul from photo
   252378608; hergul from 692013074, whose body stood turned towards the camera: new tracer option `--sx X0,F` stretches everything left of

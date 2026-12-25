@@ -506,7 +506,7 @@ function skStatic(S,sex,p){const m=skModel(S,sex);m.pose(p||{});const g0=m.mesh.
    the head through the yaw morphs), spec. The bird looks about on its own: the head moves in looks held still between */
 function skCity(key,o){const m=skLand(key,o),S=m.S,N=S.pose.neutral,hg=new THREE.Group(),hx=N.hx*m.k;hg.position.set(hx,N.hy*m.k,0);m.skin.add(hg);m.headG=hg;m.bodyG=m.skin;m.spec={k:m.k,pitchUp:0};
   const E={yw:0,ty:0,nt:1+Math.random()*3,re:.25+Math.random()*.45,t:performance.now()};
-  m.mesh.onBeforeRender=()=>{const now=performance.now(),dt=Math.min(.1,(now-E.t)/1000);if(dt<.004)return;E.t=now;
+  if(!self.__LINT)m.mesh.onBeforeRender=()=>{const now=performance.now(),dt=Math.min(.1,(now-E.t)/1000);if(dt<.004)return;E.t=now;
     if((E.nt-=dt)<=0){E.nt=1.2+Math.random()*4.5;const r=Math.random();E.ty=r<.35?0:(Math.random()<.5?-1:1)*(r<.75?.3+Math.random()*.3:.7+Math.random()*.45)}
     E.yw+=(E.ty-E.yw)*Math.min(1,dt*7);m.pose({yaw:Math.max(-1.2,Math.min(1.2,E.yw+hg.rotation.y)),relax:E.re,fast:Math.max(0,Math.min(1,(hg.position.x-hx)/.03))})};
   return m}
@@ -643,3 +643,45 @@ SKB.comgul=skGull({sc:1.12,mantle:[.25,.27,.31],land:{hip:[.031,-.004],gy:.068,o
   SKB.lbbgul=mk('lbbgul',.92,[.04,.04,.046],{ring:[.6,.1,.05]});
   SKB.gbbgul=mk('gbbgul',1.2,[.03,.032,.036],{ring:[.6,.12,.06]});}
 /* end hergul */
+/* ---- kalatiira, common tern (Sterna hirundo), breeding dress; and on the same ribs the räyskä, Caspian tern (Hydroprogne caspia: half as
+   large again, a heavy red bill, black legs). Ribs traced from a side-on standing bird (refs/comter.json, photo 47647225, mirrored). ---- */
+{const B=[
+    [-.1602,.0211,-.1602,.0171,.004,.47,2.2,2.2],
+    [-.1427,.021,-.1427,.0112,.004,.47,2.2,2.2],
+    [-.1242,.0219,-.1242,.0074,.0063,.47,2.2,2.2],
+    [-.1057,.0361,-.1057,.0064,.0149,.47,2.2,2.2],
+    [-.0872,.0411,-.0872,.0068,.0172,.47,2.2,2.2],
+    [-.0687,.0486,-.0687,.0083,.0201,.47,2.2,2.2],
+    [-.0503,.0566,-.0503,.0091,.0237,.47,2.2,2.2],
+    [-.0318,.065,-.0318,.0067,.0292,.47,2.2,2.2],
+    [-.0133,.0808,-.0133,.0021,.0393,.47,2.2,2.2],
+    [.0052,.0929,.0052,0,.0464,.47,2.2,2.2],
+    [.0102,.0956,.0305,.0021,.0463,.47,2.2,2.2],
+    [.015,.0984,.0531,.0095,.0451,.47,2.2,2.2],
+    [.0201,.1006,.0737,.0212,.0431,.47,2.2,2.2],
+    [.0253,.1025,.0914,.0371,.0403,.47,2.2,2.2],
+    [.0304,.1046,.1029,.0578,.036,.47,2.2,2.2],
+    [.0352,.1073,.107,.0811,.0306,.47,2.2,2.2]],
+  H=[
+    [0,.025,.063,0,.021,.45,2,2.1],
+    [.0075,.036,.0635,.0004,.0206,.45,2,2.1],
+    [.0179,.041,.0643,.001,.019,.45,2,2.1],
+    [.0284,.0443,.0651,.0018,.0162,.45,2,2.1],
+    [.039,.046,.066,.0027,.0104,.45,2,2.1],
+    [.0492,.0449,.067,.0037,.006,.45,2,2.1],
+    [.0587,.0414,.067,.0037,.0048,.45,2,2.1],
+    [.0671,.0361,.0671,.0038,.0046,.45,2,2.1],
+    [.0745,.0296,.0745,.0088,.0043,.45,2,2.1],
+    [.0838,.0267,.0838,.0119,.0038,.45,2,2.1],
+    [.0929,.0237,.0929,.012,.0033,.45,2,2.1],
+    [.102,.0206,.102,.0117,.0029,.45,2,2.1],
+    [.1107,.017,.1107,.0122,.0024,.45,2,2.1],
+    [.1191,.0128,.1191,.0103,.0012,.45,2,2.1]],
+  mk=(key,k,o)=>skGull({sc:.85,k:{M:k,W:k},mantle:[.4,.42,.46],prim:[.09,.09,.105],land:{hip:[.0326,.002],gy:.024,old:o.old},body:B,headRibs:H,
+    neutral:{hx:.0434,hy:.1013,ph:-.0145},pose:{relax:{hx:.038,hy:.091,ph:-.04,puff:.5},sleep1:{hx:.04,hy:.097,ph:-.1,puff:.7,yaw:1.5},sleep2:{hx:.041,hy:.093,ph:-.3,puff:1,yaw:2.85}},eye:[.0418,.0283,.003,'#0a0606',1],
+    wing:{x0:.037,y0:.015,kf:8.4,kr:.27,bend:.094,bs:1.57,yb:.0669,prim:-.052,py:.02,ps:-.14,spots:[],sy:0,ss:0,cres:.45},
+    gape:[.0728,.0103],billTop:[.0749,.0257],billLow:.009,tip:.1193,bill:o.bill,
+    head(q,sex,W){const{hu,hv}=q,cv=hu<.042?.0317-(hu-.0041)*.204:.024+(hu-.0419)*.0515;return[eMix(W,[.012,.012,.014],eSm(cv-.002,cv+.002,hv)),.8]}});
+  SKB.comter=mk('comter',1,{old:()=>BSPEC.comter({}),bill:t=>eMix([.6,.07,.03],[.03,.02,.02],eSm(.68,.8,t))});
+  SKB.caster=mk('caster',1,{old:()=>caspSpec({}),bill:t=>eMix([.66,.1,.04],eMix([.05,.03,.03],[.5,.42,.3],eSm(.92,.97,t)),eSm(.72,.8,t))});}
+/* end comter */

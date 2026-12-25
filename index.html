@@ -151,7 +151,7 @@ button.pri{background:var(--yel);border-color:var(--yel);color:var(--ink);font-s
 <div id="diag"></div>
 
 <div id="stDiv" aria-hidden="true"></div>
-<div id="ver">v0.403 · 25.12. 04:00</div>
+<div id="ver">v0.404 · 25.12. 04:11</div>
 <div id="warm">Preparing the view…<br><small>the first moments can be slow</small></div>
 <div id="menu" class="ov" style="display:block"><div class="col"><div class="mL">
   <div class="crest"><i style="background:#0000bf"></i><i style="background:#009246"></i><i style="background:#ffe977"></i><i style="background:#f5a3c7"></i></div>
@@ -3691,6 +3691,10 @@ function ternBuild(grp){if(!ternSeason())return;try{
   const set3=(B,n)=>['fe','fl','ba'].map(k=>mk(B.body[k],M[k],n)).filter(Boolean);
   const STF=BSPEC.comter({lo:.15,noWings:true}),StF=bake(STF,{far:true,S:STF}),SsF=bake(BSPEC.comter({lo:.15,noWings:true}),{noLegs:true,far:true});{let mY=1e9;const p=SsF.body.fe.attributes.position;for(let i=0;i<p.count;i++)mY=Math.min(mY,p.getY(i));for(const k of ['fe','fl','ba'])if(SsF.body[k])SsF.body[k].translate(0,.006-mY,0)}
   TERN.mesh={st:set3(St,16),si:set3(Ss,16),stF:set3(StF,120),siF:set3(SsF,100),fl:set3(Sf,48)};
+  if(typeof SKB!=='undefined'&&SKB.comter&&!self.__OLDBIRDS){/* near terns: the one-skin bird (blk_OS), posture baked; the old model's legs under the standing ones */
+    const SS=SKB.comter,om=birdModel(S0),F=skFit(SS,om,1),gs=skStatic(SS,'M',{relax:.2}),gi=skStatic(SS,'M',{relax:1}),mat=skMat(SS,'M'),legs=[0,1].map(i=>birdBake(om,{leg:i}));gs.translate(F.x,F.y,0);gi.translate(-SS.land.hip[0],.002,0);
+    for(const im of TERN.mesh.st.concat(TERN.mesh.si))grp.remove(im);
+    TERN.mesh.st=[mk(gs,mat,16)].concat(['fe','fl','ba'].map(k=>{const L=legs.map(B=>B.body[k]).filter(Boolean);return L.length?mk(birdBake.mergeList(L),M[k],16):null}).filter(Boolean));TERN.mesh.si=[mk(gi,mat,16)]}
   for(const sd of [-1,1]){const w=wingGeo(WINGS.comter,sd);TERN.mesh['wa'+sd]=mk(w.arm,M.fl,48);TERN.mesh['wh'+sd]=mk(w.hand,M.fl,48);TERN['wrist'+sd]=w.wrist}
   const dy=SF0.under.p[1]-.118*.72;TERN.shoulder=new THREE.Vector3(.022,.17*.72+dy,.022).applyMatrix4(SfR).toArray();
   /* the fish held crosswise at the bill tip: a small silvery herring or stickleback, ~7 cm */
@@ -4160,7 +4164,7 @@ const CASP={list:[],built:false};
 function caspSpec(o){const S=BSPEC.comter({billL:.074,billD:1.3,billCol:t=>t>.93?[.6,.5,.35]:t>.72?[.06,.04,.04]:[.82,.14,.06],legCol:[.03,.03,.03],posture:{pitch:.12,drop:.012},...(o||{})});
   S.tail={...S.tail,len:S.tail.len*.85,lenF:c=>{const a=Math.abs(c);return 1+.3*a*a},wF:()=>1};S.legs={...S.legs,tars:.03,r0:.0022,r1:.0027};   /* longer black legs than the small terns, a short fork */
   return S.noWings?S:birdCarriage(S,{wst:.9})}
-function caspMake(){const S=caspSpec({lo:.8}),m=birdEyesToBill(birdModel(S)),SF=caspSpec({lo:.6,noWings:true}),F=birdEyesToBill(birdModel(SF)),M=birdMats(),wings=[],K=1.58;
+function caspMake(){const S=caspSpec({lo:.8}),m=typeof SKB!=='undefined'&&SKB.caster&&!self.__OLDBIRDS?skCity('caster'):birdEyesToBill(birdModel(S)),SF=caspSpec({lo:.6,noWings:true}),F=birdEyesToBill(birdModel(SF)),M=birdMats(),wings=[],K=1.58;
   if(typeof FLAP!=='undefined'&&!FLAP.caster)FLAP.caster={...FLAP.comter,hz:2.6,bob:.03,fg:[8,1.5]};
   for(const l of F.legs)l.visible=false;F.bodyG.applyMatrix4(flyLevel(SF));
   for(const sd of [-1,1]){const w=wingGeo(WINGS.comter,sd),root=new THREE.Group(),hand=new THREE.Group();root.position.set(.02,SF.wing.top[1][1]-.008,.03*sd);root.add(new THREE.Mesh(w.arm,M.flight));hand.position.set(...w.wrist);hand.add(new THREE.Mesh(w.hand,M.flight));root.add(hand);root.userData.hand=hand;F.bodyG.add(root);wings.push(root)}
@@ -5443,7 +5447,7 @@ function skStatic(S,sex,p){const m=skModel(S,sex);m.pose(p||{});const g0=m.mesh.
    the head through the yaw morphs), spec. The bird looks about on its own: the head moves in looks held still between */
 function skCity(key,o){const m=skLand(key,o),S=m.S,N=S.pose.neutral,hg=new THREE.Group(),hx=N.hx*m.k;hg.position.set(hx,N.hy*m.k,0);m.skin.add(hg);m.headG=hg;m.bodyG=m.skin;m.spec={k:m.k,pitchUp:0};
   const E={yw:0,ty:0,nt:1+Math.random()*3,re:.25+Math.random()*.45,t:performance.now()};
-  m.mesh.onBeforeRender=()=>{const now=performance.now(),dt=Math.min(.1,(now-E.t)/1000);if(dt<.004)return;E.t=now;
+  if(!self.__LINT)m.mesh.onBeforeRender=()=>{const now=performance.now(),dt=Math.min(.1,(now-E.t)/1000);if(dt<.004)return;E.t=now;
     if((E.nt-=dt)<=0){E.nt=1.2+Math.random()*4.5;const r=Math.random();E.ty=r<.35?0:(Math.random()<.5?-1:1)*(r<.75?.3+Math.random()*.3:.7+Math.random()*.45)}
     E.yw+=(E.ty-E.yw)*Math.min(1,dt*7);m.pose({yaw:Math.max(-1.2,Math.min(1.2,E.yw+hg.rotation.y)),relax:E.re,fast:Math.max(0,Math.min(1,(hg.position.x-hx)/.03))})};
   return m}
@@ -5580,6 +5584,48 @@ SKB.comgul=skGull({sc:1.12,mantle:[.25,.27,.31],land:{hip:[.031,-.004],gy:.068,o
   SKB.lbbgul=mk('lbbgul',.92,[.04,.04,.046],{ring:[.6,.1,.05]});
   SKB.gbbgul=mk('gbbgul',1.2,[.03,.032,.036],{ring:[.6,.12,.06]});}
 /* end hergul */
+/* ---- kalatiira, common tern (Sterna hirundo), breeding dress; and on the same ribs the räyskä, Caspian tern (Hydroprogne caspia: half as
+   large again, a heavy red bill, black legs). Ribs traced from a side-on standing bird (refs/comter.json, photo 47647225, mirrored). ---- */
+{const B=[
+    [-.1602,.0211,-.1602,.0171,.004,.47,2.2,2.2],
+    [-.1427,.021,-.1427,.0112,.004,.47,2.2,2.2],
+    [-.1242,.0219,-.1242,.0074,.0063,.47,2.2,2.2],
+    [-.1057,.0361,-.1057,.0064,.0149,.47,2.2,2.2],
+    [-.0872,.0411,-.0872,.0068,.0172,.47,2.2,2.2],
+    [-.0687,.0486,-.0687,.0083,.0201,.47,2.2,2.2],
+    [-.0503,.0566,-.0503,.0091,.0237,.47,2.2,2.2],
+    [-.0318,.065,-.0318,.0067,.0292,.47,2.2,2.2],
+    [-.0133,.0808,-.0133,.0021,.0393,.47,2.2,2.2],
+    [.0052,.0929,.0052,0,.0464,.47,2.2,2.2],
+    [.0102,.0956,.0305,.0021,.0463,.47,2.2,2.2],
+    [.015,.0984,.0531,.0095,.0451,.47,2.2,2.2],
+    [.0201,.1006,.0737,.0212,.0431,.47,2.2,2.2],
+    [.0253,.1025,.0914,.0371,.0403,.47,2.2,2.2],
+    [.0304,.1046,.1029,.0578,.036,.47,2.2,2.2],
+    [.0352,.1073,.107,.0811,.0306,.47,2.2,2.2]],
+  H=[
+    [0,.025,.063,0,.021,.45,2,2.1],
+    [.0075,.036,.0635,.0004,.0206,.45,2,2.1],
+    [.0179,.041,.0643,.001,.019,.45,2,2.1],
+    [.0284,.0443,.0651,.0018,.0162,.45,2,2.1],
+    [.039,.046,.066,.0027,.0104,.45,2,2.1],
+    [.0492,.0449,.067,.0037,.006,.45,2,2.1],
+    [.0587,.0414,.067,.0037,.0048,.45,2,2.1],
+    [.0671,.0361,.0671,.0038,.0046,.45,2,2.1],
+    [.0745,.0296,.0745,.0088,.0043,.45,2,2.1],
+    [.0838,.0267,.0838,.0119,.0038,.45,2,2.1],
+    [.0929,.0237,.0929,.012,.0033,.45,2,2.1],
+    [.102,.0206,.102,.0117,.0029,.45,2,2.1],
+    [.1107,.017,.1107,.0122,.0024,.45,2,2.1],
+    [.1191,.0128,.1191,.0103,.0012,.45,2,2.1]],
+  mk=(key,k,o)=>skGull({sc:.85,k:{M:k,W:k},mantle:[.4,.42,.46],prim:[.09,.09,.105],land:{hip:[.0326,.002],gy:.024,old:o.old},body:B,headRibs:H,
+    neutral:{hx:.0434,hy:.1013,ph:-.0145},pose:{relax:{hx:.038,hy:.091,ph:-.04,puff:.5},sleep1:{hx:.04,hy:.097,ph:-.1,puff:.7,yaw:1.5},sleep2:{hx:.041,hy:.093,ph:-.3,puff:1,yaw:2.85}},eye:[.0418,.0283,.003,'#0a0606',1],
+    wing:{x0:.037,y0:.015,kf:8.4,kr:.27,bend:.094,bs:1.57,yb:.0669,prim:-.052,py:.02,ps:-.14,spots:[],sy:0,ss:0,cres:.45},
+    gape:[.0728,.0103],billTop:[.0749,.0257],billLow:.009,tip:.1193,bill:o.bill,
+    head(q,sex,W){const{hu,hv}=q,cv=hu<.042?.0317-(hu-.0041)*.204:.024+(hu-.0419)*.0515;return[eMix(W,[.012,.012,.014],eSm(cv-.002,cv+.002,hv)),.8]}});
+  SKB.comter=mk('comter',1,{old:()=>BSPEC.comter({}),bill:t=>eMix([.6,.07,.03],[.03,.02,.02],eSm(.68,.8,t))});
+  SKB.caster=mk('caster',1,{old:()=>caspSpec({}),bill:t=>eMix([.66,.1,.04],eMix([.05,.03,.03],[.5,.42,.3],eSm(.92,.97,t)),eSm(.72,.8,t))});}
+/* end comter */
 
 /* ---------------- binoculars: 10×42, ten times magnified, a round field of view of about 6°, held a little unsteadily ---------------- */
 const BINO={on:false,yaw:0,pitch:0,f0:60,t:0,mag:10,scope:false};   /* mag: 10 for the binoculars, 25–60 through the spotting scope (BINO.scope) */
@@ -8408,7 +8454,7 @@ function benchStep(raw){const B=BENCH;if(B.done||!(raw>0))return;
   if(!B.box){B.box=document.createElement('div');B.box.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:120;background:rgba(0,0,20,.82);color:#fff;font:15px/1.5 ui-monospace,monospace;padding:14px 18px;border-radius:10px;white-space:pre;pointer-events:none';document.body.appendChild(B.box)}
   const line=r=>r[0].padEnd(12)+String(r[1]).padStart(5)+' fps'+String(r[2]).padStart(6)+' low'+String(r[3]).padStart(7)+' draws'+String(r[4]).padStart(6)+'k tris  res '+r[5]+'  view '+r[6]+'%';
   if(B.i<0||B.t>12000){if(B.i>=0&&B.n){B.fr.sort((a,b)=>b-a);const low=B.fr[Math.floor(B.fr.length*.05)]||B.fr[0];B.res.push([B.spots[B.i][0],(1000*B.n/B.ms).toFixed(1),(1000/low).toFixed(1),B.dc,Math.round(B.tr/1000),(DPR||1).toFixed(2),Math.round(100*(window.VIEWK||1))])}
-    B.i++;if(B.i>=B.spots.length){B.done=true;window.__CAM=null;window.__BENCH=B.res;B.box.textContent='BENCHMARK v0.403 · 25.12. 04:00  '+quality.toUpperCase()+'  '+(renderer.backend.isWebGPUBackend?'WebGPU':'WebGL')+'\n'+B.res.map(line).join('\n')+'\n(fps = average, low = slowest 5% of frames)';return}
+    B.i++;if(B.i>=B.spots.length){B.done=true;window.__CAM=null;window.__BENCH=B.res;B.box.textContent='BENCHMARK v0.404 · 25.12. 04:11  '+quality.toUpperCase()+'  '+(renderer.backend.isWebGPUBackend?'WebGPU':'WebGL')+'\n'+B.res.map(line).join('\n')+'\n(fps = average, low = slowest 5% of frames)';return}
     benchGo(B.i);B.t=0;B.n=0;B.ms=0;B.dc=0;B.tr=0;B.fr=[]}
   B.t+=raw;if(B.t>4000){B.n++;B.ms+=raw;B.fr.push(raw);const I=window.__DC||[0,0];B.dc=Math.max(B.dc,I[0]||0);B.tr=Math.max(B.tr,I[1]||0)}
   B.box.textContent='BENCHMARK '+(B.i+1)+' / '+B.spots.length+'  '+B.spots[B.i][0]+'  '+Math.max(0,Math.ceil((12000-B.t)/1000))+' s\n'+B.res.map(line).join('\n')}

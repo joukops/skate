@@ -164,8 +164,8 @@
   "draws_near": 8
  },
  "comter": {
-  "near": 16964,
-  "draws_near": 16
+  "near": 8000,
+  "draws_near": 8
  },
  "cormor": {
   "near": 11396,
@@ -236,8 +236,8 @@
   "draws_far": 0
  },
  "caster": {
-  "near": 13572,
-  "draws_near": 14
+  "near": 8000,
+  "draws_near": 8
  },
  "rinplo": {
   "near": 11272,

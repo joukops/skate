@@ -397,6 +397,10 @@ function ternBuild(grp){if(!ternSeason())return;try{
   const set3=(B,n)=>['fe','fl','ba'].map(k=>mk(B.body[k],M[k],n)).filter(Boolean);
   const STF=BSPEC.comter({lo:.15,noWings:true}),StF=bake(STF,{far:true,S:STF}),SsF=bake(BSPEC.comter({lo:.15,noWings:true}),{noLegs:true,far:true});{let mY=1e9;const p=SsF.body.fe.attributes.position;for(let i=0;i<p.count;i++)mY=Math.min(mY,p.getY(i));for(const k of ['fe','fl','ba'])if(SsF.body[k])SsF.body[k].translate(0,.006-mY,0)}
   TERN.mesh={st:set3(St,16),si:set3(Ss,16),stF:set3(StF,120),siF:set3(SsF,100),fl:set3(Sf,48)};
+  if(typeof SKB!=='undefined'&&SKB.comter&&!self.__OLDBIRDS){/* near terns: the one-skin bird (blk_OS), posture baked; the old model's legs under the standing ones */
+    const SS=SKB.comter,om=birdModel(S0),F=skFit(SS,om,1),gs=skStatic(SS,'M',{relax:.2}),gi=skStatic(SS,'M',{relax:1}),mat=skMat(SS,'M'),legs=[0,1].map(i=>birdBake(om,{leg:i}));gs.translate(F.x,F.y,0);gi.translate(-SS.land.hip[0],.002,0);
+    for(const im of TERN.mesh.st.concat(TERN.mesh.si))grp.remove(im);
+    TERN.mesh.st=[mk(gs,mat,16)].concat(['fe','fl','ba'].map(k=>{const L=legs.map(B=>B.body[k]).filter(Boolean);return L.length?mk(birdBake.mergeList(L),M[k],16):null}).filter(Boolean));TERN.mesh.si=[mk(gi,mat,16)]}
   for(const sd of [-1,1]){const w=wingGeo(WINGS.comter,sd);TERN.mesh['wa'+sd]=mk(w.arm,M.fl,48);TERN.mesh['wh'+sd]=mk(w.hand,M.fl,48);TERN['wrist'+sd]=w.wrist}
   const dy=SF0.under.p[1]-.118*.72;TERN.shoulder=new THREE.Vector3(.022,.17*.72+dy,.022).applyMatrix4(SfR).toArray();
   /* the fish held crosswise at the bill tip: a small silvery herring or stickleback, ~7 cm */
@@ -866,7 +870,7 @@ const CASP={list:[],built:false};
 function caspSpec(o){const S=BSPEC.comter({billL:.074,billD:1.3,billCol:t=>t>.93?[.6,.5,.35]:t>.72?[.06,.04,.04]:[.82,.14,.06],legCol:[.03,.03,.03],posture:{pitch:.12,drop:.012},...(o||{})});
   S.tail={...S.tail,len:S.tail.len*.85,lenF:c=>{const a=Math.abs(c);return 1+.3*a*a},wF:()=>1};S.legs={...S.legs,tars:.03,r0:.0022,r1:.0027};   /* longer black legs than the small terns, a short fork */
   return S.noWings?S:birdCarriage(S,{wst:.9})}
-function caspMake(){const S=caspSpec({lo:.8}),m=birdEyesToBill(birdModel(S)),SF=caspSpec({lo:.6,noWings:true}),F=birdEyesToBill(birdModel(SF)),M=birdMats(),wings=[],K=1.58;
+function caspMake(){const S=caspSpec({lo:.8}),m=typeof SKB!=='undefined'&&SKB.caster&&!self.__OLDBIRDS?skCity('caster'):birdEyesToBill(birdModel(S)),SF=caspSpec({lo:.6,noWings:true}),F=birdEyesToBill(birdModel(SF)),M=birdMats(),wings=[],K=1.58;
   if(typeof FLAP!=='undefined'&&!FLAP.caster)FLAP.caster={...FLAP.comter,hz:2.6,bob:.03,fg:[8,1.5]};
   for(const l of F.legs)l.visible=false;F.bodyG.applyMatrix4(flyLevel(SF));
   for(const sd of [-1,1]){const w=wingGeo(WINGS.comter,sd),root=new THREE.Group(),hand=new THREE.Group();root.position.set(.02,SF.wing.top[1][1]-.008,.03*sd);root.add(new THREE.Mesh(w.arm,M.flight));hand.position.set(...w.wrist);hand.add(new THREE.Mesh(w.hand,M.flight));root.add(hand);root.userData.hand=hand;F.bodyG.add(root);wings.push(root)}

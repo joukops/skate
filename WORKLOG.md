@@ -330,6 +330,15 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
   colours, so `waterMake('eidF')` swaps her feather material for a clone whose map has six irregular wavy dark bars a tile drawn
   over the feather texture (`WATER.barM`, one more material, no more triangles); body vertex colour is plain warm brown; the folded
   wing panel is finer (48x12) with soft dark-centre / buff-fringe bars (`W2.eidFPanel`); head darker, lobes thinner and greyer.
+- 2026-12-25 (v0.418): Oak rebuilt with the species workflow (refs/tammi.json, 200 photos; usable whole trees winter 15, spring 7,
+  summer 2, autumn 3). From the winter photos: short stout trunk, heavy limbs leaving it at different heights (trunk h 9.5 tapering to
+  r1 .2 inside the crown, so clumps() spreads the limb roots; clumps(...,limbK) thickens limbs, 2.1 for the oak), a dome about as wide
+  as high from three rings of clumps plus top and centre, five characters by variant. Bark base #746c60 (was #4f4a43, read as black).
+  Winter score 83 (colour 97). Near 6.3-7.0k triangles (budget 7200). Bushes (BUSHDEF) follow the month like the trees (bare twigs,
+  October colour); only benchmarked for errors in January, their look is unseen: the tree lab has no bush view. Far crowns scale 1.26/1.16
+  of the cores' box (were 1.12/1.1) since the cores shrank. Elm (refs/jalava.json): 2 usable whole trees in 194 photos, winter pool only
+  71 photos; the elm waits for another photo source (ask Jouko). Bench (banner-aware): May 4 spots, January Mustikkamaa, 0 errors
+  (before the rebase). bench.js hangs after its last spot: a second bench chained after it starts only once the first is killed.
 - 2026-12-25 (v0.417): Alder and aspen rebuilt with the species workflow (refs/leppa.json, refs/haapa.json, 200 photos each). The winter
   sets show the branching (25 and 23 usable whole trees); leafed whole trees are scarce on iNaturalist (alder summer 2, autumn 4; aspen
   summer 5, autumn 7), so leaf colour and density rest on few photos: ask Jouko for photos or another source if he is not happy.

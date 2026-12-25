@@ -56,9 +56,9 @@
   "draws_far": 1
  },
  "tammi": {
-  "near": 5084,
+  "near": 7200,
   "draws_near": 4,
-  "mid": 550,
+  "mid": 1100,
   "draws_mid": 2,
   "far": 92,
   "draws_far": 1

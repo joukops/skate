@@ -174,3 +174,8 @@ date,version,spot,draw_calls,triangles,load_s,backend,errors,note
 2026-12-25,v0.409,kalasatama,1098,4485758,152,webgpu,0,"v0.409 alder and aspen rebuilt"
 2026-12-25,v0.409,islet,1886,7263240,155,webgpu,0,"v0.409 alder and aspen rebuilt"
 2026-12-25,v0.409,mustikkamaa,1386,6892664,173,webgpu,0,"v0.409 alder and aspen rebuilt"
+2026-12-25,v0.418,korkeasaari,1621,7582541,148,webgpu,0,"v0.418 oak, bush seasons"
+2026-12-25,v0.418,kalasatama,1829,7944368,161,webgpu,0,"v0.418 oak, bush seasons"
+2026-12-25,v0.418,islet,1856,8128342,178,webgpu,0,"v0.418 oak, bush seasons"
+2026-12-25,v0.418,mustikkamaa,1334,6893342,170,webgpu,0,"v0.418 oak, bush seasons"
+2026-12-25,v0.418,mustikkamaa,1368,6893304,169,webgpu,0,"v0.418 January"

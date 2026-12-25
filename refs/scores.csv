@@ -212,3 +212,9 @@ date,version,species,season,score,shape,outline,colour,ai,photos,tris_near,tris_
 2026-12-25,v0.396,kuusi,spring,85,72,90,80,96,16,7663,,,4,v0.396 rebuild
 2026-12-25,v0.396,kuusi,summer,80,43,79,100,98,5,7663,,,4,v0.396 rebuild
 2026-12-25,v0.396,kuusi,autumn,92,80,99,89,98,16,7663,,,4,v0.396 rebuild
+2026-12-25,v0.403,koivu,winter,71,54,100,25,90,30,3824,,,4,"baseline, no seasons yet"
+2026-12-25,v0.403,koivu,winter,71,59,39,85,99,30,3824,,,4,bare twigs
+2026-12-25,v0.403,koivu,spring,80,70,100,53,90,19,3824,,,4,"May, before spring tuning"
+2026-12-25,v0.403,koivu,spring,77,70,100,39,90,19,3824,,,4,May tint
+2026-12-25,v0.403,koivu,autumn,76,94,100,36,69,26,3824,,,4,October colours
+2026-12-25,v0.403,koivu,autumn,77,94,100,42,68,26,3824,,,4,"October colours, golden"

@@ -286,6 +286,19 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
   colours, so `waterMake('eidF')` swaps her feather material for a clone whose map has six irregular wavy dark bars a tile drawn
   over the feather texture (`WATER.barM`, one more material, no more triangles); body vertex colour is plain warm brown; the folded
   wing panel is finer (48x12) with soft dark-centre / buff-fringe bars (`W2.eidFPanel`); head darker, lobes thinner and greyer.
+- 2026-12-25 (v0.405): Trees follow the month (`#month=N`, May by default; until now only plants and birds did). `treeSeason(S)` in
+  skate_tpl.html: broadleaves are bare from November to April (leaf cards get `twigTex()`, a light twig texture tinted by TBARE; the
+  solid crown core is scaled to nothing; near, medium and far share the colour), summer colours May to August (a yellower May tint
+  scored worse against the spring photos, so May stays), 30 % toward autumn in September, TAUT colours in October (`own`: used as
+  measured, without the lift for dark greens). Conifers and the dead pine unchanged. Birch photos for winter, spring, autumn added
+  (refs/koivu.json; usable whole trees 30, 19, 26; spring and autumn sets mix bare and leafed trees, so their colour means are only a
+  rough guide). Birch scores: winter colour 25 -> 85 (total 71, the outline measure does not suit bare twigs), spring 80, autumn 77.
+  Only the birch has season photos so far: the other species' TAUT/TBARE colours are first guesses, to be checked as each is rebuilt.
+  Known: the far crown of a bare tree is still a solid blob (in twig colour); bushes do not change yet.
+  Also: clumps() with hanging leaves (rowan, others with airy=true) had its solid core at the clump centre while the leaves hang from
+  the twig ends down, so the core's top stood bare as a dark faceted lump (one kind of the blobs in Jouko's v0.393 screenshots);
+  the core is now smaller and a third of the clump height lower. bench.js `--hash month=1` passes any game switch.
+  Bench (banner-aware): May 4 spots, Mustikkamaa in January and October, 0 errors (before the rebase onto the gull/tern commits).
 - 2026-12-25 (v0.402): Norway spruce rebuilt with the species workflow. Photos for four seasons (refs/kuusi.json, 200 photos; usable whole
   trees: winter 24, spring 16, autumn 16, summer only 5, and several are open-grown or other spruce species). Against them the old
   model was too slender (crown aspect 2.5 vs 1.0-1.5), too smooth in outline and too blue-green and dark. spruceTree(): crown width per

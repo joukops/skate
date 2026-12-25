@@ -2925,7 +2925,7 @@ const BTYPES={hoocro:{make:()=>skOver(legRig(crowModel()),'hoocro'),want:[2,3,4]
   bhgul:{make:()=>typeof SKB!=='undefined'&&SKB.bhgul&&!self.__OLDBIRDS?skCity('bhgul',{sex:(m=>m>=7||m<=1)(MONTH())?'W':'M'}):birdModel(BSPEC.bhgul({vary:1+(Math.random()*1e6|0)})),want:[1,2,3],place:c=>gullPlace(c),voice:[.045,.007,0]},
   hergul:{make:()=>typeof SKB!=='undefined'&&SKB.hergul&&!self.__OLDBIRDS?skCity('hergul',{sex:(m=>m>=7||m<=1)(MONTH())?'W':'M'}):birdModel(BSPEC.hergul({vary:1+(Math.random()*1e6|0)})),want:[1,1,2],place:c=>gullPlace(c),voice:[.065,.01,0]},
   magpie:{make:()=>skOver(legRig(birdModel({...BSPEC.magpie(),jointed:true})),'magpie'),want:[1,1,2],place:c=>crowPlace(c),voice:[.045,.015,0]},
-  jackda:{make:()=>skOver(legRig(birdModel({...BSPEC.jackda(),jointed:true})),'jackda'),want:[1,2,2],place:c=>crowPlace(c),voice:[.035,.012,0]},
+  jackda:{make:()=>legRig(birdModel({...BSPEC.jackda(),jointed:true})),want:[1,2,2],place:c=>crowPlace(c),voice:[.035,.012,0]},
   rocpig:{make:()=>skOver(legRig(birdModel({...BSPEC.rocpig({vary:1+(Math.random()*1e6|0)}),jointed:true})),'rocpig',{sex:Math.random()<.45?'W':'M'}),want:[2,4,6],place:c=>pigeonPlace(c),voice:[.03,.01,0],shy:2.2},
   gretit:{make:()=>birdModel(BSPEC.gretit()),want:[1,1,2],place:c=>robinPlace(c),voice:[.026,.01,0],shy:2.5},
   houspa:{make:()=>birdModel(BSPEC.houspa()),want:[2,3,4],place:c=>pigeonPlace(c),voice:[.028,.01,0],shy:2.5},

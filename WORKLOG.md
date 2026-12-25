@@ -187,6 +187,10 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
   water's mirror uv. Headless Korkeasaari, WebGPU Ultra: 1936 draws / 9.9M tris -> 1075 / 6.5M, same picture. `#stnofar` turns the far
   pass off (A/B).
 - 2026-12-20: STOPPED HERE (owner paused the bird rebuild to save usage). Done on the one-skin method: eider, goldeneye, goosander, tufted
+- 2026-12-25: Comparison table of all 23 rebuilt birds (species-lab/one-skin/all_birds_old_vs_new.jpg in the project files; report.py
+  with 3 renders, swimmers spring + LABQ=month=5). Mean likeness 87 -> 84 (5 up, 12 down), triangles per bird about halved, draw calls
+  halved. Wheatear (86 -> 70) and jackdaw (87 -> 77) went back to their old models (specs SKB.wheate, SKB.jackda stay, unused).
+  The score's shape part rewards variety between individuals, which the one-skin birds do not have yet.
 - 2026-12-25: City birds as one-skin birds through skOver: hooded crow, jackdaw, magpie, feral pigeon (M = blue-bar, W = chequer; the
   old per-bird colour variety of the pigeons is gone for now). Dark birds: turn the white base into the body colour in `over` with a LOW
   threshold (eSm(.03,.08,c[0])), or a pale line stays along the wing's edge. Great tit, sparrow, blackbird and robin were traced and

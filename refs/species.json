@@ -464,7 +464,7 @@
    ],
    "lab": {
     "mode": "bird",
-    "make": "skOver(birdModel(BSPEC.jackda()),\"jackda\")"
+    "make": "birdModel(BSPEC.jackda())"
    }
   },
   {

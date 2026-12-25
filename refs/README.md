@@ -25,6 +25,10 @@ python3 tools/build.py && node tools/bench/bench.js --note "what changed" # in-g
 ```
 `report.py` explains each number at the top of the file. `tools/lab/out/<key>/report.jpg` shows photos, renders and numbers.
 
+## Bird poster
+`node tools/lab/poster.js` renders every bird from the side and at 45 degrees (3-4 min, or `poster.js OUTDIR KEY,KEY` for some of them);
+`python3 tools/lab/poster.py OUT` lays them out as an A2 poster, OUT.jpg and OUT.pdf. New birds in `species.json` join by themselves.
+
 ## Birds: shape rules the builder applies, and what to look at (2026-12-20)
 Jouko reviewed all 29 birds four times and judged shape first. Nearly every remark was one of six mistakes that many
 birds shared, so `birdModel` now prevents them and the lab shows them:

@@ -112,20 +112,20 @@
   "draws_far": 1
  },
  "hoocro": {
-  "near": 21684,
-  "draws_near": 16
+  "near": 7000,
+  "draws_near": 10
  },
  "magpie": {
-  "near": 16908,
-  "draws_near": 14
+  "near": 7000,
+  "draws_near": 10
  },
  "jackda": {
-  "near": 17188,
-  "draws_near": 15
+  "near": 7000,
+  "draws_near": 10
  },
  "rocpig": {
-  "near": 17100,
-  "draws_near": 15
+  "near": 7000,
+  "draws_near": 10
  },
  "gretit": {
   "near": 16820,

@@ -430,7 +430,7 @@
    ],
    "lab": {
     "mode": "bird",
-    "make": "crowModel()"
+    "make": "skOver(crowModel(),\"hoocro\")"
    }
   },
   {
@@ -447,7 +447,7 @@
    ],
    "lab": {
     "mode": "bird",
-    "make": "birdModel(BSPEC.magpie())"
+    "make": "skOver(birdModel(BSPEC.magpie()),\"magpie\")"
    }
   },
   {
@@ -464,7 +464,7 @@
    ],
    "lab": {
     "mode": "bird",
-    "make": "birdModel(BSPEC.jackda())"
+    "make": "skOver(birdModel(BSPEC.jackda()),\"jackda\")"
    }
   },
   {
@@ -481,7 +481,7 @@
    ],
    "lab": {
     "mode": "bird",
-    "make": "birdModel(BSPEC.rocpig({vary:i+1}))"
+    "make": "skOver(birdModel(BSPEC.rocpig({vary:i+1})),\"rocpig\",{sex:i%2?\"W\":\"M\"})"
    }
   },
   {

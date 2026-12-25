@@ -151,7 +151,7 @@ button.pri{background:var(--yel);border-color:var(--yel);color:var(--ink);font-s
 <div id="diag"></div>
 
 <div id="stDiv" aria-hidden="true"></div>
-<div id="ver">v0.409 · 25.12. 04:54</div>
+<div id="ver">v0.410 · 25.12. 05:16</div>
 <div id="warm">Preparing the view…<br><small>the first moments can be slow</small></div>
 <div id="menu" class="ov" style="display:block"><div class="col"><div class="mL">
   <div class="crest"><i style="background:#0000bf"></i><i style="background:#009246"></i><i style="background:#ffe977"></i><i style="background:#f5a3c7"></i></div>
@@ -3188,13 +3188,13 @@ function treePerch(c,h0=.42,hr=.18,reach=1.1){const C=[];for(const t of RD){cons
 function crowPlace(c){c.perch=null;if(c.branch)c.branch.visible=false;if(Math.random()<.3&&treePerch(c))return;if(Math.random()<.45){const P=CROWPERCH.filter(q=>{const d=Math.hypot(q[0]-Pl.x,q[2]-Pl.z);return d>12&&d<80&&!CROWS.list.some(o=>o!==c&&o.perch===q)});if(P.length){const q=P[(Math.random()*P.length)|0];c.perch=q;c.x=q[0];c.z=q[2];c.yaw=q[3]+Math.PI/2+(Math.random()-.5)*.6;c.m.g.visible=true;c.hop=null;c.callT=3+Math.random()*20;return}}   /* on a tram stop roof */
   const p=crowSpot();if(!p){c.m.g.visible=false;return}c.x=p[0];c.z=p[1];c.yaw=Math.random()*Math.PI*2;c.m.g.visible=true;c.hop=null;c.callT=3+Math.random()*20}
 /* the 3D birds by species: how to build one, how many around you, where they go */
-const BTYPES={hoocro:{make:()=>legRig(crowModel()),want:[2,3,4],place:c=>crowPlace(c),voice:[.055,.02,0]},
+const BTYPES={hoocro:{make:()=>skOver(legRig(crowModel()),'hoocro'),want:[2,3,4],place:c=>crowPlace(c),voice:[.055,.02,0]},
   comgul:{make:()=>typeof SKB!=='undefined'&&SKB.comgul&&!self.__OLDBIRDS?skCity('comgul',{sex:(m=>m>=7||m<=1)(MONTH())?'W':'M'}):birdModel(BSPEC.comgul({vary:1+(Math.random()*1e6|0)})),want:[1,2,3],place:c=>gullPlace(c),voice:[.05,.008,0]},
   bhgul:{make:()=>typeof SKB!=='undefined'&&SKB.bhgul&&!self.__OLDBIRDS?skCity('bhgul',{sex:(m=>m>=7||m<=1)(MONTH())?'W':'M'}):birdModel(BSPEC.bhgul({vary:1+(Math.random()*1e6|0)})),want:[1,2,3],place:c=>gullPlace(c),voice:[.045,.007,0]},
   hergul:{make:()=>typeof SKB!=='undefined'&&SKB.hergul&&!self.__OLDBIRDS?skCity('hergul',{sex:(m=>m>=7||m<=1)(MONTH())?'W':'M'}):birdModel(BSPEC.hergul({vary:1+(Math.random()*1e6|0)})),want:[1,1,2],place:c=>gullPlace(c),voice:[.065,.01,0]},
-  magpie:{make:()=>legRig(birdModel({...BSPEC.magpie(),jointed:true})),want:[1,1,2],place:c=>crowPlace(c),voice:[.045,.015,0]},
-  jackda:{make:()=>legRig(birdModel({...BSPEC.jackda(),jointed:true})),want:[1,2,2],place:c=>crowPlace(c),voice:[.035,.012,0]},
-  rocpig:{make:()=>legRig(birdModel({...BSPEC.rocpig({vary:1+(Math.random()*1e6|0)}),jointed:true})),want:[2,4,6],place:c=>pigeonPlace(c),voice:[.03,.01,0],shy:2.2},
+  magpie:{make:()=>skOver(legRig(birdModel({...BSPEC.magpie(),jointed:true})),'magpie'),want:[1,1,2],place:c=>crowPlace(c),voice:[.045,.015,0]},
+  jackda:{make:()=>skOver(legRig(birdModel({...BSPEC.jackda(),jointed:true})),'jackda'),want:[1,2,2],place:c=>crowPlace(c),voice:[.035,.012,0]},
+  rocpig:{make:()=>skOver(legRig(birdModel({...BSPEC.rocpig({vary:1+(Math.random()*1e6|0)}),jointed:true})),'rocpig',{sex:Math.random()<.45?'W':'M'}),want:[2,4,6],place:c=>pigeonPlace(c),voice:[.03,.01,0],shy:2.2},
   gretit:{make:()=>birdModel(BSPEC.gretit()),want:[1,1,2],place:c=>robinPlace(c),voice:[.026,.01,0],shy:2.5},
   houspa:{make:()=>birdModel(BSPEC.houspa()),want:[2,3,4],place:c=>pigeonPlace(c),voice:[.028,.01,0],shy:2.5},
   blackb:{make:()=>birdModel(BSPEC.blackb()),want:[1,1,1],place:c=>robinPlace(c),voice:[.045,.017,0],shy:3},
@@ -5944,6 +5944,188 @@ SKB.wheate=skGull({sc:.45,mantle:[.05,.045,.04],prim:[.02,.02,.02],land:{hip:[-.
     h=eMix(h,hen?[.2,.16,.11]:[.02,.02,.02],eSm(.004,.0052,hv)*eSm(.0106,.0098,hv)*eSm(.008,.012,hu)*(hen?.6:1));   /* mask */
     return[h,.84]}});
 /* end wheate */
+/* ---- harakka, magpie (Pica pica). Ribs traced from a side-on standing bird (refs/magpie.json, photo 675456366). Black with a white
+   belly and white shoulder patch; blue gloss on the wing, green on the long tail. ---- */
+SKB.magpie=skGull({sc:1.2,mantle:[.014,.02,.045],prim:[.012,.03,.028],land:{hip:[.1175,.002],gy:.06},
+  body:[
+    [-.1696,.0323,-.1696,.0283,.004,.47,2.2,2.2],
+    [-.1398,.0422,-.1398,.0253,.0064,.47,2.2,2.2],
+    [-.109,.0448,-.109,.0233,.0094,.47,2.2,2.2],
+    [-.0782,.0486,-.0782,.0246,.012,.47,2.2,2.2],
+    [-.0474,.0519,-.0474,.0282,.0119,.47,2.2,2.2],
+    [-.0167,.0553,-.0167,.0328,.0113,.47,2.2,2.2],
+    [.0141,.0643,.0141,.035,.0146,.47,2.2,2.2],
+    [.0449,.0787,.0449,.0288,.025,.47,2.2,2.2],
+    [.0757,.0942,.0757,.0136,.0403,.47,2.2,2.2],
+    [.1065,.1098,.1065,.0011,.0544,.47,2.2,2.2],
+    [.1128,.1133,.1382,.0021,.0552,.47,2.2,2.2],
+    [.1187,.1172,.1649,.0139,.0528,.47,2.2,2.2],
+    [.1244,.1214,.1877,.0325,.0491,.47,2.2,2.2],
+    [.1298,.126,.2051,.0561,.0445,.47,2.2,2.2],
+    [.1339,.1317,.2139,.084,.0388,.47,2.2,2.2],
+    [.1365,.1382,.2146,.1133,.0328,.47,2.2,2.2]],
+  headRibs:[
+    [0,.0182,.0585,0,.0276,.45,2,2.1],
+    [.006,.0273,.0589,.0004,.0267,.45,2,2.1],
+    [.0123,.0343,.0594,.001,.026,.45,2,2.1],
+    [.0203,.0381,.0601,.0017,.0243,.45,2,2.1],
+    [.0288,.0397,.0608,.0024,.0221,.45,2,2.1],
+    [.0372,.04,.0616,.003,.0148,.45,2,2.1],
+    [.0454,.0388,.0625,.0036,.0085,.45,2,2.1],
+    [.0533,.0368,.0625,.0036,.0059,.45,2,2.1],
+    [.0605,.0333,.0625,.0036,.0055,.45,2,2.1],
+    [.0665,.0282,.0665,.0049,.0051,.45,2,2.1],
+    [.0715,.0222,.0715,.0056,.0047,.45,2,2.1],
+    [.0784,.0187,.0784,.0062,.0041,.45,2,2.1],
+    [.0851,.0151,.0851,.0064,.0035,.45,2,2.1],
+    [.0907,.01,.0907,.0075,.0015,.45,2,2.1]],
+  neutral:{hx:.1513,hy:.1553,ph:-.1213},eye:[.0396,.0193,.003,'#140c08',1],
+  wing:{x0:.03,y0:.047,kf:1.3,kr:0,bend:.165,bs:0,yb:.07,prim:.03,py:0,ps:0,spots:[],sy:0,ss:0,cres:0},
+  gape:[.0542,.0074],billTop:[.0555,.0181],billLow:.006,tip:.0908,
+  bill:t=>[.03,.03,.032],
+  over(q,c,sex,W){const K=[.014,.014,.017],ux=.869,uy=.5,dx=q.x-.1175,dy=q.y-.082,a=dx*ux+dy*uy,b=-dx*uy+dy*ux;
+    c=eMix(c,W,eSm(1.08,.92,Math.hypot(a/.038,b/.0115))*eSm(.3,.9,q.a));                          /* white shoulder patch */
+    c=eMix(c,K,eSm(-.003,.003,((q.x-.162)*.034+(q.y-.069)*.026)/.043));                                  /* black breast */
+    return eMix(c,K,eSm(.082,.07,q.x))},                                                         /* black vent, thighs and under the tail */
+  head(q,sex,W){return[[.014,.014,.017],.6]}});
+/* end magpie */
+/* ---- kesykyyhky, feral pigeon (Columba livia). Ribs traced from a side-on standing bird (refs/rocpig.json, photo 409015032). M = the
+   blue-bar form (pale grey wings with two black bars), W here = the chequer form (dark-spotted wings). Green and purple gloss on the neck. ---- */
+SKB.rocpig=skGull({sc:.95,mantle:[.44,.46,.5],prim:[.07,.075,.085],land:{hip:[-.008,.002],gy:.035},
+  body:[
+    [-.1679,.0244,-.1679,.0143,.004,.47,2.2,2.2],
+    [-.1484,.0328,-.1484,.0121,.0082,.47,2.2,2.2],
+    [-.1279,.042,-.1279,.0116,.014,.47,2.2,2.2],
+    [-.1074,.0441,-.1074,.0135,.0161,.47,2.2,2.2],
+    [-.0869,.0483,-.0869,.0143,.0178,.47,2.2,2.2],
+    [-.0664,.0574,-.0664,.0124,.0236,.47,2.2,2.2],
+    [-.0459,.0658,-.0459,.0085,.0301,.47,2.2,2.2],
+    [-.0254,.0726,-.0254,.0042,.0359,.47,2.2,2.2],
+    [-.0049,.0796,-.0049,.0005,.0415,.47,2.2,2.2],
+    [.0157,.0845,.0157,.0007,.044,.47,2.2,2.2],
+    [.0211,.0859,.0355,.005,.0417,.47,2.2,2.2],
+    [.026,.0876,.054,.013,.0391,.47,2.2,2.2],
+    [.0309,.0895,.0696,.0257,.0352,.47,2.2,2.2],
+    [.0358,.0912,.0811,.0423,.0303,.47,2.2,2.2],
+    [.0407,.0928,.0891,.0609,.0254,.47,2.2,2.2],
+    [.0457,.0945,.0947,.0803,.0214,.47,2.2,2.2]],
+  headRibs:[
+    [0,.0106,.0363,0,.017,.45,2,2.1],
+    [.0036,.0172,.0366,.0003,.0167,.45,2,2.1],
+    [.0075,.0223,.0371,.0008,.0165,.45,2,2.1],
+    [.0124,.0262,.0377,.0012,.016,.45,2,2.1],
+    [.0178,.0286,.0383,.0017,.0152,.45,2,2.1],
+    [.0235,.0296,.0389,.0023,.0141,.45,2,2.1],
+    [.0292,.0296,.0396,.0028,.0094,.45,2,2.1],
+    [.0345,.0279,.0403,.0032,.0052,.45,2,2.1],
+    [.0388,.0245,.0403,.0032,.0039,.45,2,2.1],
+    [.0417,.0199,.0417,.0039,.0037,.45,2,2.1],
+    [.0445,.0153,.0445,.0043,.0035,.45,2,2.1],
+    [.0486,.0119,.0486,.0034,.0032,.45,2,2.1],
+    [.0529,.0088,.0529,.0021,.0028,.45,2,2.1],
+    [.0562,.0047,.0562,.0022,.0013,.45,2,2.1]],
+  neutral:{hx:.0687,hy:.1135,ph:-.0855},eye:[.0243,.016,.0026,'#c05c18',.5],
+  wing:{x0:-.02,y0:.011,kf:6,kr:.2,bend:.062,bs:.3,yb:.06,prim:-.075,py:.02,ps:-.3,spots:[],sy:0,ss:0,cres:0},
+  gape:[.0396,.0096],billTop:[.0379,.013],billLow:.0065,tip:.0566,
+  bill:(t,q)=>eMix([.07,.065,.065],[.7,.7,.68],eSm(.3,.15,t)*eSm(.011,.013,q.hv)),
+  over(q,c,sex){const{x,y}=q,K=[.03,.03,.036],wing=eSm(.2,.3,c[0])*eSm(.62,.55,c[0]),seg=(ax,ay,bx,by)=>{const vx=bx-ax,vy=by-ay,t=Math.max(-.2,Math.min(1.1,((x-ax)*vx+(y-ay)*vy)/(vx*vx+vy*vy)));return Math.hypot(x-ax-vx*t,y-ay-vy*t)};
+    c=eMix(c,[.29,.32,.37],eSm(.62,.75,c[0]));                                                    /* blue-grey body */
+    c=eMix(c,K,wing*Math.max(eSm(.0075,.005,seg(-.038,.062,-.01,.011)),eSm(.0065,.0045,seg(-.062,.055,-.048,.015))));   /* two wing bars */
+    if(sex==='W')c=eMix(c,[.07,.075,.09],wing*eSm(.42,.58,skN(q,.9,.45,5))*.9);                    /* chequer */
+    const nk=eSm(.03,.05,x+(y-.09)*.5)*eSm(.045,.06,y);c=eMix(c,eMix([.15,.07,.17],[.05,.16,.1],eSm(.075,.1,y)),nk*.8);   /* neck gloss: purple below, green above */
+    return eMix(c,[.05,.055,.065],eSm(-.15,-.158,x))},                                            /* dark tail end */
+  head(q,sex,W){return[eMix([.2,.23,.28],[.16,.19,.24],skN(q,.4,.3,2)),.75]}});
+/* end rocpig */
+/* ---- naakka, jackdaw (Coloeus monedula). Ribs traced from a side-on standing bird (refs/jackda.json, photo 421059584). Blackish, with
+   a black cap, silvery grey nape and neck sides, and a pale eye. ---- */
+SKB.jackda=skGull({sc:1.05,mantle:[.018,.018,.024],prim:[.012,.012,.014],land:{hip:[-.009,.016],gy:.06},
+  body:[
+    [-.1696,.0067,-.1696,.0005,.004,.47,2.2,2.2],
+    [-.1509,.0183,-.1509,0,.0069,.47,2.2,2.2],
+    [-.1312,.0463,-.1312,.0026,.0191,.47,2.2,2.2],
+    [-.1115,.056,-.1115,.0101,.023,.47,2.2,2.2],
+    [-.0918,.0716,-.0918,.0186,.0265,.47,2.2,2.2],
+    [-.0721,.0855,-.0721,.0219,.0318,.47,2.2,2.2],
+    [-.0523,.0958,-.0523,.0211,.0374,.47,2.2,2.2],
+    [-.0326,.1017,-.0326,.0196,.041,.47,2.2,2.2],
+    [-.0129,.1123,-.0129,.0208,.0457,.47,2.2,2.2],
+    [.0068,.1215,.0068,.0259,.0478,.47,2.2,2.2],
+    [.0118,.1236,.0235,.0325,.0444,.47,2.2,2.2],
+    [.0166,.1259,.0385,.0412,.0408,.47,2.2,2.2],
+    [.0215,.1279,.0523,.0519,.0369,.47,2.2,2.2],
+    [.0266,.1296,.0645,.0643,.0327,.47,2.2,2.2],
+    [.0317,.1311,.0752,.0781,.0286,.47,2.2,2.2],
+    [.0368,.1327,.0844,.0929,.0248,.47,2.2,2.2]],
+  headRibs:[
+    [0,.0225,.0487,0,.0241,.45,2,2.1],
+    [.0066,.0272,.0491,.0004,.0226,.45,2,2.1],
+    [.0129,.0303,.0497,.001,.0212,.45,2,2.1],
+    [.0191,.0329,.0503,.0016,.0199,.45,2,2.1],
+    [.0254,.0343,.0511,.0021,.0138,.45,2,2.1],
+    [.0317,.0343,.0519,.0026,.0084,.45,2,2.1],
+    [.0377,.0331,.0527,.003,.0058,.45,2,2.1],
+    [.0434,.0309,.0527,.003,.0056,.45,2,2.1],
+    [.0483,.0275,.0527,.003,.0053,.45,2,2.1],
+    [.0529,.0238,.0529,.0031,.0051,.45,2,2.1],
+    [.0576,.0203,.0576,.0047,.0046,.45,2,2.1],
+    [.0623,.017,.0623,.0053,.0041,.45,2,2.1],
+    [.0674,.0142,.0674,.0065,.0036,.45,2,2.1],
+    [.0719,.0109,.0719,.0084,.0015,.45,2,2.1]],
+  neutral:{hx:.0537,hy:.1273,ph:-.242},eye:[.0296,.0155,.0028,'#b4c0c6',.42],
+  wing:{x0:-.06,y0:.036,kf:1.5,kr:.5,bend:.052,bs:.4,yb:.067,prim:-.06,py:.02,ps:-1,spots:[],sy:0,ss:0,cres:0},
+  gape:[.0505,.0112],billTop:[.0478,.0221],billLow:.007,tip:.0728,
+  bill:t=>[.03,.03,.032],
+  over(q,c){const D=eMix([.055,.055,.06],[.04,.04,.045],skN(q,.3,.1,3));c=eMix(c,D,eSm(.03,.08,c[0]));
+    return eMix(c,[.15,.15,.16],eSm(.03,.05,q.x)*eSm(.09,.11,q.y)*.7)},                        /* the grey of the nape running onto the neck sides */
+  head(q,sex,W){const{hu,hv}=q,K=[.015,.015,.018];let h=[.19,.19,.2];
+    h=eMix(h,K,eSm(.0205,.0235,hv+(hu-.02)*.12)*eSm(.014,.019,hu));                               /* cap */
+    h=eMix(h,K,eSm(.034,.039,hu+(.015-hv)*.3));                                                  /* face */
+    h=eMix(h,[.06,.06,.065],eSm(.008,.003,hv));return[h,.7]}});
+/* end jackda */
+/* ---- varis, hooded crow (Corvus cornix). Ribs traced from a side-on standing bird (refs/hoocro.json, photo 549721990). Ash grey body,
+   black head and ragged bib, black wings and tail. ---- */
+SKB.hoocro=skGull({sc:1.5,mantle:[.02,.02,.024],prim:[.012,.012,.014],land:{hip:[.016,.05],gy:.1,sink:.03},
+  body:[
+    [-.1716,.0053,-.1716,.0005,.004,.47,2.2,2.2],
+    [-.1474,.0369,-.1474,.0062,.0115,.47,2.2,2.2],
+    [-.1221,.0505,-.1221,.0163,.0149,.47,2.2,2.2],
+    [-.0969,.0659,-.0969,.0276,.0192,.47,2.2,2.2],
+    [-.0717,.0902,-.0717,.0413,.0245,.47,2.2,2.2],
+    [-.0464,.1182,-.0464,.0507,.0337,.47,2.2,2.2],
+    [-.0212,.139,-.0212,.0547,.0421,.47,2.2,2.2],
+    [.004,.1654,.004,.0519,.0567,.47,2.2,2.2],
+    [.0293,.1858,.0293,.0486,.0686,.47,2.2,2.2],
+    [.0545,.2062,.0545,.049,.0786,.47,2.2,2.2],
+    [.0602,.2087,.0833,.0575,.0739,.47,2.2,2.2],
+    [.0655,.211,.1057,.0763,.0656,.47,2.2,2.2],
+    [.0708,.2132,.1229,.1001,.056,.47,2.2,2.2],
+    [.0763,.2152,.1364,.1262,.0466,.47,2.2,2.2],
+    [.0814,.2177,.1465,.1538,.038,.47,2.2,2.2],
+    [.0845,.2225,.1531,.1824,.0318,.47,2.2,2.2]],
+  headRibs:[
+    [0,.037,.0429,0,.0255,.45,2,2.1],
+    [.007,.0454,.0434,.0002,.0261,.45,2,2.1],
+    [.015,.0503,.0442,.0006,.0259,.45,2,2.1],
+    [.0236,.0528,.045,.0012,.0251,.45,2,2.1],
+    [.0323,.0536,.0459,.0019,.0227,.45,2,2.1],
+    [.0405,.0517,.0469,.0026,.0153,.45,2,2.1],
+    [.0479,.0479,.0479,.0032,.0098,.45,2,2.1],
+    [.0551,.0442,.0551,.0077,.0075,.45,2,2.1],
+    [.0618,.0397,.0618,.0101,.0069,.45,2,2.1],
+    [.0685,.0356,.0685,.012,.0063,.45,2,2.1],
+    [.0755,.032,.0755,.0135,.0057,.45,2,2.1],
+    [.0825,.0285,.0825,.0133,.0051,.45,2,2.1],
+    [.0888,.0241,.0888,.0131,.0046,.45,2,2.1],
+    [.0947,.0192,.0947,.0167,.002,.45,2,2.1]],
+  neutral:{hx:.113,hy:.2284,ph:.2491},eye:[.046,.0317,.0035,'#1a100a',1],
+  wing:{x0:-.06,y0:.066,kf:1.6,kr:.3,bend:.134,bs:.3,yb:.176,prim:-.03,py:.03,ps:-1.2,spots:[],sy:0,ss:0,cres:0},
+  gape:[.0616,.0242],billTop:[.0631,.037],billLow:.02,tip:.0953,
+  bill:t=>[.03,.03,.032],
+  over(q,c){const G=eMix([.23,.23,.235],[.18,.18,.185],skN(q,.25,.08,3)*.6),K=[.015,.015,.017],yT=.159+(q.x-.007)*.27;
+    c=eMix(c,G,eSm(.1,.25,c[0]));c=eMix(c,G,eSm(yT-.004,yT+.004,q.y)*eSm(-.03,-.01,q.x));               /* grey body; grey back above the wing */
+    const s=((q.x-.096)*.043+(q.y-.243)*.054)/.069+(skN(q,.6,.6,9)-.5)*.012;return eMix(c,K,eSm(-.003,.003,s))},   /* hood and bib, ragged edge */
+  head(q,sex,W){return[[.015,.015,.017],.6]}});
+/* end hoocro */
 
 /* ---------------- binoculars: 10×42, ten times magnified, a round field of view of about 6°, held a little unsteadily ---------------- */
 const BINO={on:false,yaw:0,pitch:0,f0:60,t:0,mag:10,scope:false};   /* mag: 10 for the binoculars, 25–60 through the spotting scope (BINO.scope) */
@@ -8789,7 +8971,7 @@ function benchStep(raw){const B=BENCH;if(B.done||!(raw>0))return;
   if(!B.box){B.box=document.createElement('div');B.box.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:120;background:rgba(0,0,20,.82);color:#fff;font:15px/1.5 ui-monospace,monospace;padding:14px 18px;border-radius:10px;white-space:pre;pointer-events:none';document.body.appendChild(B.box)}
   const line=r=>r[0].padEnd(12)+String(r[1]).padStart(5)+' fps'+String(r[2]).padStart(6)+' low'+String(r[3]).padStart(7)+' draws'+String(r[4]).padStart(6)+'k tris  res '+r[5]+'  view '+r[6]+'%';
   if(B.i<0||B.t>12000){if(B.i>=0&&B.n){B.fr.sort((a,b)=>b-a);const low=B.fr[Math.floor(B.fr.length*.05)]||B.fr[0];B.res.push([B.spots[B.i][0],(1000*B.n/B.ms).toFixed(1),(1000/low).toFixed(1),B.dc,Math.round(B.tr/1000),(DPR||1).toFixed(2),Math.round(100*(window.VIEWK||1))])}
-    B.i++;if(B.i>=B.spots.length){B.done=true;window.__CAM=null;window.__BENCH=B.res;B.box.textContent='BENCHMARK v0.409 · 25.12. 04:54  '+quality.toUpperCase()+'  '+(renderer.backend.isWebGPUBackend?'WebGPU':'WebGL')+'\n'+B.res.map(line).join('\n')+'\n(fps = average, low = slowest 5% of frames)';return}
+    B.i++;if(B.i>=B.spots.length){B.done=true;window.__CAM=null;window.__BENCH=B.res;B.box.textContent='BENCHMARK v0.410 · 25.12. 05:16  '+quality.toUpperCase()+'  '+(renderer.backend.isWebGPUBackend?'WebGPU':'WebGL')+'\n'+B.res.map(line).join('\n')+'\n(fps = average, low = slowest 5% of frames)';return}
     benchGo(B.i);B.t=0;B.n=0;B.ms=0;B.dc=0;B.tr=0;B.fr=[]}
   B.t+=raw;if(B.t>4000){B.n++;B.ms+=raw;B.fr.push(raw);const I=window.__DC||[0,0];B.dc=Math.max(B.dc,I[0]||0);B.tr=Math.max(B.tr,I[1]||0)}
   B.box.textContent='BENCHMARK '+(B.i+1)+' / '+B.spots.length+'  '+B.spots[B.i][0]+'  '+Math.max(0,Math.ceil((12000-B.t)/1000))+' s\n'+B.res.map(line).join('\n')}

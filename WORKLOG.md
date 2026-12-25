@@ -187,6 +187,12 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
   water's mirror uv. Headless Korkeasaari, WebGPU Ultra: 1936 draws / 9.9M tris -> 1075 / 6.5M, same picture. `#stnofar` turns the far
   pass off (A/B).
 - 2026-12-20: STOPPED HERE (owner paused the bird rebuild to save usage). Done on the one-skin method: eider, goldeneye, goosander, tufted
+- 2026-12-25: City birds as one-skin birds through skOver: hooded crow, jackdaw, magpie, feral pigeon (M = blue-bar, W = chequer; the
+  old per-bird colour variety of the pigeons is gone for now). Dark birds: turn the white base into the body colour in `over` with a LOW
+  threshold (eSm(.03,.08,c[0])), or a pale line stays along the wing's edge. Great tit, sparrow, blackbird and robin were traced and
+  built too but came out worse than the old models (photos half from behind or perched at 45 degrees, tails white, shapes odd): NOT
+  hooked in, old models stay; they need true side-on photos and their own tail/wing paint. Checked: in-game WebGPU Ultra picture of
+  the crow, errs [].
 - 2026-12-25: Shore birds as one-skin birds: oystercatcher, common sandpiper, redshank, ringed plover, wheatear (cock = M, hen = W).
   `skOver(m,key,{sex})` puts the skin over the OLD rigged model: its group, legs, leg rig and handles stay (shoreMake, SGAIT walk,
   flight wings untouched), the old body meshes are hidden, the skin pitches with bodyG about the hip and reads headG (turn = yaw

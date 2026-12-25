@@ -187,6 +187,17 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
   water's mirror uv. Headless Korkeasaari, WebGPU Ultra: 1936 draws / 9.9M tris -> 1075 / 6.5M, same picture. `#stnofar` turns the far
   pass off (A/B).
 - 2026-12-20: STOPPED HERE (owner paused the bird rebuild to save usage). Done on the one-skin method: eider, goldeneye, goosander, tufted
+- 2026-12-25: Black-headed gull as a one-skin bird, first land bird (`SKB.bhgul`, photo 139765858, summer `M` and winter `W` heads). Land birds:
+  `S.land={hip,gy,old}`; `skFit` places the skin over the OLD model's legs (so legRig, colLegPose and the colony's leg instances go on working),
+  `skLand(key)` gives a whole standing bird (lab). trace.py: `bl=x,y;...` = belly line by hand for a bird on land (legs and shadow spoil the
+  cut-out); the folded wings are painted on the skin and the primaries are the skin's rear point. Postures: alert, relax, sleep (head turned
+  back in place over an upright neck: twisting a neck that leans back pinches it), extras `down` (seeking, pecking), `up` (calling), `fly`.
+  Colony: the near birds (standing and sitting, up to 40) are ONE InstancedMesh of the skin (`COL.skI`), each bird with its own posture
+  through the instance morph texture (`setMorphAt` from the pose of a hidden model `COL.sk0`; three r170 WebGPU reads it when count > 1 at
+  build time, so the count stays 40 and unused instances are scaled to zero). `skPut` in colonyUpdate: head yaw b.hy to the yaw morphs,
+  pitch to down/up, b.slp to sleep, COL.alarm to alert. A mesh per bird worked too but cost ~40 draw calls in every pass. The old instanced
+  near bodies and heads stay built but empty (`self.__OLDBIRDS=1` brings them back). STILL OLD for the gull: far birds, flying birds, swimmers, city gulls, the big gulls.
+  Checked: lab WebGPU all postures; in-game WebGPU Ultra pictures of a standing and a sitting colony bird, errs [].
 - 2026-12-25: RESUMED the one-skin bird rebuild. Swan and grebe (`SKB.swan`, `SKB.grebe`, hooked in waterMake's one-skin branch). The builder
   got a long-neck mode: `S.neck={r,w,p0,p1,n0,n1,t0,t1}` makes the neck a centre line (Hermite from the neck base to the head, end
   directions n0/n1 and tensions t0/t1, per-pose overrides incl. `thick`) with a thickness profile, and `S.seg[3]` sets the neck's ring

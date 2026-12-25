@@ -89,7 +89,7 @@ function skTex(S,sex){if(S.c.tex[sex])return S.c.tex[sex];const G=skGeo(S,sex),W
     for(let py=0;py<512;py++){const fj=Math.min(NS,Math.max(0,(py-2)/508*NS)),j=Math.min(NS-1,Math.floor(fj)),fv=fj-j,a0=(ic*M+j)*3,a1=a0+3,b0=a0+M*3,b1=b0+3,w00=(1-fu)*(1-fv),w01=(1-fu)*fv,w10=fu*(1-fv),w11=fu*fv;
       q.x=P[a0]*w00+P[a1]*w01+P[b0]*w10+P[b1]*w11;q.y=P[a0+1]*w00+P[a1+1]*w01+P[b0+1]*w10+P[b1+1]*w11;q.z=P[a0+2]*w00+P[a1+2]*w01+P[b0+2]*w10+P[b1+2]*w11;
       q.a=Math.PI*fj/NS;q.ri=ic+fu;const dx=q.x-N.hx,dy=q.y-N.hy;q.hu=dx*c0+dy*s0;q.hv=-dx*s0+dy*c0;q.px=px;q.py=py;q.wH=eSm(GI.iN,GI.iH,q.ri);
-      const c=paint(q,GI),k=(py*W+px)*4;D[k]=lin(c[0]);D[k+1]=lin(c[1]);D[k+2]=lin(c[2]);D[k+3]=255;E[k]=0;E[k+1]=Math.round(255*(c[3]??.8));E[k+2]=0;E[k+3]=255}}
+      const c=paint(q,GI,sex),k=(py*W+px)*4;D[k]=lin(c[0]);D[k+1]=lin(c[1]);D[k+2]=lin(c[2]);D[k+3]=255;E[k]=0;E[k+1]=Math.round(255*(c[3]??.8));E[k+2]=0;E[k+3]=255}}
   g.putImageData(im,0,0);gr.putImageData(ir,0,0);
   const dr=S.draw&&(S.draw[sex]||S.draw.M);if(dr)dr(g,gr,G,GI,sex);
   {/* the eye */const e=S.eye[sex]||S.eye.M||S.eye;g.fillStyle=e[3]||'#0b0705';g.fillRect(878,518,44,44);g.fillStyle='#050404';g.beginPath();g.arc(900,540,16*(e[4]??1),0,6.2832);g.fill();
@@ -468,3 +468,66 @@ SKB.grebe={k:{M:1,F:.95},fan:10,NN:6,seg:[.017,.012,.0045,.012],
       for(let x=530;x>-40;x-=26)for(let r=0;r<10;r++){const y=526+r*26+((x/26)&1?13:0);eidFeather(g,x+(rn()-.5)*8,y+(rn()-.5)*6,64,30,.05,1,{fr:eCss([.085,.065,.05]),dk:eCss([.04,.033,.028]),bars:0,cen:.8})}
       g.restore();gr.fillStyle='rgb(0,212,0)';gr.fillRect(0,514,730,268)}}};
 /* end grebe */
+/* a one-skin bird on land: the skin over the legs of the old model (they keep their rig: userData.leg, legRig, the colony's leg instances).
+   skFit: where the skin sits in the old model's frame (feet on y=0): its hip over the legs, the belly a little over their tops */
+function skFit(S,old,k){old.g.updateMatrixWorld(true);let lx=0,top=0;const bb=new THREE.Box3();for(const lg of old.legs){lx+=lg.position.x/old.legs.length;bb.setFromObject(lg);top=Math.max(top,bb.max.y)}
+  return{x:lx-S.land.hip[0]*k,y:top-(S.land.sink??.012)-S.land.hip[1]*k,top}}
+function skLand(key,o){o=o||{};const S=SKB[key],m=skModel(S,o.sex||'M'),old=birdModel(S.land.old(o)),g=new THREE.Group(),F=skFit(S,old,m.k);
+  for(const lg of old.legs)g.add(lg);m.g.position.set(F.x,F.y,0);g.add(m.g);m.skin=m.g;m.g=g;m.legs=old.legs;m.fit=F;g.userData.eider=m;if(self.__LINT)console.log('skLand',key,JSON.stringify(F));return m}
+/* ---- naurulokki, black-headed gull (Chroicocephalus ridibundus), breeding dress. Ribs traced from a side-on standing bird (refs/bhgul.json,
+   photo 139765858). A land bird: y 0 is the belly's lowest point, the ground is S.land.gy below it, the legs stand under S.land.hip.
+   The folded wings are part of the skin (grey over the flanks, the black primaries are the skin's rear point, the white tail under them). ---- */
+SKB.bhgul={k:{M:1,W:1},fan:8,NN:3,seg:[.019,.014,.0045],
+  land:{hip:[.036,.002],gy:.0574,old:()=>BSPEC.bhgul({summer:true})},
+  body:[
+    [-.1987,.0525,-.1987,.0485,.004,.47,2.2,2.2],
+    [-.1738,.0545,-.1738,.0447,.004,.47,2.2,2.2],
+    [-.1478,.0534,-.1478,.0215,.014,.47,2.2,2.2],
+    [-.1219,.057,-.1219,.0084,.0243,.47,2.2,2.2],
+    [-.0959,.0604,-.0959,.0063,.027,.47,2.2,2.2],
+    [-.07,.0681,-.07,.0056,.0312,.47,2.2,2.2],
+    [-.044,.0763,-.044,.0041,.0361,.47,2.2,2.2],
+    [-.0181,.0842,-.0181,.0017,.0412,.47,2.2,2.2],
+    [.0079,.1029,.0079,0,.0514,.47,2.2,2.2],
+    [.0338,.1107,.0338,.0016,.0546,.47,2.2,2.2],
+    [.04,.1122,.0615,.0071,.0518,.47,2.2,2.2],
+    [.0453,.1136,.0854,.0203,.0474,.47,2.2,2.2],
+    [.0503,.1156,.1041,.0403,.0416,.47,2.2,2.2],
+    [.0549,.1185,.1221,.061,.0383,.47,2.2,2.2],
+    [.0594,.1215,.1346,.085,.0348,.47,2.2,2.2],
+    [.0638,.1247,.1379,.1122,.0301,.47,2.2,2.2]],
+  head:[
+    [0,.0313,.0476,.0134,.0158,.45,2,2.1],
+    [.0038,.0438,.0481,.0144,.0165,.45,2,2.1],
+    [.0097,.0533,.0488,.0149,.017,.45,2,2.1],
+    [.0186,.0593,.0496,.0154,.0167,.45,2,2.1],
+    [.0287,.062,.0506,.0158,.0146,.45,2,2.1],
+    [.0387,.06,.0516,.0162,.0103,.45,2,2.1],
+    [.0475,.0554,.0516,.0162,.008,.45,2,2.1],
+    [.0553,.0496,.0553,.0174,.0075,.45,2,2.1],
+    [.0618,.0424,.0618,.0195,.007,.45,2,2.1],
+    [.0684,.0358,.0684,.0199,.0065,.45,2,2.1],
+    [.0764,.0307,.0764,.0191,.0058,.45,2,2.1],
+    [.0847,.0266,.0847,.0166,.0052,.45,2,2.1],
+    [.0931,.0227,.0931,.0145,.0045,.45,2,2.1],
+    [.0992,.016,.0992,.0135,.002,.45,2,2.1]],
+  pose:{neutral:{hx:.0833,hy:.1499,ph:.0419},alert:{hx:.082,hy:.172,ph:.06,puff:-.2},fast:{hx:.115,hy:.13,ph:-.02},relax:{hx:.07,hy:.118,ph:.0,puff:.5},
+    sleep1:{hx:.079,hy:.136,ph:-.05,puff:.7,yaw:1.5},sleep2:{hx:.08,hy:.126,ph:-.28,puff:1,yaw:2.85}},
+  extra:{fly:{hx:.128,hy:.098,ph:-.05,puff:.3},down:{hx:.112,hy:.118,ph:-.5},up:{hx:.074,hy:.168,ph:.5}},
+  eye:{M:[.0465,.0398,.0034,'#20100a',.6]},
+  addons(A,sex){},
+  paint:{
+    M(q,G,sex){const{x,y,a,hu,hv}=q,W=[.86,.86,.84],GR=[.37,.39,.43],K=[.012,.011,.011];let c=W,rough=.8;
+      const lowY=x<-.085?.046+(x+.107)*-.636:x<.03?.032+(x+.085)*-.165:x<.085?.013+(x-.03)*.31:.03+(x-.085)*1.67;
+      c=eMix(c,GR,eSm(lowY-.004,lowY+.004,y)*eSm(.108,.1,x+.97*(y-.087)));
+      c=eMix(c,K,eSm(-.1,-.114,x)*eSm(.026,.033,y+(x+.107)*.05));
+      c=eMix(c,W,eSm(.006,.003,Math.hypot((x+.178)*.5,y-.047))*.9);
+      if(q.wH>.02){const hf=hv>.039?.0027-(hv-.039)*.3:hv>.012?.0027+(.039-hv)*.685:hv>-.002?.0212+(.012-hv)*1.836:.0469+(-.002-hv)*1.5;
+        let h=sex==='W'?eMix(eMix(W,[.3,.3,.32],eSm(.011,.004,Math.hypot(hu-.028,(hv-.034)*.8))*.8),[.45,.45,.47],eSm(.012,.003,Math.hypot((hu-.04)*.5,hv-.06))*.4):eMix(W,[.085,.043,.028],eSm(hf-.003,hf+.003,hu)),rg=.8;
+        const de=Math.hypot(hu-.0465,hv-.0398);h=eMix(h,W,eSm(.0066,.0056,de)*eSm(.004,.0047,de)*eSm(.0015,-.002,hu-.0465));
+        const bl=eSm(-.001,.001,hu-(.0596+(hv-.0196)*.55))*eSm(.008,.011,hv+(hu-.0596)*.35);h=eMix(h,eMix(sex==='W'?[.5,.06,.04]:[.2,.028,.025],[.06,.02,.02],eSm(sex==='W'?.08:.084,.097,hu)),bl);if(bl>.5)rg=.45;
+        const w=eSm(.3,.7,q.wH);c=eMix(c,h,w);rough+=(rg-rough)*w}
+      return[c[0],c[1],c[2],rough]}},
+  draw:{}};
+SKB.bhgul.paint.W=SKB.bhgul.paint.M;
+/* end bhgul */

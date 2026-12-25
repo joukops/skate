@@ -10,6 +10,7 @@ fit draws the typed points on NAME_fit.png, check them there).
   N0    where the hindneck leaves the back (the saddle)      C0  where the fore-neck leaves the breast
   N1    where the hindneck meets the back of the head         C1  where the fore-neck meets the throat
   br    breast front at the waterline (swimming birds whose cut-out includes a bow wave: replaces wl)
+  bl      land birds: the belly line by hand, x,y;x,y;... from the tail to C0 (legs and shadow spoil the cut-out there)
   hb, ht  optional hand-drawn lower / upper head outline as x,y;x,y;... from C1 / N1 to the bill tip (when the cut-out is wrong there)
   wl    the waterline's y (swimming birds; the hull below it is a template), leave out for standing birds
 Extra points @name=x,y are printed in body and head coordinates (eye, edges of colour patches).
@@ -85,6 +86,10 @@ def fit(a):
         hull = np.stack([K['tail'][0] + t * L, wl + D * np.sin(np.pi * t ** .8) ** .7 * (1 - .25 * t ** 6)], 1); hull[0, 1] = K['tail'][1]
         up = bot[i0:]; up = up[np.argmax(up[:, 1] < wl - 1):] if (up[:, 1] < wl - 1).any() else up[-2:]
         bot = np.r_[hull[:-1], [[xb + a.draft * L * .06, wl]], up]
+    else:   # a bird on land: the belly line is given by hand (bl=x,y;x,y;... from the tail to C0), the legs cut the outline
+        Q = np.array([K['tail']] + K['bl'] + [K['C0']], float); d = np.r_[0, np.cumsum(np.hypot(*np.diff(Q, axis=0).T))]
+        from scipy.interpolate import PchipInterpolator
+        u = np.linspace(0, d[-1], 160); bot = np.stack([PchipInterpolator(d, Q[:, 0])(u), PchipInterpolator(d, Q[:, 1])(u)], 1)
     bot = smooth(bot, sg)
     base = wl if wl is not None else max(top[:, 1].max(), bot[:, 1].max())
     W = lambda P: np.stack([(P[:, 0] - K['tail'][0]) * sc + a.x0, (base - P[:, 1]) * sc], 1)   # metres: x forward from x0, y up

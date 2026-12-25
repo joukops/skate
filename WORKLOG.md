@@ -330,6 +330,13 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
   colours, so `waterMake('eidF')` swaps her feather material for a clone whose map has six irregular wavy dark bars a tile drawn
   over the feather texture (`WATER.barM`, one more material, no more triangles); body vertex colour is plain warm brown; the folded
   wing panel is finer (48x12) with soft dark-centre / buff-fringe bars (`W2.eidFPanel`); head darker, lobes thinner and greyer.
+- 2026-12-25 (v0.426): Raspberry, rugosa rose, shrub willow against their summer photos (refs/vadelma.json 4 whole thickets,
+  refs/ruusu.json 21 whole shrubs, refs/pensaspaju.json 0 whole but 12 stand views; summer only). Raspberry: lighter yellow-green
+  (#74a03e), leafy from the ground. Rose: BUSHDEF `rose:true`, a rounder mound (rx 1.5, ry .75); roseBits()/roseTex() add small
+  cards on the outside as B.fr: magenta flowers June-July, flowers and hips in August, orange-red hips September-October; none in
+  May (the default month), so look with `#month=6`. In the lab the flowers are still few and small against the photos. Shrub willow:
+  the dome already matched. Bench (banner-aware), 0 errors: July Mustikkamaa 6.73M (run on the build before the last flower count
+  and size change), May Kalasatama 7.87M.
 - 2026-12-25 (v0.425): Ferns from photos (refs/kotkansiipi.json spring+summer, refs/hiirenporras.json summer; ferns photograph well,
   ~30 usable whole plants a season; the other seasons are not fetched yet). Ostrich fern: in May a tight upright shuttlecock (fronds
   at 75-85 degrees, hardly arching, #93bd42), from June an open funnel of longer fronds (1-1.5 m) whose tips arch over to level

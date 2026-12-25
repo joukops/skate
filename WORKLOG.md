@@ -192,6 +192,9 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
   starting carriage (at ease / upright / looking aside) until something drives it; `land.sink` raised for magpie, pigeon, crow, big gulls,
   common gull (body lower on the legs); swan's back raised (arched wings). Measure with 8 renders: mean of the 21 one-skin birds 86.4
   against 87.6 for the old ones. Print report.json shape.stats to see which outline measure is off before changing a shape.
+- 2026-12-25: Caspian tern has its own head ribs (HC in the tern block: bill rings 1.3x longer, deeper mostly upward, 1.4x wider; a
+  bill deepened downward makes a chin shelf, upward past k-.2 a forehead bump). skGull wing opt `soft` = width of the folded wing's
+  front edge (terns .022: the pale grey used to end in a hard diagonal line across the neck).
 - 2026-12-25: Redshank and magpie are back on the OLD models (old 89-91 and 92 against 87 and 85 for the skins; the redshank skin was a
   hunched spindle with a short bill, the magpie's tail plain). Specs SKB.redsha / SKB.magpie stay in blk_OS.js unused; budgets restored
   (also jackdaw, wheatear). One-skin now: 19 birds.

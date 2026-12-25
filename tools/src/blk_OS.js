@@ -420,7 +420,7 @@ SKB.grebe={k:{M:1,F:.95},fan:10,NN:6,seg:[.017,.012,.0045,.012],
 function skGull(o){const W=[.86,.86,.84],GR=o.mantle,K=o.prim||[.012,.011,.011],w=o.wing,sc=o.sc||1,gE=[GR[0]*.73,GR[1]*.74,GR[2]*.77],gL=[Math.min(.9,GR[0]*1.16),Math.min(.9,GR[1]*1.15),Math.min(.9,GR[2]*1.14)],
     g=o.gape,bt=o.billTop,sl=(bt[0]-g[0])/(bt[1]-g[1]),N=o.neutral;
   const paint=(q,G,sex)=>{const{x,y,hu,hv}=q;let c=W,rough=.8;
-    const lowY=w.y0+(x-w.x0)*(x-w.x0)*(x>w.x0?w.kf:w.kr),wg=eSm(lowY-.003*sc,lowY+.003*sc,y)*eSm(w.bend+.006*sc,w.bend-.006*sc,x+w.bs*(y-w.yb)),ws=x*.984+y*.177,wt=y*.984-x*.177;
+    const lowY=w.y0+(x-w.x0)*(x-w.x0)*(x>w.x0?w.kf:w.kr),wg=eSm(lowY-.003*sc,lowY+.003*sc,y)*eSm(w.bend+(w.soft||.006)*sc,w.bend-(w.soft||.006)*sc,x+w.bs*(y-w.yb)),ws=x*.984+y*.177,wt=y*.984-x*.177;
     c=eMix(c,[.6,.61,.63],eSm(lowY-.011*sc,lowY-.001,y)*eSm(lowY+.003*sc,lowY-.001,y)*eSm(w.prim-.013*sc,w.prim+.017*sc,x)*eSm(w.bend,w.bend-.015*sc,x)*.55);
     let gr=GR;{const front=eSm(w.x0-.075*sc,w.x0-.035*sc,ws),L=.02*sc,Wd=.011*sc,row=Math.floor(wt/Wd),uu=ws/L+(row&1)*.5,fu=uu-Math.floor(uu),fv=wt/Wd-row,ed=fu-(.18+.5*(2*fv-1)*(2*fv-1));
       gr=eMix(gr,gE,eSm(.1,0,Math.abs(ed))*.3*front);gr=eMix(gr,gL,eSm(0,.25,ed)*eSm(.5,.25,ed)*.35*front);
@@ -579,50 +579,6 @@ SKB.cormor={k:{M:1},fan:10,NN:8,seg:[.03,.02,.006,.016],land:{hip:[.11,.035],gy:
         eidFeather(g,x+(rn()-.5)*5,y+(rn()-.5)*5,f<.3?52:34,f<.3?13:17,(rn()-.5)*.25,-1,{fr:eCss([.012,.013,.014]),dk:eCss(f<.3?[.026*v,.024*v,.022*v]:[.05*v,.04*v,.03*v]),bars:0,cen:.8,al:.95})}
       g.restore()}}};
 /* end cormor */
-/* ---- kalatiira, common tern (Sterna hirundo), breeding dress; and on the same ribs the räyskä, Caspian tern (Hydroprogne caspia: half as
-   large again, a heavy red bill, black legs). Ribs traced from a side-on standing bird (refs/comter.json, photo 47647225, mirrored). ---- */
-{const sx=x=>x<-.03?-.03+(x+.03)*1.55:x,hu=u=>u*.85>.057?.057+(u*.85-.057)*1.35:u*.85,
-  /* the traced bird stood fluffed and half turned: body slimmed, the wing tips and tail drawn out behind, head smaller with a finer bill */
-  B=[
-    [-.1602,.0211,-.1602,.0171,.004,.47,2.2,2.2],
-    [-.1427,.021,-.1427,.0112,.004,.47,2.2,2.2],
-    [-.1242,.0219,-.1242,.0074,.0063,.47,2.2,2.2],
-    [-.1057,.0361,-.1057,.0064,.0149,.47,2.2,2.2],
-    [-.0872,.0411,-.0872,.0068,.0172,.47,2.2,2.2],
-    [-.0687,.0486,-.0687,.0083,.0201,.47,2.2,2.2],
-    [-.0503,.0566,-.0503,.0091,.0237,.47,2.2,2.2],
-    [-.0318,.065,-.0318,.0067,.0292,.47,2.2,2.2],
-    [-.0133,.0808,-.0133,.0021,.0393,.47,2.2,2.2],
-    [.0052,.0929,.0052,0,.0464,.47,2.2,2.2],
-    [.0102,.0956,.0305,.0021,.0463,.47,2.2,2.2],
-    [.015,.0984,.0531,.0095,.0451,.47,2.2,2.2],
-    [.0201,.1006,.0737,.0212,.0431,.47,2.2,2.2],
-    [.0253,.1025,.0914,.0371,.0403,.47,2.2,2.2],
-    [.0304,.1046,.1029,.0578,.036,.47,2.2,2.2],
-    [.0352,.1073,.107,.0811,.0306,.47,2.2,2.2]].map(r=>[sx(r[0]),r[1]*.88,sx(r[2]),r[3]*.88,r[4]*.84,r[5],r[6],r[7]]),
-  H=[
-    [0,.025,.063,0,.021,.45,2,2.1],
-    [.0075,.036,.0635,.0004,.0206,.45,2,2.1],
-    [.0179,.041,.0643,.001,.019,.45,2,2.1],
-    [.0284,.0443,.0651,.0018,.0162,.45,2,2.1],
-    [.039,.046,.066,.0027,.0104,.45,2,2.1],
-    [.0492,.0449,.067,.0037,.006,.45,2,2.1],
-    [.0587,.0414,.067,.0037,.0048,.45,2,2.1],
-    [.0671,.0361,.0671,.0038,.0046,.45,2,2.1],
-    [.0745,.0296,.0745,.0088,.0043,.45,2,2.1],
-    [.0838,.0267,.0838,.0119,.0038,.45,2,2.1],
-    [.0929,.0237,.0929,.012,.0033,.45,2,2.1],
-    [.102,.0206,.102,.0117,.0029,.45,2,2.1],
-    [.1107,.017,.1107,.0122,.0024,.45,2,2.1],
-    [.1191,.0128,.1191,.0103,.0012,.45,2,2.1]].map((r,i)=>[hu(r[0]),r[1]*.85,hu(r[2]),r[3]*.85,r[4]*(i>6?.7:.85),r[5],r[6],r[7]]),
-  mk=(key,k,o)=>skGull({sc:.85,k:{M:k,W:k},mantle:[.4,.42,.46],prim:[.09,.09,.105],land:{hip:[.0326,.002],gy:.024,old:o.old},body:B,headRibs:H,
-    neutral:{hx:.0434,hy:.09,ph:-.0145},pose:{relax:{hx:.038,hy:.081,ph:-.04,puff:.5},sleep1:{hx:.04,hy:.086,ph:-.1,puff:.7,yaw:1.5},sleep2:{hx:.041,hy:.083,ph:-.3,puff:1,yaw:2.85}},eye:[.0355,.024,.0027,'#0a0606',1],
-    wing:{x0:.037,y0:.013,kf:8.4,kr:.27,bend:.094,bs:1.57,yb:.059,prim:-.064,py:.018,ps:-.14,spots:[],sy:0,ss:0,cres:.45},
-    gape:[.0636,.0088],billTop:[.066,.0218],billLow:.0077,tip:.117,bill:o.bill,
-    head(q,sex,W){const U=q.hu/.85,hv=q.hv/.85,cv=U<.042?.0317-(U-.0041)*.204:.024+(U-.0419)*.0515;return[eMix(W,[.012,.012,.014],eSm(cv-.002,cv+.002,hv)),.8]}});
-  SKB.comter=mk('comter',1,{old:()=>BSPEC.comter({}),bill:t=>eMix([.6,.07,.03],[.03,.02,.02],eSm(.68,.8,t))});
-  SKB.caster=mk('caster',1,{old:()=>caspSpec({}),bill:t=>eMix([.66,.1,.04],eMix([.05,.03,.03],[.5,.42,.3],eSm(.92,.97,t)),eSm(.72,.8,t))});}
-/* end comter */
 /* ---- meriharakka, oystercatcher (Haematopus ostralegus). Ribs traced from a side-on standing bird (refs/oyster.json, photo 397257958,
    mirrored). Black hood down to the breast, black back and wings, the white of the belly running up in a wedge before the wing. ---- */
 SKB.oyster=skGull({mantle:[.016,.016,.019],prim:[.012,.012,.013],land:{hip:[.0306,.003],gy:.09},
@@ -1187,3 +1143,49 @@ SKB.redsha=skGull({sc:.8,mantle:[.13,.11,.085],prim:[.055,.045,.037],extra:{down
     h=eMix(h,[.62,.6,.55],eSm(.011,.006,hv)*eSm(.014,.022,hu)*.7);
     const de=Math.hypot(hu-.0201,hv-.0214);h=eMix(h,[.74,.72,.68],eSm(.004,.0036,de)*eSm(.0028,.0031,de)*.55);return[h,.84]}});
 /* end redsha */
+/* ---- kalatiira, common tern (Sterna hirundo), breeding dress; and on the same ribs the räyskä, Caspian tern (Hydroprogne caspia: half as
+   large again, a heavy red bill, black legs). Ribs traced from a side-on standing bird (refs/comter.json, photo 47647225, mirrored). ---- */
+{const sx=x=>x<-.03?-.03+(x+.03)*1.55:x,hu=u=>u*.85>.057?.057+(u*.85-.057)*1.35:u*.85,
+  /* the traced bird stood fluffed and half turned: body slimmed, the wing tips and tail drawn out behind, head smaller with a finer bill */
+  B=[
+    [-.1602,.0211,-.1602,.0171,.004,.47,2.2,2.2],
+    [-.1427,.021,-.1427,.0112,.004,.47,2.2,2.2],
+    [-.1242,.0219,-.1242,.0074,.0063,.47,2.2,2.2],
+    [-.1057,.0361,-.1057,.0064,.0149,.47,2.2,2.2],
+    [-.0872,.0411,-.0872,.0068,.0172,.47,2.2,2.2],
+    [-.0687,.0486,-.0687,.0083,.0201,.47,2.2,2.2],
+    [-.0503,.0566,-.0503,.0091,.0237,.47,2.2,2.2],
+    [-.0318,.065,-.0318,.0067,.0292,.47,2.2,2.2],
+    [-.0133,.0808,-.0133,.0021,.0393,.47,2.2,2.2],
+    [.0052,.0929,.0052,0,.0464,.47,2.2,2.2],
+    [.0102,.0956,.0305,.0021,.0463,.47,2.2,2.2],
+    [.015,.0984,.0531,.0095,.0451,.47,2.2,2.2],
+    [.0201,.1006,.0737,.0212,.0431,.47,2.2,2.2],
+    [.0253,.1025,.0914,.0371,.0403,.47,2.2,2.2],
+    [.0304,.1046,.1029,.0578,.036,.47,2.2,2.2],
+    [.0352,.1073,.107,.0811,.0306,.47,2.2,2.2]].map(r=>[sx(r[0]),r[1]*.88,sx(r[2]),r[3]*.88,r[4]*.84,r[5],r[6],r[7]]),
+  H=[
+    [0,.025,.063,0,.021,.45,2,2.1],
+    [.0075,.036,.0635,.0004,.0206,.45,2,2.1],
+    [.0179,.041,.0643,.001,.019,.45,2,2.1],
+    [.0284,.0443,.0651,.0018,.0162,.45,2,2.1],
+    [.039,.046,.066,.0027,.0104,.45,2,2.1],
+    [.0492,.0449,.067,.0037,.006,.45,2,2.1],
+    [.0587,.0414,.067,.0037,.0048,.45,2,2.1],
+    [.0671,.0361,.0671,.0038,.0046,.45,2,2.1],
+    [.0745,.0296,.0745,.0088,.0043,.45,2,2.1],
+    [.0838,.0267,.0838,.0119,.0038,.45,2,2.1],
+    [.0929,.0237,.0929,.012,.0033,.45,2,2.1],
+    [.102,.0206,.102,.0117,.0029,.45,2,2.1],
+    [.1107,.017,.1107,.0122,.0024,.45,2,2.1],
+    [.1191,.0128,.1191,.0103,.0012,.45,2,2.1]].map((r,i)=>[hu(r[0]),r[1]*.85,hu(r[2]),r[3]*.85,r[4]*(i>6?.7:.85),r[5],r[6],r[7]]),
+  mk=(key,k,o)=>skGull({sc:.85,k:{M:k,W:k},mantle:[.4,.42,.46],prim:[.09,.09,.105],land:{hip:[.0326,.002],gy:.024,old:o.old},body:B,headRibs:o.H||H,
+    neutral:{hx:.0434,hy:.09,ph:-.0145},pose:{relax:{hx:.038,hy:.081,ph:-.04,puff:.5},sleep1:{hx:.04,hy:.086,ph:-.1,puff:.7,yaw:1.5},sleep2:{hx:.041,hy:.083,ph:-.3,puff:1,yaw:2.85}},eye:[.0355,.024,.0027,'#0a0606',1],
+    wing:{x0:.037,y0:.013,kf:8.4,kr:.27,bend:.094,bs:1.57,yb:.059,prim:-.064,py:.018,ps:-.14,spots:[],sy:0,ss:0,cres:.45,soft:.022},
+    gape:[.0636,.0088],billTop:[.066,.0218],billLow:.0077,tip:o.tip||.117,bill:o.bill,
+    head(q,sex,W){const U=q.hu/.85,hv=q.hv/.85,cv=U<.042?.0317-(U-.0041)*.204:.024+(U-.0419)*.0515;return[eMix(W,[.012,.012,.014],eSm(cv-.002,cv+.002,hv)),.8]}});
+  SKB.comter=mk('comter',1,{old:()=>BSPEC.comter({}),bill:t=>eMix([.6,.07,.03],[.03,.02,.02],eSm(.68,.8,t))});
+  /* Caspian tern: the bill is a heavy red dagger, about twice as deep and wide at the base as the common tern's */
+  const HC=H.map((r,i)=>{if(i<=6)return r;const my=(r[1]+r[3])/2,k=1.6-.3*(i-7)/Math.max(1,H.length-8),x0=H[6][0],X=x=>x0+(x-x0)*1.3;return[X(r[0]),my+(r[1]-my)*(k-.2),X(r[2]),my+(r[3]-my)*(k-.45),r[4]*1.4,r[5],r[6],r[7]]});
+  SKB.caster=mk('caster',1,{H:HC,tip:.134,old:()=>caspSpec({}),bill:t=>eMix([.66,.1,.04],eMix([.05,.03,.03],[.5,.42,.3],eSm(.92,.97,t)),eSm(.72,.8,t))});}
+/* end comter */

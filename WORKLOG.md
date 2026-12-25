@@ -187,6 +187,8 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
   water's mirror uv. Headless Korkeasaari, WebGPU Ultra: 1936 draws / 9.9M tris -> 1075 / 6.5M, same picture. `#stnofar` turns the far
   pass off (A/B).
 - 2026-12-20: STOPPED HERE (owner paused the bird rebuild to save usage). Done on the one-skin method: eider, goldeneye, goosander, tufted
+- 2026-12-25: Tern slimmed in the spec (the traced bird stood fluffed and half turned: plump, big head, no length behind): rib maps in
+  the comter block draw the wing tips and tail out 1.55x, body .88, head .85 with a finer bill. Caspian tern shares it.
 - 2026-12-25: Cormorant as a one-skin bird (`SKB.cormor`, `skCorm` = the old cormMake interface: g, piv, headG, tailG, legs). Body ribs
   traced from photo 316781251 turned level by 40 degrees (scratch: rotate picture and mask, then `trace.py fit`); the head is hand-built
   (the photo's neck bend hides the head's rear). Neutral posture = swimming (back awash, neck up, bill tilted up); the posture follows

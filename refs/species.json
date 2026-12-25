@@ -630,7 +630,7 @@
    ],
    "lab": {
     "mode": "bird",
-    "make": "self.__OLDBIRDS?birdModel(BSPEC.gbbgul({summer:true,vary:i+1})):skCity(\"gbbgul\")"
+    "make": "birdModel(BSPEC.gbbgul({summer:true,vary:i+1}))"
    }
   },
   {

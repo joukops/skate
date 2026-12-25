@@ -192,6 +192,10 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
   starting carriage (at ease / upright / looking aside) until something drives it; `land.sink` raised for magpie, pigeon, crow, big gulls,
   common gull (body lower on the legs); swan's back raised (arched wings). Measure with 8 renders: mean of the 21 one-skin birds 86.4
   against 87.6 for the old ones. Print report.json shape.stats to see which outline measure is off before changing a shape.
+- 2026-12-25: Goldeneye and great black-backed gull are back on the OLD models too (old 92 and 81-84 against 86 and 79; by eye the new
+  drake's bill was too long and its scapular stripes thin, the new gull a level saddle-backed bird against the upright long-winged old
+  one). SKB.goldeneye / SKB.gbbgul stay unused. One-skin now: 17 birds (eider, goosander, tufted duck, swan, grebe, bhgul, comgul,
+  hergul, lbbgul, comter, caster, cormor, oyster, comsan, rinplo, hoocro, rocpig).
 - 2026-12-25: skGull folded wing: darker toward its lower edge with a shadow line under it, paler scapular band, stronger feather rows
   (wing opt `fold` 0..1 scales it, default 1). Applies to every skGull bird (gulls, terns, waders, crow, pigeon).
 - 2026-12-25: Caspian tern has its own head ribs (HC in the tern block: bill rings 1.3x longer, deeper mostly upward, 1.4x wider; a

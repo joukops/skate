@@ -242,3 +242,5 @@ date,version,species,season,score,shape,outline,colour,ai,photos,tris_near,tris_
 2026-12-25,v0.415,hergul,summer,89,61,100,97,97,9,6621,,,8,folded wing shaded lower edge
 2026-12-25,v0.415,bhgul,summer,91,76,100,85,99,13,7125,,,8,folded wing shaded lower edge
 2026-12-25,v0.415,comgul,summer,91,71,100,95,98,17,6677,,,8,folded wing shaded lower edge
+2026-12-25,v0.416,goldeneye,spring,92,78,100,96,94,30,12384,,,8,back to the old model
+2026-12-25,v0.416,gbbgul,summer,81,56,100,68,94,7,17244,,,17,back to the old model

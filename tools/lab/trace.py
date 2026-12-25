@@ -72,7 +72,7 @@ def fit(a):
         return A if (A[:, 1].mean() < B[:, 1].mean()) == over else B
     sc = a.len / np.hypot(K['bill'][0] - K['tail'][0], K['bill'][1] - K['tail'][1]); wl = K['wl'][0] if 'wl' in K else None
     sg = max(1.2, .004 / sc)
-    top = smooth(path(K['tail'], K['N0'], True), sg); bot = path(K['tail'], K['C0'], False)
+    top = smooth(path(K['tail'], K['N0'], None), sg)   # the short way: over the back; bot = path(K['tail'], K['C0'], False)
     if 'br' in K:   # swimming, breast front given (bow wave or reflection in the cut-out): hull template up to it, then a bulging arc to C0
         t = np.linspace(0, 1, 60); L = K['br'][0] - K['tail'][0]; D = a.draft * L; wl = K['br'][1]
         hull = np.stack([K['tail'][0] + t * L, wl + D * np.sin(np.pi * t ** .8) ** .7 * (1 - .25 * t ** 6)], 1); hull[0, 1] = K['tail'][1]

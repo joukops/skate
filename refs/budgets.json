@@ -188,12 +188,12 @@
   "draws_near": 2
  },
  "grebe": {
-  "near": 9096,
-  "draws_near": 11
+  "near": 8000,
+  "draws_near": 2
  },
  "swan": {
-  "near": 8950,
-  "draws_near": 9
+  "near": 8000,
+  "draws_near": 2
  },
  "oyster": {
   "near": 12116,

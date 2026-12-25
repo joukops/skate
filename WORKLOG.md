@@ -187,6 +187,11 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
   water's mirror uv. Headless Korkeasaari, WebGPU Ultra: 1936 draws / 9.9M tris -> 1075 / 6.5M, same picture. `#stnofar` turns the far
   pass off (A/B).
 - 2026-12-20: STOPPED HERE (owner paused the bird rebuild to save usage). Done on the one-skin method: eider, goldeneye, goosander, tufted
+- 2026-12-25: What pulled the one-skin birds' scores down was the shape part: no variety between individuals (spread ratio ~.05),
+  legs showing too long (skin sat high on the old legs) and slim bodies. Now: skModel gives each bird its own size (k x .955-1.045) and a
+  starting carriage (at ease / upright / looking aside) until something drives it; `land.sink` raised for magpie, pigeon, crow, big gulls,
+  common gull (body lower on the legs); swan's back raised (arched wings). Measure with 8 renders: mean of the 21 one-skin birds 86.4
+  against 87.6 for the old ones. Print report.json shape.stats to see which outline measure is off before changing a shape.
 - 2026-12-25: Comparison table of all 23 rebuilt birds (species-lab/one-skin/all_birds_old_vs_new.jpg in the project files; report.py
   with 3 renders, swimmers spring + LABQ=month=5). Mean likeness 87 -> 84 (5 up, 12 down), triangles per bird about halved, draw calls
   halved. Wheatear (86 -> 70) and jackdaw (87 -> 77) went back to their old models (specs SKB.wheate, SKB.jackda stay, unused).

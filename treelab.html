@@ -1564,14 +1564,14 @@ function cormPerches(){const L=[],c=COLONY.c,rc=new THREE.Raycaster(),dn=new THR
       L.push({x,z,y:H[0].point.y+.003,stone:true})}}
   for(let n=0;n<40;n++){const p=COLONY.poly[(Math.random()*COLONY.poly.length)|0],cx=c[0],cz=c[1],x=p[0]+(cx-p[0])*.12,z=p[1]+(cz-p[1])*.12,h=colRockH(x,z);if(h>SEA+.2&&h<SEA+1.2&&!L.some(q=>Math.hypot(q.x-x,q.z-z)<2))L.push({x,z,y:h+.003,islet:true})}
   return L}
-function cormMake(){const S=BSPEC.cormor({sepWings:true,lo:.7}),m=birdEyesToBill(birdModel(S));
+function cormMake(){const S=BSPEC.cormor({sepWings:true,lo:.7}),sk=typeof SKB!=='undefined'&&SKB.cormor&&!self.__OLDBIRDS,m=sk?skCorm(S):birdEyesToBill(birdModel(S));
   /* the body pitches about the hip: level when swimming, upright when standing */
-  const hip=new THREE.Vector3(S.legs.x,.11,0),piv=new THREE.Group();piv.position.copy(hip);m.g.remove(m.bodyG);piv.add(m.bodyG);m.bodyG.position.sub(hip);m.g.add(piv);m.piv=piv;
+  if(!sk){const hip=new THREE.Vector3(S.legs.x,.11,0),piv=new THREE.Group();piv.position.copy(hip);m.g.remove(m.bodyG);piv.add(m.bodyG);m.bodyG.position.sub(hip);m.g.add(piv);m.piv=piv}
   /* open wings at the shoulders, for drying */
-  const wings=[];for(const sd of [-1,1]){const w=wingGeo(WINGS.cormor,sd),root=new THREE.Group(),hand=new THREE.Group(),M=birdMats();root.position.set(.045,.232,.055*sd);root.add(new THREE.Mesh(w.arm,M.flight));hand.position.set(...w.wrist);hand.add(new THREE.Mesh(w.hand,M.flight));root.add(hand);root.userData.hand=hand;root.visible=false;m.bodyG.add(root);wings.push(root)}
+  const wings=[];for(const sd of [-1,1]){const w=wingGeo(WINGS.cormor,sd),root=new THREE.Group(),hand=new THREE.Group(),M=birdMats();root.position.set(...(sk?[.34,.2,.06*sd]:[.045,.232,.055*sd]));root.add(new THREE.Mesh(w.arm,M.flight));hand.position.set(...w.wrist);hand.add(new THREE.Mesh(w.hand,M.flight));root.add(hand);root.userData.hand=hand;root.visible=false;m.bodyG.add(root);wings.push(root)}
   m.wings=wings;m.g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
   /* a small fish (a herring or a perch) held crosswise in the bill after some dives */
-  const fg=new THREE.SphereGeometry(1,8,6);fg.scale(.075,.016,.01);const fish=new THREE.Mesh(fg,new THREE.MeshStandardMaterial({color:0x9aa6ad,roughness:.3,metalness:.4}));fish.position.set(.33-S.neck[0],.385-S.neck[1],0);fish.rotation.y=Math.PI/2;fish.visible=false;m.headG.add(fish);m.fish=fish;
+  const fg=new THREE.SphereGeometry(1,8,6);fg.scale(.075,.016,.01);const fish=new THREE.Mesh(fg,new THREE.MeshStandardMaterial({color:0x9aa6ad,roughness:.3,metalness:.4}));if(sk)fish.position.set(.11,.04,0);else fish.position.set(.33-S.neck[0],.385-S.neck[1],0);fish.rotation.y=Math.PI/2;fish.visible=false;m.headG.add(fish);m.fish=fish;
   /* the flying bird: neck stretched out, legs and folded wings left off, open wings that beat */
   const F=birdEyesToBill(birdModel(BSPEC.cormor({fly:true,lo:.55})));for(const l of F.legs)l.visible=false;F.tailG.rotation.z=2.5+.05;
   const fw=[];for(const sd of [-1,1]){const w=wingGeo(WINGS.cormor,sd),root=new THREE.Group(),hand=new THREE.Group(),M=birdMats();root.position.set(.05,.225,.05*sd);root.add(new THREE.Mesh(w.arm,M.flight));hand.position.set(...w.wrist);hand.add(new THREE.Mesh(w.hand,M.flight));root.add(hand);root.userData.hand=hand;F.bodyG.add(root);fw.push(root)}
@@ -1613,7 +1613,7 @@ function cormUpdate(dt){if(!CORM.built){if(!STONES.length||!TER)return;cormBuild
       const Lc=Math.hypot(c.fx-c.x,c.fz-c.z),md=c.st==='takeoff'?'take':c.land?(Lc<3?'land':Lc<9?'glide':'flap'):Lc<7?'glide':'flap',P=flapPose('cormor',c,dt,md);
       g.position.set(c.x,y+P.y,c.z);g.rotation.set(c.roll||0,c.yaw,(c.st==='takeoff'?.18:0)+P.bp*.6);wingSet(F.wings,P);continue}
     const g=m.g;g.rotation.order='YXZ';let pitch=0,head=.28,y=c.y,wingsOut=false;
-    if(c.st==='swim'||c.st==='surface'){if(c.wl===undefined)c.wl=floatY(m,.6);y=SEA-c.wl+rideSwell(c,tt,dt,.7);if(c.st==='surface')y-=c.t*.5;pitch=-.04+c.rp;head=.3;g.rotation.set(c.rr,c.yaw,0);for(const l of m.legs)l.visible=false}
+    if(c.st==='swim'||c.st==='surface'){if(c.wl===undefined)c.wl=m.wl??floatY(m,.6);y=SEA-c.wl+rideSwell(c,tt,dt,.7);if(c.st==='surface')y-=c.t*.5;pitch=-.04+c.rp;head=.3;g.rotation.set(c.rr,c.yaw,0);for(const l of m.legs)l.visible=false}
     else if(c.st==='dive'){const u=1-c.t/.75;y=SEA-(c.wl||.2)+Math.sin(u*Math.PI)*.16-u*u*.6;pitch=-1.4*u;head=.3-u*.6;g.rotation.set(0,c.yaw,0);for(const l of m.legs)l.visible=false}
     else{/* standing */for(const l of m.legs)l.visible=true;pitch=.72;head=-.72+.12+Math.sin(tt*.4+c.x)*.06;g.rotation.set(0,c.yaw,0);wingsOut=c.dry>0;
       if(!wingsOut&&(Math.sin(tt*.21+c.z*3)>.8)){/* preening: head round to the back and the wing */head=-1.6;m.headG.rotation.y=1.6*Math.sin(tt*.9)}else m.headG.rotation.y=Math.sin(tt*.35+c.x)*.5}
@@ -3144,6 +3144,15 @@ function skCity(key,o){const m=skLand(key,o),S=m.S,N=S.pose.neutral,hg=new THREE
     if((E.nt-=dt)<=0){E.nt=1.2+Math.random()*4.5;const r=Math.random();E.ty=r<.35?0:(Math.random()<.5?-1:1)*(r<.75?.3+Math.random()*.3:.7+Math.random()*.45)}
     E.yw+=(E.ty-E.yw)*Math.min(1,dt*7);m.pose({yaw:Math.max(-1.2,Math.min(1.2,E.yw+hg.rotation.y)),relax:E.re,fast:Math.max(0,Math.min(1,(hg.position.x-hx)/.03))})};
   return m}
+/* the cormorant with the old model's interface (cormMake/cormUpdate): g, piv (the body pitches about the hip: level on the water, upright on
+   a rock), headG and tailG (handles; turning headG turns the head through the morphs), legs (the old model's). The posture follows the
+   pitch: stand on the rock, neck stretched forward in the dive's leap */
+function skCorm(S0){const S=SKB.cormor,m=skModel(S,'M'),old=birdModel(S0),g=new THREE.Group(),piv=new THREE.Group(),N=S.pose.neutral,hg=new THREE.Group(),k=m.k;
+  for(const lg of old.legs)g.add(lg);piv.position.set(S0.legs.x,.11,0);g.add(piv);m.g.position.set(-S.land.hip[0]*k,-S.land.hip[1]*k,0);piv.add(m.g);hg.position.set(N.hx*k,N.hy*k,0);hg.rotation.z=.3;m.g.add(hg);
+  m.skin=m.g;m.bodyG=m.g;m.g=g;m.piv=piv;m.headG=hg;m.tailG=new THREE.Group();m.legs=old.legs;m.wl=.11+(.13-S.land.hip[1])*k;g.userData.eider=m;
+  if(self.__LINT){const p0=m.pose;m.pose=p=>{m._p=Object.keys(p).some(k=>k!=='pitch')?p:null;if(p.pitch!=null)piv.rotation.z=p.pitch;p0(p)}}   /* lab: a typed posture stays, `pitch` turns the body */
+  m.mesh.onBeforeRender=()=>{if(m._p)return;const p=piv.rotation.z,pre=hg.rotation.z<-1.2?1:0;m.pose({stand:Math.max(0,Math.min(1,p/.72))*(1-pre*.4),fast:Math.max(0,Math.min(1,-p/.9)),yaw:pre?0:Math.max(-1.2,Math.min(1.2,hg.rotation.y)),sleep:pre*.5,relax:p>.1||p<-.05?0:.25})};
+  return m}
 /* ---- naurulokki, black-headed gull (Chroicocephalus ridibundus); M = breeding dress (chocolate hood), W = winter head (dark ear spot).
    Ribs traced from a side-on standing bird (refs/bhgul.json, photo 139765858). A land bird: y 0 is the belly's lowest point, the ground
    is S.land.gy below it, the legs stand under S.land.hip. The folded wings are part of the skin, the black primaries its rear point. ---- */
@@ -3319,6 +3328,67 @@ SKB.comgul=skGull({sc:1.12,mantle:[.25,.27,.31],land:{hip:[.031,-.004],gy:.068,o
   SKB.comter=mk('comter',1,{old:()=>BSPEC.comter({}),bill:t=>eMix([.6,.07,.03],[.03,.02,.02],eSm(.68,.8,t))});
   SKB.caster=mk('caster',1,{old:()=>caspSpec({}),bill:t=>eMix([.66,.1,.04],eMix([.05,.03,.03],[.5,.42,.3],eSm(.92,.97,t)),eSm(.72,.8,t))});}
 /* end comter */
+/* ---- merimetso, great cormorant (Phalacrocorax carbo sinensis), breeding dress (white cheeks and thigh patch, bronze scaled wings).
+   Body ribs traced from a side-on standing bird (refs/cormor.json, photo 316781251) turned level: the neutral posture is the SWIMMING one
+   (back level, neck up, bill tilted up); `stand` is the photo's own carriage with the neck drawn into an S on the shoulders, for the bird
+   pitched upright on a rock (skCorm turns the body about the hip). The head is hand-built from the measures of a stretched head (in the
+   photo the neck's bend hides its rear): long, flat-crowned, with a hooked bill. ---- */
+SKB.cormor={k:{M:1},fan:10,NN:8,seg:[.03,.02,.006,.016],land:{hip:[.11,.035],gy:.08,old:()=>BSPEC.cormor({})},
+  neck:{r:.025,w:.024,p0:2.2,p1:2.6,n0:[.1,1],n1:[.3,.95],t0:.7,t1:.6},
+  body:[
+    [-.1661,.1425,-.1661,.1385,.028,.47,2.2,2.2],
+    [-.111,.1337,-.111,.1044,.04,.47,2.2,2.2],
+    [-.0548,.1244,-.0548,.0865,.046,.47,2.2,2.2],
+    [.0014,.1147,.0014,.0564,.05,.47,2.2,2.2],
+    [.0575,.1539,.0575,.0141,.0734,.47,2.2,2.2],
+    [.1137,.1913,.1137,.0027,.099,.47,2.2,2.2],
+    [.1698,.2159,.1698,.0002,.1133,.47,2.2,2.2],
+    [.226,.2311,.226,.0066,.1179,.47,2.2,2.2],
+    [.2822,.2368,.2822,.0191,.1143,.47,2.2,2.2],
+    [.3383,.2396,.3383,.0465,.1014,.47,2.2,2.2],
+    [.3439,.2393,.3673,.066,.0888,.47,2.2,2.2],
+    [.349,.2391,.3916,.0875,.0771,.47,2.2,2.2],
+    [.3539,.2382,.4145,.1105,.0668,.47,2.2,2.2],
+    [.3589,.2371,.4351,.1356,.0578,.47,2.2,2.2],
+    [.3637,.2358,.4515,.1634,.0498,.47,2.2,2.2],
+    [.3683,.2368,.4618,.1941,.0431,.47,2.2,2.2]],
+  head:[
+    [0,.012,.045,0,.017,.45,2,2.1],
+    [.002,.026,.0455,.0003,.019,.45,2,2.1],
+    [.01,.037,.046,.0006,.02,.45,2,2.1],
+    [.022,.043,.0465,.0008,.02,.45,2,2.1],
+    [.036,.046,.047,.001,.0195,.45,2,2.1],
+    [.05,.046,.0475,.001,.018,.45,2,2.1],
+    [.064,.044,.064,.002,.015,.45,2,2.1],
+    [.076,.0385,.076,.009,.0105,.45,2,2.1],
+    [.09,.034,.09,.0125,.007,.45,2,2.1],
+    [.105,.0305,.105,.0135,.006,.45,2,2.1],
+    [.12,.0275,.12,.014,.0052,.45,2,2.1],
+    [.133,.0255,.133,.0142,.0045,.45,2,2.1],
+    [.143,.0215,.142,.012,.0038,.45,2,2.1],
+    [.148,.0095,.148,.0065,.002,.45,2,2.1]],
+  pose:{neutral:{hx:.43,hy:.4,ph:.42},alert:{hx:.435,hy:.44,ph:.38,thick:.9,puff:-.2},fast:{hx:.56,hy:.3,ph:.1,n0:[.8,.6]},relax:{hx:.41,hy:.36,ph:.36,thick:1.1,puff:.4,n0:[-.2,1]},
+    stand:{hx:.495,hy:.33,ph:-.5,n0:[.25,1],t0:1.5,t1:1.2,thick:1.15},
+    sleep1:{hx:.37,hy:.31,ph:.05,thick:1.12,n0:[-.45,.9],yaw:2.1},sleep2:{hx:.3,hy:.27,ph:.05,thick:1.15,n0:[-.7,.7],yaw:2.9}},
+  eye:{M:[.066,.0345,.0034,'#12503e',.45]},
+  addons(A,sex){},
+  paint:{
+    M(q,G){const{x,y,a,hu,hv,ri}=q,K=[.013,.015,.017],W=[.74,.74,.7];let c=eMix(K,[.02,.026,.024],skN(q,.2,.05,2)*.6),rough=.6;
+      {const d=Math.hypot((x-.125)/.04,(a-2.05)/.33);c=eMix(c,W,eSm(1,.75,d)*eSm(G.iN-2,G.iN-4,ri))}      /* the white thigh patch of spring */
+      const wh=eSm(G.iH-.5,G.iH+.8,ri);
+      if(wh>0){let h=K,rg=.6;
+        h=eMix(h,W,eSm(1,.7,Math.hypot((hu-.056)/.021,(hv-.012)/.02))*eSm(.8,1.2,a));          /* white cheek and throat */
+        const gl=eSm(.058,.063,hu+(hv-.02)*.3)*eSm(.03,.026,hv+(hu-.066)*.25);h=eMix(h,[.72,.42,.03],gl);if(gl>.5)rg=.7;   /* bare yellow gular skin up to the eye */
+        const bl=eSm(.077,.08,hu-Math.abs(hv-.024)*.35);let b=eMix([.19,.18,.15],[.4,.32,.16],eSm(.1,.078,hu)*eSm(.022,.014,hv));b=eMix(b,[.05,.05,.045],Math.max(eSm(.4,.15,a),eSm(.138,.146,hu)));
+        h=eMix(h,b,bl);if(bl>.5)rg=.5;c=eMix(c,h,wh);rough=rough+(rg-rough)*wh}
+      return[c[0],c[1],c[2],rough]}},
+  draw:{
+    M(g,gr,G,GI){g.save();g.beginPath();g.rect(0,0,1024,512);g.clip();let sd=5;const rn=()=>{sd=(sd*1664525+1013904223)>>>0;return sd/4294967296},x1=G.U[Math.max(0,GI.iN-5)]*1024,x0=x1*.36;
+      /* bronze feathers with black fringes over the mantle, scapulars and wing coverts; the flight feathers behind them long and darker */
+      for(let x=x1;x>x0;x-=13)for(let r=0;r<20;r++){const y=44+r*15+((Math.round(x/13)&1)?7:0);if(y>330)continue;const v=.8+rn()*.4,f=(x-x0)/(x1-x0);if(y<70&&f>.75||f>.86&&rn()<(f-.86)*7)continue;
+        eidFeather(g,x+(rn()-.5)*5,y+(rn()-.5)*5,f<.3?52:34,f<.3?13:17,(rn()-.5)*.25,-1,{fr:eCss([.012,.013,.014]),dk:eCss(f<.3?[.026*v,.024*v,.022*v]:[.05*v,.04*v,.03*v]),bars:0,cen:.8,al:.95})}
+      g.restore()}}};
+/* end cormor */
 
 const SPECIES=[{"key": "manty", "kind": "tree", "fi": "mänty", "en": "Scots pine", "sci": "Pinus sylvestris", "seasons": ["winter", "spring", "summer", "autumn"], "lab": {"mode": "tree", "sp": "manty"}}, {"key": "kuusi", "kind": "tree", "fi": "kuusi", "en": "Norway spruce", "sci": "Picea abies", "seasons": ["winter", "spring", "summer", "autumn"], "lab": {"mode": "tree", "sp": "kuusi"}}, {"key": "koivu", "kind": "tree", "fi": "koivu", "en": "silver birch", "sci": "Betula pendula", "seasons": ["winter", "spring", "summer", "autumn"], "lab": {"mode": "tree", "sp": "koivu"}}, {"key": "leppa", "kind": "tree", "fi": "leppä", "en": "common alder", "sci": "Alnus glutinosa", "seasons": ["winter", "spring", "summer", "autumn"], "lab": {"mode": "tree", "sp": "leppa"}}, {"key": "paju", "kind": "tree", "fi": "paju", "en": "goat willow", "sci": "Salix caprea", "seasons": ["winter", "spring", "summer", "autumn"], "lab": {"mode": "tree", "sp": "paju"}}, {"key": "haapa", "kind": "tree", "fi": "haapa", "en": "aspen", "sci": "Populus tremula", "seasons": ["winter", "spring", "summer", "autumn"], "lab": {"mode": "tree", "sp": "haapa"}}, {"key": "tuomi", "kind": "tree", "fi": "tuomi", "en": "bird cherry", "sci": "Prunus padus", "seasons": ["winter", "spring", "summer", "autumn"], "lab": {"mode": "tree", "sp": "tuomi"}}, {"key": "tammi", "kind": "tree", "fi": "tammi", "en": "pedunculate oak", "sci": "Quercus robur", "seasons": ["winter", "spring", "summer", "autumn"], "lab": {"mode": "tree", "sp": "tammi"}}, {"key": "jalava", "kind": "tree", "fi": "jalava", "en": "wych elm", "sci": "Ulmus glabra", "seasons": ["winter", "spring", "summer", "autumn"], "lab": {"mode": "tree", "sp": "jalava"}}, {"key": "pihlaja", "kind": "tree", "fi": "pihlaja", "en": "rowan", "sci": "Sorbus aucuparia", "seasons": ["winter", "spring", "summer", "autumn"], "lab": {"mode": "tree", "sp": "pihlaja"}}, {"key": "poppeli", "kind": "tree", "fi": "poppeli", "en": "balsam poplar", "sci": "Populus balsamifera", "seasons": ["winter", "spring", "summer", "autumn"], "lab": {"mode": "tree", "sp": "poppeli"}}, {"key": "kelo", "kind": "tree", "fi": "kelo", "en": "dead standing pine", "sci": "Pinus sylvestris", "seasons": ["winter", "spring", "summer", "autumn"], "lab": {"mode": "tree", "sp": "kelo"}, "note": "no iNaturalist taxon for dead pines: photos picked by hand"}, {"key": "syreeni", "kind": "shrub", "fi": "syreeni", "en": "lilac", "sci": "Syringa vulgaris", "seasons": ["winter", "spring", "summer", "autumn"], "lab": {"mode": "plant", "k": 0}}, {"key": "alppiruusu", "kind": "shrub", "fi": "alppiruusu", "en": "rhododendron", "sci": "Rhododendron", "seasons": ["winter", "spring", "summer", "autumn"], "lab": {"mode": "plant", "k": 1}}, {"key": "kotkansiipi", "kind": "plant", "fi": "kotkansiipi", "en": "ostrich fern", "sci": "Matteuccia struthiopteris", "seasons": ["spring", "summer", "autumn"], "lab": {"mode": "plant", "k": 2}}, {"key": "mustikka", "kind": "plant", "fi": "mustikka", "en": "bilberry", "sci": "Vaccinium myrtillus", "seasons": ["winter", "spring", "summer", "autumn"], "lab": {"mode": "plant", "k": 3}, "note": "new (Jouko 2026-12-19): build and place realistically (spruce and mixed woods, with the island-ground vegetation map)"}, {"key": "puolukka", "kind": "plant", "fi": "puolukka", "en": "lingonberry", "sci": "Vaccinium vitis-idaea", "seasons": ["winter", "spring", "summer", "autumn"], "lab": {"mode": "plant", "k": 4}, "note": "new (Jouko 2026-12-19): build and place realistically (dry pine woods, rock edges)"}, {"key": "hoocro", "kind": "bird", "fi": "varis", "en": "hooded crow", "sci": "Corvus cornix", "seasons": ["winter", "spring", "summer", "autumn"], "lab": {"mode": "bird", "make": "crowModel()"}}, {"key": "magpie", "kind": "bird", "fi": "harakka", "en": "magpie", "sci": "Pica pica", "seasons": ["winter", "spring", "summer", "autumn"], "lab": {"mode": "bird", "make": "birdModel(BSPEC.magpie())"}}, {"key": "jackda", "kind": "bird", "fi": "naakka", "en": "jackdaw", "sci": "Coloeus monedula", "seasons": ["winter", "spring", "summer", "autumn"], "lab": {"mode": "bird", "make": "birdModel(BSPEC.jackda())"}}, {"key": "rocpig", "kind": "bird", "fi": "kesykyyhky", "en": "feral pigeon", "sci": "Columba livia", "seasons": ["winter", "spring", "summer", "autumn"], "lab": {"mode": "bird", "make": "birdModel(BSPEC.rocpig({vary:i+1}))"}}, {"key": "gretit", "kind": "bird", "fi": "talitiainen", "en": "great tit", "sci": "Parus major", "seasons": ["winter", "spring", "summer", "autumn"], "lab": {"mode": "bird", "make": "birdModel(BSPEC.gretit())"}}, {"key": "houspa", "kind": "bird", "fi": "varpunen", "en": "house sparrow", "sci": "Passer domesticus", "seasons": ["winter", "spring", "summer", "autumn"], "lab": {"mode": "bird", "make": "birdModel(BSPEC.houspa({male:i%3!==2}))"}}, {"key": "blackb", "kind": "bird", "fi": "mustarastas", "en": "blackbird", "sci": "Turdus merula", "seasons": ["winter", "spring", "summer", "autumn"], "lab": {"mode": "bird", "make": "birdModel(BSPEC.blackb({male:i%3!==2}))"}}, {"key": "robin", "kind": "bird", "fi": "punarinta", "en": "robin", "sci": "Erithacus rubecula", "seasons": ["spring", "summer", "autumn"], "lab": {"mode": "bird", "make": "birdModel(BSPEC.robin())"}}, {"key": "bhgul", "kind": "bird", "fi": "naurulokki", "en": "black-headed gull", "sci": "Chroicocephalus ridibundus", "seasons": ["spring", "summer", "autumn"], "lab": {"mode": "bird", "make": "self.__OLDBIRDS?birdModel(BSPEC.bhgul({summer:true,vary:i+1})):skCity(\"bhgul\")"}}, {"key": "comgul", "kind": "bird", "fi": "kalalokki", "en": "common gull", "sci": "Larus canus", "seasons": ["spring", "summer", "autumn"], "lab": {"mode": "bird", "make": "self.__OLDBIRDS?birdModel(BSPEC.comgul({summer:true,vary:i+1})):skCity(\"comgul\")"}}, {"key": "hergul", "kind": "bird", "fi": "harmaalokki", "en": "herring gull", "sci": "Larus argentatus", "seasons": ["winter", "spring", "summer", "autumn"], "lab": {"mode": "bird", "make": "self.__OLDBIRDS?birdModel(BSPEC.hergul({summer:true,vary:i+1})):skCity(\"hergul\")"}}, {"key": "lbbgul", "kind": "bird", "fi": "selkälokki", "en": "lesser black-backed gull", "sci": "Larus fuscus", "seasons": ["spring", "summer", "autumn"], "lab": {"mode": "bird", "make": "self.__OLDBIRDS?birdModel(BSPEC.lbbgul({summer:true,vary:i+1})):skCity(\"lbbgul\")"}}, {"key": "gbbgul", "kind": "bird", "fi": "merilokki", "en": "great black-backed gull", "sci": "Larus marinus", "seasons": ["winter", "spring", "summer", "autumn"], "lab": {"mode": "bird", "make": "self.__OLDBIRDS?birdModel(BSPEC.gbbgul({summer:true,vary:i+1})):skCity(\"gbbgul\")"}}, {"key": "comter", "kind": "bird", "fi": "kalatiira", "en": "common tern", "sci": "Sterna hirundo", "seasons": ["spring", "summer"], "lab": {"mode": "bird", "make": "self.__OLDBIRDS?birdModel(BSPEC.comter()):skCity(\"comter\")"}}, {"key": "cormor", "kind": "bird", "fi": "merimetso", "en": "great cormorant", "sci": "Phalacrocorax carbo", "seasons": ["spring", "summer", "autumn"], "lab": {"mode": "bird", "make": "(()=>{const c=cormMake();c.m.piv.rotation.z=.72;c.m.headG.rotation.z=-.6;c.m.tailG.rotation.z=2.14;return c})()"}}, {"key": "goosan", "kind": "bird", "fi": "isokoskelo", "en": "goosander", "sci": "Mergus merganser", "seasons": ["winter", "spring", "summer", "autumn"], "lab": {"mode": "bird", "make": "duckMake(i%3===2?\"gooF\":\"gooM\")", "pose": "swim"}}, {"key": "tufduc", "kind": "bird", "fi": "tukkasotka", "en": "tufted duck", "sci": "Aythya fuligula", "seasons": ["spring", "summer", "autumn"], "lab": {"mode": "bird", "make": "duckMake(i%3===2?\"tufF\":\"tufM\")", "pose": "swim"}}, {"key": "eider", "kind": "bird", "fi": "haahka", "en": "common eider", "sci": "Somateria mollissima", "seasons": ["spring", "summer", "autumn"], "lab": {"mode": "bird", "make": "waterMake(i%3===2?\"eidF\":\"eidM\")", "pose": "swim"}}, {"key": "goldeneye", "kind": "bird", "fi": "telkkä", "en": "goldeneye", "sci": "Bucephala clangula", "seasons": ["winter", "spring", "summer", "autumn"], "lab": {"mode": "bird", "make": "waterMake(i%3===2?\"gldF\":\"gldM\")", "pose": "swim"}}, {"key": "grebe", "kind": "bird", "fi": "silkkiuikku", "en": "great crested grebe", "sci": "Podiceps cristatus", "seasons": ["spring", "summer", "autumn"], "lab": {"mode": "bird", "make": "waterMake(\"grebe\")", "pose": "swim"}}, {"key": "swan", "kind": "bird", "fi": "kyhmyjoutsen", "en": "mute swan", "sci": "Cygnus olor", "seasons": ["winter", "spring", "summer", "autumn"], "lab": {"mode": "bird", "make": "waterMake(\"swan\")", "pose": "swim"}}, {"key": "oyster", "kind": "bird", "fi": "meriharakka", "en": "oystercatcher", "sci": "Haematopus ostralegus", "seasons": ["spring", "summer"], "lab": {"mode": "bird", "make": "shoreMake(\"oyst\")"}}, {"key": "comsan", "kind": "bird", "fi": "rantasipi", "en": "common sandpiper", "sci": "Actitis hypoleucos", "seasons": ["spring", "summer"], "lab": {"mode": "bird", "make": "shoreMake(\"sand\")"}}, {"key": "redsha", "kind": "bird", "fi": "punajalkaviklo", "en": "redshank", "sci": "Tringa totanus", "seasons": ["spring", "summer"], "lab": {"mode": "bird", "make": "shoreMake(\"redsh\")"}}, {"key": "wheate", "kind": "bird", "fi": "kivitasku", "en": "wheatear", "sci": "Oenanthe oenanthe", "seasons": ["spring", "summer", "autumn"], "lab": {"mode": "bird", "make": "shoreMake(i%3===2?\"wheatF\":\"wheatM\")"}}, {"key": "caster", "kind": "bird", "fi": "räyskä", "en": "Caspian tern", "sci": "Hydroprogne caspia", "seasons": ["spring", "summer"], "lab": {"mode": "bird", "make": "caspMake()"}}, {"key": "rinplo", "kind": "bird", "fi": "tylli", "en": "ringed plover", "sci": "Charadrius hiaticula", "seasons": ["spring", "summer", "autumn"], "lab": {"mode": "bird", "make": "shoreMake(\"rinplo\")"}}, {"key": "comswi", "kind": "bird", "fi": "tervapääsky", "en": "common swift", "sci": "Apus apus", "seasons": ["summer"], "lab": {"mode": "bird", "make": "airModel(\"comswi\",i%3)", "pose": "fly", "el": -65}}, {"key": "barswa", "kind": "bird", "fi": "haarapääsky", "en": "barn swallow", "sci": "Hirundo rustica", "seasons": ["spring", "summer"], "lab": {"mode": "bird", "make": "airModel(\"barswa\",i%3)", "pose": "fly", "el": -65}}];
 buildTreeMeshes();window.LAB={spruceTex,bark,needleCanvas,leafCanvas,counts:()=>TSP.filter((s,i)=>i%TNV==0).map(sp=>[sp.S.k,...[sp.tr,sp.tr2,sp.wood,sp.cards,sp.core,sp.mid&&sp.mid.cards,sp.mid&&sp.mid.tr].map(m=>m?Math.round(tris(m.geometry)):0)].join(" ")).join("\n")};

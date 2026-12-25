@@ -510,6 +510,15 @@ function skCity(key,o){const m=skLand(key,o),S=m.S,N=S.pose.neutral,hg=new THREE
     if((E.nt-=dt)<=0){E.nt=1.2+Math.random()*4.5;const r=Math.random();E.ty=r<.35?0:(Math.random()<.5?-1:1)*(r<.75?.3+Math.random()*.3:.7+Math.random()*.45)}
     E.yw+=(E.ty-E.yw)*Math.min(1,dt*7);m.pose({yaw:Math.max(-1.2,Math.min(1.2,E.yw+hg.rotation.y)),relax:E.re,fast:Math.max(0,Math.min(1,(hg.position.x-hx)/.03))})};
   return m}
+/* the cormorant with the old model's interface (cormMake/cormUpdate): g, piv (the body pitches about the hip: level on the water, upright on
+   a rock), headG and tailG (handles; turning headG turns the head through the morphs), legs (the old model's). The posture follows the
+   pitch: stand on the rock, neck stretched forward in the dive's leap */
+function skCorm(S0){const S=SKB.cormor,m=skModel(S,'M'),old=birdModel(S0),g=new THREE.Group(),piv=new THREE.Group(),N=S.pose.neutral,hg=new THREE.Group(),k=m.k;
+  for(const lg of old.legs)g.add(lg);piv.position.set(S0.legs.x,.11,0);g.add(piv);m.g.position.set(-S.land.hip[0]*k,-S.land.hip[1]*k,0);piv.add(m.g);hg.position.set(N.hx*k,N.hy*k,0);hg.rotation.z=.3;m.g.add(hg);
+  m.skin=m.g;m.bodyG=m.g;m.g=g;m.piv=piv;m.headG=hg;m.tailG=new THREE.Group();m.legs=old.legs;m.wl=.11+(.13-S.land.hip[1])*k;g.userData.eider=m;
+  if(self.__LINT){const p0=m.pose;m.pose=p=>{m._p=Object.keys(p).some(k=>k!=='pitch')?p:null;if(p.pitch!=null)piv.rotation.z=p.pitch;p0(p)}}   /* lab: a typed posture stays, `pitch` turns the body */
+  m.mesh.onBeforeRender=()=>{if(m._p)return;const p=piv.rotation.z,pre=hg.rotation.z<-1.2?1:0;m.pose({stand:Math.max(0,Math.min(1,p/.72))*(1-pre*.4),fast:Math.max(0,Math.min(1,-p/.9)),yaw:pre?0:Math.max(-1.2,Math.min(1.2,hg.rotation.y)),sleep:pre*.5,relax:p>.1||p<-.05?0:.25})};
+  return m}
 /* ---- naurulokki, black-headed gull (Chroicocephalus ridibundus); M = breeding dress (chocolate hood), W = winter head (dark ear spot).
    Ribs traced from a side-on standing bird (refs/bhgul.json, photo 139765858). A land bird: y 0 is the belly's lowest point, the ground
    is S.land.gy below it, the legs stand under S.land.hip. The folded wings are part of the skin, the black primaries its rear point. ---- */
@@ -685,3 +694,64 @@ SKB.comgul=skGull({sc:1.12,mantle:[.25,.27,.31],land:{hip:[.031,-.004],gy:.068,o
   SKB.comter=mk('comter',1,{old:()=>BSPEC.comter({}),bill:t=>eMix([.6,.07,.03],[.03,.02,.02],eSm(.68,.8,t))});
   SKB.caster=mk('caster',1,{old:()=>caspSpec({}),bill:t=>eMix([.66,.1,.04],eMix([.05,.03,.03],[.5,.42,.3],eSm(.92,.97,t)),eSm(.72,.8,t))});}
 /* end comter */
+/* ---- merimetso, great cormorant (Phalacrocorax carbo sinensis), breeding dress (white cheeks and thigh patch, bronze scaled wings).
+   Body ribs traced from a side-on standing bird (refs/cormor.json, photo 316781251) turned level: the neutral posture is the SWIMMING one
+   (back level, neck up, bill tilted up); `stand` is the photo's own carriage with the neck drawn into an S on the shoulders, for the bird
+   pitched upright on a rock (skCorm turns the body about the hip). The head is hand-built from the measures of a stretched head (in the
+   photo the neck's bend hides its rear): long, flat-crowned, with a hooked bill. ---- */
+SKB.cormor={k:{M:1},fan:10,NN:8,seg:[.03,.02,.006,.016],land:{hip:[.11,.035],gy:.08,old:()=>BSPEC.cormor({})},
+  neck:{r:.025,w:.024,p0:2.2,p1:2.6,n0:[.1,1],n1:[.3,.95],t0:.7,t1:.6},
+  body:[
+    [-.1661,.1425,-.1661,.1385,.028,.47,2.2,2.2],
+    [-.111,.1337,-.111,.1044,.04,.47,2.2,2.2],
+    [-.0548,.1244,-.0548,.0865,.046,.47,2.2,2.2],
+    [.0014,.1147,.0014,.0564,.05,.47,2.2,2.2],
+    [.0575,.1539,.0575,.0141,.0734,.47,2.2,2.2],
+    [.1137,.1913,.1137,.0027,.099,.47,2.2,2.2],
+    [.1698,.2159,.1698,.0002,.1133,.47,2.2,2.2],
+    [.226,.2311,.226,.0066,.1179,.47,2.2,2.2],
+    [.2822,.2368,.2822,.0191,.1143,.47,2.2,2.2],
+    [.3383,.2396,.3383,.0465,.1014,.47,2.2,2.2],
+    [.3439,.2393,.3673,.066,.0888,.47,2.2,2.2],
+    [.349,.2391,.3916,.0875,.0771,.47,2.2,2.2],
+    [.3539,.2382,.4145,.1105,.0668,.47,2.2,2.2],
+    [.3589,.2371,.4351,.1356,.0578,.47,2.2,2.2],
+    [.3637,.2358,.4515,.1634,.0498,.47,2.2,2.2],
+    [.3683,.2368,.4618,.1941,.0431,.47,2.2,2.2]],
+  head:[
+    [0,.012,.045,0,.017,.45,2,2.1],
+    [.002,.026,.0455,.0003,.019,.45,2,2.1],
+    [.01,.037,.046,.0006,.02,.45,2,2.1],
+    [.022,.043,.0465,.0008,.02,.45,2,2.1],
+    [.036,.046,.047,.001,.0195,.45,2,2.1],
+    [.05,.046,.0475,.001,.018,.45,2,2.1],
+    [.064,.044,.064,.002,.015,.45,2,2.1],
+    [.076,.0385,.076,.009,.0105,.45,2,2.1],
+    [.09,.034,.09,.0125,.007,.45,2,2.1],
+    [.105,.0305,.105,.0135,.006,.45,2,2.1],
+    [.12,.0275,.12,.014,.0052,.45,2,2.1],
+    [.133,.0255,.133,.0142,.0045,.45,2,2.1],
+    [.143,.0215,.142,.012,.0038,.45,2,2.1],
+    [.148,.0095,.148,.0065,.002,.45,2,2.1]],
+  pose:{neutral:{hx:.43,hy:.4,ph:.42},alert:{hx:.435,hy:.44,ph:.38,thick:.9,puff:-.2},fast:{hx:.56,hy:.3,ph:.1,n0:[.8,.6]},relax:{hx:.41,hy:.36,ph:.36,thick:1.1,puff:.4,n0:[-.2,1]},
+    stand:{hx:.495,hy:.33,ph:-.5,n0:[.25,1],t0:1.5,t1:1.2,thick:1.15},
+    sleep1:{hx:.37,hy:.31,ph:.05,thick:1.12,n0:[-.45,.9],yaw:2.1},sleep2:{hx:.3,hy:.27,ph:.05,thick:1.15,n0:[-.7,.7],yaw:2.9}},
+  eye:{M:[.066,.0345,.0034,'#12503e',.45]},
+  addons(A,sex){},
+  paint:{
+    M(q,G){const{x,y,a,hu,hv,ri}=q,K=[.013,.015,.017],W=[.74,.74,.7];let c=eMix(K,[.02,.026,.024],skN(q,.2,.05,2)*.6),rough=.6;
+      {const d=Math.hypot((x-.125)/.04,(a-2.05)/.33);c=eMix(c,W,eSm(1,.75,d)*eSm(G.iN-2,G.iN-4,ri))}      /* the white thigh patch of spring */
+      const wh=eSm(G.iH-.5,G.iH+.8,ri);
+      if(wh>0){let h=K,rg=.6;
+        h=eMix(h,W,eSm(1,.7,Math.hypot((hu-.056)/.021,(hv-.012)/.02))*eSm(.8,1.2,a));          /* white cheek and throat */
+        const gl=eSm(.058,.063,hu+(hv-.02)*.3)*eSm(.03,.026,hv+(hu-.066)*.25);h=eMix(h,[.72,.42,.03],gl);if(gl>.5)rg=.7;   /* bare yellow gular skin up to the eye */
+        const bl=eSm(.077,.08,hu-Math.abs(hv-.024)*.35);let b=eMix([.19,.18,.15],[.4,.32,.16],eSm(.1,.078,hu)*eSm(.022,.014,hv));b=eMix(b,[.05,.05,.045],Math.max(eSm(.4,.15,a),eSm(.138,.146,hu)));
+        h=eMix(h,b,bl);if(bl>.5)rg=.5;c=eMix(c,h,wh);rough=rough+(rg-rough)*wh}
+      return[c[0],c[1],c[2],rough]}},
+  draw:{
+    M(g,gr,G,GI){g.save();g.beginPath();g.rect(0,0,1024,512);g.clip();let sd=5;const rn=()=>{sd=(sd*1664525+1013904223)>>>0;return sd/4294967296},x1=G.U[Math.max(0,GI.iN-5)]*1024,x0=x1*.36;
+      /* bronze feathers with black fringes over the mantle, scapulars and wing coverts; the flight feathers behind them long and darker */
+      for(let x=x1;x>x0;x-=13)for(let r=0;r<20;r++){const y=44+r*15+((Math.round(x/13)&1)?7:0);if(y>330)continue;const v=.8+rn()*.4,f=(x-x0)/(x1-x0);if(y<70&&f>.75||f>.86&&rn()<(f-.86)*7)continue;
+        eidFeather(g,x+(rn()-.5)*5,y+(rn()-.5)*5,f<.3?52:34,f<.3?13:17,(rn()-.5)*.25,-1,{fr:eCss([.012,.013,.014]),dk:eCss(f<.3?[.026*v,.024*v,.022*v]:[.05*v,.04*v,.03*v]),bars:0,cen:.8,al:.95})}
+      g.restore()}}};
+/* end cormor */

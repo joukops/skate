@@ -577,14 +577,14 @@ function cormPerches(){const L=[],c=COLONY.c,rc=new THREE.Raycaster(),dn=new THR
       L.push({x,z,y:H[0].point.y+.003,stone:true})}}
   for(let n=0;n<40;n++){const p=COLONY.poly[(Math.random()*COLONY.poly.length)|0],cx=c[0],cz=c[1],x=p[0]+(cx-p[0])*.12,z=p[1]+(cz-p[1])*.12,h=colRockH(x,z);if(h>SEA+.2&&h<SEA+1.2&&!L.some(q=>Math.hypot(q.x-x,q.z-z)<2))L.push({x,z,y:h+.003,islet:true})}
   return L}
-function cormMake(){const S=BSPEC.cormor({sepWings:true,lo:.7}),m=birdEyesToBill(birdModel(S));
+function cormMake(){const S=BSPEC.cormor({sepWings:true,lo:.7}),sk=typeof SKB!=='undefined'&&SKB.cormor&&!self.__OLDBIRDS,m=sk?skCorm(S):birdEyesToBill(birdModel(S));
   /* the body pitches about the hip: level when swimming, upright when standing */
-  const hip=new THREE.Vector3(S.legs.x,.11,0),piv=new THREE.Group();piv.position.copy(hip);m.g.remove(m.bodyG);piv.add(m.bodyG);m.bodyG.position.sub(hip);m.g.add(piv);m.piv=piv;
+  if(!sk){const hip=new THREE.Vector3(S.legs.x,.11,0),piv=new THREE.Group();piv.position.copy(hip);m.g.remove(m.bodyG);piv.add(m.bodyG);m.bodyG.position.sub(hip);m.g.add(piv);m.piv=piv}
   /* open wings at the shoulders, for drying */
-  const wings=[];for(const sd of [-1,1]){const w=wingGeo(WINGS.cormor,sd),root=new THREE.Group(),hand=new THREE.Group(),M=birdMats();root.position.set(.045,.232,.055*sd);root.add(new THREE.Mesh(w.arm,M.flight));hand.position.set(...w.wrist);hand.add(new THREE.Mesh(w.hand,M.flight));root.add(hand);root.userData.hand=hand;root.visible=false;m.bodyG.add(root);wings.push(root)}
+  const wings=[];for(const sd of [-1,1]){const w=wingGeo(WINGS.cormor,sd),root=new THREE.Group(),hand=new THREE.Group(),M=birdMats();root.position.set(...(sk?[.34,.2,.06*sd]:[.045,.232,.055*sd]));root.add(new THREE.Mesh(w.arm,M.flight));hand.position.set(...w.wrist);hand.add(new THREE.Mesh(w.hand,M.flight));root.add(hand);root.userData.hand=hand;root.visible=false;m.bodyG.add(root);wings.push(root)}
   m.wings=wings;m.g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
   /* a small fish (a herring or a perch) held crosswise in the bill after some dives */
-  const fg=new THREE.SphereGeometry(1,8,6);fg.scale(.075,.016,.01);const fish=new THREE.Mesh(fg,new THREE.MeshStandardMaterial({color:0x9aa6ad,roughness:.3,metalness:.4}));fish.position.set(.33-S.neck[0],.385-S.neck[1],0);fish.rotation.y=Math.PI/2;fish.visible=false;m.headG.add(fish);m.fish=fish;
+  const fg=new THREE.SphereGeometry(1,8,6);fg.scale(.075,.016,.01);const fish=new THREE.Mesh(fg,new THREE.MeshStandardMaterial({color:0x9aa6ad,roughness:.3,metalness:.4}));if(sk)fish.position.set(.11,.04,0);else fish.position.set(.33-S.neck[0],.385-S.neck[1],0);fish.rotation.y=Math.PI/2;fish.visible=false;m.headG.add(fish);m.fish=fish;
   /* the flying bird: neck stretched out, legs and folded wings left off, open wings that beat */
   const F=birdEyesToBill(birdModel(BSPEC.cormor({fly:true,lo:.55})));for(const l of F.legs)l.visible=false;F.tailG.rotation.z=2.5+.05;
   const fw=[];for(const sd of [-1,1]){const w=wingGeo(WINGS.cormor,sd),root=new THREE.Group(),hand=new THREE.Group(),M=birdMats();root.position.set(.05,.225,.05*sd);root.add(new THREE.Mesh(w.arm,M.flight));hand.position.set(...w.wrist);hand.add(new THREE.Mesh(w.hand,M.flight));root.add(hand);root.userData.hand=hand;F.bodyG.add(root);fw.push(root)}
@@ -626,7 +626,7 @@ function cormUpdate(dt){if(!CORM.built){if(!STONES.length||!TER)return;cormBuild
       const Lc=Math.hypot(c.fx-c.x,c.fz-c.z),md=c.st==='takeoff'?'take':c.land?(Lc<3?'land':Lc<9?'glide':'flap'):Lc<7?'glide':'flap',P=flapPose('cormor',c,dt,md);
       g.position.set(c.x,y+P.y,c.z);g.rotation.set(c.roll||0,c.yaw,(c.st==='takeoff'?.18:0)+P.bp*.6);wingSet(F.wings,P);continue}
     const g=m.g;g.rotation.order='YXZ';let pitch=0,head=.28,y=c.y,wingsOut=false;
-    if(c.st==='swim'||c.st==='surface'){if(c.wl===undefined)c.wl=floatY(m,.6);y=SEA-c.wl+rideSwell(c,tt,dt,.7);if(c.st==='surface')y-=c.t*.5;pitch=-.04+c.rp;head=.3;g.rotation.set(c.rr,c.yaw,0);for(const l of m.legs)l.visible=false}
+    if(c.st==='swim'||c.st==='surface'){if(c.wl===undefined)c.wl=m.wl??floatY(m,.6);y=SEA-c.wl+rideSwell(c,tt,dt,.7);if(c.st==='surface')y-=c.t*.5;pitch=-.04+c.rp;head=.3;g.rotation.set(c.rr,c.yaw,0);for(const l of m.legs)l.visible=false}
     else if(c.st==='dive'){const u=1-c.t/.75;y=SEA-(c.wl||.2)+Math.sin(u*Math.PI)*.16-u*u*.6;pitch=-1.4*u;head=.3-u*.6;g.rotation.set(0,c.yaw,0);for(const l of m.legs)l.visible=false}
     else{/* standing */for(const l of m.legs)l.visible=true;pitch=.72;head=-.72+.12+Math.sin(tt*.4+c.x)*.06;g.rotation.set(0,c.yaw,0);wingsOut=c.dry>0;
       if(!wingsOut&&(Math.sin(tt*.21+c.z*3)>.8)){/* preening: head round to the back and the wing */head=-1.6;m.headG.rotation.y=1.6*Math.sin(tt*.9)}else m.headG.rotation.y=Math.sin(tt*.35+c.x)*.5}

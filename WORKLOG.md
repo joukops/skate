@@ -187,6 +187,13 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
   water's mirror uv. Headless Korkeasaari, WebGPU Ultra: 1936 draws / 9.9M tris -> 1075 / 6.5M, same picture. `#stnofar` turns the far
   pass off (A/B).
 - 2026-12-20: STOPPED HERE (owner paused the bird rebuild to save usage). Done on the one-skin method: eider, goldeneye, goosander, tufted
+- 2026-12-25: Cormorant as a one-skin bird (`SKB.cormor`, `skCorm` = the old cormMake interface: g, piv, headG, tailG, legs). Body ribs
+  traced from photo 316781251 turned level by 40 degrees (scratch: rotate picture and mask, then `trace.py fit`); the head is hand-built
+  (the photo's neck bend hides the head's rear). Neutral posture = swimming (back awash, neck up, bill tilted up); the posture follows
+  the body's pitch: `stand` on the rock, `fast` in the dive's leap, preening through `sleep`. Bronze scales drawn with eidFeather. The
+  flying cormorant and the drying wings are still the old parts. Lab: pose key `pitch` turns the body (0 = swimming). REMEMBER: the lab
+  page is treelab.html, run tools/treelab.py after every spec change or the lab shows the old bird. Checked: in-game WebGPU Ultra
+  pictures perched and swimming, errs [].
 - 2026-12-25: Common tern as a one-skin bird (`SKB.comter` through skGull, photo 47647225 mirrored; black cap from two landmarks); the
   Caspian tern (`SKB.caster`) is the same ribs with its own bill colours and legs, scaled by caspMake's group scale: NOT traced from its own
   photo yet (its bill should be much heavier). Islet: the near standing and sitting terns are instanced still skins (skStatic, legs of the

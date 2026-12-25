@@ -4104,21 +4104,21 @@ function birchCrown(){const V=(x,y,z)=>new THREE.Vector3(x,y,z);let s=Math.round
   /* no solid fill (a birch crown is see-through): the core mesh is two slivers inside the stem; `env` is the crown's envelope for the far version */
   const core=[.5,.68].map(f=>{const y=yb+(H-yb)*f,c=TRC(y),b=coreBlob(.12,.5,0);b.translate(c[0],y,c[1]);return b}),env=coreBlob(Rm*.66,(H-yb)*.5-.2,0);env.translate(0,(H+yb)/2-.6,0);
   return{cards:g,core:mergeGs(core),wood:mergeGs(wood),limbs:mergeGs(limbs),env}}
-function clumps(list,n,airy){const cards=[],core=[],wood=[],limbs=[],V=(x,y,z)=>new THREE.Vector3(x,y,z),cyl=(a,b,r0,r1,sides)=>{const d=new THREE.Vector3().subVectors(b,a),L=d.length();if(L<.05)return;const g=new THREE.CylinderGeometry(r1,r0,L,sides,1,true);g.translate(0,L/2,0);g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0,1,0),d.normalize()));g.translate(a.x,a.y,a.z);wood.push(g)};
+function clumps(list,n,airy,lite){   /* lite: fewer inner branches and twigs per clump, for crowns of many clumps */const cards=[],core=[],wood=[],limbs=[],V=(x,y,z)=>new THREE.Vector3(x,y,z),cyl=(a,b,r0,r1,sides)=>{const d=new THREE.Vector3().subVectors(b,a),L=d.length();if(L<.05)return;const g=new THREE.CylinderGeometry(r1,r0,L,sides,1,true);g.translate(0,L/2,0);g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0,1,0),d.normalize()));g.translate(a.x,a.y,a.z);wood.push(g)};
   const card=(c,cx,cy,cz,s,droop)=>{const q=new THREE.Quaternion().setFromEuler(airy==='flat'?new THREE.Euler(-1.57+rnd(-.8,.8),rnd(0,6.3),rnd(-.35,.35),'YXZ'):new THREE.Euler(droop?rnd(-.3,.3):rnd(-1.2,1.2),rnd(0,6.3),droop?rnd(-.3,.3):rnd(-1.2,1.2))),v=V(0,0,0),pts=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>{v.set(a*s/2,droop?b*s*.8-s*.5:b*s/2,0).applyQuaternion(q);return[cx+v.x,cy+v.y,cz+v.z]});
     const nn=airy==='flat'?V((cx-c.x)*.35,1.2,(cz-c.z)*.35).normalize():V(cx-c.x,(cy-c.y)*.7+.5*c.ry,cz-c.z).normalize(),ao=.5+.5*clamp((cy-(c.y-c.ry))/(2*c.ry)),UV=[[0,0],[1,0],[1,1],[0,1]];for(const t of [0,1,2,0,2,3,0,2,1,0,3,2]){c.P.push(...pts[t]);c.N.push(nn.x,nn.y,nn.z);c.U.push(...UV[t]);c.C.push(ao,ao,ao)}};
   for(const[x,y,z,rx,ry]of list){const c={x,y,z,rx,ry,P:[],N:[],U:[],C:[]};const nc=Math.max(8,Math.round(n*rx*ry/6));
     /* the limb: from the trunk up into the clump's lower centre */
     const ay=clamp(y-ry*.9,TRH*.45,TRH*.97),tc=TRC(ay),base=V(tc[0]+x*.04,ay,tc[1]+z*.04),hub=V(x*.75,y-ry*.25,z*.75),far=Math.hypot(x,z)>.6;
     if(far||ay<y-ry*.2){const b0=V(tc[0],ay-.25,tc[1]);cyl(b0,hub,.12*Math.min(1.4,rx/2),.06,6);if(wood.length)limbs.push(wood[wood.length-1])}   /* from inside the trunk */
-    const nb=Math.max(3,Math.round(rx*ry*.9)),ends=[];
+    const nb=lite?Math.max(2,Math.round(rx*ry*.55)):Math.max(3,Math.round(rx*ry*.9)),ends=[];
     for(let b=0;b<nb;b++){const a=b/nb*6.28+rnd(-.4,.4),el=rnd(-.25,.75),k=rnd(.55,.95),tip=V(x+Math.cos(a)*rx*k*Math.cos(el*.6),y+ry*k*el*.8,z+Math.sin(a)*rx*k*Math.cos(el*.6));
       const mid=V().lerpVectors(hub,tip,.5).add(V(rnd(-.3,.3),rnd(-.1,.3),rnd(-.3,.3)));cyl(hub,mid,.055,.035,4);cyl(mid,tip,.035,.016,3);
-      for(let w=0;w<3;w++){const tw=V(tip.x+rnd(-.9,.9)*rx*.3,tip.y+rnd(-.4,.6)*ry*.25,tip.z+rnd(-.9,.9)*rx*.3);cyl(w?mid:tip,tw,.016,.007,3);ends.push(tw)}ends.push(tip,mid)}
+      for(let w=0;w<(lite?2:3);w++){const tw=V(tip.x+rnd(-.9,.9)*rx*.3,tip.y+rnd(-.4,.6)*ry*.25,tip.z+rnd(-.9,.9)*rx*.3);cyl(w?mid:tip,tw,.016,.007,3);ends.push(tw)}ends.push(tip,mid)}
     /* leaves: bunches at the twig ends, a few along the branches */
-    for(let k=0;k<nc;k++){const e=ends[(Math.random()*ends.length)|0];if(airy==='flat'){card(c,e.x+rnd(-.75,.75),e.y+rnd(-.45,.5),e.z+rnd(-.75,.75),rnd(1.3,2),false);continue}const sp=airy?.55:.75;card(c,e.x+rnd(-sp,sp),e.y+rnd(-sp*.6,sp*.5)-(airy?.35:0),e.z+rnd(-sp,sp),rnd(1.1,1.75),airy)}
+    for(let k=0;k<nc;k++){const e=ends[(Math.random()*ends.length)|0];if(airy==='flat'){card(c,e.x+rnd(-.75,.75),e.y+rnd(-.45,.5),e.z+rnd(-.75,.75),rnd(1.3,2),false);continue}const sp=airy?.55:lite?1.2:.75;card(c,e.x+rnd(-sp,sp),e.y+rnd(-sp*.6,sp*.5)-(airy?.35:0),e.z+rnd(-sp,sp),rnd(1.1,1.75),airy)}
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(c.P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(c.N,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(c.U,2));g.setAttribute('color',new THREE.Float32BufferAttribute(c.C,3));cards.push(g);
-    const b=airy==='flat'?coreBlob(rx*.55,ry*.42,0):coreBlob(rx*(airy?.34:.42),ry*(airy?.3:.4),0);b.translate(x*.85,y-(airy===true?ry*.32:0),z*.85);core.push(b)}   /* hanging leaves cover the clump from its twig ends down, so the solid core sits lower there: at the clump's centre its top stood bare above the leaves as a faceted lump */
+    const b=airy==='flat'?coreBlob(rx*.55,ry*.42,0,1):coreBlob(rx*(airy?.34:.42),ry*(airy?.3:.4),0,1);b.translate(x*.85,y-(airy===true?ry*.32:0),z*.85);core.push(b)}   /* hanging leaves cover the clump from its twig ends down, so the solid core sits lower there: at the clump's centre its top stood bare above the leaves as a faceted lump */
   return{cards:mergeGs(cards),core:mergeGs(core),wood:wood.length?mergeGs(wood):null,limbs:limbs.length?mergeGs(limbs):null}}
 /* Norway spruce (Picea abies), after reference photos of spruces in Finland (iNaturalist, CC BY / CC0, see WORKLOG): a cone that is
    wide at the foot and slightly convex, crown down to the ground on open-grown trees and lifted a few metres in a wood; a straight stem;
@@ -4186,9 +4186,25 @@ const TREEDEF=[
    return clumps(L,Math.round(150*Math.min(1,10/L.length)),'flat')},leaf:'#66735f',needles:true,photo:'manty',photoHi:'manty_hi',split:.5,r:.32},
  {k:'kuusi',trunk:{h:7,r0:.34,r1:.2},spruce:[21,5.4],leaf:'#46523a',photo:'kuusi',r:.34},
  {k:'koivu',trunk:{h:19,r0:.22,r1:.04,bend:.3},crown:()=>birchCrown(),cardTex:()=>birchTex(),leaf:'#7f8c70',midKeep:6,midSc:2.7,midScY:1.25,photo:'koivu',r:.24},   /* silver birch: a tall, narrow, airy crown down to about 40% of the height, twigs hanging */
- {k:'leppa',trunk:{h:13,r0:.27,r1:.12,bend:.12,limbs:4,reach:1.8},crown:()=>clumps([[.1,17.4,.1,1.7,1.8],[0,14.6,0,2.6,2.4],[1.3,11.8,.6,2.6,2.2],[-1.2,12.2,-.7,2.5,2.2],[.8,9,-.9,2.2,1.9],[-.9,9.4,1,2.1,1.9],...((Math.round(TVO/1.27)%2)?[[1,6.8,.5,1.7,1.5]]:[])],64),leaf:'#3a5e33',photo:'leppa',r:.27},   /* alder: an egg-shaped to conical crown down to a third of the height, dark green */
+ {k:'leppa',trunk:{h:17.5,r0:.27,r1:.05,bend:.12},crown:()=>{
+   /* black alder from the winter photos (refs/leppa.json), where the branching shows: one straight stem right up to the tip, and all along it from
+      about a quarter of the height many side branches, nearly level, long low down and short at the top: a cone to an egg, 0.5-0.7 as wide as high.
+      Variants: broad egg, slim cone, lopsided, open with gaps, dense. */
+   let sd=Math.round(TVO/1.27)*977+131;const R=()=>((sd=(sd*16807+7)%2147483647)/2147483647),rr=(a,b)=>a+R()*(b-a),v=Math.round(TVO/1.27)%5,top=18.6*(1+TVO*.03),   /* the stem grows with the variant (trunkFor) */
+     y0=[3.8,5,4.2,3.6,4.6][v]*rr(.92,1.08),wide=[4.9,3.6,4.6,4.8,4.2][v]*rr(.92,1.08),skip=[.1,.1,.18,.3,.05][v],lop=v===2?.35:0,L=[[0,top,0,1.3,1.5]],tiers=6;
+   for(let i=0;i<tiers;i++){const t=(i+.5)/tiers,y=top-1-(top-1-y0)*t,prof=Math.sin(Math.PI*Math.min(1,.12+t*.72))*(t>.9?.85:1),r=wide*prof,n=Math.max(3,Math.round(1.4+r*.7));
+     for(let k=0;k<n;k++){if(R()<skip)continue;const a=k/n*6.28+i*2.4+rr(-.35,.35),q=r*rr(.5,.72)*(1+lop*Math.cos(a)),rx=Math.max(1.3,r*rr(.58,.76));L.push([Math.cos(a)*q,y+rr(-.5,.5),Math.sin(a)*q,rx,rr(1.3,1.75)])}}
+   return clumps(L,Math.round(84*Math.min(1,16/L.length)),false,true)},leaf:'#3a5e33',photo:'leppa',r:.27},   /* alder: dark green */
  {k:'paju',trunk:{h:4,r0:.13,r1:.07,multi:4,lean:.22},crown:()=>clumps([[0,4.6,0,2.6,1.8],[1.7,3.8,.8,1.6,1.3],[-1.5,4,-.7,1.6,1.3]],55),leaf:'#7d9466',r:.2},
- {k:'haapa',trunk:{h:15.5,r0:.26,r1:.12,bend:.12,limbs:4,reach:1.8},crown:()=>clumps([[0,20.4,0,1.7,1.6],[0,18,0,2.5,2.2],[1.4,15.4,.6,2.2,2],[-1.3,15.8,-.8,2.2,2],[.9,12.8,-.7,1.8,1.6],[-1,13.1,.8,1.7,1.5]],64),leaf:'#6f9a45',photo:'haapa',r:.26},   /* aspen: tall straight grey-green stem, a narrow, rather open crown in the upper half */
+ {k:'haapa',trunk:{h:18.5,r0:.26,r1:.06,bend:.12},crown:()=>{
+   /* aspen from the winter photos (refs/haapa.json): a tall straight pale stem, bare for 40-55 % of the height; the crown sits in the upper half, an
+      open, round-topped oval 0.35-0.5 as wide as the tree is high, widest above its middle, thinning downward to a few short lower branches.
+      Variants: oval, slim, broad round head, lopsided (stand edge), open. */
+   let sd=Math.round(TVO/1.27)*613+57;const R=()=>((sd=(sd*16807+7)%2147483647)/2147483647),rr=(a,b)=>a+R()*(b-a),v=Math.round(TVO/1.27)%5,k=1+TVO*.03,top=20.3*k,
+     y0=[10.5,11.8,9.6,10.8,11][v]*k*rr(.94,1.06),wide=[3.7,2.9,4.5,3.8,3.6][v]*rr(.92,1.08),skip=[.08,.08,.05,.15,.3][v],lop=v===3?.4:0,L=[[0,top,0,1.5,1.5]],tiers=5;
+   for(let i=0;i<tiers;i++){const t=(i+.5)/tiers,y=top-1.2-(top-1.2-y0)*t,prof=Math.sin(Math.PI*Math.min(1,.3+t*.62)),r=wide*prof,n=Math.max(2,Math.round(1.3+r*.75));
+     for(let q=0;q<n;q++){if(R()<skip)continue;const a=q/n*6.28+i*2.4+rr(-.35,.35),d=r*rr(.5,.72)*(1+lop*Math.cos(a)),rx=Math.max(1.2,r*rr(.56,.74));L.push([Math.cos(a)*d,y+rr(-.5,.5),Math.sin(a)*d,rx,rr(1.3,1.75)])}}
+   return clumps(L,Math.round(84*Math.min(1,14/L.length)),false,true)},leaf:'#7f9069',photo:'haapa',r:.26},   /* aspen: light grey-green */
  {k:'tuomi',trunk:{h:4.5,r0:.12,r1:.07,multi:3,lean:.16},crown:()=>clumps([[0,5.6,0,2.7,2.1],[1.4,4.6,-.6,1.5,1.4]],60),leaf:'#355c2c',r:.18},
  {k:'tammi',trunk:{h:6,r0:.62,r1:.42,bend:.4,limbs:4,reach:3.2},crown:()=>clumps([[0,15.6,0,2.6,1.9],[0,13.2,0,3.6,2.6],[3.4,11.2,1,3,2.6],[-3.2,11.4,-1.2,3,2.6],[.8,11,-3.2,2.8,2.4],[-.6,10.8,3,2.8,2.4],[2.4,8.2,-1.8,2.4,2],[-2.4,8,1.8,2.4,2]],55),leaf:'#3d5a2c',r:.6},   /* oak: thick crooked limbs and a broad, deep, domed crown, about as wide as it is tall */
  {k:'jalava',trunk:{h:7,r0:.42,r1:.28,bend:.2,limbs:4,reach:2.6},crown:()=>clumps([[0,13.2,0,4.8,3.2],[3,11,1.5,2.6,2],[-3,11.2,-1.3,2.6,2]],60),leaf:'#3a5d30',r:.42},
@@ -4245,9 +4261,9 @@ function midCards(g,keep,sc,both,scy){scy=scy||sc;   /* scy: a separate upward s
 /* Trees by the season (the month from #month=N, May by default). Broadleaves: bare twigs from November to April, summer colours from May
    to August, turning in September, full autumn colour in October. Conifers and the dead pine stay as they are. Colours measured from the
    reference photos per season (refs/<species>.json). */
-const TAUT={koivu:'#d6ae34',paju:'#a59c4c',haapa:'#c79a2c',tuomi:'#a8683a',tammi:'#84663a',jalava:'#b39a3c',pihlaja:'#c8873c',poppeli:'#bfa234'},TBARE={koivu:'#8a7672',paju:'#7a6a50',pihlaja:'#6a5a55'};
+const TAUT={koivu:'#d6ae34',paju:'#a59c4c',haapa:'#c79a2c',tuomi:'#a8683a',tammi:'#84663a',jalava:'#b39a3c',pihlaja:'#c8873c',poppeli:'#bfa234'},TBARE={haapa:'#b9b4a8',leppa:'#ad9790',koivu:'#8a7672',paju:'#7a6a50',pihlaja:'#6a5a55'};
 function treeSeason(S){if(S.spruce||S.needles||S.dead)return{leaf:S.leaf};const m=MONTH(),mix=(a,b,t)=>'#'+new THREE.Color(a).lerp(new THREE.Color(b),t).getHexString();
-  if(m<=3||m>=10)return{leaf:TBARE[S.k]||'#655c55',bare:true};
+  if(m<=3||m>=10)return{leaf:TBARE[S.k]||'#8a817a',bare:true};
   if(m===8)return{leaf:TAUT[S.k]?mix(S.leaf,TAUT[S.k],.3):S.leaf};
   if(m===9)return{leaf:TAUT[S.k]||mix(S.leaf,'#6b6a3a',.5),own:!!TAUT[S.k]};   /* own: the colour as measured, without the lift for dark greens */
   return{leaf:S.leaf}}
@@ -4257,7 +4273,7 @@ const TWIGT={};function twigTex(k){const hang=k==='koivu',key=hang?'h':'t';if(TW
   g.strokeStyle='rgb(236,230,226)';g.lineCap='round';const ln=(x0,y0,x1,y1,w)=>{g.lineWidth=w;g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke()};
   if(hang)for(let q=0;q<8;q++){const x=18+q*(W-36)/7+(R()-.5)*14,len=H*(.55+.45*R()),sway=(R()-.5)*.5;let px=x,py=0;if(q%3===1)continue;
       for(let y=11;y<=len;y+=11){const xx=x+Math.sin(y*.013+q*1.7)*8+sway*y*.1;ln(px,py,xx,y,2.8-1*y/len);px=xx;py=y;for(const sd of [-1,1]){if(R()<.55)continue;const l=12+R()*18,a=sd*(.25+R()*.45);ln(xx,y,xx+Math.sin(a)*l,y+Math.cos(a)*l,1.8)}}}
-  else for(let q=0;q<26;q++){let x=40+R()*176,y=40+R()*176,a=R()*6.28,l=34+R()*40;const fork=(x,y,a,l,w,d)=>{const x1=x+Math.cos(a)*l,y1=y+Math.sin(a)*l;ln(x,y,x1,y1,w);if(d<3)for(const sd of [-1,1])if(R()<.8)fork(x+Math.cos(a)*l*(.4+R()*.6),y+Math.sin(a)*l*(.4+R()*.6),a+sd*(.4+R()*.5),l*.62,Math.max(1.8,w*.75),d+1)};fork(x,y,a,l,3.2,0)}
+  else for(let q=0;q<15;q++){let x=40+R()*176,y=40+R()*176,a=R()*6.28,l=34+R()*40;const fork=(x,y,a,l,w,d)=>{const x1=x+Math.cos(a)*l,y1=y+Math.sin(a)*l;ln(x,y,x1,y1,w);if(d<3)for(const sd of [-1,1])if(R()<.8)fork(x+Math.cos(a)*l*(.4+R()*.6),y+Math.sin(a)*l*(.4+R()*.6),a+sd*(.4+R()*.5),l*.62,Math.max(1.8,w*.75),d+1)};fork(x,y,a,l,3.2,0)}
   return TWIGT[key]=texA(c,8)}
 function buildTreeMeshes(){const leafT=texA(leafCanvasL()),needT=texA(needleCanvasL());
   /* WebGPU sizes an instanced mesh's matrix buffer by its count when the shader is first built, so a mesh built while empty would

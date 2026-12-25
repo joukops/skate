@@ -24,9 +24,9 @@
   "draws_far": 1
  },
  "leppa": {
-  "near": 3772,
+  "near": 7500,
   "draws_near": 4,
-  "mid": 406,
+  "mid": 1100,
   "draws_mid": 2,
   "far": 92,
   "draws_far": 1
@@ -40,9 +40,9 @@
   "draws_far": 1
  },
  "haapa": {
-  "near": 2944,
+  "near": 6300,
   "draws_near": 4,
-  "mid": 360,
+  "mid": 760,
   "draws_mid": 2,
   "far": 92,
   "draws_far": 1

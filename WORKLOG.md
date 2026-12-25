@@ -330,6 +330,18 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
   colours, so `waterMake('eidF')` swaps her feather material for a clone whose map has six irregular wavy dark bars a tile drawn
   over the feather texture (`WATER.barM`, one more material, no more triangles); body vertex colour is plain warm brown; the folded
   wing panel is finer (48x12) with soft dark-centre / buff-fringe bars (`W2.eidFPanel`); head darker, lobes thinner and greyer.
+- 2026-12-25 (v0.417): Alder and aspen rebuilt with the species workflow (refs/leppa.json, refs/haapa.json, 200 photos each). The winter
+  sets show the branching (25 and 23 usable whole trees); leafed whole trees are scarce on iNaturalist (alder summer 2, autumn 4; aspen
+  summer 5, autumn 7), so leaf colour and density rest on few photos: ask Jouko for photos or another source if he is not happy.
+  Both crowns are now generated like the pine's: tiers of clumps along the stem from a seeded generator, five characters by variant.
+  Alder: one straight stem to the tip (trunk h 17.5, r1 .05), level side branches from a quarter of the height, cone to egg 0.5-0.7 as
+  wide as high (was four tufts on a 13 m pole). Aspen: bare pale stem for half the height, open round-topped oval in the upper half,
+  leaf #7f9069 (was #6f9a45, far too saturated: a* -30 against -7 in the photos). clumps(list,n,airy,lite): `lite` = fewer inner branches
+  and twigs and the leaf cards spread wider round the twig ends, so many clumps read as one loose crown; clump cores are icosahedron
+  detail 1 (80 triangles, were 320: every clump tree got lighter, oak 5084 -> 4284). Winter twig texture thinner; TBARE alder and aspen,
+  lighter default. Triangles near: alder 5.6-7.4k (budget 7500, was 3.4k), aspen 3.1-6.1k (budget 6300, was 2.9k). Scores: alder
+  winter 83 (colour 95), aspen winter 79, aspen summer 64 on 5 photos. Bench (banner-aware): 4 spots, 0 errors (before the rebase).
+  render.js shows a bare stem tip above the crown on one alder individual; the game-like lab view (gshot v=0..4) does not.
 - 2026-12-25 (v0.408): The dark faceted blobs in leafy crowns (Jouko's v0.393 screenshots) reproduced in the tree lab on the alder
   (`sp=leppa&d=30` and from below at `d=7`): they were the crowns' solid cores. clumps() gave each clump an ellipsoid half its
   size, coreBlob() shaded it face by face, and the leaf cards did not cover it, least of all from below. Now: coreBlob() has the

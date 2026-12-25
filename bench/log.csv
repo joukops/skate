@@ -170,3 +170,7 @@ date,version,spot,draw_calls,triangles,load_s,backend,errors,note
 2026-12-25,v0.406,kalasatama,2072,8055283,182,webgpu,0,"v0.406 leafy cores, bark seams"
 2026-12-25,v0.406,islet,1876,7805510,185,webgpu,0,"v0.406 leafy cores, bark seams"
 2026-12-25,v0.406,mustikkamaa,1338,6878210,179,webgpu,0,"v0.406 leafy cores, bark seams"
+2026-12-25,v0.409,korkeasaari,1663,7756574,159,webgpu,0,"v0.409 alder and aspen rebuilt"
+2026-12-25,v0.409,kalasatama,1098,4485758,152,webgpu,0,"v0.409 alder and aspen rebuilt"
+2026-12-25,v0.409,islet,1886,7263240,155,webgpu,0,"v0.409 alder and aspen rebuilt"
+2026-12-25,v0.409,mustikkamaa,1386,6892664,173,webgpu,0,"v0.409 alder and aspen rebuilt"

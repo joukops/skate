@@ -468,12 +468,40 @@ SKB.grebe={k:{M:1,F:.95},fan:10,NN:6,seg:[.017,.012,.0045,.012],
       for(let x=530;x>-40;x-=26)for(let r=0;r<10;r++){const y=526+r*26+((x/26)&1?13:0);eidFeather(g,x+(rn()-.5)*8,y+(rn()-.5)*6,64,30,.05,1,{fr:eCss([.085,.065,.05]),dk:eCss([.04,.033,.028]),bars:0,cen:.8})}
       g.restore();gr.fillStyle='rgb(0,212,0)';gr.fillRect(0,514,730,268)}}};
 /* end grebe */
+/* gulls and terns: one maker for the spec, given the traced ribs and the photo's landmarks. The folded wing is painted in body coordinates:
+   its lower edge a curve (vertex x0,y0; curvature kf in front, kr behind), its front edge the line x+bs*(y-yb)=bend through the wing bend,
+   the primaries behind x=prim above the line y=py-ps*(x-prim); coverts as rows of scales in front, long-feather lines behind, a pale
+   crescent of tertial tips before the primaries, white primary tips (spots), the wing's shadow on the flank. Head: o.head(q,sex,W) gives
+   [colour, roughness] of the feathers; the bill is everything ahead of the line gape - billTop, coloured by o.bill(t,q,sex), t 0..1 to the tip. */
+function skGull(o){const W=[.86,.86,.84],GR=o.mantle,K=o.prim||[.012,.011,.011],w=o.wing,sc=o.sc||1,gE=[GR[0]*.73,GR[1]*.74,GR[2]*.77],gL=[Math.min(.9,GR[0]*1.16),Math.min(.9,GR[1]*1.15),Math.min(.9,GR[2]*1.14)],
+    g=o.gape,bt=o.billTop,sl=(bt[0]-g[0])/(bt[1]-g[1]),N=o.neutral;
+  const paint=(q,G,sex)=>{const{x,y,hu,hv}=q;let c=W,rough=.8;
+    const lowY=w.y0+(x-w.x0)*(x-w.x0)*(x>w.x0?w.kf:w.kr),wg=eSm(lowY-.003*sc,lowY+.003*sc,y)*eSm(w.bend+.006*sc,w.bend-.006*sc,x+w.bs*(y-w.yb)),ws=x*.984+y*.177,wt=y*.984-x*.177;
+    c=eMix(c,[.6,.61,.63],eSm(lowY-.011*sc,lowY-.001,y)*eSm(lowY+.003*sc,lowY-.001,y)*eSm(w.prim-.013*sc,w.prim+.017*sc,x)*eSm(w.bend,w.bend-.015*sc,x)*.55);
+    let gr=GR;{const front=eSm(w.x0-.075*sc,w.x0-.035*sc,ws),L=.02*sc,Wd=.011*sc,row=Math.floor(wt/Wd),uu=ws/L+(row&1)*.5,fu=uu-Math.floor(uu),fv=wt/Wd-row,ed=fu-(.18+.5*(2*fv-1)*(2*fv-1));
+      gr=eMix(gr,gE,eSm(.1,0,Math.abs(ed))*.3*front);gr=eMix(gr,gL,eSm(0,.25,ed)*eSm(.5,.25,ed)*.35*front);
+      const fl=wt/(.0075*sc),ff=fl-Math.floor(fl);gr=eMix(gr,gE,eSm(.14,0,ff)*.4*(1-front));gr=eMix(gr,gL,eSm(.2,.5,ff)*eSm(.95,.6,ff)*.3*(1-front))}
+    c=eMix(c,gr,wg);c=eMix(c,W,wg*eSm(w.prim+.024*sc,w.prim+.01*sc,x)*eSm(w.prim-.005*sc,w.prim+.005*sc,x)*(w.cres??.85));
+    const pk=eSm(w.prim+.007*sc,w.prim-.007*sc,x)*eSm(w.py-.0035*sc,w.py+.0035*sc,y+(x-w.prim)*w.ps);c=eMix(c,K,pk);
+    for(const px of w.spots||[])c=eMix(c,W,pk*eSm(.003*sc,.0014*sc,Math.hypot((x-px)*.45,y-(w.sy-(px-w.prim)*w.ss)))*.9);
+    if(q.wH>.02){const hd=o.head(q,sex,W);let h=hd[0],rg=hd[1];
+      const bl=eSm(-.001,.001,hu-(hv>bt[1]?bt[0]+(hv-bt[1])*2:g[0]+(hv-g[1])*sl))*eSm(o.billLow-.003*sc,o.billLow,hv+(hu-g[0])*.35);h=eMix(h,o.bill(Math.max(0,(hu-g[0])/(o.tip-g[0])),q,sex),bl);if(bl>.5)rg=.45;
+      const t=eSm(.3,.7,q.wH);c=eMix(c,h,t);rough+=(rg-rough)*t}
+    return[c[0],c[1],c[2],rough]};
+  const P=(dx,dy,dp,x)=>({hx:N.hx+dx*sc,hy:N.hy+dy*sc,ph:N.ph+dp,...x});
+  return{k:o.k||{M:1,W:1},fan:8,NN:3,seg:o.seg||[.019*sc,.014*sc,.0045*sc],land:o.land,body:o.body,head:o.headRibs,
+    pose:{neutral:N,alert:P(-.001,.022,.02,{puff:-.2}),fast:P(.032,-.02,-.06),relax:P(-.013,-.032,-.04,{puff:.5}),sleep1:P(-.004,-.014,-.09,{puff:.7,yaw:1.5}),sleep2:P(-.003,-.024,-.32,{puff:1,yaw:2.85}),...(o.pose||{})},
+    extra:{fly:P(.045,-.052,-.09,{puff:.3}),down:P(.029,-.032,-.54),up:P(-.009,.018,.46)},eye:{M:o.eye},addons(A,sex){},paint:{M:paint,W:paint},draw:{}}}
 /* a one-skin bird on land: the skin over the legs of the old model (they keep their rig: userData.leg, legRig, the colony's leg instances).
    skFit: where the skin sits in the old model's frame (feet on y=0): its hip over the legs, the belly a little over their tops */
 function skFit(S,old,k){old.g.updateMatrixWorld(true);let lx=0,top=0;const bb=new THREE.Box3();for(const lg of old.legs){lx+=lg.position.x/old.legs.length;bb.setFromObject(lg);top=Math.max(top,bb.max.y)}
   return{x:lx-S.land.hip[0]*k,y:top-(S.land.sink??.012)-S.land.hip[1]*k,top}}
 function skLand(key,o){o=o||{};const S=SKB[key],m=skModel(S,o.sex||'M'),old=birdModel(S.land.old(o)),g=new THREE.Group(),F=skFit(S,old,m.k);
   for(const lg of old.legs)g.add(lg);m.g.position.set(F.x,F.y,0);g.add(m.g);m.skin=m.g;m.g=g;m.legs=old.legs;m.fit=F;g.userData.eider=m;if(self.__LINT)console.log('skLand',key,JSON.stringify(F));return m}
+/* a still one-skin bird as plain geometry (position, normal, uv) with the posture baked in: for birds that never move (the colony's big gulls) */
+function skStatic(S,sex,p){const m=skModel(S,sex);m.pose(p||{});const g0=m.mesh.geometry,I=m.mesh.morphTargetInfluences,P=g0.attributes.position.array.slice(),Nn=g0.attributes.normal.array.slice(),mp=g0.morphAttributes.position,mn=g0.morphAttributes.normal;
+  for(let t=0;t<I.length;t++){const w=I[t];if(!w)continue;const a=mp[t].array;for(let i=0;i<P.length;i++)P[i]+=a[i]*w;if(mn&&mn[t]){const b=mn[t].array;for(let i=0;i<Nn.length;i++)Nn[i]+=b[i]*w}}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(Nn,3));g.setAttribute('uv',g0.attributes.uv.clone());g.setIndex(g0.index.clone());g.scale(m.k,m.k,m.k);return g}
 /* the same with the old birdModel's interface, for the city birds: g, legs (old, rigged), bodyG (the skin), headG (a handle: turning it turns
    the head through the yaw morphs), spec. The bird looks about on its own: the head moves in looks held still between */
 function skCity(key,o){const m=skLand(key,o),S=m.S,N=S.pose.neutral,hg=new THREE.Group(),hx=N.hx*m.k;hg.position.set(hx,N.hy*m.k,0);m.skin.add(hg);m.headG=hg;m.bodyG=m.skin;m.spec={k:m.k,pitchUp:0};
@@ -482,11 +510,10 @@ function skCity(key,o){const m=skLand(key,o),S=m.S,N=S.pose.neutral,hg=new THREE
     if((E.nt-=dt)<=0){E.nt=1.2+Math.random()*4.5;const r=Math.random();E.ty=r<.35?0:(Math.random()<.5?-1:1)*(r<.75?.3+Math.random()*.3:.7+Math.random()*.45)}
     E.yw+=(E.ty-E.yw)*Math.min(1,dt*7);m.pose({yaw:Math.max(-1.2,Math.min(1.2,E.yw+hg.rotation.y)),relax:E.re,fast:Math.max(0,Math.min(1,(hg.position.x-hx)/.03))})};
   return m}
-/* ---- naurulokki, black-headed gull (Chroicocephalus ridibundus), breeding dress. Ribs traced from a side-on standing bird (refs/bhgul.json,
-   photo 139765858). A land bird: y 0 is the belly's lowest point, the ground is S.land.gy below it, the legs stand under S.land.hip.
-   The folded wings are part of the skin (grey over the flanks, the black primaries are the skin's rear point, the white tail under them). ---- */
-SKB.bhgul={k:{M:1,W:1},fan:8,NN:3,seg:[.019,.014,.0045],
-  land:{hip:[.036,.002],gy:.0574,old:()=>BSPEC.bhgul({summer:true})},
+/* ---- naurulokki, black-headed gull (Chroicocephalus ridibundus); M = breeding dress (chocolate hood), W = winter head (dark ear spot).
+   Ribs traced from a side-on standing bird (refs/bhgul.json, photo 139765858). A land bird: y 0 is the belly's lowest point, the ground
+   is S.land.gy below it, the legs stand under S.land.hip. The folded wings are part of the skin, the black primaries its rear point. ---- */
+SKB.bhgul=skGull({mantle:[.37,.39,.43],land:{hip:[.036,.002],gy:.0574,old:()=>BSPEC.bhgul({summer:true})},
   body:[
     [-.1987,.0525,-.1987,.0485,.004,.47,2.2,2.2],
     [-.1738,.0545,-.1738,.0447,.004,.47,2.2,2.2],
@@ -504,7 +531,7 @@ SKB.bhgul={k:{M:1,W:1},fan:8,NN:3,seg:[.019,.014,.0045],
     [.0549,.1185,.1221,.061,.0383,.47,2.2,2.2],
     [.0594,.1215,.1346,.085,.0348,.47,2.2,2.2],
     [.0638,.1247,.1379,.1122,.0301,.47,2.2,2.2]],
-  head:[
+  headRibs:[
     [0,.0313,.0476,.0134,.0158,.45,2,2.1],
     [.0038,.0438,.0481,.0144,.0165,.45,2,2.1],
     [.0097,.0533,.0488,.0149,.017,.45,2,2.1],
@@ -519,32 +546,100 @@ SKB.bhgul={k:{M:1,W:1},fan:8,NN:3,seg:[.019,.014,.0045],
     [.0847,.0266,.0847,.0166,.0052,.45,2,2.1],
     [.0931,.0227,.0931,.0145,.0045,.45,2,2.1],
     [.0992,.016,.0992,.0135,.002,.45,2,2.1]],
-  pose:{neutral:{hx:.0833,hy:.1499,ph:.0419},alert:{hx:.082,hy:.172,ph:.06,puff:-.2},fast:{hx:.115,hy:.13,ph:-.02},relax:{hx:.07,hy:.118,ph:.0,puff:.5},
-    sleep1:{hx:.079,hy:.136,ph:-.05,puff:.7,yaw:1.5},sleep2:{hx:.08,hy:.126,ph:-.28,puff:1,yaw:2.85}},
-  extra:{fly:{hx:.128,hy:.098,ph:-.05,puff:.3},down:{hx:.112,hy:.118,ph:-.5},up:{hx:.074,hy:.168,ph:.5}},
-  eye:{M:[.0465,.0398,.0034,'#20100a',.6]},
-  addons(A,sex){},
-  paint:{
-    M(q,G,sex){const{x,y,a,hu,hv}=q,W=[.86,.86,.84],GR=[.37,.39,.43],K=[.012,.011,.011];let c=W,rough=.8;
-      /* the folded wing: its lower edge a smooth curve from the bend back to the primaries; coverts as rows of scales, the long tertials and
-         secondaries as fine lines along the wing, a white crescent of tertial tips before the black primaries, white primary tips, and the
-         wing's shadow on the white flank under its edge */
-      const lowY=.013+(x-.03)*(x-.03)*(x>.03?9:1.6),wg=eSm(lowY-.003,lowY+.003,y)*eSm(.11,.098,x+.97*(y-.087)),ws=x*.984+y*.177,wt=y*.984-x*.177;
-      {const sh=eSm(lowY-.011,lowY-.001,y)*eSm(lowY+.003,lowY-.001,y)*eSm(-.12,-.09,x)*eSm(.105,.09,x);c=eMix(c,[.6,.61,.63],sh*.55)}
-      let gr=GR;{const front=eSm(-.045,-.005,ws);   /* scales in front, long feathers behind */
-        const L=.02,Wd=.011,row=Math.floor(wt/Wd),uu=ws/L+(row&1)*.5,fu=uu-Math.floor(uu),fv=wt/Wd-row,ed=fu-(.18+.5*(2*fv-1)*(2*fv-1));
-        gr=eMix(gr,[.27,.29,.33],eSm(.1,0,Math.abs(ed))*.3*front);gr=eMix(gr,[.43,.45,.49],eSm(0,.25,ed)*eSm(.5,.25,ed)*.35*front);
-        const fl=wt/.0075,ff=fl-Math.floor(fl);gr=eMix(gr,[.26,.28,.32],eSm(.14,0,ff)*.4*(1-front));gr=eMix(gr,[.42,.44,.48],eSm(.2,.5,ff)*eSm(.95,.6,ff)*.3*(1-front))}
-      c=eMix(c,gr,wg);
-      c=eMix(c,W,wg*eSm(-.083,-.097,x)*eSm(-.112,-.102,x)*.85);
-      const pk=eSm(-.1,-.112,x)*eSm(.026,.033,y+(x+.107)*.05);c=eMix(c,K,pk);
-      for(const px of [-.128,-.15,-.17,-.187])c=eMix(c,W,pk*eSm(.003,.0014,Math.hypot((x-px)*.45,y-(.051+(px+.107)*-.13)))*.9);
-      if(q.wH>.02){const hf=hv>.039?.0027-(hv-.039)*.3:hv>.012?.0027+(.039-hv)*.685:hv>-.002?.0212+(.012-hv)*1.836:.0469+(-.002-hv)*1.5;
-        let h=sex==='W'?eMix(eMix(W,[.3,.3,.32],eSm(.011,.004,Math.hypot(hu-.028,(hv-.034)*.8))*.8),[.45,.45,.47],eSm(.012,.003,Math.hypot((hu-.04)*.5,hv-.06))*.4):eMix(W,[.085,.043,.028],eSm(hf-.003,hf+.003,hu)),rg=.8;
-        const de=Math.hypot(hu-.0465,hv-.0398);h=eMix(h,W,eSm(.0066,.0056,de)*eSm(.004,.0047,de)*eSm(.0015,-.002,hu-.0465));
-        const bl=eSm(-.001,.001,hu-(.0596+(hv-.0196)*.55))*eSm(.008,.011,hv+(hu-.0596)*.35);h=eMix(h,eMix(sex==='W'?[.5,.06,.04]:[.2,.028,.025],[.06,.02,.02],eSm(sex==='W'?.08:.084,.097,hu)),bl);if(bl>.5)rg=.45;
-        const w=eSm(.3,.7,q.wH);c=eMix(c,h,w);rough+=(rg-rough)*w}
-      return[c[0],c[1],c[2],rough]}},
-  draw:{}};
-SKB.bhgul.paint.W=SKB.bhgul.paint.M;
+  neutral:{hx:.0833,hy:.1499,ph:.0419},eye:[.0465,.0398,.0034,'#20100a',.6],
+  wing:{x0:.03,y0:.013,kf:9,kr:1.6,bend:.104,bs:.97,yb:.087,prim:-.107,py:.0295,ps:.05,spots:[-.128,-.15,-.17,-.187],sy:.051,ss:.13},
+  gape:[.0596,.0196],billTop:[.0667,.0324],billLow:.011,tip:.099,
+  bill:(t,q,sex)=>eMix(sex==='W'?[.5,.06,.04]:[.2,.028,.025],[.06,.02,.02],eSm(sex==='W'?.52:.62,.95,t)),
+  head(q,sex,W){const{hu,hv}=q,hf=hv>.039?.0027-(hv-.039)*.3:hv>.012?.0027+(.039-hv)*.685:hv>-.002?.0212+(.012-hv)*1.836:.0469+(-.002-hv)*1.5;
+    let h=sex==='W'?eMix(eMix(W,[.3,.3,.32],eSm(.011,.004,Math.hypot(hu-.028,(hv-.034)*.8))*.8),[.45,.45,.47],eSm(.012,.003,Math.hypot((hu-.04)*.5,hv-.06))*.4):eMix(W,[.085,.043,.028],eSm(hf-.003,hf+.003,hu));
+    const de=Math.hypot(hu-.0465,hv-.0398);h=eMix(h,W,eSm(.0066,.0056,de)*eSm(.004,.0047,de)*eSm(.0015,-.002,hu-.0465));return[h,.8]}});
 /* end bhgul */
+/* ---- kalalokki, common gull (Larus canus); M = breeding dress, W = winter (streaked head, duller bill with a dark ring).
+   Ribs traced from a side-on standing bird (refs/comgul.json, photo 252378608). ---- */
+SKB.comgul=skGull({sc:1.12,mantle:[.25,.27,.31],land:{hip:[.031,-.004],gy:.068,old:()=>BSPEC.comgul({})},
+  body:[
+    [-.2593,.0363,-.2593,.0308,.004,.47,2.2,2.2],
+    [-.2294,.0444,-.2294,.0251,.0072,.47,2.2,2.2],
+    [-.1985,.0487,-.1985,.0217,.0118,.47,2.2,2.2],
+    [-.1676,.0541,-.1676,.0197,.0172,.47,2.2,2.2],
+    [-.1367,.0686,-.1367,.0179,.0253,.47,2.2,2.2],
+    [-.1058,.0829,-.1058,.0153,.0338,.47,2.2,2.2],
+    [-.0749,.0915,-.0749,.0111,.0402,.47,2.2,2.2],
+    [-.044,.1013,-.044,.0053,.048,.47,2.2,2.2],
+    [-.013,.114,-.013,.001,.0565,.47,2.2,2.2],
+    [.0179,.124,.0179,.0004,.0618,.47,2.2,2.2],
+    [.0235,.1265,.0467,.0061,.0593,.47,2.2,2.2],
+    [.0288,.1297,.0725,.0178,.056,.47,2.2,2.2],
+    [.0338,.1333,.0957,.0341,.0526,.47,2.2,2.2],
+    [.0385,.1373,.1136,.056,.0479,.47,2.2,2.2],
+    [.0431,.1414,.1239,.0824,.0417,.47,2.2,2.2],
+    [.0479,.1453,.1282,.1104,.035,.47,2.2,2.2]],
+  headRibs:[
+    [0,.0254,.0506,0,.0175,.45,2,2.1],
+    [.0056,.0372,.0511,.0005,.0181,.45,2,2.1],
+    [.0135,.0453,.0518,.0011,.0181,.45,2,2.1],
+    [.0226,.051,.0527,.0019,.0178,.45,2,2.1],
+    [.0325,.0542,.0536,.0028,.0147,.45,2,2.1],
+    [.0427,.0537,.0546,.0037,.0107,.45,2,2.1],
+    [.052,.0502,.0546,.0037,.0089,.45,2,2.1],
+    [.0607,.0457,.0607,.0076,.0083,.45,2,2.1],
+    [.0674,.0387,.0674,.0119,.0078,.45,2,2.1],
+    [.0731,.0311,.0731,.0139,.0073,.45,2,2.1],
+    [.0814,.0268,.0814,.0137,.0067,.45,2,2.1],
+    [.0904,.0243,.0904,.0117,.006,.45,2,2.1],
+    [.0986,.0201,.0986,.011,.0054,.45,2,2.1],
+    [.1033,.0124,.1033,.0099,.0025,.45,2,2.1]],
+  neutral:{hx:.0862,hy:.1735,ph:.0356},eye:[.0431,.0327,.0036,'#1a0f0a',.7],
+  wing:{x0:.005,y0:.028,kf:9.4,kr:.67,bend:.081,bs:1.26,yb:.089,prim:-.158,py:.034,ps:.03,spots:[-.18,-.2,-.22,-.24],sy:.046,ss:-.1,cres:.7},
+  gape:[.0692,.0137],billTop:[.0705,.0238],billLow:.0125,tip:.1033,
+  bill:(t,q,sex)=>sex==='W'?eMix([.36,.36,.14],[.1,.1,.07],eSm(.5,.62,t)*eSm(.82,.7,t)*.8):eMix([.47,.42,.07],[.52,.47,.1],t),
+  head(q,sex,W){const{hu,hv}=q;let h=W;if(sex==='W'){const n=skN(q,.9,.25,5);h=eMix(h,[.42,.38,.34],eSm(.45,.75,n)*eSm(.012,.03,hv)*eSm(.06,.04,hu)*.7)}
+    else{const de=Math.hypot(hu-.0431,hv-.0327);h=eMix(h,[.5,.07,.05],eSm(.0058,.0052,de)*eSm(.0042,.0047,de)*.8)}return[h,.8]}});
+/* end comgul */
+/* ---- harmaalokki, herring gull (Larus argentatus), and on the same ribs the selkälokki, lesser black-backed gull (L. fuscus: smaller,
+   slate-black back) and the merilokki, great black-backed gull (L. marinus: a fifth larger, black back). Ribs traced from a side-on bird
+   standing (refs/hergul.json, photo 692013074, its body stretched 1.3x: it stood turned towards the camera). M = breeding dress, W = winter (streaked head). ---- */
+{const B=[
+    [-.2994,.0927,-.2994,.0887,.004,.47,2.2,2.2],
+    [-.2658,.0934,-.2658,.0563,.0139,.47,2.2,2.2],
+    [-.2311,.0928,-.2311,.0419,.0223,.47,2.2,2.2],
+    [-.1965,.0955,-.1965,.0304,.0325,.47,2.2,2.2],
+    [-.1618,.105,-.1618,.0162,.0444,.47,2.2,2.2],
+    [-.1272,.1215,-.1272,.0051,.0582,.47,2.2,2.2],
+    [-.0925,.1298,-.0925,0,.0649,.47,2.2,2.2],
+    [-.0579,.1349,-.0579,.0013,.0668,.47,2.2,2.2],
+    [-.0232,.1428,-.0232,.0047,.069,.47,2.2,2.2],
+    [.0115,.155,.0115,.0096,.0727,.47,2.2,2.2],
+    [.0164,.1566,.041,.016,.069,.47,2.2,2.2],
+    [.0214,.1581,.0691,.0265,.0653,.47,2.2,2.2],
+    [.0264,.1598,.0924,.0448,.0597,.47,2.2,2.2],
+    [.0314,.1612,.1063,.0713,.0507,.47,2.2,2.2],
+    [.0365,.1624,.1127,.1006,.0409,.47,2.2,2.2],
+    [.0415,.1639,.1153,.1305,.0324,.47,2.2,2.2]],
+  H=[
+    [.0006,.0088,.0757,0,.0235,.45,2,2.1],
+    [.0017,.0306,.0762,.0004,.0249,.45,2,2.1],
+    [.0073,.0486,.0769,.001,.0261,.45,2,2.1],
+    [.0168,.0637,.0778,.0016,.027,.45,2,2.1],
+    [.0317,.0719,.0787,.0024,.026,.45,2,2.1],
+    [.0485,.0715,.0797,.0032,.019,.45,2,2.1],
+    [.0644,.0669,.0797,.0032,.0135,.45,2,2.1],
+    [.0791,.0599,.0797,.0032,.0117,.45,2,2.1],
+    [.0918,.0501,.0918,.0126,.0109,.45,2,2.1],
+    [.1021,.0381,.1021,.0137,.0102,.45,2,2.1],
+    [.1156,.0306,.1156,.0113,.0093,.45,2,2.1],
+    [.1302,.0254,.1302,.004,.0084,.45,2,2.1],
+    [.1435,.018,.1435,.0023,.0075,.45,2,2.1],
+    [.1506,.0046,.1506,.0021,.0035,.45,2,2.1]],
+  mk=(key,k,mantle,o)=>skGull({sc:1.4,k:{M:k,W:k},mantle,land:{hip:[-.045,.001],gy:.085,old:()=>BSPEC[key]({})},body:B,headRibs:H,
+    neutral:{hx:.0487,hy:.1872,ph:-.2218},eye:[.068,.0414,.0046,'#cfc07a',.42],
+    pose:{alert:{hx:.052,hy:.212,ph:-.1,puff:-.2}},
+    wing:{x0:-.098,y0:.004,kf:2.9,kr:2.5,bend:.024,bs:.48,yb:.0705,prim:-.248,py:.066,ps:-.42,spots:[-.265,-.28,-.293],sy:.086,ss:.13,cres:.85},
+    gape:[.1022,.0145],billTop:[.0945,.0291],billLow:.013,tip:.1506,
+    bill:(t,q,sex)=>eMix(sex==='W'?[.5,.42,.12]:[.6,.44,.05],[.62,.08,.03],eSm(.55,.64,t)*eSm(.9,.8,t)*eSm(.011,.007,q.hv)),
+    head(q,sex,W){const{hu,hv}=q;let h=W;if(sex==='W'){const n=skN(q,.9,.22,5);h=eMix(h,[.4,.36,.32],eSm(.45,.75,n)*eSm(.0,.03,hv)*eSm(.09,.065,hu)*.75)}
+      const de=Math.hypot(hu-.068,hv-.0414);h=eMix(h,o.ring,eSm(.0072,.0064,de)*eSm(.0052,.0058,de)*.85);return[h,.8]}});
+  SKB.hergul=mk('hergul',1,[.33,.35,.39],{ring:[.62,.4,.08]});
+  SKB.lbbgul=mk('lbbgul',.92,[.04,.04,.046],{ring:[.6,.1,.05]});
+  SKB.gbbgul=mk('gbbgul',1.2,[.03,.032,.036],{ring:[.6,.12,.06]});}
+/* end hergul */

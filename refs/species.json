@@ -580,7 +580,7 @@
    ],
    "lab": {
     "mode": "bird",
-    "make": "birdModel(BSPEC.comgul({summer:true,vary:i+1}))"
+    "make": "self.__OLDBIRDS?birdModel(BSPEC.comgul({summer:true,vary:i+1})):skCity(\"comgul\")"
    }
   },
   {
@@ -597,7 +597,7 @@
    ],
    "lab": {
     "mode": "bird",
-    "make": "birdModel(BSPEC.hergul({summer:true,vary:i+1}))"
+    "make": "self.__OLDBIRDS?birdModel(BSPEC.hergul({summer:true,vary:i+1})):skCity(\"hergul\")"
    }
   },
   {
@@ -613,7 +613,7 @@
    ],
    "lab": {
     "mode": "bird",
-    "make": "birdModel(BSPEC.lbbgul({summer:true,vary:i+1}))"
+    "make": "self.__OLDBIRDS?birdModel(BSPEC.lbbgul({summer:true,vary:i+1})):skCity(\"lbbgul\")"
    }
   },
   {
@@ -630,7 +630,7 @@
    ],
    "lab": {
     "mode": "bird",
-    "make": "birdModel(BSPEC.gbbgul({summer:true,vary:i+1}))"
+    "make": "self.__OLDBIRDS?birdModel(BSPEC.gbbgul({summer:true,vary:i+1})):skCity(\"gbbgul\")"
    }
   },
   {

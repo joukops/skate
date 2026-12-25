@@ -10,6 +10,8 @@ fit draws the typed points on NAME_fit.png, check them there).
   N0    where the hindneck leaves the back (the saddle)      C0  where the fore-neck leaves the breast
   N1    where the hindneck meets the back of the head         C1  where the fore-neck meets the throat
   br    breast front at the waterline (swimming birds whose cut-out includes a bow wave: replaces wl)
+  --sx X0,F  the body is turned towards the camera (legs and head at true scale, body too short): stretch all left of x=X0 by F;
+           key points stay in the photo's own coordinates
   bl      land birds: the belly line by hand, x,y;x,y;... from the tail to C0 (legs and shadow spoil the cut-out there)
   hb, ht  optional hand-drawn lower / upper head outline as x,y;x,y;... from C1 / N1 to the bill tip (when the cut-out is wrong there)
   wl    the waterline's y (swimming birds; the hull below it is a template), leave out for standing birds
@@ -65,6 +67,11 @@ def fit(a):
     m = np.load(os.path.join(T, a.name + '.npy')); K = {}
     for s in a.pts:
         k, v = s.split('='); K[k] = [[float(q) for q in w.split(',')] for w in v.split(';')] if ';' in v else [float(q) for q in v.split(',')]
+    a._src = None
+    if a.sx:   # the body was turned towards the camera: stretch everything left of X0 by F (mask, picture, typed points)
+        X0, F = a.sx; sh = int(round(X0 * (F - 1))); tx = lambda x: x + sh if x >= X0 else X0 + sh - (X0 - x) * F; a._tx = tx
+        xn = np.arange(m.shape[1] + sh); a._src = np.clip(np.round(np.where(xn >= X0 + sh, xn - sh, X0 - (X0 + sh - xn) / F)).astype(int), 0, m.shape[1] - 1); m = m[:, a._src]
+        for k, v in K.items(): K[k] = [[tx(q[0]), q[1]] for q in v] if isinstance(v[0], list) else [tx(v[0]), v[1]]
     C = max(measure.find_contours(np.pad(m, 1).astype(float), .5), key=len)[:, ::-1] - 1   # x,y closed outline
     near = lambda p: int(np.argmin(np.hypot(C[:, 0] - p[0], C[:, 1] - p[1])))
     def path(p, q, over):   # along the outline from p to q, the way that passes higher (over) or lower
@@ -138,7 +145,9 @@ def fit(a):
             X = (v[0] - K['tail'][0]) * sc + a.x0; Y = (base - v[1]) * sc; dx, dy = X - hx, Y - hy; print('%s body x,y %s,%s  head u,v %s,%s' % (k, f4(X), f4(Y), f4(dx * c + dy * s), f4(-dx * s + dy * c)))
     # picture: ribs over the photo
     J = json.load(open(os.path.join(T, a.name + '.json'))); x0, y0, x1, y1 = J['box']; Z = max(1, min(6, 1800 // (x1 - x0)))
-    im = Image.open(os.path.join(T, a.name + '.rgb.png')).crop((x0, y0, x1, y1 + int(a.draft * (x1 - x0)) + 10)); g = im.resize((im.width * Z, im.height * Z), Image.LANCZOS); D = ImageDraw.Draw(g)
+    im = Image.open(os.path.join(T, a.name + '.rgb.png'))
+    if a._src is not None: im = Image.fromarray(np.asarray(im)[:, a._src]); x0, x1 = int(a._tx(x0)), int(a._tx(x1)); Z = max(1, min(6, 1800 // (x1 - x0)))
+    im = im.crop((x0, y0, x1, y1 + int(a.draft * (x1 - x0)) + 10)); g = im.resize((im.width * Z, im.height * Z), Image.LANCZOS); D = ImageDraw.Draw(g)
     px = lambda X, Y: (((X - a.x0) / sc + K['tail'][0] - x0) * Z, (base - Y / sc - y0) * Z)
     for r in body: D.line((*px(r[0], r[1]), *px(r[2], r[3])), fill=(255, 60, 60), width=2)
     for r in head:
@@ -157,4 +166,5 @@ if __name__ == '__main__':
     f.add_argument('--bill', type=lambda s: [float(q) for q in s.split(',')], default=[.72, .009, .006])
     f.add_argument('--nb', type=int, default=10); f.add_argument('--nf', type=int, default=6); f.add_argument('--nh', type=int, default=18)
     f.add_argument('--fan', type=float, default=.03); f.add_argument('--draft', type=float, default=.19); f.add_argument('--x0', type=float, default=-.17); f.add_argument('--ph', type=float, default=None); f.add_argument('--bulge', type=float, default=.14); f.add_argument('--hwmax', type=float, default=1)
+    f.add_argument('--sx', type=lambda s: [float(q) for q in s.split(',')], default=None)
     a = ap.parse_args(); view(a) if a.cmd == 'view' else fit(a)

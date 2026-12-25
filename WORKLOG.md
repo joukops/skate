@@ -187,6 +187,16 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
   water's mirror uv. Headless Korkeasaari, WebGPU Ultra: 1936 draws / 9.9M tris -> 1075 / 6.5M, same picture. `#stnofar` turns the far
   pass off (A/B).
 - 2026-12-20: STOPPED HERE (owner paused the bird rebuild to save usage). Done on the one-skin method: eider, goldeneye, goosander, tufted
+- 2026-12-25: Common, herring, lesser and great black-backed gull as one-skin birds. `skGull(o)` (blk_OS) makes a gull spec from the traced
+  ribs and the photo's landmarks (wing edge curve, wing bend line, primaries, bill base line, eye): see its comment. comgul from photo
+  252378608; hergul from 692013074, whose body stood turned towards the camera: new tracer option `--sx X0,F` stretches everything left of
+  X0 (legs and head gave the true scale, the body was a quarter short). lbbgul and gbbgul are the herring gull's ribs scaled (.92, 1.2)
+  with their own mantle, eye ring and old legs: NOT traced from their own photos yet. Lesson: pick a truly side-on, upright photo; a
+  hunched bird gives a head sunk in a collar, a bird turned to the camera gives a short fat body (check head length / body length).
+  City: comgul and hergul through skCity. Colony: the big gulls are baked still (`skStatic`: posture into plain geometry), one merged mesh
+  a species plus the old legs. FOUND: none of the big gulls ever got a place on the islet (every spot was within 1.4 m of a naurulokki
+  nest); the search now falls back to closer and lower spots, so they are there for the first time. Checked: lab WebGPU; in-game WebGPU
+  Ultra picture of a herring gull on its nest, errs [].
 - 2026-12-25: City black-headed gulls are the one-skin bird too: `skCity(key,{sex})` (blk_OS) wraps skLand in the old birdModel interface the
   city code uses (g, legs, bodyG, headG handle, spec.k); the bird looks about by itself from the mesh's onBeforeRender (fires in r170
   WebGPU). Folded wing painted per texel in body coordinates: covert scales, long-feather lines, white tertial crescent, white primary

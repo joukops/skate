@@ -330,6 +330,12 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
   colours, so `waterMake('eidF')` swaps her feather material for a clone whose map has six irregular wavy dark bars a tile drawn
   over the feather texture (`WATER.barM`, one more material, no more triangles); body vertex colour is plain warm brown; the folded
   wing panel is finer (48x12) with soft dark-centre / buff-fringe bars (`W2.eidFPanel`); head darker, lobes thinner and greyer.
+- 2026-12-25 (v0.425): Ferns from photos (refs/kotkansiipi.json spring+summer, refs/hiirenporras.json summer; ferns photograph well,
+  ~30 usable whole plants a season; the other seasons are not fetched yet). Ostrich fern: in May a tight upright shuttlecock (fronds
+  at 75-85 degrees, hardly arching, #93bd42), from June an open funnel of longer fronds (1-1.5 m) whose tips arch over to level
+  (#79a848); last year's fertile fronds stand in the middle all year (2-4 narrow stiff cards, browned through the vertex colour).
+  Lady fern: 5-9 fronds, spreading at 45-65 degrees. Lab: `?plants=1&x=-2&ty=.5&tz=5.5&d=9&h=1.8`. Bench (banner-aware), 0 errors:
+  Mustikkamaa 6.76M, Korkeasaari 4.69M (the low state).
 - 2026-12-25 (v0.424): Reed and club-rush from photos (refs/jarviruoko.json, refs/jarvikaisla.json; these photograph well, 20-30
   usable stand views per season). Reed (blk_SH.js reedSeason/reedTex): winter = golden straw with large drooping grey-brown plumes,
   darker than the stalks; April-June the old plumes are weathered pale, new shoots fresh green and low in May; summer grass green

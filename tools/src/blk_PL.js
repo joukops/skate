@@ -16,7 +16,7 @@ const PLNV=mobile?3:4,PLK=['lilac','rhodo','fern','mustikka','puolukka'];   /* k
 const PLS={built:false,L:[],season:null,near:null,mid:null,far:null};
 function plSeason(){const m=MONTH();return{m,
   lilac:m>=4&&m<=5,rhodo:m>=4&&m<=5,   /* bloom from late May (a little early, on purpose) through June */
-  fern:m>=4&&m<=10,fernCol:m===4?'#86b04c':m<=7?'#6e9a44':m===8?'#a3a04a':'#8a5a30',fernH:m===4?.85:1,
+  fern:m>=4&&m<=10,fernCol:m===4?'#93bd42':m<=7?'#79a848':m===8?'#a3a04a':'#8a5a30',fernH:m===4?.85:1,
   /* bilberry: leaves out in May (fresh light green), flowers hidden under them, berries ripe July-August, the leaves turn red in
      September-October and fall; the green twigs stand bare through the winter. Lingonberry: evergreen; pale pink bells in June, red
      berries from August, many still on in October. */
@@ -89,13 +89,18 @@ function rhodoModel(){const H=rnd(1.3,2.3),R=rnd(1,1.6),cy=H*.5,ry=H*.5,L={P:[],
     plCard(F,p.clone().addScaledVector(up,.06*s),ax.clone().multiplyScalar(.17*s),up.clone().multiplyScalar(.15*s),d,1);plCard(F,p.clone().addScaledVector(up,.06*s),az.clone().multiplyScalar(.17*s),up.clone().multiplyScalar(.15*s),d,1);
     plCard(F,p.clone().addScaledVector(up,.15*s),ax.clone().multiplyScalar(.16*s),az.clone().multiplyScalar(.16*s),up,1)}   /* two crossed cards and one on top: round from every side */
   return{leaf:plGeo(L),flow:plGeo(F),wood:mergeGs(W),core:coreBlob(R*.8,ry*.78,cy*.95),H,R}}
-function fernModel(v,seg,every){const lady=v%2===1,n=Math.round(lady?rnd(7,11):rnd(8,12)),A={P:[],N:[],U:[],C:[]},S=seg||5,u0=lady?.5:0,u1=lady?1:.5;
-  for(let i=0;i<n;i++){if(every&&i%every)continue;const az=i/n*6.283+rnd(-.25,.25),Lf=lady?rnd(.6,1):rnd(.8,1.3),w=Lf*(lady?.5:.42),e0=lady?rnd(.9,1.2):rnd(1.15,1.38),bend=(lady?rnd(.13,.2):rnd(.08,.15))*5/S   /* lady fern: fronds rise at 50-70 degrees and arch over; they lay too flat on the ground */,
+function fernModel(v,seg,every){const may=plSeason().m===4,lady=v%2===1,n=Math.round(lady?rnd(5,9):rnd(8,12)),A={P:[],N:[],U:[],C:[]},S=seg||5,u0=lady?.5:0,u1=lady?1:.5;
+  for(let i=0;i<n;i++){if(every&&i%every)continue;const az=i/n*6.283+rnd(-.25,.25),Lf=lady?rnd(.6,1):may?rnd(.8,1.2):rnd(1,1.5)   /* summer photos: an open funnel of long fronds, the tips arching over to level */,w=Lf*(lady?.5:.42),e0=lady?rnd(.75,1.15)+(may?.15:0):may?rnd(1.3,1.48):rnd(1.15,1.38),bend=(lady?rnd(.13,.2):may?rnd(.03,.08):rnd(.12,.2))*5/S   /* the ostrich fern in May (spring photos): a tight upright shuttlecock, the fronds at 75-85 degrees and barely arching yet */   /* lady fern: fronds rise at 50-70 degrees and arch over; they lay too flat on the ground */,
       h=plV(Math.cos(az),0,Math.sin(az)),lat=plV(-h.z,0,h.x),roll=rnd(-.35,.35),pts=[];let p=plV(h.x*.04,0,h.z*.04),e=e0;
     for(let s=0;s<=S;s++){pts.push(p.clone());const dl=Lf/S;p=p.clone().add(plV(h.x*Math.cos(e)*dl,Math.sin(e)*dl,h.z*Math.cos(e)*dl));e-=bend}
     for(let s=0;s<S;s++){const a=pts[s],b=pts[s+1],tg=b.clone().sub(a).normalize(),l=lat.clone().applyAxisAngle(tg,roll),nn=new THREE.Vector3().crossVectors(l,tg).normalize();if(nn.y<0)nn.negate();nn.add(plV(0,.8,0)).normalize();
       const va=s/S,vb=(s+1)/S,ao0=.55+.45*va,ao1=.55+.45*vb,Q=[[a,-1,va,ao0],[a,1,va,ao0],[b,1,vb,ao1],[b,-1,vb,ao1]].map(([q,sd,vv,ao])=>[q.x+l.x*sd*w/2,q.y+l.y*sd*w/2,q.z+l.z*sd*w/2,sd<0?u0:u1,vv,ao]);
       for(const t of [0,1,2,0,2,3,0,2,1,0,3,2]){const q=Q[t];A.P.push(q[0],q[1],q[2]);A.N.push(nn.x,nn.y,nn.z);A.U.push(q[3],q[4]);A.C.push(q[5],q[5],q[5])}}}
+  /* ostrich fern: last year's fertile fronds stand in the middle of the crown all year, stiff, narrow and dark brown, half the height
+     (in nearly every spring photo); the vertex colour turns the green material brown */
+  if(!lady&&!every){const nf=2+((Math.random()*3)|0);for(let i=0;i<nf;i++){const az=rnd(0,6.3),Lf=rnd(.4,.6),w=Lf*.2,el=rnd(1.3,1.5),h=plV(Math.cos(az),0,Math.sin(az)),lat=plV(-h.z,0,h.x),a=plV(h.x*.03,0,h.z*.03),b=a.clone().add(plV(h.x*Math.cos(el)*Lf,Math.sin(el)*Lf,h.z*Math.cos(el)*Lf)),
+      Q=[[a,-1,.25],[a,1,.25],[b,1,1],[b,-1,1]].map(([q,sd,vv])=>[q.x+lat.x*sd*w/2,q.y,q.z+lat.z*sd*w/2,sd<0?.1:.4,vv]);
+      for(const t of [0,1,2,0,2,3,0,2,1,0,3,2]){const q=Q[t];A.P.push(q[0],q[1],q[2]);A.N.push(0,1,0);A.U.push(q[3],q[4]);A.C.push(.5,.13,.28)}}}
   return plGeo(A)}
 /* ---- bilberry (mustikka, Vaccinium myrtillus) and lingonberry (puolukka, V. vitis-idaea): the dwarf shrubs of the forest floor ----
    After reference photos (iNaturalist, Finland and the Nordic countries; refs/mustikka.json, refs/puolukka.json). Bilberry: 15-35 cm,

@@ -203,3 +203,5 @@ date,version,spot,draw_calls,triangles,load_s,backend,errors,note
 2026-12-25,v0.424,islet,1714,6957650,169,webgpu,0,"v0.424 reed and club-rush"
 2026-12-25,v0.424,mustikkamaa,1396,6691822,154,webgpu,0,"v0.424 reed and club-rush"
 2026-12-25,v0.424,mustikkamaa,1387,7324750,160,webgpu,0,"v0.424 January"
+2026-12-25,v0.425,mustikkamaa,1376,6763968,177,webgpu,0,"v0.425 ferns"
+2026-12-25,v0.425,korkeasaari,1111,4693082,171,webgpu,0,"v0.425 ferns"

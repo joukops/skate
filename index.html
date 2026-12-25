@@ -56,7 +56,7 @@ html,body{background:linear-gradient(180deg,#1b2a52 0%,#3b4a7a 45%,#c98f6a 82%,#
 #stTog i::after{content:'';position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .2s}
 #stTog input:checked+i{background:#2f9a4a}#stTog input:checked+i::after{transform:translateX(20px)}
 #stTog input:focus-visible+i{outline:2px solid #fff;outline-offset:2px}
-@media(min-width:760px){#stTog{left:calc(max(12px,env(safe-area-inset-left)) + 398px);top:calc(max(12px,env(safe-area-inset-top)) + 11px)}}
+@media(min-width:760px){#stTog{left:calc(max(12px,env(safe-area-inset-left)) + 398px);top:calc(max(12px,env(safe-area-inset-top)) + 11px)}#tele{left:calc(max(12px,env(safe-area-inset-left)) + 512px)}}   /* the place buttons start after the 3D switch */
 #stDiv{display:none;position:fixed;left:50%;top:0;bottom:0;width:4px;margin-left:-2px;background:#000;z-index:5;pointer-events:none}
 body.stereo #stDiv{display:block}
 body.stereo #hl,body.stereo #hr,body.stereo #where,body.stereo #tele,body.stereo #map,body.stereo #mapZoom,body.stereo #mapHelp,body.stereo #mapPlus,body.stereo #mapMinus,body.stereo #mapClose,body.stereo #osm,body.stereo #wxClk,body.stereo #clkPan,body.stereo #sndBtn,body.stereo #ver,body.stereo #bmark,body.stereo #mouseHint,body.stereo #meshNote{display:none!important}
@@ -151,7 +151,7 @@ button.pri{background:var(--yel);border-color:var(--yel);color:var(--ink);font-s
 <div id="diag"></div>
 
 <div id="stDiv" aria-hidden="true"></div>
-<div id="ver">v0.395 · 25.12. 02:37</div>
+<div id="ver">v0.397 · 25.12. 02:38</div>
 <div id="warm">Preparing the view…<br><small>the first moments can be slow</small></div>
 <div id="menu" class="ov" style="display:block"><div class="col"><div class="mL">
   <div class="crest"><i style="background:#0000bf"></i><i style="background:#009246"></i><i style="background:#ffe977"></i><i style="background:#f5a3c7"></i></div>
@@ -6135,7 +6135,7 @@ async function buildWorld(D){
       /* the reflection is a second drawing of the scene: normally at a quarter of the screen's resolution, every other frame, and only what is
          within 420 m (the sky colour fills in where nothing was drawn); within 3 m of the water it is drawn sharp every frame */
       {const RB=mirror.reflector,ub=RB.updateBefore.bind(RB);let fc=0;
-       const ur=RB._updateResolution.bind(RB);RB._updateResolution=(rt,r)=>{const S=STEREO;if(S.cur&&S.rtL){rt.setSize(Math.max(1,Math.round(S.rtL.width*RB.resolution)),Math.max(1,Math.round(S.rtL.height*RB.resolution)));return}ur(rt,r)};   /* 3D stereo: each eye's mirror at that eye's picture size */
+       if(/test/.test(location.hash))window.__MIR=mirror;const ur=RB._updateResolution.bind(RB);RB._updateResolution=(rt,r)=>{const S=STEREO;if(S.cur&&S.rtL){rt.setSize(Math.max(1,Math.round(S.rtL.width*RB.resolution)),Math.max(1,Math.round(S.rtL.height*RB.resolution)));return}ur(rt,r)};   /* 3D stereo: each eye's mirror at that eye's picture size */
        RB.updateBefore=frame=>{const cp=camera.position,C=STEREO.cur||camera;let near=cp.y-SEA<3.2;if(near){near=isWater(cp.x,cp.z);for(let k=0;k<8&&!near;k++)near=isWater(cp.x+Math.cos(k*.785)*3,cp.z+Math.sin(k*.785)*3)}
          if(DBG('norefl')||!near&&!BINO.on&&!seaInView()){REFLK.value=0;return}REFLK.value=1;   /* no open water anywhere in the view (in the city streets): the reflection is not drawn at all */
          if(BINO.on)near=true;   /* binoculars: the narrow view draws little, so the reflection is full quality, every frame, to the horizon */
@@ -6145,7 +6145,10 @@ async function buildWorld(D){
          /* the reflection reuses this frame's shadow map (each render() redrew the whole shadow pass again), and small things further than 30 m
             (lamps, signs, benches, bins: a few pixels in a quarter-resolution mirror) are left out of it */
          if(SHF===FRAMEN)sun.shadow.autoUpdate=false;const HID=near?[]:REFLSKIP.concat(reflAway()).filter(o=>o&&o.visible);for(const o of HID)o.visible=false;SUNS.block=true;
-         try{ub(frame)}finally{SUNS.block=false;sun.shadow.autoUpdate=false;for(const o of HID)o.visible=true;   /* autoUpdate stays off until the next frame: the nested render bumps three's render id, so the main pass would redraw the whole shadow map a second time after it */renderer.setClearAlpha(ca);if(!near){C.far=f0;C.updateProjectionMatrix()}}}}
+         /* 3D stereo: the mirror camera is the eye camera reflected, which flips left and right; an eye's off-axis frustum must be flipped with it
+            (element 8 is the sideways skew), or each eye's mirror shows the other eye's part of the world */
+         const PE=C.projectionMatrix.elements,SK=PE[8];if(SK)PE[8]=-SK;
+         try{ub(frame)}finally{PE[8]=SK;SUNS.block=false;sun.shadow.autoUpdate=false;for(const o of HID)o.visible=true;   /* autoUpdate stays off until the next frame: the nested render bumps three's render id, so the main pass would redraw the whole shadow map a second time after it */renderer.setClearAlpha(ca);if(!near){C.far=f0;C.updateProjectionMatrix()}}}}
       water.material.fog=false;water.rotation.x=-Math.PI/2;water.position.set((X0+X1)/2,SEA,(Z0+Z1)/2);scene.add(water)}catch(e){water=null;report('water: '+e.message)}}
    {const swm=new THREE.MeshBasicMaterial();swm.fragmentNode=seaFrag(null);swm.fog=false;simpleWater=new THREE.Mesh(wg.clone(),swm)}simpleWater.rotation.x=-Math.PI/2;simpleWater.position.set((X0+X1)/2,SEA,(Z0+Z1)/2);scene.add(simpleWater);
    /* the sea out to the horizon: a ring round you beyond the sea plane, rising imperceptibly to your eye height at its far edge, so no thin strip of
@@ -8080,7 +8083,7 @@ function benchStep(raw){const B=BENCH;if(B.done||!(raw>0))return;
   if(!B.box){B.box=document.createElement('div');B.box.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:120;background:rgba(0,0,20,.82);color:#fff;font:15px/1.5 ui-monospace,monospace;padding:14px 18px;border-radius:10px;white-space:pre;pointer-events:none';document.body.appendChild(B.box)}
   const line=r=>r[0].padEnd(12)+String(r[1]).padStart(5)+' fps'+String(r[2]).padStart(6)+' low'+String(r[3]).padStart(7)+' draws'+String(r[4]).padStart(6)+'k tris  res '+r[5]+'  view '+r[6]+'%';
   if(B.i<0||B.t>12000){if(B.i>=0&&B.n){B.fr.sort((a,b)=>b-a);const low=B.fr[Math.floor(B.fr.length*.05)]||B.fr[0];B.res.push([B.spots[B.i][0],(1000*B.n/B.ms).toFixed(1),(1000/low).toFixed(1),B.dc,Math.round(B.tr/1000),(DPR||1).toFixed(2),Math.round(100*(window.VIEWK||1))])}
-    B.i++;if(B.i>=B.spots.length){B.done=true;window.__CAM=null;window.__BENCH=B.res;B.box.textContent='BENCHMARK v0.395 · 25.12. 02:37  '+quality.toUpperCase()+'  '+(renderer.backend.isWebGPUBackend?'WebGPU':'WebGL')+'\n'+B.res.map(line).join('\n')+'\n(fps = average, low = slowest 5% of frames)';return}
+    B.i++;if(B.i>=B.spots.length){B.done=true;window.__CAM=null;window.__BENCH=B.res;B.box.textContent='BENCHMARK v0.397 · 25.12. 02:38  '+quality.toUpperCase()+'  '+(renderer.backend.isWebGPUBackend?'WebGPU':'WebGL')+'\n'+B.res.map(line).join('\n')+'\n(fps = average, low = slowest 5% of frames)';return}
     benchGo(B.i);B.t=0;B.n=0;B.ms=0;B.dc=0;B.tr=0;B.fr=[]}
   B.t+=raw;if(B.t>4000){B.n++;B.ms+=raw;B.fr.push(raw);const I=window.__DC||[0,0];B.dc=Math.max(B.dc,I[0]||0);B.tr=Math.max(B.tr,I[1]||0)}
   B.box.textContent='BENCHMARK '+(B.i+1)+' / '+B.spots.length+'  '+B.spots[B.i][0]+'  '+Math.max(0,Math.ceil((12000-B.t)/1000))+' s\n'+B.res.map(line).join('\n')}
@@ -8359,7 +8362,7 @@ function updateCamera(dt,orbit){
     if(RIDE==='walk'&&!drag&&!locked&&Pl.lookT>.4){const tg=Pl.yaw;let d=tg-Pl.camYaw;d=Math.atan2(Math.sin(d),Math.cos(d));Pl.camYaw+=d*Math.min(1,dt*9)}
     else if(Pl.lookT>1.6&&!drag){const tgt=Pl.yaw;   /* backing up keeps the camera where it is: no swing round to face the way you roll */let d=tgt-Pl.camYaw;d=Math.atan2(Math.sin(d),Math.cos(d));Pl.camYaw+=d*Math.min(1,dt*(Math.abs(Pl.v)>.5?3.6:1));Pl.camPitch+=(.18-Pl.camPitch)*Math.min(1,dt*1.5)}
     const fx=-Math.sin(Pl.camYaw),fz=-Math.cos(Pl.camYaw),rx=-fz,rz=fx,pit=Pl.camPitch,vy=Pl.visY===null?Pl.y:Pl.visY;
-    const inCar=CAR.on,tp=new THREE.Vector3(Pl.x+rx*(inCar?0:.45),vy+(inCar?2.05:1.55),Pl.z+rz*(inCar?0:.45));if(camPiv.lengthSq()===0||camPiv.distanceTo(tp)>8)camPiv.copy(tp);else camPiv.lerp(tp,1-Math.exp(-dt*18));
+    const inCar=CAR.on,tp=new THREE.Vector3(Pl.x+rx*(inCar||STEREO.on?0:.45),vy+(inCar?2.05:1.55),Pl.z+rz*(inCar||STEREO.on?0:.45));if(camPiv.lengthSq()===0||camPiv.distanceTo(tp)>8)camPiv.copy(tp);else camPiv.lerp(tp,1-Math.exp(-dt*18));
     const want=(inCar?Math.max(6,CAMD*1.7)*(1+Math.abs(Pl.v)*.005):CAMD*(1+Math.abs(Pl.v)*.012)),bx=-fx*Math.cos(pit),bz=-fz*Math.cos(pit),by=Math.sin(pit);
     /* pull in in front of walls (instantly), ease back out */
     let lim=want;for(let d=.6;d<=want;d+=.25){const x=camPiv.x+bx*d,z=camPiv.z+bz*d,y=camPiv.y+by*d;if(surf(x,z)===2&&!inDIY(x,z)||G(x,z,y)>y-.35){lim=Math.max(.7,d-.35);break}}
@@ -8410,6 +8413,7 @@ function stereoScreenCm(){if(STEREO.scrW)return STEREO.scrW;const d=devicePixelR
   if(Math.abs(a-2800)<140&&Math.abs(b-1752)<120)return 26.7;if(Math.abs(a-2960)<140&&Math.abs(b-1848)<120)return 28.6;   /* Tab S10+ / S9+ · Tab S10 Ultra / S9 Ultra (14.6") */
   return Math.round(sw*2.54/(mobile?130:96)*10)/10}
 const STV=new THREE.Vector3();
+if(/test/.test(location.hash))window.__ST=STEREO;
 function stereoRender(){const S=STEREO,W=cw||innerWidth,H=ch||innerHeight,pr=renderer.getPixelRatio(),hw=W/2,ew=Math.max(1,Math.round(hw*pr)),eh=Math.max(1,Math.round(H*pr));
   if(!S.rtL){const o={type:THREE.HalfFloatType,samples:renderer.samples||0,generateMipmaps:false,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter};S.rtL=new THREE.RenderTarget(ew,eh,o);S.rtR=new THREE.RenderTarget(ew,eh,o);
     S.L=new THREE.PerspectiveCamera();S.R=new THREE.PerspectiveCamera();for(const c of [S.L,S.R])c.matrixAutoUpdate=true;

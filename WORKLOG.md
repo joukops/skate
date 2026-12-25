@@ -173,6 +173,11 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
 ---
 
 ## 3. Done recently (newest first)
+- 2026-12-25: 3D stereo fixes from the owner's tablet screenshots (v0.393). (1) Water reflections showed the other eye's part of the
+  world: the mirror camera is the eye camera reflected (x flipped), so the eye's off-axis skew (projectionMatrix element 8) must be
+  negated for the mirror render; done around ub(frame) in the reflection patch. (2) The right eye cut the rider off at the divider: in
+  3D the camera pivot has no 0.45 m over-the-shoulder offset, so the rider sits on both eyes' lines of sight. (3) With 3D off the switch
+  covered the first place buttons: on wide screens #tele now starts at +512 px. Test hooks (#test only): window.__MIR, window.__ST.
 - 2026-12-20: STOPPED HERE (owner paused the bird rebuild to save usage). Done on the one-skin method: eider, goldeneye, goosander, tufted
   duck. Next when resumed: swan and grebe, then gulls/terns/cormorant, waders, city and small birds, swift/swallow, then the old-vs-new table
   (old renders must be re-made with `self.__OLDBIRDS=1` or from v0.389; old scores = last line per species in refs/scores.csv).

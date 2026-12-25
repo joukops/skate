@@ -122,9 +122,9 @@ else if(Q.plants){/* garden and woodland plants (blk_PL.js): rows of variants, t
   const W=new THREE.Color(1,1,1);let n=0;for(let k=0;k<2;k++){for(let v=0;v<PLNV;v++){const o=PLS.near[k][v],x=(v-(PLNV+1)/2)*4.2,z=k*-6;P(o.leaf,x,z,W);P(o.flow,x,z,plFlowerCol(PLK[k],(v*.27+k*.1)%1));P(o.wood,x,z);P(o.core,x,z,W)}
     const xm=(PLNV-(PLNV+1)/2)*4.2+1,z=k*-6;P(PLS.mid[k].leaf,xm,z,W);P(PLS.mid[k].flow,xm,z,plFlowerCol(PLK[k],.1));P(PLS.mid[k].core,xm,z);P(PLS.far[k],xm+4.5,z,W)}
   for(let v=0;v<PLNV;v++)for(let j=0;j<3;j++)P(PLS.near[2][v].leaf,(v-(PLNV+1)/2)*4.2+(j-1)*1.3,5+j%2,W,.8+j*.15);P(PLS.mid[2].leaf,(PLNV-(PLNV+1)/2)*4.2+1,5.5,W);
-  info=`plants, month ${MONTH()+1}: lilac (back), rhododendron, ferns (front); right: medium and far`;camera.position.set(0,+(Q.h||5),+(Q.d||22))}
+  info=`plants, month ${MONTH()+1}: lilac (back), rhododendron, ferns (front); right: medium and far`;camera.position.set(+(Q.x||0),+(Q.h||5),+(Q.d||22));camera.lookAt(+(Q.x||0),+(Q.y||1.5),+(Q.z||0))}
 else if(Q.bush){/* the bushes (BUSHDEF) in a row, at 1.6x like a large one in the game; &month=N for the season */
-  TSP.bush.forEach((B,i)=>{put(B,(i-(TSP.bush.length-1)/2)*5,0,1.6)});info='bushes, month '+(MONTH()+1);camera.position.set(0,+(Q.h||3),+(Q.d||20));camera.lookAt(0,1.5,0)}
+  TSP.bush.forEach((B,i)=>{put(B,(i-(TSP.bush.length-1)/2)*5,0,1.6)});info='bushes, month '+(MONTH()+1);camera.position.set(+(Q.x||0),+(Q.h||3),+(Q.d||20));camera.lookAt(+(Q.x||0),+(Q.y||1.5),0)}
 else if(Q.all){let x=-(keys.length-1)*6;for(const k of keys){put(TSP[vi(k,+(Q.v||0))],x,0);LBL.push([k,x]);x+=12}camera.position.set(0,+(Q.h||9),+(Q.d||95));}
 else if(Q.glb){/* a ready-made model next to ours, both at the same height */
   const k=Q.sp||'kuusi',sp=TSP[vi(k,+(Q.v||0))];put(sp,-7,0);
@@ -139,7 +139,7 @@ else{const k=Q.sp||'kuusi',v=+(Q.v||0),sp=TSP[vi(k,v)];
 done();if(Q.nocore)for(const sp of TSP)sp.core.visible=false;if(Q.white)for(const sp of TSP)if(sp.cards){sp.cards.material.color.set(Q.white);if(Q.nomap)sp.cards.material.map=null;sp.cards.material.needsUpdate=true}
 lbl.textContent=lbl.textContent||info;
 if(LBL.length){const pl=document.createElement('div');document.body.appendChild(pl);const place=()=>{pl.innerHTML='';for(const[k,x]of LBL){const v=new THREE.Vector3(x,-.5,0).project(camera),e=document.createElement('div');e.style.cssText=`position:fixed;left:${(v.x+1)/2*innerWidth}px;top:${(1-v.y)/2*innerHeight+8}px;transform:translateX(-50%);text-align:center;font:700 15px system-ui;color:#123;line-height:1.15;white-space:nowrap`;e.innerHTML=`${NAMES[k][0]}<br><span style="font-weight:500;font-size:13px">${NAMES[k][1]}</span>`;pl.appendChild(e)}};setTimeout(()=>{place();ctl.addEventListener('change',place)},50);addEventListener('resize',()=>setTimeout(place,50))}
-const ctl=new OrbitControls(camera,renderer.domElement);ctl.target.set(0,+(Q.ty||(Q.one&&SPEC.sp.kind==='bird'?.15:8)),0);ctl.update();
+const ctl=new OrbitControls(camera,renderer.domElement);ctl.target.set(+(Q.x||0),+(Q.ty||(Q.one&&SPEC.sp.kind==='bird'?.15:Q.bush||Q.plants?1.5:8)),+(Q.tz||0));ctl.update();
 ui.innerHTML=`<b>Tree lab</b> <select id=sp>${keys.map(k=>`<option ${k===(Q.sp||'kuusi')?'selected':''}>${k}</option>`).join('')}</select> <select id=v>${[...Array(TNV).keys()].map(i=>`<option ${i==(Q.v||0)?'selected':''}>${i}</option>`).join('')}</select> <button id=go>show</button> <button id=al>all</button> <button id=rw>variants</button> <button id=fr>near/mid/far</button>`;
 const go=o=>{location.search=new URLSearchParams(Object.assign({sp:sp.value,v:v.value},o)).toString()};
 document.getElementById('go').onclick=()=>go({});document.getElementById('al').onclick=()=>go({all:1});document.getElementById('rw').onclick=()=>go({row:1,d:60});document.getElementById('fr').onclick=()=>go({far:3,d:50});

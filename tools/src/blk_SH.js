@@ -110,12 +110,17 @@ function shoreKindGround(out,wp,dist,mk,sh,cell2,A,NZ){const SHT=window.SHT;if(!
 
 /* common reed belts: two crossed cards per clump with a drawn texture (green stems, long leaves, purple-brown plumes, a share of
    last year's straw-coloured stalks), swaying a little; only the clumps around you and ahead are drawn (refilled like the stones) */
-function reedTex(){const Wd=256,H=512,c=document.createElement('canvas');c.width=Wd;c.height=H;const g=c.getContext('2d'),R=(a,b)=>a+Math.random()*(b-a),pick=a=>a[(Math.random()*a.length)|0];g.lineCap='round';
-  for(let i=0;i<46;i++){const dry=Math.random()<.22,x0=R(10,Wd-10),top=R(.04,.3)*H,lean=R(-22,22),col=dry?pick(['#a8966a','#9a875c','#b4a476']):pick(['#5f7442','#6a7e48','#54693a','#71804e']);
+/* The stand follows the month (refs/jarviruoko.json; Phragmites keeps last year's stalks standing): December-April all straw with
+   pale fluffy plumes; in May the new shoots are knee to waist high among the old straw; June mostly green, not yet full height;
+   July-August full green, the new plumes purple-brown from August; September olive and yellowing; October-November tan. */
+function reedSeason(){const m=MONTH(),G=['#5f7442','#6a7e48','#54693a','#71804e'],Y=['#8a8a48','#96904e','#7c8244','#a39a56'],T=['#b09a62','#a48e58','#bca870'];
+  return m>=11||m<=3?{dry:1,gh:0,g:G,pl:.6}:m===4?{dry:.6,gh:.42,g:['#6f8f44','#7a9a4a','#648640'],pl:0}:m===5?{dry:.35,gh:.75,g:G,pl:0}:m===6?{dry:.22,gh:1,g:G,pl:.1}:m===7?{dry:.22,gh:1,g:G,pl:.4}:m===8?{dry:.25,gh:1,g:Y,pl:.45}:{dry:.3,gh:1,g:T,pl:.5,tan:true}}
+function reedTex(){const Wd=256,H=512,c=document.createElement('canvas');c.width=Wd;c.height=H;const g=c.getContext('2d'),R=(a,b)=>a+Math.random()*(b-a),pick=a=>a[(Math.random()*a.length)|0],S=reedSeason();g.lineCap='round';
+  for(let i=0;i<46;i++){const dry=Math.random()<S.dry,x0=R(10,Wd-10),top=dry?R(.04,.3)*H:H-(H-R(.04,.3)*H)*S.gh*R(.75,1),lean=R(-22,22)*(dry?1:Math.max(.4,S.gh)),col=dry?pick(['#a8966a','#9a875c','#b4a476','#c2b081']):pick(S.g);
     g.strokeStyle=col;g.lineWidth=R(1.8,2.8);g.beginPath();g.moveTo(x0,H);g.quadraticCurveTo(x0+lean*.3,(H+top)/2,x0+lean,top);g.stroke();
-    if(!dry)for(let k=0;k<4;k++){const t=R(.25,.8),y=H-(H-top)*t,x=x0+lean*t*t,dir=Math.random()<.5?-1:1,l=R(40,90);g.strokeStyle=pick(['#5d7340','#6b8148','#4f6436']);g.lineWidth=R(2.5,4);g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+dir*l*.6,y-l*.35,x+dir*l,y+l*.15);g.stroke()}   /* leaves arch out and droop */
-    if(Math.random()<(dry?.5:.3)){const px=x0+lean,py=top,side=Math.random()<.5?-1:1,L=R(28,44);g.lineWidth=1.1;
-      for(let k=0;k<34;k++){const t=k/34,y=py+t*L,x=px+side*t*t*9;g.strokeStyle=dry?pick(['#8a7c62','#978a70','#7c6e58']):pick(['#4a3c36','#56463e','#40342e','#5e4c42']);g.beginPath();g.moveTo(x,y);g.lineTo(x+side*R(2,7)*(1-t*.5),y+R(5,11));g.stroke();g.beginPath();g.moveTo(x,y);g.lineTo(x-side*R(1,4),y+R(4,9));g.stroke()}}}   /* the plume, nodding to one side */
+    for(let k=0;k<(dry?(S.dry===1?1:0):4);k++){const t=R(.25,.8),y=H-(H-top)*t,x=x0+lean*t*t,dir=Math.random()<.5?-1:1,l=R(40,90)*(dry?.6:Math.max(.5,S.gh));g.strokeStyle=dry?pick(['#b4a476','#a8966a']):pick(S.g);g.lineWidth=dry?R(1.5,2.5):R(2.5,4);g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+dir*l*.6,y-l*.35,x+dir*l,y+l*(dry?.5:.15));g.stroke()}   /* leaves arch out and droop; a few dead ones hang on through the winter */
+    if(Math.random()<(dry?.5:S.pl)){const px=x0+lean,py=top,side=Math.random()<.5?-1:1,L=R(28,44);g.lineWidth=dry?1.5:1.1;
+      for(let k=0;k<34;k++){const t=k/34,y=py+t*L,x=px+side*t*t*9;g.strokeStyle=dry?pick(['#b9ad94','#c8bda6','#a89c84']):S.tan?pick(['#8a7c62','#978a70','#7c6e58']):pick(['#4a3c36','#56463e','#40342e','#5e4c42']);g.beginPath();g.moveTo(x,y);g.lineTo(x+side*R(2,7)*(1-t*.5),y+R(5,11));g.stroke();g.beginPath();g.moveTo(x,y);g.lineTo(x-side*R(1,4),y+R(4,9));g.stroke()}}}   /* the plume, nodding to one side: purple-brown when new, pale and fluffy on the old stalks */
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t}
 function reedsInit(){const P=SHK.reedP;if(!P||!P.length)return;const CAP=quality==='ultra'?6500:quality==='high'?4500:2800;
   const g=new THREE.BufferGeometry(),pos=[],uv=[],nrm=[],idx=[];for(let k=0;k<2;k++){const a=k*Math.PI/2,cx=Math.cos(a)*.5,cz=Math.sin(a)*.5,b=pos.length/3;

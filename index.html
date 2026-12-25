@@ -151,7 +151,7 @@ button.pri{background:var(--yel);border-color:var(--yel);color:var(--ink);font-s
 <div id="diag"></div>
 
 <div id="stDiv" aria-hidden="true"></div>
-<div id="ver">v0.422 · 25.12. 10:35</div>
+<div id="ver">v0.423 · 25.12. 11:51</div>
 <div id="warm">Preparing the view…<br><small>the first moments can be slow</small></div>
 <div id="menu" class="ov" style="display:block"><div class="col"><div class="mL">
   <div class="crest"><i style="background:#0000bf"></i><i style="background:#009246"></i><i style="background:#ffe977"></i><i style="background:#f5a3c7"></i></div>
@@ -7703,6 +7703,15 @@ const TREEDEF=[
  {k:'kelo',dead:true,trunk:{h:13,r0:.3,r1:.13,bend:.35},crown:()=>keloCrown(),leaf:'#9a978e',r:.3}];
 /* juniper from the photos (refs/kataja.json): dense to the ground and opaque, grey-green, a narrow flame with a pointed top or a broad cone;
    small upright sprays all over a surface of revolution (widest a third of the way up), over a needle shell that closes the gaps */
+/* a shrub on its own stems (hazel, shrub willow, raspberry), after the winter photos, which show what the leaves hide: many thin
+   stems from one stool, the inner ones upright, the outer ones leaning out and arching over; leaves in loose plates along the upper stems */
+function shrubGeo(o){const L={P:[],N:[],U:[],C:[]},W=[],SEG=3,cy=o.H*.55,nrm=p=>plV(p.x/o.R,(p.y-cy)/o.H*1.4+.45,p.z/o.R).normalize();
+  for(let i=0;i<o.n;i++){const a=i*2.4+rnd(-.3,.3),k=Math.sqrt((i+.5)/o.n),h=o.H*rnd(.72,1)*(1-.3*k*k),ca=Math.cos(a),sa=Math.sin(a),b0=.1+o.R*.08*k,
+      at=t=>{const r=b0*k+o.R*k*rnd(.85,1.1)*Math.pow(t,o.arch);return plV(ca*r+rnd(-.06,.06)*t,h*t*(1-o.droop*t*t*k),sa*r+rnd(-.06,.06)*t)};let p=plV(ca*b0*k,0,sa*b0*k);
+    for(let s=1;s<=SEG;s++){const t=s/SEG,q=at(t),r0=o.r*(1-(t-1/SEG)*.75),r1=o.r*(1-t*.75);plCyl(W,p,q,r0,r1,s===1?5:3);
+      if(t>o.from)for(let j=0;j<o.nc;j++){const c=p.clone().lerp(q,rnd(.15,1)).add(plV(rnd(-.25,.25)*o.cs,rnd(-.1,.2)*o.cs,rnd(-.25,.25)*o.cs)),[u,v]=plAxes(plV(rnd(-1,1),rnd(-.3,1),rnd(-1,1)),o.cs*rnd(.85,1.25),o.cs*rnd(.85,1.25),.6);   /* turned every way, like the crowns' cards: all facing out, each showed as a pale disc */
+        plCard(L,c,u,v,nrm(c),.5+.5*smooth(c.y/o.H))}p=q}}
+  return{cards:plGeo(L),wood:mergeGs(W),core:coreBlob(o.R*.55,o.H*.27,o.H*.6,1)}}
 function juniperCards(rx,H,n){const pos=[],nor=[],uv=[],col=[],v=new THREE.Vector3(),q=new THREE.Quaternion(),e=new THREE.Euler(),UVS=[[0,0],[1,0],[1,1],[0,1]];
   for(let i=0;i<n;i++){const t=Math.pow((i+rnd(0,1))/n,.8),a=i*2.4+rnd(-.4,.4),rr=rx*2.05*Math.pow(t,.5)*Math.pow(1-t,.85)*rnd(.8,1.08)+.05,y=H*t*.97,s=rnd(.55,.8)*(1-.35*t)*Math.max(.8,rx*1.4);
     e.set(rnd(-.5,-.15),-a+Math.PI/2,rnd(-.25,.25),'YXZ');q.setFromEuler(e);const nn=new THREE.Vector3(Math.cos(a),.55,Math.sin(a)).normalize(),ao=.5+.5*t;
@@ -7714,9 +7723,13 @@ const BUSHDEF=[{rx:1,ry:.75,cy:.7,c:'#4d7236'},{rx:1.7,ry:.9,cy:.85,c:'#55783a'}
   {rx:.55,ry:1.6,cy:1.45,c:'#5a7462',ever:true,jun:3.4},   /* juniper: a narrow flame */
   {rx:.95,ry:1.25,cy:1.2,c:'#56705c',ever:true,jun:2.6},   /* juniper: a broad cone */
   {rx:1.4,ry:.55,cy:.5,c:'#5a7462',ever:true},   /* juniper: a low spreading mound */
-  {rx:1.3,ry:.8,cy:.8,c:'#6f8a52'},      /* willow: soft grey-green */
-  {rx:1.1,ry:1.1,cy:1.05,c:'#5f7a30'},   /* alder and hazel: round, yellow-green */
-  {rx:2.1,ry:.55,cy:.5,c:'#4f6a2e'},     /* raspberry and rose thicket: low and wide */
+  /* shrubs on their own stems (shrubGeo): n stems from one stool, height H and spread R in metres at scale 1 (the game scales .6-1.8),
+     arch: how late the stems lean out (1 a straight fan, 2 upright then arching over), droop: the tips sink, from: leaves above this share
+     of the stem, cs: leaf card size, nc: cards per stem section, r: stem radius at the base */
+  {c:'#62803a',bark:'#6b6052',sh:{n:9,H:3.3,R:1.9,arch:1.5,droop:.1,from:.3,cs:.7,nc:5,r:.038}},    /* hazel (pahkina): a vase of straight thin stems from one stool, leafy from knee height, the tops arching out */
+  {c:'#6f8a52',bark:'#6a6450',sh:{n:12,H:2.1,R:1.8,arch:1.05,droop:.05,from:.15,cs:.62,nc:5,r:.03}},  /* shrub willow (pensaspaju): a broad dome, the outer stems nearly flat, soft grey-green to the ground */
+  {c:'#5f8236',bark:'#7a5c46',sh:{n:14,H:1.35,R:1.5,arch:2,droop:.45,from:.3,cs:.5,nc:4,r:.012}},    /* raspberry (vadelma): a thicket of thin canes, upright then bowing over, red-brown */
+  {rx:1.9,ry:.6,cy:.58,c:'#4a6a2c'},     /* rose thicket: low and wide */
   {rx:.7,ry:.9,cy:1.7,c:'#58803c'}];     /* rowan or birch sapling: a small crown up on a stem */
 /* species by setting: 'urban' for streets and parks, 'natural' for wild greenery; the ground decides within natural */
 function treeSize(){const r=Math.random();return r<.3?rnd(.28,.55):r<.62?rnd(.55,.85):r<.92?rnd(.85,1.2):rnd(1.2,1.45)}
@@ -7802,7 +7815,7 @@ function buildTreeMeshes(){const leafT=texA(leafCanvasL()),needT=texA(needleCanv
     const fr=S.berries&&cards?(RF=>{if(!RF)return null;const g=rowanFruit(cards.geometry,RF.kind,RF.every);if(!g)return null;const m=mkI(g,RF.mat,NEARN);m.castShadow=false;return m})(rowanFruitMat()):null;
     if(!v&&fr){const RF=rowanFruitMat();mid.fr=mkI(midCards(fr.geometry,2,1.4,true),RF.mat,MIDN);mid.fr.castShadow=false}
     TSP.push({S,tr,tr2,cards,core,far,wood,mid,fr,trc:TRC,h:S.trunk.h*(1+TVO*.03)})}
-  TSP.bush=BUSHDEF.map(b=>{const SE=treeSeason({k:'bush',leaf:b.c,needles:b.ever}),bc   /* the juniper keeps its needles */=lin(SE.leaf);const c=b.jun?{cards:juniperCards(b.rx,b.jun,mobile?22:34),core:(g=>{const p=g.attributes.position;for(let i=0;i<p.count;i++){const t=clamp(p.getY(i)/b.jun),k=1.9*Math.pow(t,.5)*Math.pow(1-t,.85)+.08;p.setX(i,p.getX(i)*k);p.setZ(i,p.getZ(i)*k)}return g})(coreBlob(b.rx*.8,b.jun*.47,b.jun*.47,1))}:{cards:crownCards(b.rx,b.ry,b.cy,mobile?12:18),core:coreBlob(b.rx*.75,b.ry*.7,b.cy*.92)};if(SE.bare)c.core.scale(.001,.001,.001);const bt=b.ever?needT:leafT;return{cards:mkI(c.cards,M({map:SE.bare?twigTex('bush'):bt,alphaTest:SE.bare?.3:.5,vertexColors:true,roughness:.9,color:bc.clone().multiplyScalar(SE.bare?1:b.ever?1.25:.6)}),BH),core:mkI(c.core,M({map:bt,alphaTest:b.jun?.12:.5,side:THREE.DoubleSide,vertexColors:true,roughness:1,color:bc.clone().multiplyScalar(.8),emissive:bc.clone().multiplyScalar(.04)}),BH)}});   /* cores: a shell of leaves like the trees', not a solid lump; the juniper wears needles */   /* bushes follow the month like the trees */for(const B of TSP.bush){B.cards.castShadow=B.core.castShadow=false}   /* bushes: lighter, and no shadow pass (their shadows were barely visible) */
+  TSP.bush=BUSHDEF.map(b=>{const SE=treeSeason({k:'bush',leaf:b.c,needles:b.ever}),bc   /* the juniper keeps its needles */=lin(SE.leaf);const bl=SE.bare?1:.85*Math.pow(.39/Math.max(.02,.2126*bc.r+.7152*bc.g+.0722*bc.b),.6);   /* the same lift as the tree crowns: the bushes stood nearly black beside them */const c=b.sh?shrubGeo(b.sh):b.jun?{cards:juniperCards(b.rx,b.jun,mobile?22:34),core:(g=>{const p=g.attributes.position;for(let i=0;i<p.count;i++){const t=clamp(p.getY(i)/b.jun),k=1.9*Math.pow(t,.5)*Math.pow(1-t,.85)+.08;p.setX(i,p.getX(i)*k);p.setZ(i,p.getZ(i)*k)}return g})(coreBlob(b.rx*.8,b.jun*.47,b.jun*.47,1))}:{cards:crownCards(b.rx,b.ry,b.cy,mobile?22:34),core:coreBlob(b.rx*.75,b.ry*.7,b.cy*.92)};if(SE.bare)c.core.scale(.001,.001,.001);const bt=b.ever?needT:leafT;return{bare:!!SE.bare,fk:b.sh?1.7:b.jun?1.1:1.3,wood:c.wood?mkI(c.wood,M({color:lin(b.bark),roughness:.95,vertexColors:false}),BH):null,cards:mkI(c.cards,M({map:SE.bare?twigTex('bush'):bt,alphaTest:SE.bare?.3:.5,vertexColors:true,roughness:.9,color:bc.clone().multiplyScalar(SE.bare?1:bl*(b.ever?.9:.8))}),BH),core:mkI(c.core,M({map:bt,alphaTest:b.jun?.12:.5,side:THREE.DoubleSide,vertexColors:true,roughness:1,color:bc.clone().multiplyScalar(bl*.62),emissive:bc.clone().multiplyScalar(bl*.04)}),BH)}});   /* cores: a shell of leaves like the trees', not a solid lump; the juniper wears needles */   /* bushes follow the month like the trees */for(const B of TSP.bush){B.cards.castShadow=B.core.castShadow=false;if(B.wood)B.wood.castShadow=false}   /* bushes: lighter, and no shadow pass (their shadows were barely visible) */
   treeMeshes=true}
 function treeXf(t){const D=new THREE.Object3D(),wk=.74+hash2(t[0]+11,t[1]-7)*.56,hk=.82+hash2(t[1]+13,t[0])*.38,ln=(hash2(t[0]-3,t[1]+17)-.5)*.13;D.position.set(t[0],T(t[0],t[1])-.05,t[1]);
   D.rotation.set(ln,hash2(t[0],t[1])*6.3,(hash2(t[1]-9,t[0]+2)-.5)*.13,'YXZ');D.scale.set(t[2]*wk*(.94+hash2(t[1],t[0]+3)*.12),t[2]*hk,t[2]*wk*(.94+hash2(t[0]+5,t[1])*.12));D.updateMatrix();
@@ -7826,9 +7839,10 @@ function placeTrees(px,pz){if(!treeMeshes)return;treeC=[px,pz];const near=[];con
   TSP.forEach((sp,k)=>{sp.tr.count=nT[k];if(sp.tr2)sp.tr2.count=nT[k];sp.core.count=nN[k];if(sp.cards)sp.cards.count=nN[k];if(sp.fr)sp.fr.count=nN[k];if(k%TNV===0){sp.far.count=nF[k];sp.mid.wood.count=nM[k];if(sp.mid.cards)sp.mid.cards.count=nM[k];if(sp.mid.fr)sp.mid.fr.count=nM[k]}if(sp.wood)sp.wood.count=nN[k];for(const m of [sp.tr,sp.tr2,sp.cards,sp.core,sp.far,sp.wood,sp.fr,k%TNV===0&&sp.mid.wood,k%TNV===0&&sp.mid.cards,k%TNV===0&&sp.mid.fr]){if(!m)continue;m.visible=m.count>0;m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true}});
   /* bushes */
   const nb=[];for(const b of BU){const d=(b[0]-px)**2+(b[1]-pz)**2;if(d<260*260)nb.push([d,b])}nb.sort((a,b)=>a[0]-b[0]);const m=BUSHDEF.map(()=>0);
-  for(const[,b]of nb.slice(0,BH*3)){const v=b[3],i=m[v];if(i>=BH)continue;m[v]++;D.position.set(b[0],T(b[0],b[1])-.1,b[1]);D.rotation.set(0,hash2(b[0],b[1])*6.3,0);D.scale.set(b[2]*(.8+hash2(b[1],b[0])*.4),b[2],b[2]*(.8+hash2(b[0],b[1]+1)*.4));D.updateMatrix();
-    tint.setRGB(.7+hash2(b[1]+3,b[0])*.45,.8+hash2(b[0]+4,b[1])*.3,.6+hash2(b[0],b[1]+5)*.4);const B=TSP.bush[v];B.cards.setMatrixAt(i,D.matrix);B.core.setMatrixAt(i,D.matrix);B.cards.setColorAt(i,tint);B.core.setColorAt(i,tint)}
-  TSP.bush.forEach((B,v)=>{B.cards.count=B.core.count=m[v];for(const q of [B.cards,B.core]){q.visible=q.count>0;q.instanceMatrix.needsUpdate=true;if(q.instanceColor)q.instanceColor.needsUpdate=true}});
+  const mn=BUSHDEF.map(()=>0),BF2=(BINO.on?400:UL?90:FA?45:65)**2;   /* beyond this only the leafy core is drawn, a little larger: cards and stems for some 2000 bushes out to 260 m were a twentieth of the scene's triangles */
+  for(const[d2,b]of nb.slice(0,BH*3)){const v=b[3],i=m[v];if(i>=BH)continue;m[v]++;const B=TSP.bush[v],nearB=B.bare||d2<BF2;if(nearB)mn[v]=i+1;D.position.set(b[0],T(b[0],b[1])-.1,b[1]);D.rotation.set(0,hash2(b[0],b[1])*6.3,0);D.scale.set(b[2]*(.8+hash2(b[1],b[0])*.4),b[2],b[2]*(.8+hash2(b[0],b[1]+1)*.4));D.updateMatrix();
+    tint.setRGB(.7+hash2(b[1]+3,b[0])*.45,.8+hash2(b[0]+4,b[1])*.3,.6+hash2(b[0],b[1]+5)*.4);if(nearB){B.cards.setMatrixAt(i,D.matrix);if(B.wood)B.wood.setMatrixAt(i,D.matrix);B.cards.setColorAt(i,tint)}else{D.scale.multiplyScalar(B.fk);D.updateMatrix()}B.core.setMatrixAt(i,D.matrix);B.core.setColorAt(i,tint)}
+  TSP.bush.forEach((B,v)=>{B.core.count=m[v];B.cards.count=mn[v];if(B.wood)B.wood.count=mn[v];for(const q of [B.cards,B.core,B.wood]){if(!q)continue;q.visible=q.count>0;q.instanceMatrix.needsUpdate=true;if(q.instanceColor)q.instanceColor.needsUpdate=true}});
   placePlants(px,pz)}
 function treeHit(x,z){for(let di=-1;di<=1;di++)for(let dj=-1;dj<=1;dj++){const L=TH.get(dkey(Math.floor(x/6)+di,Math.floor(z/6)+dj));if(!L)continue;for(const t of L){const dx=x-t[0],dz=z-t[1];if(dx*dx+dz*dz<(t[3]==='c'?t[2]:(TREEDEF[t[3]]||TREEDEF[0]).r*t[2]+.18)**2)return true}}return false}
 
@@ -7924,7 +7938,7 @@ function rhodoModel(){const H=rnd(1.3,2.3),R=rnd(1,1.6),cy=H*.5,ry=H*.5,L={P:[],
     plCard(F,p.clone().addScaledVector(up,.15*s),ax.clone().multiplyScalar(.16*s),az.clone().multiplyScalar(.16*s),up,1)}   /* two crossed cards and one on top: round from every side */
   return{leaf:plGeo(L),flow:plGeo(F),wood:mergeGs(W),core:coreBlob(R*.8,ry*.78,cy*.95),H,R}}
 function fernModel(v,seg,every){const lady=v%2===1,n=Math.round(lady?rnd(7,11):rnd(8,12)),A={P:[],N:[],U:[],C:[]},S=seg||5,u0=lady?.5:0,u1=lady?1:.5;
-  for(let i=0;i<n;i++){if(every&&i%every)continue;const az=i/n*6.283+rnd(-.25,.25),Lf=lady?rnd(.6,1):rnd(.8,1.3),w=Lf*(lady?.5:.42),e0=lady?rnd(.7,1):rnd(1.15,1.38),bend=(lady?rnd(.16,.26):rnd(.08,.15))*5/S,
+  for(let i=0;i<n;i++){if(every&&i%every)continue;const az=i/n*6.283+rnd(-.25,.25),Lf=lady?rnd(.6,1):rnd(.8,1.3),w=Lf*(lady?.5:.42),e0=lady?rnd(.9,1.2):rnd(1.15,1.38),bend=(lady?rnd(.13,.2):rnd(.08,.15))*5/S   /* lady fern: fronds rise at 50-70 degrees and arch over; they lay too flat on the ground */,
       h=plV(Math.cos(az),0,Math.sin(az)),lat=plV(-h.z,0,h.x),roll=rnd(-.35,.35),pts=[];let p=plV(h.x*.04,0,h.z*.04),e=e0;
     for(let s=0;s<=S;s++){pts.push(p.clone());const dl=Lf/S;p=p.clone().add(plV(h.x*Math.cos(e)*dl,Math.sin(e)*dl,h.z*Math.cos(e)*dl));e-=bend}
     for(let s=0;s<S;s++){const a=pts[s],b=pts[s+1],tg=b.clone().sub(a).normalize(),l=lat.clone().applyAxisAngle(tg,roll),nn=new THREE.Vector3().crossVectors(l,tg).normalize();if(nn.y<0)nn.negate();nn.add(plV(0,.8,0)).normalize();
@@ -7990,6 +8004,7 @@ function buildPlantMeshes(){if(PLS.built)return;PLS.built=true;const S=PLS.seaso
   const leafM={lilac:()=>M({map:T.ll,alphaTest:.5,vertexColors:true,roughness:.8,color:lin('#6a9a44').multiplyScalar(.9)}),rhodo:()=>M({map:T.rl,alphaTest:.5,vertexColors:true,roughness:.42,envMapIntensity:.7,color:lin('#4f7d3c').multiplyScalar(1.3)}),
     fern:()=>M({map:T.fr,alphaTest:.45,vertexColors:true,roughness:.85,color:lin(S.fernCol).multiplyScalar(.95)}),
     mustikka:()=>M({map:T.mu,alphaTest:.4,vertexColors:true,roughness:.8,color:new THREE.Color(1,1,1)}),puolukka:()=>M({map:T.pu,alphaTest:.4,vertexColors:true,roughness:.62,envMapIntensity:.3,color:new THREE.Color(1,1,1)})};
+  const shellM=()=>M({map:T.rl,alphaTest:.5,side:THREE.DoubleSide,vertexColors:true,roughness:.6,color:lin('#4f7d3c').multiplyScalar(1.5),emissive:lin('#4f7d3c').multiplyScalar(.05)});   /* the rhododendron's inside: a shell of its own leaves, as on the trees (a solid dark lump showed black between the leaf cards) */
   const flowM={lilac:()=>M({map:T.pa,alphaTest:.45,vertexColors:true,roughness:.8,color:new THREE.Color(.9,.9,.9)}),rhodo:()=>M({map:T.tr,alphaTest:.45,vertexColors:true,roughness:.7,color:new THREE.Color(.9,.9,.9)})};
   const NS=UL?90:FA?30:60,MS=UL?500:FA?160:320,FS=UL?1000:FA?500:800,NF=UL?420:FA?120:260,MF=UL?1000:FA?260:600,NB=UL?260:FA?80:160,MB=UL?900:FA?240:500;PLS.cap={NS,MS,FS,NF,MF,NB,MB};   /* every capacity at most 1000: three r170 puts up to 1000 instance matrices in a uniform buffer (64 KB limit), sized by capacity */
   PLS.dist={sn:UL?48:FA?30:38,sm:UL?150:FA?90:115,sf:UL?330:FA?200:260,fn:UL?32:FA?18:24,fm:UL?70:FA?38:50,bn:UL?22:FA?12:17,bm:UL?58:FA?30:42};
@@ -7998,15 +8013,16 @@ function buildPlantMeshes(){if(PLS.built)return;PLS.built=true;const S=PLS.seaso
       if(berry){PLS.near[k].push({leaf:mkI(berryModel(kind,v),leafM[kind](),NB),H:1});continue}
       if(kind==='fern'){const g=fernModel(v);PLS.near[k].push({leaf:mkI(g,leafM.fern(),NF),H:1});continue}
       const md=kind==='lilac'?lilacModel():rhodoModel(),bl=S[kind];
-      PLS.near[k].push({leaf:mkI(md.leaf,leafM[kind](),NS,true),flow:bl?mkI(md.flow,flowM[kind](),NS,true):null,wood:mkI(md.wood,bark(),NS,true),core:md.core?mkI(md.core,M({vertexColors:true,roughness:1,color:lin('#3a5e2e')}),NS):null,H:md.H,R:md.R,md})}
+      PLS.near[k].push({leaf:mkI(md.leaf,leafM[kind](),NS,true),flow:bl?mkI(md.flow,flowM[kind](),NS,true):null,wood:mkI(md.wood,bark(),NS,true),core:md.core?mkI(md.core,shellM(),NS):null,H:md.H,R:md.R,md})}
     /* medium: a card subset of variant 0, enlarged; far: a low blob, flowery on top in bloom */
     if(kind==='fern'){PLS.mid[k]={leaf:mkI(fernModel(0,2,2),leafM.fern(),MF)};continue}
     if(berry){PLS.mid[k]={leaf:mkI(berryModel(kind,0,true),leafM[kind](),MB)};continue}
     const md=PLS.near[k][0].md,bl=S[kind];
-    PLS.mid[k]={leaf:mkI(midCards(md.leaf,2,1.35,true),leafM[kind](),MS),flow:bl?mkI(midCards(md.flow,kind==='rhodo'?3:2,1.35,true),flowM[kind](),MS):null,core:kind==='lilac'?null:mkI((()=>{const g=new THREE.IcosahedronGeometry(1,1);g.scale(md.R*.85,md.H*.45,md.R*.85);g.translate(0,md.H*.5,0);return g})(),M({color:lin('#2c4c24'),roughness:1}),MS)};
-    PLS.far[k]=mkI((()=>{const g=new THREE.IcosahedronGeometry(1,1),p=g.attributes.position,c=[],lc=lin(kind==='rhodo'?'#3f6a32':'#5f8c40'),fc=lin(kind==='rhodo'?'#e486c0':'#d2bce6');
-      for(let i=0;i<p.count;i++){const y=p.getY(i),fl=bl&&y>-.1&&hash2(i*1.3,y*7)<(kind==='rhodo'?.4:.3),sh=.7+.3*(y+1)/2,cc=fl?fc:lc;c.push(cc.r*(fl?1:sh),cc.g*(fl?1:sh),cc.b*(fl?1:sh))}
-      g.scale(md.R*1.05,md.H*.52,md.R*1.05);g.translate(0,md.H*.5,0);g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));return g})(),M({vertexColors:true,roughness:1}),FS)}
+    PLS.mid[k]={leaf:mkI(midCards(md.leaf,2,1.35,true),leafM[kind](),MS),flow:bl?mkI(midCards(md.flow,kind==='rhodo'?3:2,1.35,true),flowM[kind](),MS):null,core:kind==='lilac'?null:mkI(coreBlob(md.R*.85,md.H*.45,md.H*.5,1),shellM(),MS)};
+    /* far: a smooth low dome (the ellipsoid's own normals: the flat-shaded one read as a faceted gem), in bloom mottled with the flower colour */
+    PLS.far[k]=mkI((()=>{const g=coreBlob(md.R*1.05,md.H*.52,md.H*.5,1),p=g.attributes.position,c=[],lc=lin(kind==='rhodo'?'#3f6a32':'#5f8c40').multiplyScalar(1.5),fc=lin(kind==='rhodo'?'#e486c0':'#d2bce6');
+      for(let i=0;i<p.count;i++){const y=(p.getY(i)-md.H*.5)/(md.H*.52),f=bl&&y>-.2?(kind==='rhodo'?.42:.26)*smooth(hash2(Math.round(p.getX(i)*40),Math.round(p.getZ(i)*40+y*17))*1.6-.2):0,sh=(.72+.28*(y+1)/2)*(1-f);c.push(lc.r*sh+fc.r*f,lc.g*sh+fc.g*f,lc.b*sh+fc.b*f)}
+      g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));return g})(),M({vertexColors:true,roughness:1}),FS)}
   for(const L of PLS.near)for(const o of L)delete o.md}
 //@PLMODELS END
 /* ---- where they grow ---- */
@@ -8950,12 +8966,17 @@ function shoreKindGround(out,wp,dist,mk,sh,cell2,A,NZ){const SHT=window.SHT;if(!
 
 /* common reed belts: two crossed cards per clump with a drawn texture (green stems, long leaves, purple-brown plumes, a share of
    last year's straw-coloured stalks), swaying a little; only the clumps around you and ahead are drawn (refilled like the stones) */
-function reedTex(){const Wd=256,H=512,c=document.createElement('canvas');c.width=Wd;c.height=H;const g=c.getContext('2d'),R=(a,b)=>a+Math.random()*(b-a),pick=a=>a[(Math.random()*a.length)|0];g.lineCap='round';
-  for(let i=0;i<46;i++){const dry=Math.random()<.22,x0=R(10,Wd-10),top=R(.04,.3)*H,lean=R(-22,22),col=dry?pick(['#a8966a','#9a875c','#b4a476']):pick(['#5f7442','#6a7e48','#54693a','#71804e']);
+/* The stand follows the month (refs/jarviruoko.json; Phragmites keeps last year's stalks standing): December-April all straw with
+   pale fluffy plumes; in May the new shoots are knee to waist high among the old straw; June mostly green, not yet full height;
+   July-August full green, the new plumes purple-brown from August; September olive and yellowing; October-November tan. */
+function reedSeason(){const m=MONTH(),G=['#5f7442','#6a7e48','#54693a','#71804e'],Y=['#8a8a48','#96904e','#7c8244','#a39a56'],T=['#b09a62','#a48e58','#bca870'];
+  return m>=11||m<=3?{dry:1,gh:0,g:G,pl:.6}:m===4?{dry:.6,gh:.42,g:['#6f8f44','#7a9a4a','#648640'],pl:0}:m===5?{dry:.35,gh:.75,g:G,pl:0}:m===6?{dry:.22,gh:1,g:G,pl:.1}:m===7?{dry:.22,gh:1,g:G,pl:.4}:m===8?{dry:.25,gh:1,g:Y,pl:.45}:{dry:.3,gh:1,g:T,pl:.5,tan:true}}
+function reedTex(){const Wd=256,H=512,c=document.createElement('canvas');c.width=Wd;c.height=H;const g=c.getContext('2d'),R=(a,b)=>a+Math.random()*(b-a),pick=a=>a[(Math.random()*a.length)|0],S=reedSeason();g.lineCap='round';
+  for(let i=0;i<46;i++){const dry=Math.random()<S.dry,x0=R(10,Wd-10),top=dry?R(.04,.3)*H:H-(H-R(.04,.3)*H)*S.gh*R(.75,1),lean=R(-22,22)*(dry?1:Math.max(.4,S.gh)),col=dry?pick(['#a8966a','#9a875c','#b4a476','#c2b081']):pick(S.g);
     g.strokeStyle=col;g.lineWidth=R(1.8,2.8);g.beginPath();g.moveTo(x0,H);g.quadraticCurveTo(x0+lean*.3,(H+top)/2,x0+lean,top);g.stroke();
-    if(!dry)for(let k=0;k<4;k++){const t=R(.25,.8),y=H-(H-top)*t,x=x0+lean*t*t,dir=Math.random()<.5?-1:1,l=R(40,90);g.strokeStyle=pick(['#5d7340','#6b8148','#4f6436']);g.lineWidth=R(2.5,4);g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+dir*l*.6,y-l*.35,x+dir*l,y+l*.15);g.stroke()}   /* leaves arch out and droop */
-    if(Math.random()<(dry?.5:.3)){const px=x0+lean,py=top,side=Math.random()<.5?-1:1,L=R(28,44);g.lineWidth=1.1;
-      for(let k=0;k<34;k++){const t=k/34,y=py+t*L,x=px+side*t*t*9;g.strokeStyle=dry?pick(['#8a7c62','#978a70','#7c6e58']):pick(['#4a3c36','#56463e','#40342e','#5e4c42']);g.beginPath();g.moveTo(x,y);g.lineTo(x+side*R(2,7)*(1-t*.5),y+R(5,11));g.stroke();g.beginPath();g.moveTo(x,y);g.lineTo(x-side*R(1,4),y+R(4,9));g.stroke()}}}   /* the plume, nodding to one side */
+    for(let k=0;k<(dry?(S.dry===1?1:0):4);k++){const t=R(.25,.8),y=H-(H-top)*t,x=x0+lean*t*t,dir=Math.random()<.5?-1:1,l=R(40,90)*(dry?.6:Math.max(.5,S.gh));g.strokeStyle=dry?pick(['#b4a476','#a8966a']):pick(S.g);g.lineWidth=dry?R(1.5,2.5):R(2.5,4);g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+dir*l*.6,y-l*.35,x+dir*l,y+l*(dry?.5:.15));g.stroke()}   /* leaves arch out and droop; a few dead ones hang on through the winter */
+    if(Math.random()<(dry?.5:S.pl)){const px=x0+lean,py=top,side=Math.random()<.5?-1:1,L=R(28,44);g.lineWidth=dry?1.5:1.1;
+      for(let k=0;k<34;k++){const t=k/34,y=py+t*L,x=px+side*t*t*9;g.strokeStyle=dry?pick(['#b9ad94','#c8bda6','#a89c84']):S.tan?pick(['#8a7c62','#978a70','#7c6e58']):pick(['#4a3c36','#56463e','#40342e','#5e4c42']);g.beginPath();g.moveTo(x,y);g.lineTo(x+side*R(2,7)*(1-t*.5),y+R(5,11));g.stroke();g.beginPath();g.moveTo(x,y);g.lineTo(x-side*R(1,4),y+R(4,9));g.stroke()}}}   /* the plume, nodding to one side: purple-brown when new, pale and fluffy on the old stalks */
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t}
 function reedsInit(){const P=SHK.reedP;if(!P||!P.length)return;const CAP=quality==='ultra'?6500:quality==='high'?4500:2800;
   const g=new THREE.BufferGeometry(),pos=[],uv=[],nrm=[],idx=[];for(let k=0;k<2;k++){const a=k*Math.PI/2,cx=Math.cos(a)*.5,cz=Math.sin(a)*.5,b=pos.length/3;
@@ -9035,7 +9056,7 @@ function benchStep(raw){const B=BENCH;if(B.done||!(raw>0))return;
   if(!B.box){B.box=document.createElement('div');B.box.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:120;background:rgba(0,0,20,.82);color:#fff;font:15px/1.5 ui-monospace,monospace;padding:14px 18px;border-radius:10px;white-space:pre;pointer-events:none';document.body.appendChild(B.box)}
   const line=r=>r[0].padEnd(12)+String(r[1]).padStart(5)+' fps'+String(r[2]).padStart(6)+' low'+String(r[3]).padStart(7)+' draws'+String(r[4]).padStart(6)+'k tris  res '+r[5]+'  view '+r[6]+'%';
   if(B.i<0||B.t>12000){if(B.i>=0&&B.n){B.fr.sort((a,b)=>b-a);const low=B.fr[Math.floor(B.fr.length*.05)]||B.fr[0];B.res.push([B.spots[B.i][0],(1000*B.n/B.ms).toFixed(1),(1000/low).toFixed(1),B.dc,Math.round(B.tr/1000),(DPR||1).toFixed(2),Math.round(100*(window.VIEWK||1))])}
-    B.i++;if(B.i>=B.spots.length){B.done=true;window.__CAM=null;window.__BENCH=B.res;B.box.textContent='BENCHMARK v0.422 · 25.12. 10:35  '+quality.toUpperCase()+'  '+(renderer.backend.isWebGPUBackend?'WebGPU':'WebGL')+'\n'+B.res.map(line).join('\n')+'\n(fps = average, low = slowest 5% of frames)';return}
+    B.i++;if(B.i>=B.spots.length){B.done=true;window.__CAM=null;window.__BENCH=B.res;B.box.textContent='BENCHMARK v0.423 · 25.12. 11:51  '+quality.toUpperCase()+'  '+(renderer.backend.isWebGPUBackend?'WebGPU':'WebGL')+'\n'+B.res.map(line).join('\n')+'\n(fps = average, low = slowest 5% of frames)';return}
     benchGo(B.i);B.t=0;B.n=0;B.ms=0;B.dc=0;B.tr=0;B.fr=[]}
   B.t+=raw;if(B.t>4000){B.n++;B.ms+=raw;B.fr.push(raw);const I=window.__DC||[0,0];B.dc=Math.max(B.dc,I[0]||0);B.tr=Math.max(B.tr,I[1]||0)}
   B.box.textContent='BENCHMARK '+(B.i+1)+' / '+B.spots.length+'  '+B.spots[B.i][0]+'  '+Math.max(0,Math.ceil((12000-B.t)/1000))+' s\n'+B.res.map(line).join('\n')}

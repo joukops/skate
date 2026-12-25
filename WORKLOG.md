@@ -330,6 +330,19 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
   colours, so `waterMake('eidF')` swaps her feather material for a clone whose map has six irregular wavy dark bars a tile drawn
   over the feather texture (`WATER.barM`, one more material, no more triangles); body vertex colour is plain warm brown; the folded
   wing panel is finer (48x12) with soft dark-centre / buff-fringe bars (`W2.eidFPanel`); head darker, lobes thinner and greyer.
+- 2026-12-25 (v0.423): Shrubs. (1) Bushes get the tree crowns' colour lift (they stood nearly black beside the trees: x.6 against the
+  trees' ~x1.5) and 34 cards (22 on mobile) instead of 18. (2) shrubGeo(): hazel, shrub willow and raspberry on their own stems
+  (BUSHDEF entries with `sh:{n,H,R,arch,droop,from,cs,nc,r}`, after the hazel's winter photos, refs/pahkina.json: a stool of thin
+  stems fanning out); in winter they stand as bare stems with twig cards. iNaturalist gives 0-1 whole hazel shrubs per season, so the
+  shape is from stand and crown photos, not scored. (3) Bush LOD: beyond 90 m (Ultra; 65 high, 45 fast) only the leafy core is drawn,
+  scaled up by B.fk; bare bushes keep their cards (their core is hidden). (4) blk_PL.js: rhododendron core and medium core are a shell
+  of its own leaves (was a solid dark lump), far lilac/rhododendron domes use coreBlob's smooth normals and a soft flower mottle
+  (were flat-shaded gems with whole pink triangles), lady fern fronds rise at 50-70 degrees. (5) blk_SH.js reedSeason(): the reed
+  texture follows the month (all straw December-April, short new shoots among the straw in May, green from June, purple-brown plumes
+  from August, tan in autumn); from known phenology, photos not fetched yet. Lab: `?bush=1` and `?plants=1` take `x`, `ty`, `tz`
+  (the orbit target was fixed at y=8, which is why bush close-ups showed sky). Bench (banner-aware), 0 errors: May Kalasatama 8.03M,
+  islet 7.79M, Mustikkamaa 6.67M (with the reed change), January Mustikkamaa 6.57M (v0.422: 6.88M). Korkeasaari was not measured
+  with the LOD (I killed that run by mistake); the counts flip between two states from run to run, so compare with care.
 - 2026-12-25 (v0.422): Juniper from photos (refs/kataja.json, 200 photos; usable whole shrubs winter 12, spring 5, summer 8). Three
   BUSHDEF entries replace the one blob: a narrow flame with a pointed top, a broad cone (both `jun:<height>`: juniperCards() sets small
   upright needle sprays on a surface of revolution widest a third up, over a needle shell shaped the same way) and a low mound.

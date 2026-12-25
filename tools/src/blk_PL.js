@@ -90,7 +90,7 @@ function rhodoModel(){const H=rnd(1.3,2.3),R=rnd(1,1.6),cy=H*.5,ry=H*.5,L={P:[],
     plCard(F,p.clone().addScaledVector(up,.15*s),ax.clone().multiplyScalar(.16*s),az.clone().multiplyScalar(.16*s),up,1)}   /* two crossed cards and one on top: round from every side */
   return{leaf:plGeo(L),flow:plGeo(F),wood:mergeGs(W),core:coreBlob(R*.8,ry*.78,cy*.95),H,R}}
 function fernModel(v,seg,every){const lady=v%2===1,n=Math.round(lady?rnd(7,11):rnd(8,12)),A={P:[],N:[],U:[],C:[]},S=seg||5,u0=lady?.5:0,u1=lady?1:.5;
-  for(let i=0;i<n;i++){if(every&&i%every)continue;const az=i/n*6.283+rnd(-.25,.25),Lf=lady?rnd(.6,1):rnd(.8,1.3),w=Lf*(lady?.5:.42),e0=lady?rnd(.7,1):rnd(1.15,1.38),bend=(lady?rnd(.16,.26):rnd(.08,.15))*5/S,
+  for(let i=0;i<n;i++){if(every&&i%every)continue;const az=i/n*6.283+rnd(-.25,.25),Lf=lady?rnd(.6,1):rnd(.8,1.3),w=Lf*(lady?.5:.42),e0=lady?rnd(.9,1.2):rnd(1.15,1.38),bend=(lady?rnd(.13,.2):rnd(.08,.15))*5/S   /* lady fern: fronds rise at 50-70 degrees and arch over; they lay too flat on the ground */,
       h=plV(Math.cos(az),0,Math.sin(az)),lat=plV(-h.z,0,h.x),roll=rnd(-.35,.35),pts=[];let p=plV(h.x*.04,0,h.z*.04),e=e0;
     for(let s=0;s<=S;s++){pts.push(p.clone());const dl=Lf/S;p=p.clone().add(plV(h.x*Math.cos(e)*dl,Math.sin(e)*dl,h.z*Math.cos(e)*dl));e-=bend}
     for(let s=0;s<S;s++){const a=pts[s],b=pts[s+1],tg=b.clone().sub(a).normalize(),l=lat.clone().applyAxisAngle(tg,roll),nn=new THREE.Vector3().crossVectors(l,tg).normalize();if(nn.y<0)nn.negate();nn.add(plV(0,.8,0)).normalize();
@@ -156,6 +156,7 @@ function buildPlantMeshes(){if(PLS.built)return;PLS.built=true;const S=PLS.seaso
   const leafM={lilac:()=>M({map:T.ll,alphaTest:.5,vertexColors:true,roughness:.8,color:lin('#6a9a44').multiplyScalar(.9)}),rhodo:()=>M({map:T.rl,alphaTest:.5,vertexColors:true,roughness:.42,envMapIntensity:.7,color:lin('#4f7d3c').multiplyScalar(1.3)}),
     fern:()=>M({map:T.fr,alphaTest:.45,vertexColors:true,roughness:.85,color:lin(S.fernCol).multiplyScalar(.95)}),
     mustikka:()=>M({map:T.mu,alphaTest:.4,vertexColors:true,roughness:.8,color:new THREE.Color(1,1,1)}),puolukka:()=>M({map:T.pu,alphaTest:.4,vertexColors:true,roughness:.62,envMapIntensity:.3,color:new THREE.Color(1,1,1)})};
+  const shellM=()=>M({map:T.rl,alphaTest:.5,side:THREE.DoubleSide,vertexColors:true,roughness:.6,color:lin('#4f7d3c').multiplyScalar(1.5),emissive:lin('#4f7d3c').multiplyScalar(.05)});   /* the rhododendron's inside: a shell of its own leaves, as on the trees (a solid dark lump showed black between the leaf cards) */
   const flowM={lilac:()=>M({map:T.pa,alphaTest:.45,vertexColors:true,roughness:.8,color:new THREE.Color(.9,.9,.9)}),rhodo:()=>M({map:T.tr,alphaTest:.45,vertexColors:true,roughness:.7,color:new THREE.Color(.9,.9,.9)})};
   const NS=UL?90:FA?30:60,MS=UL?500:FA?160:320,FS=UL?1000:FA?500:800,NF=UL?420:FA?120:260,MF=UL?1000:FA?260:600,NB=UL?260:FA?80:160,MB=UL?900:FA?240:500;PLS.cap={NS,MS,FS,NF,MF,NB,MB};   /* every capacity at most 1000: three r170 puts up to 1000 instance matrices in a uniform buffer (64 KB limit), sized by capacity */
   PLS.dist={sn:UL?48:FA?30:38,sm:UL?150:FA?90:115,sf:UL?330:FA?200:260,fn:UL?32:FA?18:24,fm:UL?70:FA?38:50,bn:UL?22:FA?12:17,bm:UL?58:FA?30:42};
@@ -164,15 +165,16 @@ function buildPlantMeshes(){if(PLS.built)return;PLS.built=true;const S=PLS.seaso
       if(berry){PLS.near[k].push({leaf:mkI(berryModel(kind,v),leafM[kind](),NB),H:1});continue}
       if(kind==='fern'){const g=fernModel(v);PLS.near[k].push({leaf:mkI(g,leafM.fern(),NF),H:1});continue}
       const md=kind==='lilac'?lilacModel():rhodoModel(),bl=S[kind];
-      PLS.near[k].push({leaf:mkI(md.leaf,leafM[kind](),NS,true),flow:bl?mkI(md.flow,flowM[kind](),NS,true):null,wood:mkI(md.wood,bark(),NS,true),core:md.core?mkI(md.core,M({vertexColors:true,roughness:1,color:lin('#3a5e2e')}),NS):null,H:md.H,R:md.R,md})}
+      PLS.near[k].push({leaf:mkI(md.leaf,leafM[kind](),NS,true),flow:bl?mkI(md.flow,flowM[kind](),NS,true):null,wood:mkI(md.wood,bark(),NS,true),core:md.core?mkI(md.core,shellM(),NS):null,H:md.H,R:md.R,md})}
     /* medium: a card subset of variant 0, enlarged; far: a low blob, flowery on top in bloom */
     if(kind==='fern'){PLS.mid[k]={leaf:mkI(fernModel(0,2,2),leafM.fern(),MF)};continue}
     if(berry){PLS.mid[k]={leaf:mkI(berryModel(kind,0,true),leafM[kind](),MB)};continue}
     const md=PLS.near[k][0].md,bl=S[kind];
-    PLS.mid[k]={leaf:mkI(midCards(md.leaf,2,1.35,true),leafM[kind](),MS),flow:bl?mkI(midCards(md.flow,kind==='rhodo'?3:2,1.35,true),flowM[kind](),MS):null,core:kind==='lilac'?null:mkI((()=>{const g=new THREE.IcosahedronGeometry(1,1);g.scale(md.R*.85,md.H*.45,md.R*.85);g.translate(0,md.H*.5,0);return g})(),M({color:lin('#2c4c24'),roughness:1}),MS)};
-    PLS.far[k]=mkI((()=>{const g=new THREE.IcosahedronGeometry(1,1),p=g.attributes.position,c=[],lc=lin(kind==='rhodo'?'#3f6a32':'#5f8c40'),fc=lin(kind==='rhodo'?'#e486c0':'#d2bce6');
-      for(let i=0;i<p.count;i++){const y=p.getY(i),fl=bl&&y>-.1&&hash2(i*1.3,y*7)<(kind==='rhodo'?.4:.3),sh=.7+.3*(y+1)/2,cc=fl?fc:lc;c.push(cc.r*(fl?1:sh),cc.g*(fl?1:sh),cc.b*(fl?1:sh))}
-      g.scale(md.R*1.05,md.H*.52,md.R*1.05);g.translate(0,md.H*.5,0);g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));return g})(),M({vertexColors:true,roughness:1}),FS)}
+    PLS.mid[k]={leaf:mkI(midCards(md.leaf,2,1.35,true),leafM[kind](),MS),flow:bl?mkI(midCards(md.flow,kind==='rhodo'?3:2,1.35,true),flowM[kind](),MS):null,core:kind==='lilac'?null:mkI(coreBlob(md.R*.85,md.H*.45,md.H*.5,1),shellM(),MS)};
+    /* far: a smooth low dome (the ellipsoid's own normals: the flat-shaded one read as a faceted gem), in bloom mottled with the flower colour */
+    PLS.far[k]=mkI((()=>{const g=coreBlob(md.R*1.05,md.H*.52,md.H*.5,1),p=g.attributes.position,c=[],lc=lin(kind==='rhodo'?'#3f6a32':'#5f8c40').multiplyScalar(1.5),fc=lin(kind==='rhodo'?'#e486c0':'#d2bce6');
+      for(let i=0;i<p.count;i++){const y=(p.getY(i)-md.H*.5)/(md.H*.52),f=bl&&y>-.2?(kind==='rhodo'?.42:.26)*smooth(hash2(Math.round(p.getX(i)*40),Math.round(p.getZ(i)*40+y*17))*1.6-.2):0,sh=(.72+.28*(y+1)/2)*(1-f);c.push(lc.r*sh+fc.r*f,lc.g*sh+fc.g*f,lc.b*sh+fc.b*f)}
+      g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));return g})(),M({vertexColors:true,roughness:1}),FS)}
   for(const L of PLS.near)for(const o of L)delete o.md}
 //@PLMODELS END
 /* ---- where they grow ---- */

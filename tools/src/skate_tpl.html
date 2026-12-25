@@ -4244,6 +4244,15 @@ const TREEDEF=[
  {k:'kelo',dead:true,trunk:{h:13,r0:.3,r1:.13,bend:.35},crown:()=>keloCrown(),leaf:'#9a978e',r:.3}];
 /* juniper from the photos (refs/kataja.json): dense to the ground and opaque, grey-green, a narrow flame with a pointed top or a broad cone;
    small upright sprays all over a surface of revolution (widest a third of the way up), over a needle shell that closes the gaps */
+/* a shrub on its own stems (hazel, shrub willow, raspberry), after the winter photos, which show what the leaves hide: many thin
+   stems from one stool, the inner ones upright, the outer ones leaning out and arching over; leaves in loose plates along the upper stems */
+function shrubGeo(o){const L={P:[],N:[],U:[],C:[]},W=[],SEG=3,cy=o.H*.55,nrm=p=>plV(p.x/o.R,(p.y-cy)/o.H*1.4+.45,p.z/o.R).normalize();
+  for(let i=0;i<o.n;i++){const a=i*2.4+rnd(-.3,.3),k=Math.sqrt((i+.5)/o.n),h=o.H*rnd(.72,1)*(1-.3*k*k),ca=Math.cos(a),sa=Math.sin(a),b0=.1+o.R*.08*k,
+      at=t=>{const r=b0*k+o.R*k*rnd(.85,1.1)*Math.pow(t,o.arch);return plV(ca*r+rnd(-.06,.06)*t,h*t*(1-o.droop*t*t*k),sa*r+rnd(-.06,.06)*t)};let p=plV(ca*b0*k,0,sa*b0*k);
+    for(let s=1;s<=SEG;s++){const t=s/SEG,q=at(t),r0=o.r*(1-(t-1/SEG)*.75),r1=o.r*(1-t*.75);plCyl(W,p,q,r0,r1,s===1?5:3);
+      if(t>o.from)for(let j=0;j<o.nc;j++){const c=p.clone().lerp(q,rnd(.15,1)).add(plV(rnd(-.25,.25)*o.cs,rnd(-.1,.2)*o.cs,rnd(-.25,.25)*o.cs)),[u,v]=plAxes(plV(rnd(-1,1),rnd(-.3,1),rnd(-1,1)),o.cs*rnd(.85,1.25),o.cs*rnd(.85,1.25),.6);   /* turned every way, like the crowns' cards: all facing out, each showed as a pale disc */
+        plCard(L,c,u,v,nrm(c),.5+.5*smooth(c.y/o.H))}p=q}}
+  return{cards:plGeo(L),wood:mergeGs(W),core:coreBlob(o.R*.55,o.H*.27,o.H*.6,1)}}
 function juniperCards(rx,H,n){const pos=[],nor=[],uv=[],col=[],v=new THREE.Vector3(),q=new THREE.Quaternion(),e=new THREE.Euler(),UVS=[[0,0],[1,0],[1,1],[0,1]];
   for(let i=0;i<n;i++){const t=Math.pow((i+rnd(0,1))/n,.8),a=i*2.4+rnd(-.4,.4),rr=rx*2.05*Math.pow(t,.5)*Math.pow(1-t,.85)*rnd(.8,1.08)+.05,y=H*t*.97,s=rnd(.55,.8)*(1-.35*t)*Math.max(.8,rx*1.4);
     e.set(rnd(-.5,-.15),-a+Math.PI/2,rnd(-.25,.25),'YXZ');q.setFromEuler(e);const nn=new THREE.Vector3(Math.cos(a),.55,Math.sin(a)).normalize(),ao=.5+.5*t;
@@ -4255,9 +4264,13 @@ const BUSHDEF=[{rx:1,ry:.75,cy:.7,c:'#4d7236'},{rx:1.7,ry:.9,cy:.85,c:'#55783a'}
   {rx:.55,ry:1.6,cy:1.45,c:'#5a7462',ever:true,jun:3.4},   /* juniper: a narrow flame */
   {rx:.95,ry:1.25,cy:1.2,c:'#56705c',ever:true,jun:2.6},   /* juniper: a broad cone */
   {rx:1.4,ry:.55,cy:.5,c:'#5a7462',ever:true},   /* juniper: a low spreading mound */
-  {rx:1.3,ry:.8,cy:.8,c:'#6f8a52'},      /* willow: soft grey-green */
-  {rx:1.1,ry:1.1,cy:1.05,c:'#5f7a30'},   /* alder and hazel: round, yellow-green */
-  {rx:2.1,ry:.55,cy:.5,c:'#4f6a2e'},     /* raspberry and rose thicket: low and wide */
+  /* shrubs on their own stems (shrubGeo): n stems from one stool, height H and spread R in metres at scale 1 (the game scales .6-1.8),
+     arch: how late the stems lean out (1 a straight fan, 2 upright then arching over), droop: the tips sink, from: leaves above this share
+     of the stem, cs: leaf card size, nc: cards per stem section, r: stem radius at the base */
+  {c:'#62803a',bark:'#6b6052',sh:{n:9,H:3.3,R:1.9,arch:1.5,droop:.1,from:.3,cs:.7,nc:5,r:.038}},    /* hazel (pahkina): a vase of straight thin stems from one stool, leafy from knee height, the tops arching out */
+  {c:'#6f8a52',bark:'#6a6450',sh:{n:12,H:2.1,R:1.8,arch:1.05,droop:.05,from:.15,cs:.62,nc:5,r:.03}},  /* shrub willow (pensaspaju): a broad dome, the outer stems nearly flat, soft grey-green to the ground */
+  {c:'#5f8236',bark:'#7a5c46',sh:{n:14,H:1.35,R:1.5,arch:2,droop:.45,from:.3,cs:.5,nc:4,r:.012}},    /* raspberry (vadelma): a thicket of thin canes, upright then bowing over, red-brown */
+  {rx:1.9,ry:.6,cy:.58,c:'#4a6a2c'},     /* rose thicket: low and wide */
   {rx:.7,ry:.9,cy:1.7,c:'#58803c'}];     /* rowan or birch sapling: a small crown up on a stem */
 /* species by setting: 'urban' for streets and parks, 'natural' for wild greenery; the ground decides within natural */
 function treeSize(){const r=Math.random();return r<.3?rnd(.28,.55):r<.62?rnd(.55,.85):r<.92?rnd(.85,1.2):rnd(1.2,1.45)}
@@ -4343,7 +4356,7 @@ function buildTreeMeshes(){const leafT=texA(leafCanvasL()),needT=texA(needleCanv
     const fr=S.berries&&cards?(RF=>{if(!RF)return null;const g=rowanFruit(cards.geometry,RF.kind,RF.every);if(!g)return null;const m=mkI(g,RF.mat,NEARN);m.castShadow=false;return m})(rowanFruitMat()):null;
     if(!v&&fr){const RF=rowanFruitMat();mid.fr=mkI(midCards(fr.geometry,2,1.4,true),RF.mat,MIDN);mid.fr.castShadow=false}
     TSP.push({S,tr,tr2,cards,core,far,wood,mid,fr,trc:TRC,h:S.trunk.h*(1+TVO*.03)})}
-  TSP.bush=BUSHDEF.map(b=>{const SE=treeSeason({k:'bush',leaf:b.c,needles:b.ever}),bc   /* the juniper keeps its needles */=lin(SE.leaf);const c=b.jun?{cards:juniperCards(b.rx,b.jun,mobile?22:34),core:(g=>{const p=g.attributes.position;for(let i=0;i<p.count;i++){const t=clamp(p.getY(i)/b.jun),k=1.9*Math.pow(t,.5)*Math.pow(1-t,.85)+.08;p.setX(i,p.getX(i)*k);p.setZ(i,p.getZ(i)*k)}return g})(coreBlob(b.rx*.8,b.jun*.47,b.jun*.47,1))}:{cards:crownCards(b.rx,b.ry,b.cy,mobile?12:18),core:coreBlob(b.rx*.75,b.ry*.7,b.cy*.92)};if(SE.bare)c.core.scale(.001,.001,.001);const bt=b.ever?needT:leafT;return{cards:mkI(c.cards,M({map:SE.bare?twigTex('bush'):bt,alphaTest:SE.bare?.3:.5,vertexColors:true,roughness:.9,color:bc.clone().multiplyScalar(SE.bare?1:b.ever?1.25:.6)}),BH),core:mkI(c.core,M({map:bt,alphaTest:b.jun?.12:.5,side:THREE.DoubleSide,vertexColors:true,roughness:1,color:bc.clone().multiplyScalar(.8),emissive:bc.clone().multiplyScalar(.04)}),BH)}});   /* cores: a shell of leaves like the trees', not a solid lump; the juniper wears needles */   /* bushes follow the month like the trees */for(const B of TSP.bush){B.cards.castShadow=B.core.castShadow=false}   /* bushes: lighter, and no shadow pass (their shadows were barely visible) */
+  TSP.bush=BUSHDEF.map(b=>{const SE=treeSeason({k:'bush',leaf:b.c,needles:b.ever}),bc   /* the juniper keeps its needles */=lin(SE.leaf);const bl=SE.bare?1:.85*Math.pow(.39/Math.max(.02,.2126*bc.r+.7152*bc.g+.0722*bc.b),.6);   /* the same lift as the tree crowns: the bushes stood nearly black beside them */const c=b.sh?shrubGeo(b.sh):b.jun?{cards:juniperCards(b.rx,b.jun,mobile?22:34),core:(g=>{const p=g.attributes.position;for(let i=0;i<p.count;i++){const t=clamp(p.getY(i)/b.jun),k=1.9*Math.pow(t,.5)*Math.pow(1-t,.85)+.08;p.setX(i,p.getX(i)*k);p.setZ(i,p.getZ(i)*k)}return g})(coreBlob(b.rx*.8,b.jun*.47,b.jun*.47,1))}:{cards:crownCards(b.rx,b.ry,b.cy,mobile?22:34),core:coreBlob(b.rx*.75,b.ry*.7,b.cy*.92)};if(SE.bare)c.core.scale(.001,.001,.001);const bt=b.ever?needT:leafT;return{bare:!!SE.bare,fk:b.sh?1.7:b.jun?1.1:1.3,wood:c.wood?mkI(c.wood,M({color:lin(b.bark),roughness:.95,vertexColors:false}),BH):null,cards:mkI(c.cards,M({map:SE.bare?twigTex('bush'):bt,alphaTest:SE.bare?.3:.5,vertexColors:true,roughness:.9,color:bc.clone().multiplyScalar(SE.bare?1:bl*(b.ever?.9:.8))}),BH),core:mkI(c.core,M({map:bt,alphaTest:b.jun?.12:.5,side:THREE.DoubleSide,vertexColors:true,roughness:1,color:bc.clone().multiplyScalar(bl*.62),emissive:bc.clone().multiplyScalar(bl*.04)}),BH)}});   /* cores: a shell of leaves like the trees', not a solid lump; the juniper wears needles */   /* bushes follow the month like the trees */for(const B of TSP.bush){B.cards.castShadow=B.core.castShadow=false;if(B.wood)B.wood.castShadow=false}   /* bushes: lighter, and no shadow pass (their shadows were barely visible) */
   treeMeshes=true}
 function treeXf(t){const D=new THREE.Object3D(),wk=.74+hash2(t[0]+11,t[1]-7)*.56,hk=.82+hash2(t[1]+13,t[0])*.38,ln=(hash2(t[0]-3,t[1]+17)-.5)*.13;D.position.set(t[0],T(t[0],t[1])-.05,t[1]);
   D.rotation.set(ln,hash2(t[0],t[1])*6.3,(hash2(t[1]-9,t[0]+2)-.5)*.13,'YXZ');D.scale.set(t[2]*wk*(.94+hash2(t[1],t[0]+3)*.12),t[2]*hk,t[2]*wk*(.94+hash2(t[0]+5,t[1])*.12));D.updateMatrix();
@@ -4367,9 +4380,10 @@ function placeTrees(px,pz){if(!treeMeshes)return;treeC=[px,pz];const near=[];con
   TSP.forEach((sp,k)=>{sp.tr.count=nT[k];if(sp.tr2)sp.tr2.count=nT[k];sp.core.count=nN[k];if(sp.cards)sp.cards.count=nN[k];if(sp.fr)sp.fr.count=nN[k];if(k%TNV===0){sp.far.count=nF[k];sp.mid.wood.count=nM[k];if(sp.mid.cards)sp.mid.cards.count=nM[k];if(sp.mid.fr)sp.mid.fr.count=nM[k]}if(sp.wood)sp.wood.count=nN[k];for(const m of [sp.tr,sp.tr2,sp.cards,sp.core,sp.far,sp.wood,sp.fr,k%TNV===0&&sp.mid.wood,k%TNV===0&&sp.mid.cards,k%TNV===0&&sp.mid.fr]){if(!m)continue;m.visible=m.count>0;m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true}});
   /* bushes */
   const nb=[];for(const b of BU){const d=(b[0]-px)**2+(b[1]-pz)**2;if(d<260*260)nb.push([d,b])}nb.sort((a,b)=>a[0]-b[0]);const m=BUSHDEF.map(()=>0);
-  for(const[,b]of nb.slice(0,BH*3)){const v=b[3],i=m[v];if(i>=BH)continue;m[v]++;D.position.set(b[0],T(b[0],b[1])-.1,b[1]);D.rotation.set(0,hash2(b[0],b[1])*6.3,0);D.scale.set(b[2]*(.8+hash2(b[1],b[0])*.4),b[2],b[2]*(.8+hash2(b[0],b[1]+1)*.4));D.updateMatrix();
-    tint.setRGB(.7+hash2(b[1]+3,b[0])*.45,.8+hash2(b[0]+4,b[1])*.3,.6+hash2(b[0],b[1]+5)*.4);const B=TSP.bush[v];B.cards.setMatrixAt(i,D.matrix);B.core.setMatrixAt(i,D.matrix);B.cards.setColorAt(i,tint);B.core.setColorAt(i,tint)}
-  TSP.bush.forEach((B,v)=>{B.cards.count=B.core.count=m[v];for(const q of [B.cards,B.core]){q.visible=q.count>0;q.instanceMatrix.needsUpdate=true;if(q.instanceColor)q.instanceColor.needsUpdate=true}});
+  const mn=BUSHDEF.map(()=>0),BF2=(BINO.on?400:UL?90:FA?45:65)**2;   /* beyond this only the leafy core is drawn, a little larger: cards and stems for some 2000 bushes out to 260 m were a twentieth of the scene's triangles */
+  for(const[d2,b]of nb.slice(0,BH*3)){const v=b[3],i=m[v];if(i>=BH)continue;m[v]++;const B=TSP.bush[v],nearB=B.bare||d2<BF2;if(nearB)mn[v]=i+1;D.position.set(b[0],T(b[0],b[1])-.1,b[1]);D.rotation.set(0,hash2(b[0],b[1])*6.3,0);D.scale.set(b[2]*(.8+hash2(b[1],b[0])*.4),b[2],b[2]*(.8+hash2(b[0],b[1]+1)*.4));D.updateMatrix();
+    tint.setRGB(.7+hash2(b[1]+3,b[0])*.45,.8+hash2(b[0]+4,b[1])*.3,.6+hash2(b[0],b[1]+5)*.4);if(nearB){B.cards.setMatrixAt(i,D.matrix);if(B.wood)B.wood.setMatrixAt(i,D.matrix);B.cards.setColorAt(i,tint)}else{D.scale.multiplyScalar(B.fk);D.updateMatrix()}B.core.setMatrixAt(i,D.matrix);B.core.setColorAt(i,tint)}
+  TSP.bush.forEach((B,v)=>{B.core.count=m[v];B.cards.count=mn[v];if(B.wood)B.wood.count=mn[v];for(const q of [B.cards,B.core,B.wood]){if(!q)continue;q.visible=q.count>0;q.instanceMatrix.needsUpdate=true;if(q.instanceColor)q.instanceColor.needsUpdate=true}});
   placePlants(px,pz)}
 function treeHit(x,z){for(let di=-1;di<=1;di++)for(let dj=-1;dj<=1;dj++){const L=TH.get(dkey(Math.floor(x/6)+di,Math.floor(z/6)+dj));if(!L)continue;for(const t of L){const dx=x-t[0],dz=z-t[1];if(dx*dx+dz*dz<(t[3]==='c'?t[2]:(TREEDEF[t[3]]||TREEDEF[0]).r*t[2]+.18)**2)return true}}return false}
 

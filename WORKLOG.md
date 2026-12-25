@@ -330,6 +330,13 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
   colours, so `waterMake('eidF')` swaps her feather material for a clone whose map has six irregular wavy dark bars a tile drawn
   over the feather texture (`WATER.barM`, one more material, no more triangles); body vertex colour is plain warm brown; the folded
   wing panel is finer (48x12) with soft dark-centre / buff-fringe bars (`W2.eidFPanel`); head darker, lobes thinner and greyer.
+- 2026-12-25 (v0.422): Juniper from photos (refs/kataja.json, 200 photos; usable whole shrubs winter 12, spring 5, summer 8). Three
+  BUSHDEF entries replace the one blob: a narrow flame with a pointed top, a broad cone (both `jun:<height>`: juniperCards() sets small
+  upright needle sprays on a surface of revolution widest a third up, over a needle shell shaped the same way) and a low mound.
+  Grey-green #5a7462/#56705c at 1.25 (the other bushes stay at .6). Bushes are picked at random over BUSHDEF, so junipers are now
+  3 of 9 kinds (were 1 of 7): watch that they do not look too common. Bench (banner-aware): May Korkeasaari 7.65M, Kalasatama 7.83M,
+  islet 6.89M triangles (before trimming in v0.420: 7.97M and 8.33M), January Mustikkamaa; 0 errors; the May Mustikkamaa run was cut
+  off by my own timeout. Still generic: the other bushes (dark and sparse in the lab view `?bush=1`).
 - 2026-12-25 (v0.421): Bushes: the juniper (BUSHDEF `ever:true`) keeps its needles in winter (v0.418 made every bush bare) and wears the
   needle texture; bush cores are shells of leaves like the trees' (were solid lumps). Tree lab: `?bush=1&month=N` shows the BUSHDEF row.
   Checked in the WebGPU lab in May and January only (no game benchmark: the photo fetch was running and the two do not fit in memory).

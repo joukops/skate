@@ -166,3 +166,7 @@ date,version,spot,draw_calls,triangles,load_s,backend,errors,note
 2026-12-25,v0.403,mustikkamaa,1429,6839228,151,webgpu,0,"v0.403 tree seasons"
 2026-12-25,v0.403,mustikkamaa,803,3774848,143,webgpu,0,"v0.403 January"
 2026-12-25,v0.403,mustikkamaa,1373,6765650,177,webgpu,0,"v0.403 October"
+2026-12-25,v0.406,korkeasaari,1089,4586648,165,webgpu,0,"v0.406 leafy cores, bark seams"
+2026-12-25,v0.406,kalasatama,2072,8055283,182,webgpu,0,"v0.406 leafy cores, bark seams"
+2026-12-25,v0.406,islet,1876,7805510,185,webgpu,0,"v0.406 leafy cores, bark seams"
+2026-12-25,v0.406,mustikkamaa,1338,6878210,179,webgpu,0,"v0.406 leafy cores, bark seams"

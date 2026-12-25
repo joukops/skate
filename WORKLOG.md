@@ -295,6 +295,15 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
   colours, so `waterMake('eidF')` swaps her feather material for a clone whose map has six irregular wavy dark bars a tile drawn
   over the feather texture (`WATER.barM`, one more material, no more triangles); body vertex colour is plain warm brown; the folded
   wing panel is finer (48x12) with soft dark-centre / buff-fringe bars (`W2.eidFPanel`); head darker, lobes thinner and greyer.
+- 2026-12-25 (v0.408): The dark faceted blobs in leafy crowns (Jouko's v0.393 screenshots) reproduced in the tree lab on the alder
+  (`sp=leppa&d=30` and from below at `d=7`): they were the crowns' solid cores. clumps() gave each clump an ellipsoid half its
+  size, coreBlob() shaded it face by face, and the leaf cards did not cover it, least of all from below. Now: coreBlob() has the
+  ellipsoid's smooth normals; clump cores are .42/.4 of the clump (were .5/.48); and the broadleaves' core material is a shell of
+  leaves (leaf texture, alphaTest .5, double-sided, a little emissive) instead of a solid, so what shows between the cards reads as
+  inner foliage. Checked on birch, aspen, oak, elm, poplar, bird cherry, willow, rowan and alder in the lab. Conifer cores unchanged.
+  Bark photos data/tex leppa, haapa, manty, pihlaja: brightness trend up the photo removed and top and bottom blended (the alder's
+  top was 111 against 68 at the bottom, a band every repeat up the trunk). Bench (banner-aware): 4 spots, 0 errors (before the
+  rebase onto the cormorant/tern commits). Next for the alder: its crown is four separate tufts on a pole; photos not fetched yet.
 - 2026-12-25 (v0.405): Trees follow the month (`#month=N`, May by default; until now only plants and birds did). `treeSeason(S)` in
   skate_tpl.html: broadleaves are bare from November to April (leaf cards get `twigTex()`, a light twig texture tinted by TBARE; the
   solid crown core is scaled to nothing; near, medium and far share the colour), summer colours May to August (a yellower May tint

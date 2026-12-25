@@ -27,6 +27,8 @@ async function run(name,idx,extra){const b=await chromium.launch({args:['--enabl
   const win=[];let dc=[0,0],waited=0,prev=0,still=0;while(still<3&&waited<240){const f=await p.evaluate(()=>self.__FR);await p.waitForFunction(f=>self.__FR>f,f,{timeout:600000,polling:200});win.push(await p.evaluate(()=>window.__DC));if(win.length>6)win.shift();waited++;
     if(win.length===6){dc=win.reduce((a,b)=>b[1]>a[1]?b:a);still=Math.abs(dc[1]-prev)<=dc[1]*.005?still+1:0;prev=dc[1]}}
   const ver=await p.evaluate(()=>(document.body.innerText.match(/v0\.\d+/)||['?'])[0]),gpu=await p.evaluate(()=>!!(window.__T&&window.__T.renderer&&window.__T.renderer.backend.isWebGPUBackend));
+  /* the game catches many errors itself and only shows them in its red banner (#diag): count those too */
+  {const dg=await p.evaluate(()=>{const d=document.getElementById('diag');return d&&getComputedStyle(d).display!=='none'?d.textContent:''});if(dg)errs.push('BANNER '+dg.slice(0,400))}
   await b.close();return{name,ver,draws:dc[0],tris:dc[1],load:Math.round(load),gpu,errs,settle:waited}}
 (async()=>{patched();const a=process.argv.slice(2),ni=a.indexOf('--note'),note=ni>=0?a[ni+1]:'',names=a.filter((x,i)=>x in SPOTS&&i!==ni+1);const list=names.length?names:Object.keys(SPOTS);
   const f=path.join(ROOT,'bench','log.csv');fs.mkdirSync(path.dirname(f),{recursive:true});if(!fs.existsSync(f))fs.writeFileSync(f,'date,version,spot,draw_calls,triangles,load_s,backend,errors,note\n');

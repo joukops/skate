@@ -150,3 +150,7 @@ date,version,spot,draw_calls,triangles,load_s,backend,errors,note
 2026-12-20,v0.391,kalasatama,1931,7618353,98,webgpu,0,"v0.391 pine five characters"
 2026-12-20,v0.391,islet,1568,6384658,98,webgpu,0,"v0.391 pine five characters"
 2026-12-20,v0.391,mustikkamaa,904,3879954,106,webgpu,0,"v0.391 pine five characters"
+2026-12-25,v0.394,korkeasaari,1756,7797513,131,webgpu,0,"v0.394 shore m fix; banner errors counted"
+2026-12-25,v0.394,kalasatama,1915,7770997,127,webgpu,0,"v0.394 shore m fix; banner errors counted"
+2026-12-25,v0.394,islet,1332,4382815,126,webgpu,0,"v0.394 shore m fix; banner errors counted"
+2026-12-25,v0.394,mustikkamaa,1386,6917896,126,webgpu,0,"v0.394 shore m fix; banner errors counted"

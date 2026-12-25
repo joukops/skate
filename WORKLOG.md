@@ -233,6 +233,13 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
   colours, so `waterMake('eidF')` swaps her feather material for a clone whose map has six irregular wavy dark bars a tile drawn
   over the feather texture (`WATER.barM`, one more material, no more triangles); body vertex colour is plain warm brown; the folded
   wing panel is finer (48x12) with soft dark-centre / buff-fringe bars (`W2.eidFPanel`); head darker, lobes thinner and greyer.
+- 2026-12-25 (v0.395): bench.js now also reads the game's red banner (#diag) at each spot and reports it as a `BANNER ...` error. The game
+  catches many errors itself (try/catch around each update, GPU validation errors) and only shows them there, so every earlier
+  "0 errors" benchmark was blind to them: the shore birds' `m.rig` mistake (species thread, v0.380) passed five benchmarks that way.
+  Run with the v0.394 shore fix: 4 spots, no console errors, no banner. Spruce needles as long streaks and dark faceted blobs in
+  leafy crowns in the same screenshots: the tree lab draws the spruce correctly at near, mid and far detail, so these are most likely
+  the shared instance buffer of v0.394's point (2) (cards or far crowns drawn with another mesh's matrices); waiting for Jouko's
+  tablet view of v0.394+ before touching the tree code for it.
 - 2026-12-25 (v0.394): The red error banner at Korkeasaari (Jouko's v0.393 screenshots). (1) "shore: m is not defined": shoreUpdate used
   `m.rig` for `b.m.rig` in the walking code, so the first shore bird within 160 m stopped the update of all of them. (2) "Instance range
   ... requires a larger buffer": three r170 caches the built shader WITH its instance buffer by material + geometry layout and adds the

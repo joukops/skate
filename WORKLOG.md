@@ -187,6 +187,11 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
   water's mirror uv. Headless Korkeasaari, WebGPU Ultra: 1936 draws / 9.9M tris -> 1075 / 6.5M, same picture. `#stnofar` turns the far
   pass off (A/B).
 - 2026-12-20: STOPPED HERE (owner paused the bird rebuild to save usage). Done on the one-skin method: eider, goldeneye, goosander, tufted
+- 2026-12-25: City black-headed gulls are the one-skin bird too: `skCity(key,{sex})` (blk_OS) wraps skLand in the old birdModel interface the
+  city code uses (g, legs, bodyG, headG handle, spec.k); the bird looks about by itself from the mesh's onBeforeRender (fires in r170
+  WebGPU). Folded wing painted per texel in body coordinates: covert scales, long-feather lines, white tertial crescent, white primary
+  tips, the wing's shadow on the flank. Test hook `__SB.city(code,x,y,z,yaw)` puts a city bird anywhere (city birds only spawn in play
+  state, which the headless menu never reaches). Checked: in-game WebGPU Ultra picture, errs [], morphs moving.
 - 2026-12-25: Black-headed gull as a one-skin bird, first land bird (`SKB.bhgul`, photo 139765858, summer `M` and winter `W` heads). Land birds:
   `S.land={hip,gy,old}`; `skFit` places the skin over the OLD model's legs (so legRig, colLegPose and the colony's leg instances go on working),
   `skLand(key)` gives a whole standing bird (lab). trace.py: `bl=x,y;...` = belly line by hand for a bird on land (legs and shadow spoil the

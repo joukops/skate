@@ -151,7 +151,7 @@ button.pri{background:var(--yel);border-color:var(--yel);color:var(--ink);font-s
 <div id="diag"></div>
 
 <div id="stDiv" aria-hidden="true"></div>
-<div id="ver">v0.400 · 25.12. 03:06</div>
+<div id="ver">v0.401 · 25.12. 03:28</div>
 <div id="warm">Preparing the view…<br><small>the first moments can be slow</small></div>
 <div id="menu" class="ov" style="display:block"><div class="col"><div class="mL">
   <div class="crest"><i style="background:#0000bf"></i><i style="background:#009246"></i><i style="background:#ffe977"></i><i style="background:#f5a3c7"></i></div>
@@ -3190,7 +3190,7 @@ function crowPlace(c){c.perch=null;if(c.branch)c.branch.visible=false;if(Math.ra
 /* the 3D birds by species: how to build one, how many around you, where they go */
 const BTYPES={hoocro:{make:()=>legRig(crowModel()),want:[2,3,4],place:c=>crowPlace(c),voice:[.055,.02,0]},
   comgul:{make:()=>birdModel(BSPEC.comgul({vary:1+(Math.random()*1e6|0)})),want:[1,2,3],place:c=>gullPlace(c),voice:[.05,.008,0]},
-  bhgul:{make:()=>birdModel(BSPEC.bhgul({vary:1+(Math.random()*1e6|0)})),want:[1,2,3],place:c=>gullPlace(c),voice:[.045,.007,0]},
+  bhgul:{make:()=>typeof SKB!=='undefined'&&SKB.bhgul&&!self.__OLDBIRDS?skCity('bhgul',{sex:(m=>m>=7||m<=1)(MONTH())?'W':'M'}):birdModel(BSPEC.bhgul({vary:1+(Math.random()*1e6|0)})),want:[1,2,3],place:c=>gullPlace(c),voice:[.045,.007,0]},
   hergul:{make:()=>birdModel(BSPEC.hergul({vary:1+(Math.random()*1e6|0)})),want:[1,1,2],place:c=>gullPlace(c),voice:[.065,.01,0]},
   magpie:{make:()=>legRig(birdModel({...BSPEC.magpie(),jointed:true})),want:[1,1,2],place:c=>crowPlace(c),voice:[.045,.015,0]},
   jackda:{make:()=>legRig(birdModel({...BSPEC.jackda(),jointed:true})),want:[1,2,2],place:c=>crowPlace(c),voice:[.035,.012,0]},
@@ -3917,7 +3917,7 @@ function cormUpdate(dt){if(!CORM.built){if(!STONES.length||!TER)return;cormBuild
     g.position.set(c.x,y,c.z);m.piv.rotation.z=pitch;m.headG.rotation.z=head;
     /* the tail: on the water it lies flat behind; standing it is propped on the rock */m.tailG.rotation.z=2.5+(c.st==='perch'?-.36:0);
     if(m.wingsG)m.wingsG.visible=!wingsOut;m.wings.forEach((w,i)=>{w.visible=wingsOut;if(!wingsOut)return;const sd=i?1:-1,wave=Math.max(0,Math.sin(tt*.25+c.z))>.85?Math.sin(tt*5)*.35:0;w.rotation.set(-sd*(.2+wave),sd*.15,0);w.userData.hand.rotation.set(sd*(.95-wave*.5),-sd*.2,0)})}}
-if(/test/.test(location.hash))window.__SB={COL,CORM,TERN,get WATER(){return WATER},get EIDER(){return EIDER},tris(){const R={};const add=(k,o)=>{const g=o.geometry,n=(g.index?g.index.count:g.attributes.position.count)/3;R[k]=(R[k]||0)+Math.round(n*(o.isInstancedMesh?o.count:1))+'/'+Math.round(n)};for(const k in COL.mesh)if(COL.mesh[k])add('c.'+k,COL.mesh[k]);(COL.nestKinds||[]).forEach((m,i)=>add('nest'+i,m));for(const k in TERN.mesh){const v=TERN.mesh[k];if(Array.isArray(v))v.forEach((m,i)=>add('t.'+k+i,m));else if(v)add('t.'+k,v)}return R},get STONES(){return STONES},feet(){const R={};for(const k of Object.keys(BSPEC)){try{const m=birdModel(BSPEC[k]({}));const root=m.g||m.group||m;root.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(root);let leg=1e9;root.traverse(o=>{if(o.isMesh&&(o.material===BMAT.m.leg||o.material===BMAT.m.web||o.material===BMAT.m.claw)){const b=new THREE.Box3().setFromObject(o);leg=Math.min(leg,b.min.y)}});R[k]=[+bb.min.y.toFixed(4),+leg.toFixed(4),+bb.max.y.toFixed(3)]}catch(e){R[k]='E '+e.message}}return R}};
+if(/test/.test(location.hash))window.__SB={COL,CORM,TERN,city(code,x,y,z,yaw){const m=BTYPES[code].make();m.g.position.set(x,y,z);m.g.rotation.y=yaw||0;m.g.userData.noGround=true;scene.add(m.g);return m},get WATER(){return WATER},get EIDER(){return EIDER},tris(){const R={};const add=(k,o)=>{const g=o.geometry,n=(g.index?g.index.count:g.attributes.position.count)/3;R[k]=(R[k]||0)+Math.round(n*(o.isInstancedMesh?o.count:1))+'/'+Math.round(n)};for(const k in COL.mesh)if(COL.mesh[k])add('c.'+k,COL.mesh[k]);(COL.nestKinds||[]).forEach((m,i)=>add('nest'+i,m));for(const k in TERN.mesh){const v=TERN.mesh[k];if(Array.isArray(v))v.forEach((m,i)=>add('t.'+k+i,m));else if(v)add('t.'+k,v)}return R},get STONES(){return STONES},feet(){const R={};for(const k of Object.keys(BSPEC)){try{const m=birdModel(BSPEC[k]({}));const root=m.g||m.group||m;root.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(root);let leg=1e9;root.traverse(o=>{if(o.isMesh&&(o.material===BMAT.m.leg||o.material===BMAT.m.web||o.material===BMAT.m.claw)){const b=new THREE.Box3().setFromObject(o);leg=Math.min(leg,b.min.y)}});R[k]=[+bb.min.y.toFixed(4),+leg.toFixed(4),+bb.max.y.toFixed(3)]}catch(e){R[k]='E '+e.message}}return R}};
 
 /* ================= isokoskelo and tukkasotka: the ducks off the islet =================
    Isokoskelo, goosander (Mergus merganser): 58-66 cm, a long slender sawbill, red with a hooked black nail. Drake: dark bottle-green head,
@@ -5405,6 +5405,14 @@ function skFit(S,old,k){old.g.updateMatrixWorld(true);let lx=0,top=0;const bb=ne
   return{x:lx-S.land.hip[0]*k,y:top-(S.land.sink??.012)-S.land.hip[1]*k,top}}
 function skLand(key,o){o=o||{};const S=SKB[key],m=skModel(S,o.sex||'M'),old=birdModel(S.land.old(o)),g=new THREE.Group(),F=skFit(S,old,m.k);
   for(const lg of old.legs)g.add(lg);m.g.position.set(F.x,F.y,0);g.add(m.g);m.skin=m.g;m.g=g;m.legs=old.legs;m.fit=F;g.userData.eider=m;if(self.__LINT)console.log('skLand',key,JSON.stringify(F));return m}
+/* the same with the old birdModel's interface, for the city birds: g, legs (old, rigged), bodyG (the skin), headG (a handle: turning it turns
+   the head through the yaw morphs), spec. The bird looks about on its own: the head moves in looks held still between */
+function skCity(key,o){const m=skLand(key,o),S=m.S,N=S.pose.neutral,hg=new THREE.Group(),hx=N.hx*m.k;hg.position.set(hx,N.hy*m.k,0);m.skin.add(hg);m.headG=hg;m.bodyG=m.skin;m.spec={k:m.k,pitchUp:0};
+  const E={yw:0,ty:0,nt:1+Math.random()*3,re:.25+Math.random()*.45,t:performance.now()};
+  m.mesh.onBeforeRender=()=>{const now=performance.now(),dt=Math.min(.1,(now-E.t)/1000);if(dt<.004)return;E.t=now;
+    if((E.nt-=dt)<=0){E.nt=1.2+Math.random()*4.5;const r=Math.random();E.ty=r<.35?0:(Math.random()<.5?-1:1)*(r<.75?.3+Math.random()*.3:.7+Math.random()*.45)}
+    E.yw+=(E.ty-E.yw)*Math.min(1,dt*7);m.pose({yaw:Math.max(-1.2,Math.min(1.2,E.yw+hg.rotation.y)),relax:E.re,fast:Math.max(0,Math.min(1,(hg.position.x-hx)/.03))})};
+  return m}
 /* ---- naurulokki, black-headed gull (Chroicocephalus ridibundus), breeding dress. Ribs traced from a side-on standing bird (refs/bhgul.json,
    photo 139765858). A land bird: y 0 is the belly's lowest point, the ground is S.land.gy below it, the legs stand under S.land.hip.
    The folded wings are part of the skin (grey over the flanks, the black primaries are the skin's rear point, the white tail under them). ---- */
@@ -5449,10 +5457,19 @@ SKB.bhgul={k:{M:1,W:1},fan:8,NN:3,seg:[.019,.014,.0045],
   addons(A,sex){},
   paint:{
     M(q,G,sex){const{x,y,a,hu,hv}=q,W=[.86,.86,.84],GR=[.37,.39,.43],K=[.012,.011,.011];let c=W,rough=.8;
-      const lowY=x<-.085?.046+(x+.107)*-.636:x<.03?.032+(x+.085)*-.165:x<.085?.013+(x-.03)*.31:.03+(x-.085)*1.67;
-      c=eMix(c,GR,eSm(lowY-.004,lowY+.004,y)*eSm(.108,.1,x+.97*(y-.087)));
-      c=eMix(c,K,eSm(-.1,-.114,x)*eSm(.026,.033,y+(x+.107)*.05));
-      c=eMix(c,W,eSm(.006,.003,Math.hypot((x+.178)*.5,y-.047))*.9);
+      /* the folded wing: its lower edge a smooth curve from the bend back to the primaries; coverts as rows of scales, the long tertials and
+         secondaries as fine lines along the wing, a white crescent of tertial tips before the black primaries, white primary tips, and the
+         wing's shadow on the white flank under its edge */
+      const lowY=.013+(x-.03)*(x-.03)*(x>.03?9:1.6),wg=eSm(lowY-.003,lowY+.003,y)*eSm(.11,.098,x+.97*(y-.087)),ws=x*.984+y*.177,wt=y*.984-x*.177;
+      {const sh=eSm(lowY-.011,lowY-.001,y)*eSm(lowY+.003,lowY-.001,y)*eSm(-.12,-.09,x)*eSm(.105,.09,x);c=eMix(c,[.6,.61,.63],sh*.55)}
+      let gr=GR;{const front=eSm(-.045,-.005,ws);   /* scales in front, long feathers behind */
+        const L=.02,Wd=.011,row=Math.floor(wt/Wd),uu=ws/L+(row&1)*.5,fu=uu-Math.floor(uu),fv=wt/Wd-row,ed=fu-(.18+.5*(2*fv-1)*(2*fv-1));
+        gr=eMix(gr,[.27,.29,.33],eSm(.1,0,Math.abs(ed))*.3*front);gr=eMix(gr,[.43,.45,.49],eSm(0,.25,ed)*eSm(.5,.25,ed)*.35*front);
+        const fl=wt/.0075,ff=fl-Math.floor(fl);gr=eMix(gr,[.26,.28,.32],eSm(.14,0,ff)*.4*(1-front));gr=eMix(gr,[.42,.44,.48],eSm(.2,.5,ff)*eSm(.95,.6,ff)*.3*(1-front))}
+      c=eMix(c,gr,wg);
+      c=eMix(c,W,wg*eSm(-.083,-.097,x)*eSm(-.112,-.102,x)*.85);
+      const pk=eSm(-.1,-.112,x)*eSm(.026,.033,y+(x+.107)*.05);c=eMix(c,K,pk);
+      for(const px of [-.128,-.15,-.17,-.187])c=eMix(c,W,pk*eSm(.003,.0014,Math.hypot((x-px)*.45,y-(.051+(px+.107)*-.13)))*.9);
       if(q.wH>.02){const hf=hv>.039?.0027-(hv-.039)*.3:hv>.012?.0027+(.039-hv)*.685:hv>-.002?.0212+(.012-hv)*1.836:.0469+(-.002-hv)*1.5;
         let h=sex==='W'?eMix(eMix(W,[.3,.3,.32],eSm(.011,.004,Math.hypot(hu-.028,(hv-.034)*.8))*.8),[.45,.45,.47],eSm(.012,.003,Math.hypot((hu-.04)*.5,hv-.06))*.4):eMix(W,[.085,.043,.028],eSm(hf-.003,hf+.003,hu)),rg=.8;
         const de=Math.hypot(hu-.0465,hv-.0398);h=eMix(h,W,eSm(.0066,.0056,de)*eSm(.004,.0047,de)*eSm(.0015,-.002,hu-.0465));
@@ -8290,7 +8307,7 @@ function benchStep(raw){const B=BENCH;if(B.done||!(raw>0))return;
   if(!B.box){B.box=document.createElement('div');B.box.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:120;background:rgba(0,0,20,.82);color:#fff;font:15px/1.5 ui-monospace,monospace;padding:14px 18px;border-radius:10px;white-space:pre;pointer-events:none';document.body.appendChild(B.box)}
   const line=r=>r[0].padEnd(12)+String(r[1]).padStart(5)+' fps'+String(r[2]).padStart(6)+' low'+String(r[3]).padStart(7)+' draws'+String(r[4]).padStart(6)+'k tris  res '+r[5]+'  view '+r[6]+'%';
   if(B.i<0||B.t>12000){if(B.i>=0&&B.n){B.fr.sort((a,b)=>b-a);const low=B.fr[Math.floor(B.fr.length*.05)]||B.fr[0];B.res.push([B.spots[B.i][0],(1000*B.n/B.ms).toFixed(1),(1000/low).toFixed(1),B.dc,Math.round(B.tr/1000),(DPR||1).toFixed(2),Math.round(100*(window.VIEWK||1))])}
-    B.i++;if(B.i>=B.spots.length){B.done=true;window.__CAM=null;window.__BENCH=B.res;B.box.textContent='BENCHMARK v0.400 · 25.12. 03:06  '+quality.toUpperCase()+'  '+(renderer.backend.isWebGPUBackend?'WebGPU':'WebGL')+'\n'+B.res.map(line).join('\n')+'\n(fps = average, low = slowest 5% of frames)';return}
+    B.i++;if(B.i>=B.spots.length){B.done=true;window.__CAM=null;window.__BENCH=B.res;B.box.textContent='BENCHMARK v0.401 · 25.12. 03:28  '+quality.toUpperCase()+'  '+(renderer.backend.isWebGPUBackend?'WebGPU':'WebGL')+'\n'+B.res.map(line).join('\n')+'\n(fps = average, low = slowest 5% of frames)';return}
     benchGo(B.i);B.t=0;B.n=0;B.ms=0;B.dc=0;B.tr=0;B.fr=[]}
   B.t+=raw;if(B.t>4000){B.n++;B.ms+=raw;B.fr.push(raw);const I=window.__DC||[0,0];B.dc=Math.max(B.dc,I[0]||0);B.tr=Math.max(B.tr,I[1]||0)}
   B.box.textContent='BENCHMARK '+(B.i+1)+' / '+B.spots.length+'  '+B.spots[B.i][0]+'  '+Math.max(0,Math.ceil((12000-B.t)/1000))+' s\n'+B.res.map(line).join('\n')}

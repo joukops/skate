@@ -2922,7 +2922,7 @@ function crowPlace(c){c.perch=null;if(c.branch)c.branch.visible=false;if(Math.ra
 /* the 3D birds by species: how to build one, how many around you, where they go */
 const BTYPES={hoocro:{make:()=>legRig(crowModel()),want:[2,3,4],place:c=>crowPlace(c),voice:[.055,.02,0]},
   comgul:{make:()=>birdModel(BSPEC.comgul({vary:1+(Math.random()*1e6|0)})),want:[1,2,3],place:c=>gullPlace(c),voice:[.05,.008,0]},
-  bhgul:{make:()=>birdModel(BSPEC.bhgul({vary:1+(Math.random()*1e6|0)})),want:[1,2,3],place:c=>gullPlace(c),voice:[.045,.007,0]},
+  bhgul:{make:()=>typeof SKB!=='undefined'&&SKB.bhgul&&!self.__OLDBIRDS?skCity('bhgul',{sex:(m=>m>=7||m<=1)(MONTH())?'W':'M'}):birdModel(BSPEC.bhgul({vary:1+(Math.random()*1e6|0)})),want:[1,2,3],place:c=>gullPlace(c),voice:[.045,.007,0]},
   hergul:{make:()=>birdModel(BSPEC.hergul({vary:1+(Math.random()*1e6|0)})),want:[1,1,2],place:c=>gullPlace(c),voice:[.065,.01,0]},
   magpie:{make:()=>legRig(birdModel({...BSPEC.magpie(),jointed:true})),want:[1,1,2],place:c=>crowPlace(c),voice:[.045,.015,0]},
   jackda:{make:()=>legRig(birdModel({...BSPEC.jackda(),jointed:true})),want:[1,2,2],place:c=>crowPlace(c),voice:[.035,.012,0]},

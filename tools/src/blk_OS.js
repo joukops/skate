@@ -474,6 +474,14 @@ function skFit(S,old,k){old.g.updateMatrixWorld(true);let lx=0,top=0;const bb=ne
   return{x:lx-S.land.hip[0]*k,y:top-(S.land.sink??.012)-S.land.hip[1]*k,top}}
 function skLand(key,o){o=o||{};const S=SKB[key],m=skModel(S,o.sex||'M'),old=birdModel(S.land.old(o)),g=new THREE.Group(),F=skFit(S,old,m.k);
   for(const lg of old.legs)g.add(lg);m.g.position.set(F.x,F.y,0);g.add(m.g);m.skin=m.g;m.g=g;m.legs=old.legs;m.fit=F;g.userData.eider=m;if(self.__LINT)console.log('skLand',key,JSON.stringify(F));return m}
+/* the same with the old birdModel's interface, for the city birds: g, legs (old, rigged), bodyG (the skin), headG (a handle: turning it turns
+   the head through the yaw morphs), spec. The bird looks about on its own: the head moves in looks held still between */
+function skCity(key,o){const m=skLand(key,o),S=m.S,N=S.pose.neutral,hg=new THREE.Group(),hx=N.hx*m.k;hg.position.set(hx,N.hy*m.k,0);m.skin.add(hg);m.headG=hg;m.bodyG=m.skin;m.spec={k:m.k,pitchUp:0};
+  const E={yw:0,ty:0,nt:1+Math.random()*3,re:.25+Math.random()*.45,t:performance.now()};
+  m.mesh.onBeforeRender=()=>{const now=performance.now(),dt=Math.min(.1,(now-E.t)/1000);if(dt<.004)return;E.t=now;
+    if((E.nt-=dt)<=0){E.nt=1.2+Math.random()*4.5;const r=Math.random();E.ty=r<.35?0:(Math.random()<.5?-1:1)*(r<.75?.3+Math.random()*.3:.7+Math.random()*.45)}
+    E.yw+=(E.ty-E.yw)*Math.min(1,dt*7);m.pose({yaw:Math.max(-1.2,Math.min(1.2,E.yw+hg.rotation.y)),relax:E.re,fast:Math.max(0,Math.min(1,(hg.position.x-hx)/.03))})};
+  return m}
 /* ---- naurulokki, black-headed gull (Chroicocephalus ridibundus), breeding dress. Ribs traced from a side-on standing bird (refs/bhgul.json,
    photo 139765858). A land bird: y 0 is the belly's lowest point, the ground is S.land.gy below it, the legs stand under S.land.hip.
    The folded wings are part of the skin (grey over the flanks, the black primaries are the skin's rear point, the white tail under them). ---- */
@@ -518,10 +526,19 @@ SKB.bhgul={k:{M:1,W:1},fan:8,NN:3,seg:[.019,.014,.0045],
   addons(A,sex){},
   paint:{
     M(q,G,sex){const{x,y,a,hu,hv}=q,W=[.86,.86,.84],GR=[.37,.39,.43],K=[.012,.011,.011];let c=W,rough=.8;
-      const lowY=x<-.085?.046+(x+.107)*-.636:x<.03?.032+(x+.085)*-.165:x<.085?.013+(x-.03)*.31:.03+(x-.085)*1.67;
-      c=eMix(c,GR,eSm(lowY-.004,lowY+.004,y)*eSm(.108,.1,x+.97*(y-.087)));
-      c=eMix(c,K,eSm(-.1,-.114,x)*eSm(.026,.033,y+(x+.107)*.05));
-      c=eMix(c,W,eSm(.006,.003,Math.hypot((x+.178)*.5,y-.047))*.9);
+      /* the folded wing: its lower edge a smooth curve from the bend back to the primaries; coverts as rows of scales, the long tertials and
+         secondaries as fine lines along the wing, a white crescent of tertial tips before the black primaries, white primary tips, and the
+         wing's shadow on the white flank under its edge */
+      const lowY=.013+(x-.03)*(x-.03)*(x>.03?9:1.6),wg=eSm(lowY-.003,lowY+.003,y)*eSm(.11,.098,x+.97*(y-.087)),ws=x*.984+y*.177,wt=y*.984-x*.177;
+      {const sh=eSm(lowY-.011,lowY-.001,y)*eSm(lowY+.003,lowY-.001,y)*eSm(-.12,-.09,x)*eSm(.105,.09,x);c=eMix(c,[.6,.61,.63],sh*.55)}
+      let gr=GR;{const front=eSm(-.045,-.005,ws);   /* scales in front, long feathers behind */
+        const L=.02,Wd=.011,row=Math.floor(wt/Wd),uu=ws/L+(row&1)*.5,fu=uu-Math.floor(uu),fv=wt/Wd-row,ed=fu-(.18+.5*(2*fv-1)*(2*fv-1));
+        gr=eMix(gr,[.27,.29,.33],eSm(.1,0,Math.abs(ed))*.3*front);gr=eMix(gr,[.43,.45,.49],eSm(0,.25,ed)*eSm(.5,.25,ed)*.35*front);
+        const fl=wt/.0075,ff=fl-Math.floor(fl);gr=eMix(gr,[.26,.28,.32],eSm(.14,0,ff)*.4*(1-front));gr=eMix(gr,[.42,.44,.48],eSm(.2,.5,ff)*eSm(.95,.6,ff)*.3*(1-front))}
+      c=eMix(c,gr,wg);
+      c=eMix(c,W,wg*eSm(-.083,-.097,x)*eSm(-.112,-.102,x)*.85);
+      const pk=eSm(-.1,-.112,x)*eSm(.026,.033,y+(x+.107)*.05);c=eMix(c,K,pk);
+      for(const px of [-.128,-.15,-.17,-.187])c=eMix(c,W,pk*eSm(.003,.0014,Math.hypot((x-px)*.45,y-(.051+(px+.107)*-.13)))*.9);
       if(q.wH>.02){const hf=hv>.039?.0027-(hv-.039)*.3:hv>.012?.0027+(.039-hv)*.685:hv>-.002?.0212+(.012-hv)*1.836:.0469+(-.002-hv)*1.5;
         let h=sex==='W'?eMix(eMix(W,[.3,.3,.32],eSm(.011,.004,Math.hypot(hu-.028,(hv-.034)*.8))*.8),[.45,.45,.47],eSm(.012,.003,Math.hypot((hu-.04)*.5,hv-.06))*.4):eMix(W,[.085,.043,.028],eSm(hf-.003,hf+.003,hu)),rg=.8;
         const de=Math.hypot(hu-.0465,hv-.0398);h=eMix(h,W,eSm(.0066,.0056,de)*eSm(.004,.0047,de)*eSm(.0015,-.002,hu-.0465));

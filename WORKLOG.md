@@ -271,6 +271,15 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
   colours, so `waterMake('eidF')` swaps her feather material for a clone whose map has six irregular wavy dark bars a tile drawn
   over the feather texture (`WATER.barM`, one more material, no more triangles); body vertex colour is plain warm brown; the folded
   wing panel is finer (48x12) with soft dark-centre / buff-fringe bars (`W2.eidFPanel`); head darker, lobes thinner and greyer.
+- 2026-12-25 (v0.402): Norway spruce rebuilt with the species workflow. Photos for four seasons (refs/kuusi.json, 200 photos; usable whole
+  trees: winter 24, spring 16, autumn 16, summer only 5, and several are open-grown or other spruce species). Against them the old
+  model was too slender (crown aspect 2.5 vs 1.0-1.5), too smooth in outline and too blue-green and dark. spruceTree(): crown width per
+  variant `wide` 1.2-1.75 (was .9-1.12), straight cone profile with the longest boughs at the base (the mid-crown bulge is gone and the
+  droop no longer grows with bough length, which had pulled the lowest boughs in), more variation in bough length, slightly wider whorl
+  spacing, wider sprays; needle texture and card tint olive (leaf #46523a). Triangles 6.5-7.7k near (was 7.4-8.3k). Scores: autumn 84 -> 92,
+  winter 77 -> 83, spring 80 -> 85, summer 80 (5 photos). The shape score moves +-5 between builds because spruceTree uses Math.random.
+  Still off: widest point sits at 17 % of crown height (photos: at the base), no see-through gaps. Bench (banner-aware): 4 spots, 0 errors,
+  run before the rebase onto the gull/stereo commits.
 - 2026-12-25 (v0.395): bench.js now also reads the game's red banner (#diag) at each spot and reports it as a `BANNER ...` error. The game
   catches many errors itself (try/catch around each update, GPU validation errors) and only shows them there, so every earlier
   "0 errors" benchmark was blind to them: the shore birds' `m.rig` mistake (species thread, v0.380) passed five benchmarks that way.

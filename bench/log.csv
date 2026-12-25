@@ -154,3 +154,5 @@ date,version,spot,draw_calls,triangles,load_s,backend,errors,note
 2026-12-25,v0.394,kalasatama,1915,7770997,127,webgpu,0,"v0.394 shore m fix; banner errors counted"
 2026-12-25,v0.394,islet,1332,4382815,126,webgpu,0,"v0.394 shore m fix; banner errors counted"
 2026-12-25,v0.394,mustikkamaa,1386,6917896,126,webgpu,0,"v0.394 shore m fix; banner errors counted"
+2026-12-25,v0.397,korkeasaari,1703,7595295,114,webgpu,0,"v0.397+ mono"
+2026-12-25,?,korkeasaari,1246,7130981,119,webgpu,0,"far pass stereo"

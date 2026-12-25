@@ -31,7 +31,7 @@ const scene=new THREE.Scene();
 const camera=new THREE.PerspectiveCamera(60,1,DBG('nologz')?.3:.1,16000);
 let cw=0,ch=0;
 function resize(){const c=$('c');const w=c.clientWidth||innerWidth,h=c.clientHeight||innerHeight;if(!w||!h||(w===cw&&h===ch))return;cw=w;ch=h;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
-const STEREO={on:false,ipd:6.3,depth:2,scrW:0,L:null,R:null,rtL:null,rtR:null,q:null,cur:null};
+const STEREO={on:false,ipd:6.3,depth:2,scrW:0,L:null,R:null,C:null,rtL:null,rtR:null,rtF:null,q:null,cur:null,pass:null,uS:uniform(1),uO:uniform(0),uOR:uniform(0)};   /* uS/uO: where an eye's screen falls in the shared far view (the water mirror is sampled there too) */
 {let s={};try{s=JSON.parse(localStorage.getItem('skh-stereo')||'{}')}catch(e){}STEREO.on=!!s.on;STEREO.ipd=+s.ipd||6.3;STEREO.depth=+s.depth||2;STEREO.scrW=+s.scrW||0;
  if(DBG('stereo'))STEREO.on=true;if(DBG('nostereo'))STEREO.on=false}
 function stereoSave(){try{localStorage.setItem('skh-stereo',JSON.stringify({on:STEREO.on,ipd:STEREO.ipd,depth:STEREO.depth,scrW:STEREO.scrW}))}catch(e){}}

@@ -178,6 +178,14 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
   negated for the mirror render; done around ub(frame) in the reflection patch. (2) The right eye cut the rider off at the divider: in
   3D the camera pivot has no 0.45 m over-the-shoulder offset, so the rider sits on both eyes' lines of sight. (3) With 3D off the switch
   covered the first place buttons: on wide screens #tele now starts at +512 px. Test hooks (#test only): window.__MIR, window.__ST.
+- 2026-12-25: 3D stereo far pass (owner's tablet showed 11-14 fps in 3D). Beyond the split (75 m x depth, 150 m at the default 2x) the eyes
+  differ by ~half a pixel, so that part is drawn ONCE from the centre camera STEREO.C (near = split) into rtF, as wide as both eyes' views
+  (W - eye distance); each eye then draws only objects nearer than / crossing the split (eye far = split*1.01) over a 0,0,0,0 clear, and the
+  composite does eye + far*(1 - eye alpha), the far picture read at x/(W-ip) (left) and (x-ip)/(W-ip) (right). Per-object class in
+  stereoKind() (bounding sphere; instanced meshes by nearest/furthest instance, refreshed on instance changes or 8 m moves); sky, clouds,
+  HORIZ far-only. One water mirror per frame for STEREO.C (full near range), shared by the far pass and both eyes via uniforms uS/uO in the
+  water's mirror uv. Headless Korkeasaari, WebGPU Ultra: 1936 draws / 9.9M tris -> 1075 / 6.5M, same picture. `#stnofar` turns the far
+  pass off (A/B).
 - 2026-12-20: STOPPED HERE (owner paused the bird rebuild to save usage). Done on the one-skin method: eider, goldeneye, goosander, tufted
 - 2026-12-25: RESUMED the one-skin bird rebuild. Swan and grebe (`SKB.swan`, `SKB.grebe`, hooked in waterMake's one-skin branch). The builder
   got a long-neck mode: `S.neck={r,w,p0,p1,n0,n1,t0,t1}` makes the neck a centre line (Hermite from the neck base to the head, end

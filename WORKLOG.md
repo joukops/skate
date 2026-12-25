@@ -330,6 +330,16 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
   colours, so `waterMake('eidF')` swaps her feather material for a clone whose map has six irregular wavy dark bars a tile drawn
   over the feather texture (`WATER.barM`, one more material, no more triangles); body vertex colour is plain warm brown; the folded
   wing panel is finer (48x12) with soft dark-centre / buff-fringe bars (`W2.eidFPanel`); head darker, lobes thinner and greyer.
+- 2026-12-25 (v0.424): Reed and club-rush from photos (refs/jarviruoko.json, refs/jarvikaisla.json; these photograph well, 20-30
+  usable stand views per season). Reed (blk_SH.js reedSeason/reedTex): winter = golden straw with large drooping grey-brown plumes,
+  darker than the stalks; April-June the old plumes are weathered pale, new shoots fresh green and low in May; summer grass green
+  (#648a44..., was olive) with five leaves a stem; new plumes full size from September. Club-rush (rushTex, SHK.rush, capacity 1000):
+  dark blue-green leafless stems with a small bunch of brown spikelets under the tip (May-September), bleached and bent in winter;
+  clumps (SHK.rushP, ~3300 on the map) stand in open water at most ~2 m deep just outside a reed bed's water edge, in patches
+  (vnoise2 > .52). Both meshes share the card geometry and sway. Bench (banner-aware), 0 errors: May Korkeasaari 7.18M, Kalasatama
+  7.71M, islet 6.96M, Mustikkamaa 6.69M; January Mustikkamaa 7.32M (counts flip between two states, see above). Not seen in game:
+  tools/ortholab/gameshot.js returned no frame today ("Device was destroyed" in its log, cause not looked into), so the reed bed is
+  checked as textures and by the bench only. Ask Jouko how the reed edge looks on the tablet.
 - 2026-12-25 (v0.423): Shrubs. (1) Bushes get the tree crowns' colour lift (they stood nearly black beside the trees: x.6 against the
   trees' ~x1.5) and 34 cards (22 on mobile) instead of 18. (2) shrubGeo(): hazel, shrub willow and raspberry on their own stems
   (BUSHDEF entries with `sh:{n,H,R,arch,droop,from,cs,nc,r}`, after the hazel's winter photos, refs/pahkina.json: a stool of thin

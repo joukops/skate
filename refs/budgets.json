@@ -24,9 +24,9 @@
   "draws_far": 1
  },
  "leppa": {
-  "near": 7500,
+  "near": 6600,
   "draws_near": 4,
-  "mid": 1100,
+  "mid": 950,
   "draws_mid": 2,
   "far": 92,
   "draws_far": 1
@@ -40,25 +40,25 @@
   "draws_far": 1
  },
  "haapa": {
-  "near": 6300,
+  "near": 5400,
   "draws_near": 4,
-  "mid": 760,
+  "mid": 700,
   "draws_mid": 2,
   "far": 92,
   "draws_far": 1
  },
  "tuomi": {
-  "near": 1336,
+  "near": 3000,
   "draws_near": 4,
-  "mid": 460,
+  "mid": 700,
   "draws_mid": 2,
   "far": 92,
   "draws_far": 1
  },
  "tammi": {
-  "near": 7200,
+  "near": 6300,
   "draws_near": 4,
-  "mid": 1100,
+  "mid": 900,
   "draws_mid": 2,
   "far": 92,
   "draws_far": 1

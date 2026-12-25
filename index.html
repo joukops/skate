@@ -151,7 +151,7 @@ button.pri{background:var(--yel);border-color:var(--yel);color:var(--ink);font-s
 <div id="diag"></div>
 
 <div id="stDiv" aria-hidden="true"></div>
-<div id="ver">v0.419 · 25.12. 08:57</div>
+<div id="ver">v0.420 · 25.12. 09:36</div>
 <div id="warm">Preparing the view…<br><small>the first moments can be slow</small></div>
 <div id="menu" class="ov" style="display:block"><div class="col"><div class="mL">
   <div class="crest"><i style="background:#0000bf"></i><i style="background:#009246"></i><i style="background:#ffe977"></i><i style="background:#f5a3c7"></i></div>
@@ -7573,7 +7573,7 @@ function clumps(list,n,airy,lite,limbK=1){   /* lite: fewer inner branches and t
     const nb=lite?Math.max(2,Math.round(rx*ry*.55)):Math.max(3,Math.round(rx*ry*.9)),ends=[];
     for(let b=0;b<nb;b++){const a=b/nb*6.28+rnd(-.4,.4),el=rnd(-.25,.75),k=rnd(.55,.95),tip=V(x+Math.cos(a)*rx*k*Math.cos(el*.6),y+ry*k*el*.8,z+Math.sin(a)*rx*k*Math.cos(el*.6));
       const mid=V().lerpVectors(hub,tip,.5).add(V(rnd(-.3,.3),rnd(-.1,.3),rnd(-.3,.3)));cyl(hub,mid,.055,.035,4);cyl(mid,tip,.035,.016,3);
-      for(let w=0;w<(lite?2:3);w++){const tw=V(tip.x+rnd(-.9,.9)*rx*.3,tip.y+rnd(-.4,.6)*ry*.25,tip.z+rnd(-.9,.9)*rx*.3);cyl(w?mid:tip,tw,.016,.007,3);ends.push(tw)}ends.push(tip,mid)}
+      for(let w=0;w<(lite?1:3);w++){const tw=V(tip.x+rnd(-.9,.9)*rx*.3,tip.y+rnd(-.4,.6)*ry*.25,tip.z+rnd(-.9,.9)*rx*.3);cyl(w?mid:tip,tw,.016,.007,3);ends.push(tw)}ends.push(tip,mid)}
     /* leaves: bunches at the twig ends, a few along the branches */
     for(let k=0;k<nc;k++){const e=ends[(Math.random()*ends.length)|0];if(airy==='flat'){card(c,e.x+rnd(-.75,.75),e.y+rnd(-.45,.5),e.z+rnd(-.75,.75),rnd(1.3,2),false);continue}const sp=airy?.55:lite?1.2:.75;card(c,e.x+rnd(-sp,sp),e.y+rnd(-sp*.6,sp*.5)-(airy?.35:0),e.z+rnd(-sp,sp),rnd(1.1,1.75),airy)}
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(c.P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(c.N,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(c.U,2));g.setAttribute('color',new THREE.Float32BufferAttribute(c.C,3));cards.push(g);
@@ -7653,7 +7653,7 @@ const TREEDEF=[
      y0=[3.8,5,4.2,3.6,4.6][v]*rr(.92,1.08),wide=[4.9,3.6,4.6,4.8,4.2][v]*rr(.92,1.08),skip=[.1,.1,.18,.3,.05][v],lop=v===2?.35:0,L=[[0,top,0,1.3,1.5]],tiers=6;
    for(let i=0;i<tiers;i++){const t=(i+.5)/tiers,y=top-1-(top-1-y0)*t,prof=Math.sin(Math.PI*Math.min(1,.12+t*.72))*(t>.9?.85:1),r=wide*prof,n=Math.max(3,Math.round(1.4+r*.7));
      for(let k=0;k<n;k++){if(R()<skip)continue;const a=k/n*6.28+i*2.4+rr(-.35,.35),q=r*rr(.5,.72)*(1+lop*Math.cos(a)),rx=Math.max(1.3,r*rr(.58,.76));L.push([Math.cos(a)*q,y+rr(-.5,.5),Math.sin(a)*q,rx,rr(1.3,1.75)])}}
-   return clumps(L,Math.round(84*Math.min(1,16/L.length)),false,true)},leaf:'#3a5e33',photo:'leppa',r:.27},   /* alder: dark green */
+   return clumps(L,Math.round(66*Math.min(1,16/L.length)),false,true)},leaf:'#3a5e33',photo:'leppa',r:.27},   /* alder: dark green */
  {k:'paju',trunk:{h:4.2,r0:.13,r1:.06,multi:4,lean:.22},crown:()=>{
    /* goat willow from the winter and spring photos (refs/paju.json): several stems from the ground, branches rising and spreading to a rounded,
       twiggy crown about as wide as high, 5-9 m, leafy almost to the ground. Variants: round, tall, wide and low, lopsided, open. */
@@ -7670,8 +7670,16 @@ const TREEDEF=[
      y0=[10.5,11.8,9.6,10.8,11][v]*k*rr(.94,1.06),wide=[3.7,2.9,4.5,3.8,3.6][v]*rr(.92,1.08),skip=[.08,.08,.05,.15,.3][v],lop=v===3?.4:0,L=[[0,top,0,1.5,1.5]],tiers=5;
    for(let i=0;i<tiers;i++){const t=(i+.5)/tiers,y=top-1.2-(top-1.2-y0)*t,prof=Math.sin(Math.PI*Math.min(1,.3+t*.62)),r=wide*prof,n=Math.max(2,Math.round(1.3+r*.75));
      for(let q=0;q<n;q++){if(R()<skip)continue;const a=q/n*6.28+i*2.4+rr(-.35,.35),d=r*rr(.5,.72)*(1+lop*Math.cos(a)),rx=Math.max(1.2,r*rr(.56,.74));L.push([Math.cos(a)*d,y+rr(-.5,.5),Math.sin(a)*d,rx,rr(1.3,1.75)])}}
-   return clumps(L,Math.round(84*Math.min(1,14/L.length)),false,true)},leaf:'#7f9069',photo:'haapa',r:.26},   /* aspen: light grey-green */
- {k:'tuomi',trunk:{h:4.5,r0:.12,r1:.07,multi:3,lean:.16},crown:()=>clumps([[0,5.6,0,2.7,2.1],[1.4,4.6,-.6,1.5,1.4]],60),leaf:'#355c2c',r:.18},
+   return clumps(L,Math.round(66*Math.min(1,14/L.length)),false,true)},leaf:'#7f9069',photo:'haapa',r:.26},   /* aspen: light grey-green */
+ {k:'tuomi',trunk:{h:4.5,r0:.12,r1:.06,multi:3,lean:.16},crown:()=>{
+   /* bird cherry: iNaturalist has next to no whole-tree photos of it (refs/tuomi.json: 1 usable in winter+spring), so this follows the species'
+      known habit and awaits photos: several slim stems, an irregular oval crown higher than wide, 6-9 m, branch ends arching outward.
+      Variants: oval, tall, wide, lopsided, open. */
+   let sd=Math.round(TVO/1.27)*173+29;const R=()=>((sd=(sd*16807+7)%2147483647)/2147483647),rr=(a,b)=>a+R()*(b-a),v=Math.round(TVO/1.27)%5,
+     top=[7.6,9,6.6,7.4,8][v],wide=[2.6,2.3,3,2.6,2.5][v]*rr(.94,1.06),skip=[.05,.05,.05,.12,.3][v],lop=v===3?.4:0,L=[[0,top-.9,0,1.4,1.2]];
+   for(const[t,nn]of [[.3,3],[.6,4],[.88,4]]){const y=top-.9-(top-.9-3)*t,r=wide*Math.sin(Math.PI*Math.min(1,.2+t*.64));
+     for(let q=0;q<nn;q++){if(R()<skip)continue;const a=q/nn*6.28+t*9+rr(-.3,.3),d=r*rr(.55,.78)*(1+lop*Math.cos(a));L.push([Math.cos(a)*d,y+rr(-.4,.4),Math.sin(a)*d,rr(1.3,1.8),rr(1.1,1.5)])}}
+   return clumps(L,Math.round(52*Math.min(1,11/L.length)),false,true)},leaf:'#355c2c',r:.18},   /* bird cherry */
  {k:'tammi',trunk:{h:9.5,r0:.62,r1:.2,bend:.4},crown:()=>{
    /* oak from the winter photos (refs/tammi.json): a short stout trunk for a quarter to a third of the height, then several heavy limbs spreading
       and rising to a broad dome about as wide as the tree is high, the outside a dense shell of twigs. Variants: broad dome, taller dome,
@@ -7680,7 +7688,7 @@ const TREEDEF=[
      top=[16.2,18,16.5,16,17][v],wide=[8.2,6.6,7.6,8,7.2][v]*rr(.94,1.06),skip=[.05,.05,.1,.28,0][v],lop=v===2?.35:0,L=[[0,top-1.6,0,3.3,2.2],[rr(-1,1),top-5.5,rr(-1,1),3,2.4]];
    for(const[t,nn]of [[.22,4],[.5,5],[.8,6]]){const y=top-1.6-(top-1.6-7.4)*t,r=wide*Math.sin(Math.PI*.5*Math.min(1,.25+t*.9));
      for(let q=0;q<nn;q++){if(R()<skip)continue;const a=q/nn*6.28+t*7+rr(-.3,.3),d=r*rr(.6,.78)*(1+lop*Math.cos(a));L.push([Math.cos(a)*d,y+rr(-.7,.7),Math.sin(a)*d,rr(2.5,3.3),rr(1.9,2.5)])}}
-   return clumps(L,Math.round(58*Math.min(1,15/L.length)),false,true,2.1)},leaf:'#3d5a2c',r:.6},   /* oak: thick limbs, dark green */
+   return clumps(L,Math.round(48*Math.min(1,15/L.length)),false,true,2.1)},leaf:'#3d5a2c',r:.6},   /* oak: thick limbs, dark green */
  {k:'jalava',trunk:{h:7,r0:.42,r1:.28,bend:.2,limbs:4,reach:2.6},crown:()=>clumps([[0,13.2,0,4.8,3.2],[3,11,1.5,2.6,2],[-3,11.2,-1.3,2.6,2]],60),leaf:'#3a5d30',r:.42},
  {k:'pihlaja',trunk:{h:3.4,r0:.17,r1:.07,bend:.25},crown:()=>{
    /* rowan from the photos (refs/pihlaja.json): a small tree that forks low, its branches rising in a vase to a rounded or oval crown nearly as wide
@@ -9017,7 +9025,7 @@ function benchStep(raw){const B=BENCH;if(B.done||!(raw>0))return;
   if(!B.box){B.box=document.createElement('div');B.box.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:120;background:rgba(0,0,20,.82);color:#fff;font:15px/1.5 ui-monospace,monospace;padding:14px 18px;border-radius:10px;white-space:pre;pointer-events:none';document.body.appendChild(B.box)}
   const line=r=>r[0].padEnd(12)+String(r[1]).padStart(5)+' fps'+String(r[2]).padStart(6)+' low'+String(r[3]).padStart(7)+' draws'+String(r[4]).padStart(6)+'k tris  res '+r[5]+'  view '+r[6]+'%';
   if(B.i<0||B.t>12000){if(B.i>=0&&B.n){B.fr.sort((a,b)=>b-a);const low=B.fr[Math.floor(B.fr.length*.05)]||B.fr[0];B.res.push([B.spots[B.i][0],(1000*B.n/B.ms).toFixed(1),(1000/low).toFixed(1),B.dc,Math.round(B.tr/1000),(DPR||1).toFixed(2),Math.round(100*(window.VIEWK||1))])}
-    B.i++;if(B.i>=B.spots.length){B.done=true;window.__CAM=null;window.__BENCH=B.res;B.box.textContent='BENCHMARK v0.419 · 25.12. 08:57  '+quality.toUpperCase()+'  '+(renderer.backend.isWebGPUBackend?'WebGPU':'WebGL')+'\n'+B.res.map(line).join('\n')+'\n(fps = average, low = slowest 5% of frames)';return}
+    B.i++;if(B.i>=B.spots.length){B.done=true;window.__CAM=null;window.__BENCH=B.res;B.box.textContent='BENCHMARK v0.420 · 25.12. 09:36  '+quality.toUpperCase()+'  '+(renderer.backend.isWebGPUBackend?'WebGPU':'WebGL')+'\n'+B.res.map(line).join('\n')+'\n(fps = average, low = slowest 5% of frames)';return}
     benchGo(B.i);B.t=0;B.n=0;B.ms=0;B.dc=0;B.tr=0;B.fr=[]}
   B.t+=raw;if(B.t>4000){B.n++;B.ms+=raw;B.fr.push(raw);const I=window.__DC||[0,0];B.dc=Math.max(B.dc,I[0]||0);B.tr=Math.max(B.tr,I[1]||0)}
   B.box.textContent='BENCHMARK '+(B.i+1)+' / '+B.spots.length+'  '+B.spots[B.i][0]+'  '+Math.max(0,Math.ceil((12000-B.t)/1000))+' s\n'+B.res.map(line).join('\n')}

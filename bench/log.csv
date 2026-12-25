@@ -183,3 +183,8 @@ date,version,spot,draw_calls,triangles,load_s,backend,errors,note
 2026-12-25,v0.419,kalasatama,2012,8191698,181,webgpu,0,"v0.419 rowan, willow"
 2026-12-25,v0.419,islet,1762,7017290,168,webgpu,0,"v0.419 rowan, willow"
 2026-12-25,v0.419,mustikkamaa,836,3952987,163,webgpu,0,"v0.419 rowan, willow"
+2026-12-25,v0.420,korkeasaari,1686,7970998,157,webgpu,0,"v0.420 bird cherry"
+2026-12-25,v0.420,kalasatama,1937,8331579,163,webgpu,0,"v0.420 bird cherry"
+2026-12-25,v0.420,islet,1797,6842178,168,webgpu,0,"v0.420 bird cherry"
+2026-12-25,v0.420,mustikkamaa,1357,7036258,192,webgpu,0,"v0.420 bird cherry"
+2026-12-25,v0.420,kalasatama,1088,4693899,195,webgpu,0,"v0.420 trimmed crowns"

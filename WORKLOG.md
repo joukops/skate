@@ -330,6 +330,14 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
   colours, so `waterMake('eidF')` swaps her feather material for a clone whose map has six irregular wavy dark bars a tile drawn
   over the feather texture (`WATER.barM`, one more material, no more triangles); body vertex colour is plain warm brown; the folded
   wing panel is finer (48x12) with soft dark-centre / buff-fringe bars (`W2.eidFPanel`); head darker, lobes thinner and greyer.
+- 2026-12-25 (v0.420): Bird cherry: fuller crown from the same clump generator, five characters (was two clumps). refs/tuomi.json has
+  winter and spring only and 1 usable whole tree, so the shape follows the species' known habit, not photos: redo when photos come
+  (also its white flower racemes in late May, not built). Triangle check: Kalasatama rose from 7.77M (v0.394) to 8.33M (v0.420 before
+  trimming; the bird thread's changes are in that too), so the rebuilt crowns were trimmed: fewer leaf cards (alder and aspen 84 -> 66,
+  oak 58 -> 48 per unit) and one twig per inner branch in `lite` clumps. Near triangles now alder 6.3k, aspen 4.2k, oak 5.9k (v0 each);
+  budgets lowered to match. The headless counts flip between a ~4.6M and a ~8M state from run to run (known), so the before/after
+  could not be measured at one spot: after trimming Kalasatama came up in the low state (4.69M, 0 errors), Korkeasaari was cut off by
+  my timeout. Full bench before trimming: 4 spots, 0 errors. Tablet fps for the tree changes still unknown: ask Jouko for `#bench`.
 - 2026-12-25 (v0.419): Rowan and goat willow rebuilt with the species workflow (refs/pihlaja.json, refs/paju.json; usable whole trees:
   rowan 8 over four seasons, willow winter+spring 15+, summer 1), same seeded clump generators, five characters each. Rowan: forks low
   (trunk h 3.4), branches rise in a vase to a rounded crown nearly as wide as high (was 4-5 tufts on a 6 m pole), hanging leaf cards,

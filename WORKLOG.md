@@ -330,6 +330,11 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
   colours, so `waterMake('eidF')` swaps her feather material for a clone whose map has six irregular wavy dark bars a tile drawn
   over the feather texture (`WATER.barM`, one more material, no more triangles); body vertex colour is plain warm brown; the folded
   wing panel is finer (48x12) with soft dark-centre / buff-fringe bars (`W2.eidFPanel`); head darker, lobes thinner and greyer.
+- 2026-12-25 (v0.421): Bushes: the juniper (BUSHDEF `ever:true`) keeps its needles in winter (v0.418 made every bush bare) and wears the
+  needle texture; bush cores are shells of leaves like the trees' (were solid lumps). Tree lab: `?bush=1&month=N` shows the BUSHDEF row.
+  Checked in the WebGPU lab in May and January only (no game benchmark: the photo fetch was running and the two do not fit in memory).
+  The bushes are still generic blobs, dark and sparse in the lab: the shrub species (juniper, lilac, hazel, raspberry, rose, shrub
+  willow) are next in the species workflow.
 - 2026-12-25 (v0.420): Bird cherry: fuller crown from the same clump generator, five characters (was two clumps). refs/tuomi.json has
   winter and spring only and 1 usable whole tree, so the shape follows the species' known habit, not photos: redo when photos come
   (also its white flower racemes in late May, not built). Triangle check: Kalasatama rose from 7.77M (v0.394) to 8.33M (v0.420 before

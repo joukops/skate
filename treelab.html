@@ -283,7 +283,7 @@ const TREEDEF=[
  {k:'kelo',dead:true,trunk:{h:13,r0:.3,r1:.13,bend:.35},crown:()=>keloCrown(),leaf:'#9a978e',r:.3}];
 /* bushes: low rounded clumps of three sizes */
 const BUSHDEF=[{rx:1,ry:.75,cy:.7,c:'#4d7236'},{rx:1.7,ry:.9,cy:.85,c:'#55783a'},{rx:.8,ry:1.4,cy:1.3,c:'#4a6e33'},
-  {rx:.55,ry:1.5,cy:1.35,c:'#35553f'},   /* juniper: narrow, dark blue-green */
+  {rx:.55,ry:1.5,cy:1.35,c:'#35553f',ever:true},   /* juniper: narrow, dark blue-green */
   {rx:1.3,ry:.8,cy:.8,c:'#6f8a52'},      /* willow: soft grey-green */
   {rx:1.1,ry:1.1,cy:1.05,c:'#5f7a30'},   /* alder and hazel: round, yellow-green */
   {rx:2.1,ry:.55,cy:.5,c:'#4f6a2e'},     /* raspberry and rose thicket: low and wide */
@@ -372,7 +372,7 @@ function buildTreeMeshes(){const leafT=texA(leafCanvasL()),needT=texA(needleCanv
     const fr=S.berries&&cards?(RF=>{if(!RF)return null;const g=rowanFruit(cards.geometry,RF.kind,RF.every);if(!g)return null;const m=mkI(g,RF.mat,NEARN);m.castShadow=false;return m})(rowanFruitMat()):null;
     if(!v&&fr){const RF=rowanFruitMat();mid.fr=mkI(midCards(fr.geometry,2,1.4,true),RF.mat,MIDN);mid.fr.castShadow=false}
     TSP.push({S,tr,tr2,cards,core,far,wood,mid,fr,trc:TRC,h:S.trunk.h*(1+TVO*.03)})}
-  TSP.bush=BUSHDEF.map(b=>{const SE=treeSeason({k:'bush',leaf:b.c}),bc=lin(SE.leaf);const c={cards:crownCards(b.rx,b.ry,b.cy,mobile?12:18),core:coreBlob(b.rx*.75,b.ry*.7,b.cy*.92)};if(SE.bare)c.core.scale(.001,.001,.001);return{cards:mkI(c.cards,M({map:SE.bare?twigTex('bush'):leafT,alphaTest:SE.bare?.3:.5,vertexColors:true,roughness:.9,color:bc.clone().multiplyScalar(SE.bare?1:.6)}),BH),core:mkI(c.core,M({vertexColors:true,roughness:1,color:bc}),BH)}});   /* bushes follow the month like the trees */for(const B of TSP.bush){B.cards.castShadow=B.core.castShadow=false}   /* bushes: lighter, and no shadow pass (their shadows were barely visible) */
+  TSP.bush=BUSHDEF.map(b=>{const SE=treeSeason({k:'bush',leaf:b.c,needles:b.ever}),bc   /* the juniper keeps its needles */=lin(SE.leaf);const c={cards:crownCards(b.rx,b.ry,b.cy,mobile?12:18),core:coreBlob(b.rx*.75,b.ry*.7,b.cy*.92)};if(SE.bare)c.core.scale(.001,.001,.001);const bt=b.ever?needT:leafT;return{cards:mkI(c.cards,M({map:SE.bare?twigTex('bush'):bt,alphaTest:SE.bare?.3:.5,vertexColors:true,roughness:.9,color:bc.clone().multiplyScalar(SE.bare?1:.6)}),BH),core:mkI(c.core,M({map:bt,alphaTest:.5,side:THREE.DoubleSide,vertexColors:true,roughness:1,color:bc.clone().multiplyScalar(.8),emissive:bc.clone().multiplyScalar(.04)}),BH)}});   /* cores: a shell of leaves like the trees', not a solid lump; the juniper wears needles */   /* bushes follow the month like the trees */for(const B of TSP.bush){B.cards.castShadow=B.core.castShadow=false}   /* bushes: lighter, and no shadow pass (their shadows were barely visible) */
   treeMeshes=true}
 //@PLMODELS
 const PLNV=mobile?3:4,PLK=['lilac','rhodo','fern','mustikka','puolukka'];   /* kinds 2 and up are ground plants: leaves only, near and medium detail */
@@ -3959,6 +3959,8 @@ else if(Q.plants){/* garden and woodland plants (blk_PL.js): rows of variants, t
     const xm=(PLNV-(PLNV+1)/2)*4.2+1,z=k*-6;P(PLS.mid[k].leaf,xm,z,W);P(PLS.mid[k].flow,xm,z,plFlowerCol(PLK[k],.1));P(PLS.mid[k].core,xm,z);P(PLS.far[k],xm+4.5,z,W)}
   for(let v=0;v<PLNV;v++)for(let j=0;j<3;j++)P(PLS.near[2][v].leaf,(v-(PLNV+1)/2)*4.2+(j-1)*1.3,5+j%2,W,.8+j*.15);P(PLS.mid[2].leaf,(PLNV-(PLNV+1)/2)*4.2+1,5.5,W);
   info=`plants, month ${MONTH()+1}: lilac (back), rhododendron, ferns (front); right: medium and far`;camera.position.set(0,+(Q.h||5),+(Q.d||22))}
+else if(Q.bush){/* the bushes (BUSHDEF) in a row, at 1.6x like a large one in the game; &month=N for the season */
+  TSP.bush.forEach((B,i)=>{put(B,(i-(TSP.bush.length-1)/2)*5,0,1.6)});info='bushes, month '+(MONTH()+1);camera.position.set(0,+(Q.h||3),+(Q.d||20));camera.lookAt(0,1.5,0)}
 else if(Q.all){let x=-(keys.length-1)*6;for(const k of keys){put(TSP[vi(k,+(Q.v||0))],x,0);LBL.push([k,x]);x+=12}camera.position.set(0,+(Q.h||9),+(Q.d||95));}
 else if(Q.glb){/* a ready-made model next to ours, both at the same height */
   const k=Q.sp||'kuusi',sp=TSP[vi(k,+(Q.v||0))];put(sp,-7,0);

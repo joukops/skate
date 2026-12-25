@@ -330,6 +330,13 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
   colours, so `waterMake('eidF')` swaps her feather material for a clone whose map has six irregular wavy dark bars a tile drawn
   over the feather texture (`WATER.barM`, one more material, no more triangles); body vertex colour is plain warm brown; the folded
   wing panel is finer (48x12) with soft dark-centre / buff-fringe bars (`W2.eidFPanel`); head darker, lobes thinner and greyer.
+- 2026-12-25 (v0.419): Rowan and goat willow rebuilt with the species workflow (refs/pihlaja.json, refs/paju.json; usable whole trees:
+  rowan 8 over four seasons, willow winter+spring 15+, summer 1), same seeded clump generators, five characters each. Rowan: forks low
+  (trunk h 3.4), branches rise in a vase to a rounded crown nearly as wide as high (was 4-5 tufts on a 6 m pole), hanging leaf cards,
+  TBARE lighter. Willow: four stems, rounded twiggy crown about as wide as high, 6-8.6 m (was three clumps). Too few whole-tree photos
+  for report scores; judged against the photo sheets. Near triangles: rowan 2.5-3.0k, willow 3.6k. Poplar (refs/poppeli.json): pools
+  of 17-70 photos, no whole trees; elm likewise: both wait for another photo source. Commons thumbnails answered 429 (robot policy)
+  for 14 of 16 downloads even at 75 s spacing; Finna's API is behind a challenge page. Bench (banner-aware): 4 spots, 0 errors.
 - 2026-12-25 (v0.418): Oak rebuilt with the species workflow (refs/tammi.json, 200 photos; usable whole trees winter 15, spring 7,
   summer 2, autumn 3). From the winter photos: short stout trunk, heavy limbs leaving it at different heights (trunk h 9.5 tapering to
   r1 .2 inside the crown, so clumps() spreads the limb roots; clumps(...,limbK) thickens limbs, 2.1 for the oak), a dome about as wide

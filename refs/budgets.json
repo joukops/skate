@@ -32,9 +32,9 @@
   "draws_far": 1
  },
  "paju": {
-  "near": 1732,
+  "near": 3900,
   "draws_near": 4,
-  "mid": 602,
+  "mid": 880,
   "draws_mid": 2,
   "far": 92,
   "draws_far": 1
@@ -72,9 +72,9 @@
   "draws_far": 1
  },
  "pihlaja": {
-  "near": 3116,
+  "near": 3200,
   "draws_near": 5,
-  "mid": 712,
+  "mid": 460,
   "draws_mid": 3,
   "far": 92,
   "draws_far": 1

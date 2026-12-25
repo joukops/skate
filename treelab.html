@@ -234,7 +234,14 @@ const TREEDEF=[
    for(let i=0;i<tiers;i++){const t=(i+.5)/tiers,y=top-1-(top-1-y0)*t,prof=Math.sin(Math.PI*Math.min(1,.12+t*.72))*(t>.9?.85:1),r=wide*prof,n=Math.max(3,Math.round(1.4+r*.7));
      for(let k=0;k<n;k++){if(R()<skip)continue;const a=k/n*6.28+i*2.4+rr(-.35,.35),q=r*rr(.5,.72)*(1+lop*Math.cos(a)),rx=Math.max(1.3,r*rr(.58,.76));L.push([Math.cos(a)*q,y+rr(-.5,.5),Math.sin(a)*q,rx,rr(1.3,1.75)])}}
    return clumps(L,Math.round(84*Math.min(1,16/L.length)),false,true)},leaf:'#3a5e33',photo:'leppa',r:.27},   /* alder: dark green */
- {k:'paju',trunk:{h:4,r0:.13,r1:.07,multi:4,lean:.22},crown:()=>clumps([[0,4.6,0,2.6,1.8],[1.7,3.8,.8,1.6,1.3],[-1.5,4,-.7,1.6,1.3]],55),leaf:'#7d9466',r:.2},
+ {k:'paju',trunk:{h:4.2,r0:.13,r1:.06,multi:4,lean:.22},crown:()=>{
+   /* goat willow from the winter and spring photos (refs/paju.json): several stems from the ground, branches rising and spreading to a rounded,
+      twiggy crown about as wide as high, 5-9 m, leafy almost to the ground. Variants: round, tall, wide and low, lopsided, open. */
+   let sd=Math.round(TVO/1.27)*277+41;const R=()=>((sd=(sd*16807+7)%2147483647)/2147483647),rr=(a,b)=>a+R()*(b-a),v=Math.round(TVO/1.27)%5,
+     top=[7.2,8.6,6.2,7,7.6][v],wide=[3.3,2.8,3.7,3.3,3.1][v]*rr(.94,1.06),skip=[.05,.05,.05,.12,.3][v],lop=v===3?.4:0,L=[[0,top-.9,0,1.6,1.2]];
+   for(const[t,nn]of [[.3,4],[.6,5],[.88,5]]){const y=top-.9-(top-.9-2.6)*t,r=wide*Math.sin(Math.PI*Math.min(1,.2+t*.62));
+     for(let q=0;q<nn;q++){if(R()<skip)continue;const a=q/nn*6.28+t*9+rr(-.3,.3),d=r*rr(.55,.75)*(1+lop*Math.cos(a));L.push([Math.cos(a)*d,y+rr(-.4,.4),Math.sin(a)*d,rr(1.4,1.9),rr(1.1,1.5)])}}
+   return clumps(L,Math.round(52*Math.min(1,13/L.length)),false,true)},leaf:'#7d9466',r:.2},   /* goat willow: grey-green */
  {k:'haapa',trunk:{h:18.5,r0:.26,r1:.06,bend:.12},crown:()=>{
    /* aspen from the winter photos (refs/haapa.json): a tall straight pale stem, bare for 40-55 % of the height; the crown sits in the upper half, an
       open, round-topped oval 0.35-0.5 as wide as the tree is high, widest above its middle, thinning downward to a few short lower branches.
@@ -255,7 +262,14 @@ const TREEDEF=[
      for(let q=0;q<nn;q++){if(R()<skip)continue;const a=q/nn*6.28+t*7+rr(-.3,.3),d=r*rr(.6,.78)*(1+lop*Math.cos(a));L.push([Math.cos(a)*d,y+rr(-.7,.7),Math.sin(a)*d,rr(2.5,3.3),rr(1.9,2.5)])}}
    return clumps(L,Math.round(58*Math.min(1,15/L.length)),false,true,2.1)},leaf:'#3d5a2c',r:.6},   /* oak: thick limbs, dark green */
  {k:'jalava',trunk:{h:7,r0:.42,r1:.28,bend:.2,limbs:4,reach:2.6},crown:()=>clumps([[0,13.2,0,4.8,3.2],[3,11,1.5,2.6,2],[-3,11.2,-1.3,2.6,2]],60),leaf:'#3a5d30',r:.42},
- {k:'pihlaja',trunk:{h:6,r0:.17,r1:.09,bend:.25,limbs:4,reach:1.5},crown:()=>clumps([[0,8.6,0,2.2,1.6],[1.4,6.9,.6,1.9,1.6],[-1.3,7.1,-.7,1.9,1.6],[.3,5.3,1.2,1.5,1.3],...((Math.round(TVO/1.27)%2)?[[-.6,5.1,-1.1,1.4,1.2]]:[])],62,true),leaf:'#5a8840',berries:true,photo:'pihlaja',r:.18},   /* rowan: a small tree, open rounded crown from about 4 m, feathery leaves hanging */
+ {k:'pihlaja',trunk:{h:3.4,r0:.17,r1:.07,bend:.25},crown:()=>{
+   /* rowan from the photos (refs/pihlaja.json): a small tree that forks low, its branches rising in a vase to a rounded or oval crown nearly as wide
+      as high, down to 2-3 m from the ground; feathery leaves hanging. Variants: round, tall oval, wide and low, lopsided (shore wind), open. */
+   let sd=Math.round(TVO/1.27)*389+7;const R=()=>((sd=(sd*16807+7)%2147483647)/2147483647),rr=(a,b)=>a+R()*(b-a),v=Math.round(TVO/1.27)%5,
+     top=[8.4,9.6,7.4,8.2,8.8][v],wide=[2.7,2.2,3.1,2.7,2.5][v]*rr(.94,1.06),skip=[.05,.05,.05,.12,.3][v],lop=v===3?.4:0,L=[[0,top-1,0,1.5,1.3]];
+   for(const[t,nn]of [[.3,4],[.58,5],[.86,4]]){const y=top-1-(top-1-3.4)*t,r=wide*Math.sin(Math.PI*Math.min(1,.2+t*.68));
+     for(let q=0;q<nn;q++){if(R()<skip)continue;const a=q/nn*6.28+t*9+rr(-.3,.3),d=r*rr(.55,.75)*(1+lop*Math.cos(a));L.push([Math.cos(a)*d,y+rr(-.4,.4),Math.sin(a)*d,rr(1.3,1.7),rr(1.2,1.5)])}}
+   return clumps(L,Math.round(52*Math.min(1,12/L.length)),true,true,1.3)},leaf:'#5a8840',berries:true,photo:'pihlaja',r:.18},   /* rowan */
  {k:'poppeli',trunk:{h:11,r0:.5,r1:.3,bend:.2,limbs:0,reach:2},crown:()=>clumps([[0,17,0,3.4,5.2],[2.4,13.5,1,2.2,2.6],[-2.3,14,-1.1,2.2,2.6],[.3,21.5,.2,2,2.2]],62),leaf:'#4f7c3a',r:.5},...TREEDEF_EXTRA,
  /* kelo: a long-dead Scots pine, bark gone, wood weathered silver-grey, twisted bare limbs, often a broken top */
  {k:'kelo',dead:true,trunk:{h:13,r0:.3,r1:.13,bend:.35},crown:()=>keloCrown(),leaf:'#9a978e',r:.3}];
@@ -308,7 +322,7 @@ function midCards(g,keep,sc,both,scy){scy=scy||sc;   /* scy: a separate upward s
 /* Trees by the season (the month from #month=N, May by default). Broadleaves: bare twigs from November to April, summer colours from May
    to August, turning in September, full autumn colour in October. Conifers and the dead pine stay as they are. Colours measured from the
    reference photos per season (refs/<species>.json). */
-const TAUT={koivu:'#d6ae34',paju:'#a59c4c',haapa:'#c79a2c',tuomi:'#a8683a',tammi:'#84663a',jalava:'#b39a3c',pihlaja:'#c8873c',poppeli:'#bfa234',bush:'#a8983e'},TBARE={tammi:'#9a8f84',haapa:'#b9b4a8',leppa:'#ad9790',koivu:'#8a7672',paju:'#7a6a50',pihlaja:'#6a5a55'};
+const TAUT={koivu:'#d6ae34',paju:'#a59c4c',haapa:'#c79a2c',tuomi:'#a8683a',tammi:'#84663a',jalava:'#b39a3c',pihlaja:'#c8873c',poppeli:'#bfa234',bush:'#a8983e'},TBARE={tammi:'#9a8f84',haapa:'#b9b4a8',leppa:'#ad9790',koivu:'#8a7672',paju:'#7a6a50',pihlaja:'#a39690'};
 function treeSeason(S){if(S.spruce||S.needles||S.dead)return{leaf:S.leaf};const m=MONTH(),mix=(a,b,t)=>'#'+new THREE.Color(a).lerp(new THREE.Color(b),t).getHexString();
   if(m<=3||m>=10)return{leaf:TBARE[S.k]||'#8a817a',bare:true};
   if(m===8)return{leaf:TAUT[S.k]?mix(S.leaf,TAUT[S.k],.3):S.leaf};

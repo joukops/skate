@@ -179,3 +179,7 @@ date,version,spot,draw_calls,triangles,load_s,backend,errors,note
 2026-12-25,v0.418,islet,1856,8128342,178,webgpu,0,"v0.418 oak, bush seasons"
 2026-12-25,v0.418,mustikkamaa,1334,6893342,170,webgpu,0,"v0.418 oak, bush seasons"
 2026-12-25,v0.418,mustikkamaa,1368,6893304,169,webgpu,0,"v0.418 January"
+2026-12-25,v0.419,korkeasaari,1726,8090196,203,webgpu,0,"v0.419 rowan, willow"
+2026-12-25,v0.419,kalasatama,2012,8191698,181,webgpu,0,"v0.419 rowan, willow"
+2026-12-25,v0.419,islet,1762,7017290,168,webgpu,0,"v0.419 rowan, willow"
+2026-12-25,v0.419,mustikkamaa,836,3952987,163,webgpu,0,"v0.419 rowan, willow"

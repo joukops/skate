@@ -423,8 +423,11 @@ function skGull(o){const W=[.86,.86,.84],GR=o.mantle,K=o.prim||[.012,.011,.011],
     const lowY=w.y0+(x-w.x0)*(x-w.x0)*(x>w.x0?w.kf:w.kr),wg=eSm(lowY-.003*sc,lowY+.003*sc,y)*eSm(w.bend+(w.soft||.006)*sc,w.bend-(w.soft||.006)*sc,x+w.bs*(y-w.yb)),ws=x*.984+y*.177,wt=y*.984-x*.177;
     c=eMix(c,[.6,.61,.63],eSm(lowY-.011*sc,lowY-.001,y)*eSm(lowY+.003*sc,lowY-.001,y)*eSm(w.prim-.013*sc,w.prim+.017*sc,x)*eSm(w.bend,w.bend-.015*sc,x)*.55);
     let gr=GR;{const front=eSm(w.x0-.075*sc,w.x0-.035*sc,ws),L=.02*sc,Wd=.011*sc,row=Math.floor(wt/Wd),uu=ws/L+(row&1)*.5,fu=uu-Math.floor(uu),fv=wt/Wd-row,ed=fu-(.18+.5*(2*fv-1)*(2*fv-1));
-      gr=eMix(gr,gE,eSm(.1,0,Math.abs(ed))*.3*front);gr=eMix(gr,gL,eSm(0,.25,ed)*eSm(.5,.25,ed)*.35*front);
+      gr=eMix(gr,gE,eSm(.1,0,Math.abs(ed))*.42*front);gr=eMix(gr,gL,eSm(0,.25,ed)*eSm(.5,.25,ed)*.42*front);
       const fl=wt/(.0075*sc),ff=fl-Math.floor(fl);gr=eMix(gr,gE,eSm(.14,0,ff)*.4*(1-front));gr=eMix(gr,gL,eSm(.2,.5,ff)*eSm(.95,.6,ff)*.3*(1-front))}
+    {const fe=w.fold??1,d=(y-lowY)/sc;                                                    /* the folded wing reads as a wing: it darkens toward its lower edge, */
+      gr=eMix(gr,gE,eSm(.03,.004,d)*.45*fe);gr=eMix(gr,[gE[0]*.6,gE[1]*.6,gE[2]*.62],eSm(.0075,.003,d)*.6*fe);   /* a dark line of shadow under the edge feathers */
+      gr=eMix(gr,gL,eSm(.045,.07,d)*eSm(.1,.07,d)*.25*fe*eSm(w.x0-.02*sc,w.x0-.07*sc,ws))}   /* and a paler band where the scapulars lie over it */
     c=eMix(c,gr,wg);c=eMix(c,W,wg*eSm(w.prim+.024*sc,w.prim+.01*sc,x)*eSm(w.prim-.005*sc,w.prim+.005*sc,x)*(w.cres??.85));
     const pk=eSm(w.prim+.007*sc,w.prim-.007*sc,x)*eSm(w.py-.0035*sc,w.py+.0035*sc,y+(x-w.prim)*w.ps);c=eMix(c,K,pk);
     for(const px of w.spots||[])c=eMix(c,W,pk*eSm(.003*sc,.0014*sc,Math.hypot((x-px)*.45,y-(w.sy-(px-w.prim)*w.ss)))*.9);

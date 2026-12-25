@@ -192,6 +192,8 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
   starting carriage (at ease / upright / looking aside) until something drives it; `land.sink` raised for magpie, pigeon, crow, big gulls,
   common gull (body lower on the legs); swan's back raised (arched wings). Measure with 8 renders: mean of the 21 one-skin birds 86.4
   against 87.6 for the old ones. Print report.json shape.stats to see which outline measure is off before changing a shape.
+- 2026-12-25: skGull folded wing: darker toward its lower edge with a shadow line under it, paler scapular band, stronger feather rows
+  (wing opt `fold` 0..1 scales it, default 1). Applies to every skGull bird (gulls, terns, waders, crow, pigeon).
 - 2026-12-25: Caspian tern has its own head ribs (HC in the tern block: bill rings 1.3x longer, deeper mostly upward, 1.4x wider; a
   bill deepened downward makes a chin shelf, upward past k-.2 a forehead bump). skGull wing opt `soft` = width of the folded wing's
   front edge (terns .022: the pale grey used to end in a hard diagonal line across the neck).

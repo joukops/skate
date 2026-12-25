@@ -239,3 +239,6 @@ date,version,species,season,score,shape,outline,colour,ai,photos,tris_near,tris_
 2026-12-25,v0.412,hoocro,summer,81,53,95,100,82,30,6153,,,10,one-skin: own size and carriage per bird
 2026-12-25,v0.412,magpie,summer,85,49,97,98,97,30,6005,,,6,one-skin: own size and carriage per bird
 2026-12-25,v0.412,rocpig,summer,85,53,100,93,95,30,6005,,,6,one-skin: own size and carriage per bird
+2026-12-25,v0.415,hergul,summer,89,61,100,97,97,9,6621,,,8,folded wing shaded lower edge
+2026-12-25,v0.415,bhgul,summer,91,76,100,85,99,13,7125,,,8,folded wing shaded lower edge
+2026-12-25,v0.415,comgul,summer,91,71,100,95,98,17,6677,,,8,folded wing shaded lower edge

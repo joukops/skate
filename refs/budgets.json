@@ -196,20 +196,20 @@
   "draws_near": 2
  },
  "oyster": {
-  "near": 12116,
-  "draws_near": 19
+  "near": 7000,
+  "draws_near": 12
  },
  "comsan": {
-  "near": 11272,
-  "draws_near": 19
+  "near": 7000,
+  "draws_near": 12
  },
  "redsha": {
-  "near": 11272,
-  "draws_near": 19
+  "near": 7000,
+  "draws_near": 12
  },
  "wheate": {
-  "near": 13604,
-  "draws_near": 19
+  "near": 7000,
+  "draws_near": 12
  },
  "kotkansiipi": {
   "near": 200,
@@ -240,8 +240,8 @@
   "draws_near": 8
  },
  "rinplo": {
-  "near": 11272,
-  "draws_near": 18
+  "near": 7000,
+  "draws_near": 12
  },
  "comswi": {
   "near": 4606,

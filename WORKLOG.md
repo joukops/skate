@@ -187,6 +187,14 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
   water's mirror uv. Headless Korkeasaari, WebGPU Ultra: 1936 draws / 9.9M tris -> 1075 / 6.5M, same picture. `#stnofar` turns the far
   pass off (A/B).
 - 2026-12-20: STOPPED HERE (owner paused the bird rebuild to save usage). Done on the one-skin method: eider, goldeneye, goosander, tufted
+- 2026-12-25: Shore birds as one-skin birds: oystercatcher, common sandpiper, redshank, ringed plover, wheatear (cock = M, hen = W).
+  `skOver(m,key,{sex})` puts the skin over the OLD rigged model: its group, legs, leg rig and handles stay (shoreMake, SGAIT walk,
+  flight wings untouched), the old body meshes are hidden, the skin pitches with bodyG about the hip and reads headG (turn = yaw
+  morphs, nod = `down`/`up`). Use the same for the city and small birds. skGull got `over(q,c,sex,W,G)` (extra plumage on the body) and
+  `extra.down` (pecking posture). Tracer lesson: `--bill U` must be the bill base's real place along the head (plover .72, wheatear .8):
+  the head narrows to bill width from there, too small a U makes a blade of a head. mk.py now fills NEUTRAL from the fit. Known weak
+  point: a small notch at the nape where the neck's fan ends (redshank, sandpiper), more open in the pecking posture.
+  Checked: lab renders of all five; in-game WebGPU Ultra picture of the oystercatchers on the islet, errs [].
 - 2026-12-25: Tern slimmed in the spec (the traced bird stood fluffed and half turned: plump, big head, no length behind): rib maps in
   the comter block draw the wing tips and tail out 1.55x, body .88, head .85 with a finer bill. Caspian tern shares it.
 - 2026-12-25: Cormorant as a one-skin bird (`SKB.cormor`, `skCorm` = the old cormMake interface: g, piv, headG, tailG, legs). Body ribs

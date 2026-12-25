@@ -447,7 +447,7 @@
    ],
    "lab": {
     "mode": "bird",
-    "make": "skOver(birdModel(BSPEC.magpie()),\"magpie\")"
+    "make": "birdModel(BSPEC.magpie())"
    }
   },
   {

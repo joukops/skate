@@ -192,6 +192,9 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
   starting carriage (at ease / upright / looking aside) until something drives it; `land.sink` raised for magpie, pigeon, crow, big gulls,
   common gull (body lower on the legs); swan's back raised (arched wings). Measure with 8 renders: mean of the 21 one-skin birds 86.4
   against 87.6 for the old ones. Print report.json shape.stats to see which outline measure is off before changing a shape.
+- 2026-12-25: Redshank and magpie are back on the OLD models (old 89-91 and 92 against 87 and 85 for the skins; the redshank skin was a
+  hunched spindle with a short bill, the magpie's tail plain). Specs SKB.redsha / SKB.magpie stay in blk_OS.js unused; budgets restored
+  (also jackdaw, wheatear). One-skin now: 19 birds.
 - 2026-12-25: Comparison table of all 23 rebuilt birds (species-lab/one-skin/all_birds_old_vs_new.jpg in the project files; report.py
   with 3 renders, swimmers spring + LABQ=month=5). Mean likeness 87 -> 84 (5 up, 12 down), triangles per bird about halved, draw calls
   halved. Wheatear (86 -> 70) and jackdaw (87 -> 77) went back to their old models (specs SKB.wheate, SKB.jackda stay, unused).

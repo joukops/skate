@@ -151,7 +151,7 @@ button.pri{background:var(--yel);border-color:var(--yel);color:var(--ink);font-s
 <div id="diag"></div>
 
 <div id="stDiv" aria-hidden="true"></div>
-<div id="ver">v0.412 · 25.12. 05:49</div>
+<div id="ver">v0.413 · 25.12. 05:54</div>
 <div id="warm">Preparing the view…<br><small>the first moments can be slow</small></div>
 <div id="menu" class="ov" style="display:block"><div class="col"><div class="mL">
   <div class="crest"><i style="background:#0000bf"></i><i style="background:#009246"></i><i style="background:#ffe977"></i><i style="background:#f5a3c7"></i></div>
@@ -3192,7 +3192,8 @@ const BTYPES={hoocro:{make:()=>skOver(legRig(crowModel()),'hoocro'),want:[2,3,4]
   comgul:{make:()=>typeof SKB!=='undefined'&&SKB.comgul&&!self.__OLDBIRDS?skCity('comgul',{sex:(m=>m>=7||m<=1)(MONTH())?'W':'M'}):birdModel(BSPEC.comgul({vary:1+(Math.random()*1e6|0)})),want:[1,2,3],place:c=>gullPlace(c),voice:[.05,.008,0]},
   bhgul:{make:()=>typeof SKB!=='undefined'&&SKB.bhgul&&!self.__OLDBIRDS?skCity('bhgul',{sex:(m=>m>=7||m<=1)(MONTH())?'W':'M'}):birdModel(BSPEC.bhgul({vary:1+(Math.random()*1e6|0)})),want:[1,2,3],place:c=>gullPlace(c),voice:[.045,.007,0]},
   hergul:{make:()=>typeof SKB!=='undefined'&&SKB.hergul&&!self.__OLDBIRDS?skCity('hergul',{sex:(m=>m>=7||m<=1)(MONTH())?'W':'M'}):birdModel(BSPEC.hergul({vary:1+(Math.random()*1e6|0)})),want:[1,1,2],place:c=>gullPlace(c),voice:[.065,.01,0]},
-  magpie:{make:()=>skOver(legRig(birdModel({...BSPEC.magpie(),jointed:true})),'magpie'),want:[1,1,2],place:c=>crowPlace(c),voice:[.045,.015,0]},
+  magpie:{make:()=>legRig(birdModel({...BSPEC.magpie(),jointed:true})),   /* SKB.magpie exists but came out worse than this old model */
+   want:[1,1,2],place:c=>crowPlace(c),voice:[.045,.015,0]},
   jackda:{make:()=>legRig(birdModel({...BSPEC.jackda(),jointed:true})),want:[1,2,2],place:c=>crowPlace(c),voice:[.035,.012,0]},
   rocpig:{make:()=>skOver(legRig(birdModel({...BSPEC.rocpig({vary:1+(Math.random()*1e6|0)}),jointed:true})),'rocpig',{sex:Math.random()<.45?'W':'M'}),want:[2,4,6],place:c=>pigeonPlace(c),voice:[.03,.01,0],shy:2.2},
   gretit:{make:()=>birdModel(BSPEC.gretit()),want:[1,1,2],place:c=>robinPlace(c),voice:[.026,.01,0],shy:2.5},
@@ -4085,7 +4086,7 @@ function shoreMake(kind){const S=kind==='oyst'?BSPEC.wader({k:1.5,legS:.62,legT:
     kind==='redsh'?BSPEC.wader({k:1,legS:1,set:{dx:-.004,dy:-.004,fat:.3},billL:.043,col:WCOL.redsh,lo:.7}):
     kind==='rinplo'?BSPEC.wader({k:.74,legS:.52,fat:1.24,set:{dx:-.006,dy:-.012,fat:.3},billL:.016,billH:.0034,billW:.0028,eyeR:.0042,col:WCOL.rinplo,tailL:.05,lo:.7}):BSPEC.wheat({female:kind==='wheatF',lo:.8});
   if(typeof FLAP!=='undefined'&&!FLAP.rinplo)FLAP.rinplo={...FLAP.sand,hz:9,gl:FLAP.redsh.gl,so:FLAP.redsh.so,fg:null};   /* plover: quick, steady, clipped beats, no glides */
-  S.jointed=true;const m=legRig(birdEyesToBill(birdModel(S))),wk0=({oyst:'oyster',sand:'comsan',redsh:'redsha',rinplo:'rinplo'})[kind]   /* wheatear: SKB.wheate exists but scored worse than the old model, not used */;if(wk0&&typeof skOver!=='undefined')skOver(m,wk0,{sex:kind==='wheatF'?'W':'M'});const wk=kind.startsWith('wheat')?'wheat':kind,wings=[];
+  S.jointed=true;const m=legRig(birdEyesToBill(birdModel(S))),wk0=({oyst:'oyster',sand:'comsan',rinplo:'rinplo'})[kind]   /* wheatear, redshank: SKB.wheate / SKB.redsha exist but came out worse than the old models, not used */;if(wk0&&typeof skOver!=='undefined')skOver(m,wk0,{sex:kind==='wheatF'?'W':'M'});const wk=kind.startsWith('wheat')?'wheat':kind,wings=[];
   for(const sd of [-1,1]){const w=wingGeo(WINGS[wk],sd),root=new THREE.Group(),hand=new THREE.Group(),M=birdMats(),ky=S.wing.top[1]?S.wing.top[1][1]:.1;root.position.set(S.wing.top[0][0]*.6,ky,(S.body[4][2]*.8)*sd);root.add(new THREE.Mesh(w.arm,M.flight));hand.position.set(...w.wrist);hand.add(new THREE.Mesh(w.hand,M.flight));root.add(hand);root.userData.hand=hand;root.visible=false;m.bodyG.add(root);wings.push(root)}
   m.g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(m.g);
   return{m,S,kind,wings,x:0,z:0,y:SEA,yaw:Math.random()*6.3,st:'stand',t:Math.random()*5,ph:Math.random()*6,legs:m.legs.map(l=>({l,x:l.position.x}))}}
@@ -5652,54 +5653,6 @@ SKB.comsan=skGull({sc:.55,mantle:[.11,.085,.06],prim:[.06,.047,.035],extra:{down
     h=eMix(h,W,eSm(.007,.003,hv)*eSm(.012,.02,hu));                                                                  /* white throat */
     const de=Math.hypot(hu-.0247,hv-.0125);h=eMix(h,[.7,.68,.62],eSm(.003,.0026,de)*eSm(.002,.0023,de)*.45);return[h,.84]}});
 /* end comsan */
-/* ---- punajalkaviklo, redshank (Tringa totanus), breeding dress. Ribs traced from a side-on standing bird (refs/redsha.json, photo
-   64510963; it was calling: the lower head line is drawn closed by hand). Grey-brown, spotted and streaked dark all over, red bill base. ---- */
-SKB.redsha=skGull({sc:.8,mantle:[.13,.11,.085],prim:[.055,.045,.037],extra:{down:{dx:.03,dy:-.016,dp:-.8}},land:{hip:[-.058,.002],gy:.055},
-  body:[
-    [-.1693,.036,-.1693,.032,.004,.47,2.2,2.2],
-    [-.1543,.0384,-.1543,.0271,.0042,.47,2.2,2.2],
-    [-.1382,.0435,-.1382,.0214,.0097,.47,2.2,2.2],
-    [-.1222,.0489,-.1222,.0171,.0159,.47,2.2,2.2],
-    [-.1062,.0548,-.1062,.0124,.0212,.47,2.2,2.2],
-    [-.0901,.0621,-.0901,.0074,.0273,.47,2.2,2.2],
-    [-.0741,.0695,-.0741,.0033,.0331,.47,2.2,2.2],
-    [-.0581,.0744,-.0581,.0005,.0369,.47,2.2,2.2],
-    [-.042,.0772,-.042,.0003,.0385,.47,2.2,2.2],
-    [-.026,.0772,-.026,.0026,.0373,.47,2.2,2.2],
-    [-.021,.0769,-.0119,.006,.0345,.47,2.2,2.2],
-    [-.0159,.0768,.0003,.0112,.0315,.47,2.2,2.2],
-    [-.0109,.0768,.0111,.0187,.0279,.47,2.2,2.2],
-    [-.0059,.0768,.0198,.0286,.0237,.47,2.2,2.2],
-    [-.0009,.0771,.0255,.0405,.0188,.47,2.2,2.2],
-    [.004,.0782,.0287,.0533,.014,.47,2.2,2.2]],
-  headRibs:[
-    [0,.0148,.0321,0,.0159,.45,2,2.1],
-    [.0081,.0265,.0331,.0024,.0156,.45,2,2.1],
-    [.02,.0307,.0345,.0058,.0098,.45,2,2.1],
-    [.0318,.0293,.0361,.0079,.003,.45,2,2.1],
-    [.0394,.0207,.0394,.0089,.0028,.45,2,2.1],
-    [.0494,.0163,.0494,.0093,.0024,.45,2,2.1],
-    [.0605,.0146,.0605,.0083,.002,.45,2,2.1],
-    [.0712,.0123,.0712,.007,.0016,.45,2,2.1],
-    [.067,.011,.067,.0075,.0018,.45,2,2.1],
-    [.0563,.012,.0563,.0088,.0022,.45,2,2.1],
-    [.0457,.0124,.0457,.0092,.0025,.45,2,2.1],
-    [.0506,.0099,.0506,.0093,.0024,.45,2,2.1],
-    [.0609,.0083,.0609,.0082,.002,.45,2,2.1],
-    [.071,.0064,.071,.0039,.0012,.45,2,2.1]].map((r,i)=>i<2?[r[0],r[1],r[2],r[3],r[4]*[.8,.92][i],r[5],r[6],r[7]]:r),
-  neutral:{hx:.0146,hy:.077,ph:-.1639},eye:[.0201,.0214,.0026,'#120a06',1],
-  wing:{x0:-.06,y0:.043,kf:1,kr:.3,bend:.002,bs:.3,yb:.06,prim:-.125,py:.042,ps:-.1,spots:[],sy:0,ss:0,cres:0},
-  gape:[.035,.0122],billTop:[.0388,.0164],billLow:.0095,tip:.074,
-  bill:t=>eMix([.62,.12,.04],[.05,.04,.035],eSm(.4,.6,t)),
-  over(q,c){const n=skN(q,1.1,.3,3),m=skN(q,.5,.16,11),a=q.a,D=[.12,.1,.08];
-    c=eMix(c,[.13,.11,.085],eSm(1.8,1.4,a)*eSm(.03,.0,q.x));                                /* brown upperparts right up to the neck, soft lower edge */
-    const wh=eSm(.4,.7,c[0]);c=eMix(c,[.4,.36,.31],wh*eSm(2.9,1.9,a)*.5);                  /* grey-brown wash on the sides and breast */
-    c=eMix(c,D,wh*eSm(.5,.62,n)*eSm(2.85,2.3,a)*(.6+.35*eSm(-.03,.02,q.x)));             /* dark spots and streaks, densest on the breast */
-    c=eMix(c,[.07,.06,.05],(1-wh)*eSm(.55,.7,n)*.6);return eMix(c,[.4,.37,.32],(1-wh)*eSm(.62,.75,m)*.5)},   /* dark and pale flecks above */
-  head(q,sex,W){const{hu,hv}=q,n=skN(q,1.6,.5,7);let h=eMix([.26,.23,.19],[.1,.085,.07],eSm(.45,.68,n));
-    h=eMix(h,[.62,.6,.55],eSm(.011,.006,hv)*eSm(.014,.022,hu)*.7);
-    const de=Math.hypot(hu-.0201,hv-.0214);h=eMix(h,[.74,.72,.68],eSm(.004,.0036,de)*eSm(.0028,.0031,de)*.55);return[h,.84]}});
-/* end redsha */
 /* ---- tylli, ringed plover (Charadrius hiaticula), breeding dress. Ribs traced from a side-on standing bird (refs/rinplo.json, photo
    219907779). Sandy above, white below; black breast band running up round the hind neck under a white collar; black mask and frontal
    bar, white forehead and brow; orange bill with a black tip. ---- */
@@ -6128,6 +6081,54 @@ SKB.comgul=skGull({sc:1.12,mantle:[.25,.27,.31],land:{hip:[.031,-.004],gy:.068,s
   head(q,sex,W){const{hu,hv}=q;let h=W;if(sex==='W'){const n=skN(q,.9,.25,5);h=eMix(h,[.42,.38,.34],eSm(.45,.75,n)*eSm(.012,.03,hv)*eSm(.06,.04,hu)*.7)}
     else{const de=Math.hypot(hu-.0431,hv-.0327);h=eMix(h,[.5,.07,.05],eSm(.0058,.0052,de)*eSm(.0042,.0047,de)*.8)}return[h,.8]}});
 /* end comgul */
+/* ---- punajalkaviklo, redshank (Tringa totanus), breeding dress. Ribs traced from a side-on standing bird (refs/redsha.json, photo
+   64510963; it was calling: the lower head line is drawn closed by hand). Grey-brown, spotted and streaked dark all over, red bill base. ---- */
+SKB.redsha=skGull({sc:.8,mantle:[.13,.11,.085],prim:[.055,.045,.037],extra:{down:{dx:.03,dy:-.016,dp:-.8}},land:{hip:[-.058,.002],gy:.055},
+  body:[
+    [-.1693,.036,-.1693,.032,.004,.47,2.2,2.2],
+    [-.1543,.0384,-.1543,.0271,.0042,.47,2.2,2.2],
+    [-.1382,.0435,-.1382,.0214,.0097,.47,2.2,2.2],
+    [-.1222,.0489,-.1222,.0171,.0159,.47,2.2,2.2],
+    [-.1062,.0548,-.1062,.0124,.0212,.47,2.2,2.2],
+    [-.0901,.0621,-.0901,.0074,.0273,.47,2.2,2.2],
+    [-.0741,.0695,-.0741,.0033,.0331,.47,2.2,2.2],
+    [-.0581,.0744,-.0581,.0005,.0369,.47,2.2,2.2],
+    [-.042,.0772,-.042,.0003,.0385,.47,2.2,2.2],
+    [-.026,.0772,-.026,.0026,.0373,.47,2.2,2.2],
+    [-.021,.0769,-.0119,.006,.0345,.47,2.2,2.2],
+    [-.0159,.0768,.0003,.0112,.0315,.47,2.2,2.2],
+    [-.0109,.0768,.0111,.0187,.0279,.47,2.2,2.2],
+    [-.0059,.0768,.0198,.0286,.0237,.47,2.2,2.2],
+    [-.0009,.0771,.0255,.0405,.0188,.47,2.2,2.2],
+    [.004,.0782,.0287,.0533,.014,.47,2.2,2.2]],
+  headRibs:[
+    [0,.0148,.0321,0,.0159,.45,2,2.1],
+    [.0081,.0265,.0331,.0024,.0156,.45,2,2.1],
+    [.02,.0307,.0345,.0058,.0098,.45,2,2.1],
+    [.0318,.0293,.0361,.0079,.003,.45,2,2.1],
+    [.0394,.0207,.0394,.0089,.0028,.45,2,2.1],
+    [.0494,.0163,.0494,.0093,.0024,.45,2,2.1],
+    [.0605,.0146,.0605,.0083,.002,.45,2,2.1],
+    [.0712,.0123,.0712,.007,.0016,.45,2,2.1],
+    [.067,.011,.067,.0075,.0018,.45,2,2.1],
+    [.0563,.012,.0563,.0088,.0022,.45,2,2.1],
+    [.0457,.0124,.0457,.0092,.0025,.45,2,2.1],
+    [.0506,.0099,.0506,.0093,.0024,.45,2,2.1],
+    [.0609,.0083,.0609,.0082,.002,.45,2,2.1],
+    [.071,.0064,.071,.0039,.0012,.45,2,2.1]].map((r,i)=>i<2?[r[0],r[1],r[2],r[3],r[4]*[.8,.92][i],r[5],r[6],r[7]]:r),
+  neutral:{hx:.0146,hy:.077,ph:-.1639},eye:[.0201,.0214,.0026,'#120a06',1],
+  wing:{x0:-.06,y0:.043,kf:1,kr:.3,bend:.002,bs:.3,yb:.06,prim:-.125,py:.042,ps:-.1,spots:[],sy:0,ss:0,cres:0},
+  gape:[.035,.0122],billTop:[.0388,.0164],billLow:.0095,tip:.074,
+  bill:t=>eMix([.62,.12,.04],[.05,.04,.035],eSm(.4,.6,t)),
+  over(q,c){const n=skN(q,1.1,.3,3),m=skN(q,.5,.16,11),a=q.a,D=[.12,.1,.08];
+    c=eMix(c,[.13,.11,.085],eSm(1.8,1.4,a)*eSm(.03,.0,q.x));                                /* brown upperparts right up to the neck, soft lower edge */
+    const wh=eSm(.4,.7,c[0]);c=eMix(c,[.3,.265,.22],wh*eSm(3.05,1.9,a)*.72);                  /* grey-brown wash on the sides and breast */
+    c=eMix(c,D,wh*eSm(.44,.58,n)*eSm(3.0,2.3,a)*(.6+.35*eSm(-.03,.02,q.x)));             /* dark spots and streaks, densest on the breast */
+    c=eMix(c,[.07,.06,.05],(1-wh)*eSm(.55,.7,n)*.6);return eMix(c,[.4,.37,.32],(1-wh)*eSm(.62,.75,m)*.28)},   /* dark and pale flecks above */
+  head(q,sex,W){const{hu,hv}=q,n=skN(q,1.6,.5,7);let h=eMix([.2,.175,.145],[.1,.085,.07],eSm(.45,.68,n));
+    h=eMix(h,[.62,.6,.55],eSm(.011,.006,hv)*eSm(.014,.022,hu)*.7);
+    const de=Math.hypot(hu-.0201,hv-.0214);h=eMix(h,[.74,.72,.68],eSm(.004,.0036,de)*eSm(.0028,.0031,de)*.55);return[h,.84]}});
+/* end redsha */
 
 /* ---------------- binoculars: 10×42, ten times magnified, a round field of view of about 6°, held a little unsteadily ---------------- */
 const BINO={on:false,yaw:0,pitch:0,f0:60,t:0,mag:10,scope:false};   /* mag: 10 for the binoculars, 25–60 through the spotting scope (BINO.scope) */
@@ -8973,7 +8974,7 @@ function benchStep(raw){const B=BENCH;if(B.done||!(raw>0))return;
   if(!B.box){B.box=document.createElement('div');B.box.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:120;background:rgba(0,0,20,.82);color:#fff;font:15px/1.5 ui-monospace,monospace;padding:14px 18px;border-radius:10px;white-space:pre;pointer-events:none';document.body.appendChild(B.box)}
   const line=r=>r[0].padEnd(12)+String(r[1]).padStart(5)+' fps'+String(r[2]).padStart(6)+' low'+String(r[3]).padStart(7)+' draws'+String(r[4]).padStart(6)+'k tris  res '+r[5]+'  view '+r[6]+'%';
   if(B.i<0||B.t>12000){if(B.i>=0&&B.n){B.fr.sort((a,b)=>b-a);const low=B.fr[Math.floor(B.fr.length*.05)]||B.fr[0];B.res.push([B.spots[B.i][0],(1000*B.n/B.ms).toFixed(1),(1000/low).toFixed(1),B.dc,Math.round(B.tr/1000),(DPR||1).toFixed(2),Math.round(100*(window.VIEWK||1))])}
-    B.i++;if(B.i>=B.spots.length){B.done=true;window.__CAM=null;window.__BENCH=B.res;B.box.textContent='BENCHMARK v0.412 · 25.12. 05:49  '+quality.toUpperCase()+'  '+(renderer.backend.isWebGPUBackend?'WebGPU':'WebGL')+'\n'+B.res.map(line).join('\n')+'\n(fps = average, low = slowest 5% of frames)';return}
+    B.i++;if(B.i>=B.spots.length){B.done=true;window.__CAM=null;window.__BENCH=B.res;B.box.textContent='BENCHMARK v0.413 · 25.12. 05:54  '+quality.toUpperCase()+'  '+(renderer.backend.isWebGPUBackend?'WebGPU':'WebGL')+'\n'+B.res.map(line).join('\n')+'\n(fps = average, low = slowest 5% of frames)';return}
     benchGo(B.i);B.t=0;B.n=0;B.ms=0;B.dc=0;B.tr=0;B.fr=[]}
   B.t+=raw;if(B.t>4000){B.n++;B.ms+=raw;B.fr.push(raw);const I=window.__DC||[0,0];B.dc=Math.max(B.dc,I[0]||0);B.tr=Math.max(B.tr,I[1]||0)}
   B.box.textContent='BENCHMARK '+(B.i+1)+' / '+B.spots.length+'  '+B.spots[B.i][0]+'  '+Math.max(0,Math.ceil((12000-B.t)/1000))+' s\n'+B.res.map(line).join('\n')}

@@ -116,12 +116,12 @@
   "draws_near": 10
  },
  "magpie": {
-  "near": 7000,
-  "draws_near": 10
+  "near": 16908,
+  "draws_near": 14
  },
  "jackda": {
-  "near": 7000,
-  "draws_near": 10
+  "near": 17188,
+  "draws_near": 15
  },
  "rocpig": {
   "near": 7000,
@@ -204,12 +204,12 @@
   "draws_near": 12
  },
  "redsha": {
-  "near": 7000,
-  "draws_near": 12
+  "near": 11272,
+  "draws_near": 19
  },
  "wheate": {
-  "near": 7000,
-  "draws_near": 12
+  "near": 13604,
+  "draws_near": 19
  },
  "kotkansiipi": {
   "near": 200,

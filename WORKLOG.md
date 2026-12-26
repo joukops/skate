@@ -173,6 +173,15 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
 ---
 
 ## 3. Done recently (newest first)
+- 2026-12-26: **27 older birds redone with drawn plumage** (owner: the older birds looked too simple beside the 21 new ones; sparrow, great tit, robin,
+  wheatear and blackbird had ball heads badly joined to the body). `tools/lab/nbspecs.py` now has three tables: `S` = whole birds made by `nbMake`
+  (new here: houspa, gretit, robin, blackb, magpie, jackda, each traced from its own photo), `R` = older land birds and the goldeneye traced again, written as
+  `NBR(key,{..})`, which takes the old `SKB` entry's place and keeps the game's legs and flight handles (bhgul comgul hergul lbbgul gbbgul comter caster oyster
+  comsan rinplo redsha wheate hoocro rocpig goldeneye), `O` = new plumage on an unchanged shape, `NBO` (goosan tufduc grebe swan cormor). The eider keeps its approved
+  shape and got finer feather edges (`eidFeathersM`). Common swift and barn swallow are only seen flying and keep their old models. Spec extras: `tilt` / `lift` (the eye
+  lies in the slope of the skin), `pr` (how far the head sinks at rest: small when the photo already shows a hunched bird). Lesser black-backed gull = herring gull's
+  shape, Caspian tern = common tern's with its own bill: own photos still to do. Old for all: birds in the air and far away.
+  `self.__OLDBIRDS=1` / `__OLDPAINT=1` in the lab show the old looks where they still exist.
 - 2026-12-25: **from 29 to 50 bird species.** 21 new ones: mallard, teal, coot, red-breasted merganser, barnacle / Canada / greylag goose, grey
   heron, white wagtail, wood pigeon, starling, fieldfare, redwing, blue tit, chaffinch, greenfinch, goldfinch, bullfinch, pied flycatcher,
   great spotted woodpecker, jay. Model: `blk_NB.js` (//@NB) + generated data `blk_ND.js` (//@ND, from `tools/lab/nbspecs.py` by

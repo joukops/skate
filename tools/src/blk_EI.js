@@ -220,6 +220,15 @@ function eidFeathersF(g,G,GI,sd){let seed=sd||7;const rn=()=>{seed=(seed*1664525
         eidFeather(g,xpx+(rn()-.5)*stepPx*.4,py+(col?Wm*.5/my:0)+(rn()-.5)*Wm*.2/my,Lm/mx,Wm/my,(rn()-.5)*.25,-1,st)}
       fj+=Wm*.8/my*NS/508}
     let k=i;while(k<n-1&&(G.U[k]-G.U[i])*W<stepPx)k++;i=Math.max(i+1,k)}}
+/* the drake's feathers: only their rear edges show, as fine arcs (a mid grey drawn thinly, so they are a shade darker on the white and a shade
+   paler on the black), small on the breast and larger along the back and flanks; short barbs run back from the root */
+function eidFeathersM(g,G,GI){let seed=5;const rn=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296},P=G.S0.pos,NS=G.NS,M=G.M,W=EIDER.TW,n=G.n;
+  const at=(i,j)=>{const q=(Math.min(n-1,i)*M+Math.min(NS,j))*3;return[P[q],P[q+1],P[q+2]]},D=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]),iEnd=GI.iN+4,j0=NS>>1;let i=0,row=0;g.lineCap='round';
+  while(i<iEnd){const xp=G.U[i]*W,dU=Math.max(.5,(G.U[Math.min(n-1,i+1)]-G.U[i])*W),mx=Math.max(1e-5,D(at(i,j0),at(i+1,j0))/dU),br=eSm(.05,.12,at(i,j0)[0]),L=.03*(1-br*.5),st=L*.5/mx,fade=1-eSm(GI.iN-1,iEnd,i);
+    for(let fj=row&1?.35:0;fj<NS;){const j=Math.min(NS-1,fj|0),my=Math.max(1e-5,D(at(i,j),at(i,j+1))/(508/NS)),w=L*.95,x=xp+(rn()-.5)*st*.25,y=2+508*fj/NS+(rn()-.5)*w*.12/my;g.save();g.translate(x,y);g.rotate((rn()-.5)*.2);
+      g.strokeStyle='rgba(120,122,130,'+(.34*fade*(.7+rn()*.5)).toFixed(3)+')';g.lineWidth=1.5;g.beginPath();g.ellipse(0,0,L*.5/mx,w*.5/my,0,Math.PI*.55,Math.PI*1.45);g.stroke();
+      g.strokeStyle='rgba(120,122,130,'+(.1*fade).toFixed(3)+')';g.lineWidth=1;for(let b=-2;b<=2;b++){g.beginPath();g.moveTo(-L*.42/mx,b*w*.15/my);g.lineTo(L*.05/mx,b*w*.07/my);g.stroke()}g.restore();fj+=w*.82/my*NS/508}
+    row++;let k=i;while(k<n-1&&(G.U[k]-G.U[i])*W<st)k++;i=Math.max(i+1,k)}}
 function eidTex(sex){if(EIDER.tex[sex])return EIDER.tex[sex];const G=eidGeo(sex),W=EIDER.TW,H=EIDER.TH,NS=G.NS,M=G.M,P=G.S0.pos,n=G.n;
   const cv=document.createElement('canvas'),cr=document.createElement('canvas');cv.width=cr.width=W;cv.height=cr.height=H;const g=cv.getContext('2d'),gr=cr.getContext('2d');
   g.fillStyle=sex==='M'?'#eee':'#765';g.fillRect(0,0,W,H);gr.fillStyle='#0c0';gr.fillRect(0,0,W,H);
@@ -234,8 +243,11 @@ function eidTex(sex){if(EIDER.tex[sex])return EIDER.tex[sex];const G=eidGeo(sex)
       const c=paint(q,GI),k=(py*W+px)*4;D[k]=lin(c[0]);D[k+1]=lin(c[1]);D[k+2]=lin(c[2]);D[k+3]=255;E[k]=0;E[k+1]=Math.round(255*c[3]);E[k+2]=0;E[k+3]=255}}
   g.putImageData(im,0,0);gr.putImageData(ir,0,0);
   if(sex==='F'){g.save();g.beginPath();g.rect(0,0,W,512);g.clip();eidFeathersF(g,G,GI,11);g.restore()}
+  else{g.save();g.beginPath();g.rect(0,0,W,512);g.clip();eidFeathersM(g,G,GI);g.restore()}
   /* scapular shell, tertial and primaries blocks */
   if(sex==='M'){g.fillStyle='#e9e9e6';g.fillRect(0,514,516,268);const gd=g.createLinearGradient(0,522,0,774);gd.addColorStop(0,'rgba(0,0,0,0)');gd.addColorStop(.8,'rgba(60,60,70,0)');gd.addColorStop(1,'rgba(60,60,70,.16)');g.fillStyle=gd;g.fillRect(0,514,516,268);
+    {/* long white scapulars overlapping to the rear (+x here) */let sd=9;const rn=()=>{sd=(sd*1664525+1013904223)>>>0;return sd/4294967296};g.save();g.beginPath();g.rect(0,514,516,268);g.clip();for(let x=520,c=0;x>-60;x-=44,c++)for(let y=524+(c&1?19:0);y<790;y+=38){const L=92+rn()*16,X=x+(rn()-.5)*12,Y=y+(rn()-.5)*7;g.save();g.translate(X,Y);g.rotate(.04+(rn()-.5)*.14);g.fillStyle='rgba(233,233,230,.9)';g.beginPath();g.ellipse(0,0,L*.5,22,0,0,6.2832);g.fill();
+      g.strokeStyle='rgba(120,124,134,.42)';g.lineWidth=1.5;g.beginPath();g.ellipse(0,0,L*.5,22,0,-1.35,1.35);g.stroke();g.strokeStyle='rgba(120,124,134,.22)';g.lineWidth=1.1;g.beginPath();g.moveTo(-L*.2,0);g.lineTo(L*.44,0);g.stroke();g.restore()}g.restore()}
     g.fillStyle='#e9e9e6';g.fillRect(516,514,72,268);g.strokeStyle='rgba(120,120,125,.5)';g.lineWidth=1.2;g.beginPath();g.moveTo(552,522);g.lineTo(552,774);g.stroke();
     g.fillStyle='#17130f';g.fillRect(596,514,72,268);g.strokeStyle='rgba(70,60,50,.8)';g.lineWidth=1.5;for(const x of [612,626,642])g.beginPath(),g.moveTo(x,522),g.lineTo(x+10,774),g.stroke()}
   else{/* her scapulars: big dark-centred feathers with broad buff edges, tips to the rear (+x here); wing coverts lower down, the two thin white wing bars */

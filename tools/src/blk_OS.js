@@ -69,7 +69,9 @@ function skGeo(S,sex){skInit(S);if(S.c.geo[sex])return S.c.geo[sex];const NS=S.N
   for(let i=0;i<n-1;i++)for(let j=0;j<M;j++){const a=i*M+j,b=i*M+(j+1)%M,c=a+M,d=b+M;idx.push(a,b,c,b,d,c)}
   /* eyes: a flattened ball each side set into the skin; texture block (880,520) 40x40: iris with the pupil in the middle */
   const E=(S.eye[sex]||S.eye.M||S.eye),nv0=n*M,eyeP=[],c0=Math.cos(N.ph),s0=Math.sin(N.ph),ex=N.hx+E[0]*c0-E[1]*s0,ey=N.hy+E[0]*s0+E[1]*c0;let ez=0;{let bd=1e9;for(let i=0;i<n;i++)for(let j=1;j<NS;j++){const q=(i*M+j)*3,d=Math.hypot(S0.pos[q]-ex,S0.pos[q+1]-ey);if(d<bd){bd=d;ez=S0.pos[q+2]}}}
-  for(const sd of [1,-1]){const b=eyeP.length/3+nv0,A=12,B=5,r=E[2];for(let i=0;i<=B;i++)for(let j=0;j<=A;j++){const th=Math.PI*.5*i/B,ph=2*Math.PI*j/A,rr=Math.sin(th)*r;eyeP.push(ex+Math.cos(ph)*rr,ey+Math.sin(ph)*rr,sd*(ez-r*.22+Math.cos(th)*r*.62));uv.push((900+16*Math.cos(ph)*Math.sin(th))/TW,1-(540+16*Math.sin(ph)*Math.sin(th))/TH)}
+  /* S.tilt: the eye lies in the slope of the skin round it (a head that narrows fast towards the crown and bill would bury half of a straight one) */
+  let ta=0,tb=0;if(S.tilt){let xx=1e-12,yy=1e-12,xy=0,xz=0,yz=0;for(let i=0;i<n;i++)for(let j=1;j<NS;j++){const q=(i*M+j)*3,dx=S0.pos[q]-ex,dy=S0.pos[q+1]-ey;if(Math.hypot(dx,dy)<E[2]*2.2){const z=S0.pos[q+2]-ez;xx+=dx*dx;yy+=dy*dy;xy+=dx*dy;xz+=dx*z;yz+=dy*z}}const D=xx*yy-xy*xy;if(D>1e-20){ta=Math.max(-1,Math.min(1,(xz*yy-yz*xy)/D));tb=Math.max(-1,Math.min(1,(yz*xx-xz*xy)/D))}}
+  for(const sd of [1,-1]){const b=eyeP.length/3+nv0,A=12,B=5,r=E[2];for(let i=0;i<=B;i++)for(let j=0;j<=A;j++){const th=Math.PI*.5*i/B,ph=2*Math.PI*j/A,rr=Math.sin(th)*r;eyeP.push(ex+Math.cos(ph)*rr,ey+Math.sin(ph)*rr,sd*(ez-r*(.22-(S.lift||0))+Math.cos(th)*r*.62+ta*Math.cos(ph)*rr+tb*Math.sin(ph)*rr));uv.push((900+16*Math.cos(ph)*Math.sin(th))/TW,1-(540+16*Math.sin(ph)*Math.sin(th))/TH)}
     for(let i=0;i<B;i++)for(let j=0;j<A;j++){const a=b+i*(A+1)+j,c=a+A+1;if(sd>0)idx.push(a,c,a+1,a+1,c,c+1);else idx.push(a,a+1,c,a+1,c+1,c)}}
   const addP=[],addH=[];S._p0=S0.pos;S._iN=S0.iN;skAddons(S,S0.Q,addP,uv,idx,nv0+eyeP.length/3,sex,addH);
   const full=(Sk,P)=>{const a=new Float32Array(nv0*3+eyeP.length+addP.length),o=[0,0,0];a.set(Sk.pos);for(let i=0;i<eyeP.length;i+=3){skHeadPt(S,[eyeP[i],eyeP[i+1],eyeP[i+2]],P,o);a[nv0*3+i]=o[0];a[nv0*3+i+1]=o[1];a[nv0*3+i+2]=o[2]}const b0=nv0*3+eyeP.length;a.set(addP,b0);for(let i=0;i<addH.length;i++)if(addH[i]){skHeadPt(S,[addP[i*3],addP[i*3+1],addP[i*3+2]],P,o);a[b0+i*3]=o[0];a[b0+i*3+1]=o[1];a[b0+i*3+2]=o[2]}return a};
@@ -108,7 +110,7 @@ function skModel(S,sex){const G=skGeo(S,sex),g=new THREE.Group(),bodyP=new THREE
       const y1=ay<=.6?ay/.6:(1.2-ay)/.6,y2=ay<=.6?0:(ay-.6)/.6;I[D.yawL1]=yw>0?y1*w:0;I[D.yawL2]=yw>0?y2*w:0;I[D.yawR1]=yw<0?y1*w:0;I[D.yawR2]=yw<0?y2*w:0;
       I[D.sleep1]=sl<=.5?sl*2:(1-sl)*2;I[D.sleep2]=sl<=.5?0:(sl-.5)*2},
     swim(){m.lift=0}};
-  {/* and its own carriage until something drives it: at ease to a degree, upright, or looking aside */const r=Math.random(),yw=Math.random()<.4?(Math.random()-.5)*1.4:0;m.pose(r<.5?{relax:.15+Math.random()*.85,yaw:yw}:r<.72?{alert:.3+Math.random()*.7,yaw:yw}:{yaw:yw})}
+  {/* and its own carriage until something drives it: at ease to a degree, upright, or looking aside */const r=Math.random(),yw=Math.random()<.4?(Math.random()-.5)*1.4:0;m.pose(r<.5?{relax:.15+Math.random()*.85,yaw:yw}:r<.72?{alert:.3+Math.random()*.7,yaw:yw}:{yaw:yw});if(self.__NBPOSE){m.pose(self.__NBPOSE);mesh.scale.setScalar(m.k=(S.k&&S.k[sex])||1)}}
   if(self.__LINT){const N=S.pose.neutral,hl=S.HL,hg=new THREE.BufferGeometry();hg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(9),3));
     hg.boundingBox=new THREE.Box3(new THREE.Vector3(N.hx-hl*.25,N.hy-hl*.35,-hl*.25),new THREE.Vector3(N.hx+hl*1.1,N.hy+hl*.6,hl*.25));const hm=new THREE.Mesh(hg,mat);hm.name='birdhead';hm.frustumCulled=false;mesh.add(hm)}
   return m}
@@ -444,7 +446,7 @@ function skGull(o){const W=[.86,.86,.84],GR=o.mantle,K=o.prim||[.012,.011,.011],
    skFit: where the skin sits in the old model's frame (feet on y=0): its hip over the legs, the belly a little over their tops */
 function skFit(S,old,k){old.g.updateMatrixWorld(true);let lx=0,top=0;const bb=new THREE.Box3();for(const lg of old.legs){lx+=lg.position.x/old.legs.length;bb.setFromObject(lg);top=Math.max(top,bb.max.y)}
   return{x:lx-S.land.hip[0]*k,y:top-(S.land.sink??.012)-S.land.hip[1]*k,top}}
-function skLand(key,o){o=o||{};const S=SKB[key],m=skModel(S,o.sex||'M'),old=birdModel(S.land.old(o)),g=new THREE.Group(),F=skFit(S,old,m.k);
+function skLand(key,o){o=o||{};if(self.__LINT&&self.__NBSEX)o={...o,sex:self.__NBSEX};const S=SKB[key],m=skModel(S,o.sex||'M'),old=birdModel(S.land.old(o)),g=new THREE.Group(),F=skFit(S,old,m.k);
   for(const lg of old.legs)g.add(lg);m.g.position.set(F.x,F.y,0);g.add(m.g);m.skin=m.g;m.g=g;m.legs=old.legs;m.fit=F;g.userData.eider=m;if(self.__LINT)console.log('skLand',key,JSON.stringify(F));return m}
 /* a still one-skin bird as plain geometry (position, normal, uv) with the posture baked in: for birds that never move (the colony's big gulls) */
 function skStatic(S,sex,p){const m=skModel(S,sex);m.pose(p||{});const g0=m.mesh.geometry,I=m.mesh.morphTargetInfluences,P=g0.attributes.position.array.slice(),Nn=g0.attributes.normal.array.slice(),mp=g0.morphAttributes.position,mn=g0.morphAttributes.normal;
@@ -461,7 +463,7 @@ function skCity(key,o){const m=skLand(key,o),S=m.S,N=S.pose.neutral,hg=new THREE
 /* a one-skin body over an old rigged model (shore and city birds): the old model keeps its group, legs, leg rig and handles (bodyG, headG,
    tailG: the game goes on turning them), its body meshes are hidden and the skin follows the handles: it pitches with bodyG about the hip,
    headG's turn becomes the yaw morphs and its nod the `down`/`up` postures */
-function skOver(m,key,o){o=o||{};const S=SKB[key];if(!S||self.__OLDBIRDS)return m;const sk=skModel(S,o.sex||'M'),F=skFit(S,m,sk.k),legs=new Set(m.legs),hide=n=>{if(legs.has(n))return;if(n.isMesh)n.visible=false;n.children.forEach(hide)};hide(m.g);
+function skOver(m,key,o){o=o||{};if(self.__LINT&&self.__NBSEX)o={...o,sex:self.__NBSEX};const S=SKB[key];if(!S||self.__OLDBIRDS)return m;const sk=skModel(S,o.sex||'M'),F=skFit(S,m,sk.k),legs=new Set(m.legs),hide=n=>{if(legs.has(n))return;if(n.isMesh)n.visible=false;n.children.forEach(hide)};hide(m.g);
   const H=[F.x+S.land.hip[0]*sk.k,F.top],d=[F.x-H[0],F.y-H[1]],rz0=m.bodyG.rotation.z,p0=m.bodyG.position.clone(),hz0=m.headG.rotation.z,E={re:.15+Math.random()*.4};
   m.g.add(sk.g);sk.g.position.set(F.x,F.y,0);m.sk=sk;m.g.userData.eider=sk;
   sk.mesh.onBeforeRender=()=>{const a=m.bodyG.rotation.z-rz0,c=Math.cos(a),s=Math.sin(a),B=m.bodyG.position;sk.g.rotation.z=a;sk.g.position.set(H[0]+d[0]*c-d[1]*s+B.x-p0.x,H[1]+d[0]*s+d[1]*c+B.y-p0.y,B.z-p0.z);

@@ -447,7 +447,7 @@
    ],
    "lab": {
     "mode": "bird",
-    "make": "birdModel(BSPEC.magpie())"
+    "make": "self.__OLDBIRDS?birdModel(BSPEC.magpie()):nbMake(\"magpie\",i)"
    }
   },
   {
@@ -464,7 +464,7 @@
    ],
    "lab": {
     "mode": "bird",
-    "make": "birdModel(BSPEC.jackda())"
+    "make": "self.__OLDBIRDS?birdModel(BSPEC.jackda()):nbMake(\"jackda\",i)"
    }
   },
   {
@@ -498,7 +498,7 @@
    ],
    "lab": {
     "mode": "bird",
-    "make": "birdModel(BSPEC.gretit())"
+    "make": "self.__OLDBIRDS?birdModel(BSPEC.gretit()):nbMake(\"gretit\",i)"
    }
   },
   {
@@ -515,7 +515,7 @@
    ],
    "lab": {
     "mode": "bird",
-    "make": "birdModel(BSPEC.houspa({male:i%3!==2}))"
+    "make": "self.__OLDBIRDS?birdModel(BSPEC.houspa({male:i%3!==2})):nbMake(\"houspa\",i)"
    }
   },
   {
@@ -532,7 +532,7 @@
    ],
    "lab": {
     "mode": "bird",
-    "make": "birdModel(BSPEC.blackb({male:i%3!==2}))"
+    "make": "self.__OLDBIRDS?birdModel(BSPEC.blackb({male:i%3!==2})):nbMake(\"blackb\",i)"
    }
   },
   {
@@ -548,7 +548,7 @@
    ],
    "lab": {
     "mode": "bird",
-    "make": "birdModel(BSPEC.robin())"
+    "make": "self.__OLDBIRDS?birdModel(BSPEC.robin()):nbMake(\"robin\",i)"
    }
   },
   {
@@ -630,7 +630,7 @@
    ],
    "lab": {
     "mode": "bird",
-    "make": "birdModel(BSPEC.gbbgul({summer:true,vary:i+1}))"
+    "make": "self.__OLDBIRDS?birdModel(BSPEC.gbbgul({summer:true,vary:i+1})):skCity(\"gbbgul\")"
    }
   },
   {

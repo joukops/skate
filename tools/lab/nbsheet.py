@@ -5,7 +5,7 @@ from PIL import Image, ImageDraw
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import nbspecs
 H = int(os.environ.get('H', 420)); V = os.environ.get('VIEWS', 'side,front,back,head').split(','); tag = os.environ.get('TAG', ''); rows = []
 for a in sys.argv[2:]:
-    k, _, s = a.partition(':'); s = s or 'M'; n = nbspecs.S[k]['photo']; b = json.load(open('/tmp/lab/tr/%s.json' % n))['box']; im = Image.open('/tmp/lab/tr/%s.rgb.png' % n).convert('RGB').crop(b); C = [im]
+    k, _, s = a.partition(':'); s = s or 'M'; n = {**nbspecs.S, **nbspecs.O, **nbspecs.R}[k]['photo']; b = json.load(open('/tmp/lab/tr/%s.json' % n))['box']; im = Image.open('/tmp/lab/tr/%s.rgb.png' % n).convert('RGB').crop(b); C = [im]
     for v in V:
         q = Image.open('/tmp/lab/nb/%s_%s%s_%s.png' % (k, s, tag, v)); q = q.crop(q.getchannel('A').point(lambda t: 255 * (t > 40)).getbbox()); o = Image.new('RGB', q.size, (150, 154, 158)); o.paste(q, (0, 0), q); C.append(o)
     C = [c.resize((max(1, round(c.width * H / c.height)), H), Image.LANCZOS) if c.width * H / c.height < 700 else c.resize((700, max(1, round(c.height * 700 / c.width))), Image.LANCZOS) for c in C]

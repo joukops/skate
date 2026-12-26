@@ -2924,14 +2924,14 @@ const BTYPES={hoocro:{make:()=>skOver(legRig(crowModel()),'hoocro'),want:[2,3,4]
   comgul:{make:()=>typeof SKB!=='undefined'&&SKB.comgul&&!self.__OLDBIRDS?skCity('comgul',{sex:(m=>m>=7||m<=1)(MONTH())?'W':'M'}):birdModel(BSPEC.comgul({vary:1+(Math.random()*1e6|0)})),want:[1,2,3],place:c=>gullPlace(c),voice:[.05,.008,0]},
   bhgul:{make:()=>typeof SKB!=='undefined'&&SKB.bhgul&&!self.__OLDBIRDS?skCity('bhgul',{sex:(m=>m>=7||m<=1)(MONTH())?'W':'M'}):birdModel(BSPEC.bhgul({vary:1+(Math.random()*1e6|0)})),want:[1,2,3],place:c=>gullPlace(c),voice:[.045,.007,0]},
   hergul:{make:()=>typeof SKB!=='undefined'&&SKB.hergul&&!self.__OLDBIRDS?skCity('hergul',{sex:(m=>m>=7||m<=1)(MONTH())?'W':'M'}):birdModel(BSPEC.hergul({vary:1+(Math.random()*1e6|0)})),want:[1,1,2],place:c=>gullPlace(c),voice:[.065,.01,0]},
-  magpie:{make:()=>legRig(birdModel({...BSPEC.magpie(),jointed:true})),   /* SKB.magpie exists but came out worse than this old model */
+  magpie:{make:()=>nbMake('magpie',{}),
    want:[1,1,2],place:c=>crowPlace(c),voice:[.045,.015,0]},
-  jackda:{make:()=>legRig(birdModel({...BSPEC.jackda(),jointed:true})),want:[1,2,2],place:c=>crowPlace(c),voice:[.035,.012,0]},
+  jackda:{make:()=>nbMake('jackda',{}),want:[1,2,2],place:c=>crowPlace(c),voice:[.035,.012,0]},
   rocpig:{make:()=>skOver(legRig(birdModel({...BSPEC.rocpig({vary:1+(Math.random()*1e6|0)}),jointed:true})),'rocpig',{sex:Math.random()<.45?'W':'M'}),want:[2,4,6],place:c=>pigeonPlace(c),voice:[.03,.01,0],shy:2.2},
-  gretit:{make:()=>birdModel(BSPEC.gretit()),want:[1,1,2],place:c=>robinPlace(c),voice:[.026,.01,0],shy:2.5},
-  houspa:{make:()=>birdModel(BSPEC.houspa()),want:[2,3,4],place:c=>pigeonPlace(c),voice:[.028,.01,0],shy:2.5},
-  blackb:{make:()=>birdModel(BSPEC.blackb()),want:[1,1,1],place:c=>robinPlace(c),voice:[.045,.017,0],shy:3},
-  robin:{make:()=>birdModel(BSPEC.robin()),want:[1,1,2],place:c=>robinPlace(c),voice:[.026,.01,0],shy:2.5}};
+  gretit:{make:()=>nbMake('gretit',{}),want:[1,1,2],place:c=>robinPlace(c),voice:[.026,.01,0],shy:2.5},
+  houspa:{make:()=>nbMake('houspa',{}),want:[2,3,4],place:c=>pigeonPlace(c),voice:[.028,.01,0],shy:2.5},
+  blackb:{make:()=>nbMake('blackb',{}),want:[1,1,1],place:c=>robinPlace(c),voice:[.045,.017,0],shy:3},
+  robin:{make:()=>nbMake('robin',{}),want:[1,1,2],place:c=>robinPlace(c),voice:[.026,.01,0],shy:2.5}};
 /* feral pigeons: in small flocks on paved squares, streets and quays, or on shelter roofs */
 function pigeonPlace(c){c.perch=null;c.float=false;if(c.branch)c.branch.visible=false;for(const l of c.m.legs)l.visible=true;
   const mates=CROWS.list.filter(o=>o!==c&&o.type===c.type&&o.m.g.visible&&!o.perch&&Math.hypot(o.x-Pl.x,o.z-Pl.z)<90);

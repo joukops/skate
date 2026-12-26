@@ -207,3 +207,5 @@ date,version,spot,draw_calls,triangles,load_s,backend,errors,note
 2026-12-25,v0.425,korkeasaari,1111,4693082,171,webgpu,0,"v0.425 ferns"
 2026-12-25,v0.426,mustikkamaa,1404,6729098,182,webgpu,0,"v0.426 July rose"
 2026-12-25,v0.426,kalasatama,1816,7869555,177,webgpu,0,"v0.426 May"
+2026-12-26,v0.428,kalasatama,1633,7312506,127,webgpu,0,"v0.428 leaf textures"
+2026-12-26,v0.428,mustikkamaa,1566,6948876,124,webgpu,0,"v0.428 September berries"

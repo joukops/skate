@@ -64,10 +64,14 @@ function plFrondC(){const c=mk(256,512),g=c.getContext('2d');
 function plCorymbC(){const c=mk(128,128),g=c.getContext('2d');g.strokeStyle='rgba(120,130,80,.85)';g.lineWidth=1.6;for(let i=0;i<9;i++){g.beginPath();g.moveTo(64,124);g.lineTo(64+rnd(-44,44),72+rnd(-10,8));g.stroke()}
   for(let i=0;i<420;i++){const a=rnd(0,6.3),r=Math.sqrt(Math.random()),x=64+Math.cos(a)*r*56,y=64+Math.sin(a)*r*26-(1-r*r)*10,l=rnd(.75,1);g.fillStyle=`rgb(${(255*l)|0},${(252*l)|0},${(238*l)|0})`;g.beginPath();g.arc(x,y,rnd(2,3.2),0,7);g.fill()}   /* a flat dome of tiny cream florets */
   return c}
-function plBerryC(){const c=mk(128,128),g=c.getContext('2d');g.strokeStyle='rgba(110,90,60,.9)';g.lineWidth=1.8;for(let i=0;i<8;i++){g.beginPath();g.moveTo(64,6);g.quadraticCurveTo(64+rnd(-20,20),30,64+rnd(-40,40),rnd(50,90));g.stroke()}
-  const B=[];for(let i=0;i<38;i++){const a=rnd(0,6.3),r=Math.sqrt(Math.random());B.push([64+Math.cos(a)*r*42,72+Math.sin(a)*r*30+r*6,rnd(7,9.5)])}B.sort((a,b)=>a[1]-b[1]);   /* a hanging bunch of round berries */
-  for(const[x,y,r]of B){const gr=g.createRadialGradient(x-r*.35,y-r*.35,r*.1,x,y,r);gr.addColorStop(0,'rgb(255,246,236)');gr.addColorStop(.18,'rgb(225,212,204)');gr.addColorStop(1,'rgb(118,100,96)');g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,7);g.fill();
-    g.fillStyle='rgba(60,40,30,.7)';g.beginPath();g.arc(x+r*.2,y+r*.45,1.4,0,7);g.fill()}return c}
+/* a rowan bunch after the close-up photos (refs/pihlaja.json, autumn "flower" views): 40-60 round berries about 9 mm packed into a
+   heavy dome on forking orange-brown stalks, each berry with a highlight up left and the small dark star of the calyx at its tip.
+   Drawn in greys so the season can tint it (green-yellow unripe, scarlet ripe, dark red late). */
+function plBerryC(){const c=mk(256,256),g=c.getContext('2d');g.lineCap='round';
+  g.strokeStyle='rgba(150,120,90,.95)';g.lineWidth=5;g.beginPath();g.moveTo(128,4);g.lineTo(128,52);g.stroke();g.lineWidth=3;for(let i=0;i<9;i++){const x=128+rnd(-80,80),y=rnd(84,150);g.beginPath();g.moveTo(128,rnd(30,54));g.quadraticCurveTo(128+(x-128)*.5,56,x,y);g.stroke()}
+  const B=[];for(let i=0;i<54;i++){const a=rnd(0,6.3),r=Math.pow(Math.random(),.6);B.push([128+Math.cos(a)*r*92,150+Math.sin(a)*r*64+(1-r)*-6,rnd(15,19)])}B.sort((a,b)=>a[1]-b[1]);   /* a wide hanging dome, the lower berries in front */
+  for(const[x,y,r]of B){const sh=rnd(.82,1),gr=g.createRadialGradient(x-r*.35,y-r*.38,r*.08,x,y,r);gr.addColorStop(0,'rgb(255,236,226)');gr.addColorStop(.14,`rgb(${196*sh|0},${180*sh|0},${174*sh|0})`);gr.addColorStop(.7,`rgb(${150*sh|0},${134*sh|0},${128*sh|0})`);gr.addColorStop(1,`rgb(${78*sh|0},${62*sh|0},${58*sh|0})`);   /* mid greys: lighter ones bleached to pink in the sun */
+    g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,7);g.fill();g.fillStyle='rgba(40,26,22,.8)';const cx=x+r*.22,cy=y+r*.5;for(let k=0;k<5;k++){const a=k*1.2566+.3;g.beginPath();g.ellipse(cx+Math.cos(a)*2.4,cy+Math.sin(a)*2.4,2.6,1.2,a,0,7);g.fill()}}return c}
 /* ---- models ---- */
 function lilacModel(){const H=rnd(2.5,3.6),R=rnd(1,1.5),L={P:[],N:[],U:[],C:[]},F={P:[],N:[],U:[],C:[]},W=[],tips=[];
   const ns=Math.round(rnd(6,10));
@@ -149,8 +153,8 @@ function rowanFruit(cardsG,kind,every){const P=cardsG.attributes.position.array,
     else{plCard(F,p.clone().add(plV(0,-.1*s,0)),ax.clone().multiplyScalar(.13*s),up.clone().multiplyScalar(.13*s),plV(out.x,.5,out.z).normalize(),1);plCard(F,p.clone().add(plV(0,-.1*s,0)),out.clone().multiplyScalar(.11*s),up.clone().multiplyScalar(.13*s),plV(out.x,.5,out.z).normalize(),1)}}   /* hanging bunches */
   return F.P.length?plGeo(F):null}
 let ROWT=null;function rowanFruitMat(){const S=plSeason(),k=S.rowan;if(!k)return null;ROWT=ROWT||{fl:texA(plCorymbC()),be:texA(plBerryC())};
-  const col={flower:'#f6f0dc',unripe:'#e2b850',ripe:'#ff5a1e',late:'#a8261c'}[k];
-  return{kind:k==='flower'?'flower':'berry',every:k==='late'?4:1,mat:M({map:k==='flower'?ROWT.fl:ROWT.be,alphaTest:.45,vertexColors:true,roughness:k==='flower'?.85:.4,color:lin(col).multiplyScalar(k==='flower'?.85:1),side:THREE.DoubleSide})}}
+  const col={flower:'#f6f0dc',unripe:'#d8c050',ripe:'#f0401c',late:'#b02a1c'}[k];
+  return{kind:k==='flower'?'flower':'berry',every:k==='late'?4:1,mat:M({map:k==='flower'?ROWT.fl:ROWT.be,alphaTest:.45,vertexColors:true,roughness:k==='flower'?.85:.75,envMapIntensity:k==='flower'?1:0,color:lin(col).multiplyScalar(k==='flower'?.85:1),emissive:k==='flower'?new THREE.Color(0,0,0):lin(col).multiplyScalar(.12),side:THREE.DoubleSide})}}   /* berries: matt enough not to mirror the sky (the back of a bunch showed grey-violet), and a little glow so a bunch in the shade stays red */
 const ROWF=(k=>k==='ripe'?new THREE.Color(1.16,.88,.76):k==='unripe'?new THREE.Color(1.05,1.02,.9):k==='flower'?new THREE.Color(1.08,1.08,1.03):null)(plSeason().rowan);   /* far rowan crowns: a hint of the flowers or berries */
 /* per-plant flower colours (linear), after the photos */
 const PLFC={lilac:[['#e2c4ea',.4],['#cf9fdc',.3],['#a25cae',.15],['#f6f2ee',.15]],rhodo:[['#d8489e',.3],['#ee90c4',.22],['#b67ad6',.18],['#f6dcea',.14],['#c42a5c',.1],['#f2b648',.06]]};

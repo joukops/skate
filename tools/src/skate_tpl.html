@@ -4024,7 +4024,19 @@ function keloCrown(){const V=(x,y,z)=>new THREE.Vector3(x,y,z),gs=[],H=13*(1+TVO
   {const t=V(0,H-.2,0),e=V((R2()-.5)*1.2,H+1.4+R2(),(R2()-.5)*1.2);seg(t,e,.11,.05)}   /* the gnarled or broken top */
   const tiny=new THREE.BufferGeometry();tiny.setAttribute('position',new THREE.Float32BufferAttribute([0,H,0,0,H,0,0,H,0],3));tiny.setAttribute('normal',new THREE.Float32BufferAttribute([0,1,0,0,1,0,0,1,0],3));tiny.setAttribute('uv',new THREE.Float32BufferAttribute([0,0,0,0,0,0],2));tiny.setAttribute('color',new THREE.Float32BufferAttribute([1,1,1,1,1,1,1,1,1],3));
   const w=mergeGs(gs);return{cards:tiny,core:tiny,wood:w,coreBox:[2.6,H*.35,H+1]}}
-function bark(kind){const c=mk(128,256),g=c.getContext('2d'),W=128,H=256;const base={manty:'#5e5248',kuusi:'#5a5048',koivu:'#ecebe4',leppa:'#5d5c57',paju:'#6d675d',haapa:'#9aa08e',tuomi:'#4a403a',tammi:'#746c60',jalava:'#5f574d',pihlaja:'#8a877f',poppeli:'#8c8a80'}[kind];
+/* pedunculate oak bark after the close-up photos (refs/tammi.json, view "bark"): grey-brown, cut by deep dark furrows into long
+   narrow ridges that are themselves cracked across into blocks a few centimetres tall; pale grey lichen on the ridge tops, a little
+   moss in the furrows. Tiles sideways and up. */
+function oakBark(){const W=256,H=512,c=mk(W,H),g=c.getContext('2d'),R=lfRng(31);g.fillStyle='#3a2e24';g.fillRect(0,0,W,H);
+  const nc=20,cw=W/nc;for(let i=0;i<nc;i++){let y=-R()*40;const x0=i*cw;while(y<H+40){const h=14+R()*40,w=cw*(.7+R()*.45),x=x0+(cw-w)/2+(R()-.5)*6,l=.7+R()*.42,sk=(R()-.5)*8,n=7;
+      for(const dy of [0,-H,H]){g.fillStyle=`rgb(${150*l|0},${128*l|0},${104*l|0})`;g.beginPath();for(let k=0;k<=n;k++)g.lineTo(x+w+sk*k/n+(R()-.5)*3.5,y+dy+h*k/n);for(let k=n;k>=0;k--)g.lineTo(x+sk*k/n+(R()-.5)*3.5,y+dy+h*k/n);g.closePath();g.fill();   /* a block with ragged sides */
+        g.fillStyle=`rgba(${190*l|0},${172*l|0},${146*l|0},.55)`;g.fillRect(x+w*.2+sk*.5,y+dy+2,w*.28,h-4);   /* the lit crest of the ridge */
+        g.fillStyle='rgba(30,22,16,.4)';g.fillRect(x+w*.72+sk*.5,y+dy+1,w*.22,h-2);
+        for(let k=0;k<3;k++){g.strokeStyle='rgba(40,30,22,.5)';g.lineWidth=.8;const yy=y+dy+R()*h;g.beginPath();g.moveTo(x+R()*w*.5,yy);g.lineTo(x+w*(.5+R()*.5),yy+(R()-.5)*4);g.stroke()}}   /* fine cross cracks */
+      y+=h+1+R()*3}}
+  for(let i=0;i<700;i++){const x=R()*W,y=R()*H,r=.6+R()*1.8,q=R();g.fillStyle=q<.6?`rgba(205,205,190,${.2+R()*.3})`:q<.9?`rgba(30,22,16,${.2+R()*.3})`:'rgba(100,120,60,.45)';g.beginPath();g.ellipse(x,y,r,r*(1+R()*1.5),0,0,7);g.fill()}
+  return c}
+function bark(kind){if(kind==='tammi')return oakBark();const c=mk(128,256),g=c.getContext('2d'),W=128,H=256;const base={manty:'#5e5248',kuusi:'#5a5048',koivu:'#ecebe4',leppa:'#5d5c57',paju:'#6d675d',haapa:'#9aa08e',tuomi:'#4a403a',tammi:'#746c60',jalava:'#5f574d',pihlaja:'#8a877f',poppeli:'#8c8a80'}[kind];
   g.fillStyle=base;g.fillRect(0,0,W,H);speckle(g,W,H,1600,.08,.08);
   if(kind==='manty'){const gr=g.createLinearGradient(0,H,0,0);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.45,'rgba(0,0,0,0)');gr.addColorStop(.62,'rgba(196,106,52,.85)');gr.addColorStop(1,'rgba(214,124,64,.95)');g.fillStyle=gr;g.fillRect(0,0,W,H);
     g.strokeStyle='rgba(25,18,12,.7)';g.lineWidth=2;for(let i=0;i<70;i++){const x=rnd(0,W),y=rnd(H*.4,H);g.beginPath();g.moveTo(x,y);g.lineTo(x+rnd(-6,6),y+rnd(10,28));g.stroke()}for(let i=0;i<50;i++){g.strokeStyle='rgba(120,60,30,.5)';const y=rnd(0,H*.5);g.beginPath();g.moveTo(rnd(0,W),y);g.lineTo(rnd(0,W),y+rnd(-2,2));g.stroke()}}
@@ -4076,14 +4088,54 @@ let TRH=12;   /* trunk height of the species being built, set by buildTreeMeshes
    droop at the ends; from them hang long thin branchlets with small leaves, like curtains, so the crown is one airy veil with sky
    showing through, widest below the middle (open-grown: about as wide as it is high; in woods narrower, which the per-tree width
    stretch gives). Leaf cards here are hanging quads with a drawn texture of pendulous twigs, not round leaf blobs. */
+/*@LEAFTEX*/
+/* ---- leaves drawn per species, leaf by leaf, after the close-up photos (refs/<key>.json, view "leaf"; the same idea as the birds'
+   drawn feathers). One picture per species on the crown's cards, so no new triangles: only the picture changes. Light and nearly
+   neutral, as before: the species colour and the season tint them. 1024 px on Ultra (a 1.4 m card: 1.4 mm a pixel, so a birch
+   leaf is ~40 px and its teeth show), 512 otherwise. ---- */
+const LFT={},lfN=()=>UL?1024:512;
+function lfRng(seed){let s=seed;return()=>((s=(s*16807)%2147483647)/2147483647)}
+function lfFill(R,dim=1,under=false){const l=(.52+R()*.48)*dim,sh=(R()-.5)*.12;return under?`rgb(${(255*l*.88)|0},${(255*l*.97)|0},${(255*l*.8)|0})`:`rgb(${(255*l*(.8+sh))|0},${(255*l)|0},${(255*l*(.62-sh))|0})`}
+/* a leaf outline from its half-width along the midrib (t 0 at the base to 1 at the tip), base at the origin, tip up; wl and wr are the two sides */
+function lfPath(g,L,wl,wr,n){g.beginPath();g.moveTo(0,0);for(let i=1;i<=n;i++){const t=i/n;g.lineTo(wr(t)*L,-t*L)}for(let i=n-1;i>=1;i--){const t=i/n;g.lineTo(-wl(t)*L,-t*L)}g.closePath()}
+/* silver birch: a triangle to rhombus on a long thin stalk, widest a quarter up, drawn out to a long point, doubly saw-toothed */
+function lfBirch(g,L,R,dim){const tw=.9+R()*.25,w=t=>{const e=t<.27?Math.pow(Math.sin(t/.27*1.5708),.75):Math.pow(1-(t-.27)/.73,1.3);return .43*tw*e*(1+(t>.16&&t<.93?.11*((t*10)%1)+.05*((t*20)%1)-.06:0))};
+  g.fillStyle=lfFill(R,dim,R()<.18);lfPath(g,L,w,w,46);g.fill();g.strokeStyle='rgba(215,235,170,.5)';g.lineWidth=Math.max(.7,L*.028);g.beginPath();g.moveTo(0,0);g.lineTo(0,-L*.92);g.stroke();
+  g.lineWidth=Math.max(.5,L*.016);g.strokeStyle='rgba(205,228,160,.4)';for(let k=0;k<6;k++){const t=.1+k*.12;for(const sd of [-1,1]){g.beginPath();g.moveTo(0,-t*L);g.lineTo(sd*w(t+.13)*L*.9,-(t+.17)*L);g.stroke()}}}
+/* pedunculate oak: widest two thirds up, 4-6 rounded lobes a side with rounded bays between, a narrow base on a very short stalk */
+function lfOak(g,L,R,dim){const nl=3.4+R()*1.2,pa=R()*.3,pb=R()*.3,tw=.85+R()*.3,env=t=>.34*tw*Math.pow(Math.sin(Math.PI*Math.pow(t,1.45)),.62)+.025,
+    side=ph=>t=>env(t)*(.4+.6*Math.pow(Math.abs(Math.sin(Math.PI*(nl*t+ph))),.7)),wl=side(pa),wr=side(pb+.12);
+  g.fillStyle=lfFill(R,dim,R()<.1);lfPath(g,L,wl,wr,72);g.fill();g.strokeStyle='rgba(232,240,170,.75)';g.lineWidth=Math.max(.8,L*.024);g.beginPath();g.moveTo(0,0);g.lineTo(0,-L*.95);g.stroke();
+  g.lineWidth=Math.max(.5,L*.014);g.strokeStyle='rgba(222,235,165,.55)';for(const[w,ph]of [[wl,pa],[wr,pb+.12]]){const sd=w===wl?-1:1;for(let k=0;k<7;k++){const t=(k+.5-ph)/nl;if(t<.12||t>.95)continue;g.beginPath();g.moveTo(0,-(t-.07)*L);g.lineTo(sd*w(t)*L*.85,-t*L);g.stroke()}}}
+/* rowan: one leaf is a stalk with 6-7 pairs of narrow saw-toothed leaflets and one at the end */
+function lfRowan(g,L,R,dim){const np=6+(R()<.5?1:0),ll=L*(.3+R()*.05),let1=(len,d)=>{const w=t=>.17*Math.pow(Math.sin(Math.PI*Math.pow(t,.78)),.55)*(1+(t>.25&&t<.95?.09*((t*11)%1)-.04:0));g.fillStyle=lfFill(R,dim*d,R()<.12);lfPath(g,len,w,w,30);g.fill();
+      g.strokeStyle='rgba(215,235,170,.45)';g.lineWidth=Math.max(.6,len*.03);g.beginPath();g.moveTo(0,0);g.lineTo(0,-len*.9);g.stroke()};
+  g.strokeStyle='rgba(150,150,95,.9)';g.lineWidth=Math.max(1,L*.014);g.beginPath();g.moveTo(0,0);g.lineTo(0,-L*.86);g.stroke();
+  for(let k=0;k<np;k++){const t=.22+k*(.64/(np-1)),a=1.15-t*.45+(R()-.5)*.12,len=ll*(k===0?.8:k===np-1?.9:1)*(.92+R()*.16);for(const sd of [-1,1]){g.save();g.translate(0,-t*L);g.rotate(sd*a);let1(len,sd<0?1:.93);g.restore()}}
+  g.save();g.translate(0,-L*.86);let1(ll*.95,1);g.restore()}
+/* a round spray for the crown cards: twigs fork out from the middle; fn(tip x, tip y, direction, R) sets the leaves at each shoot */
+function lfSpray(key,seed,twigs,fn){if(LFT[key])return LFT[key];const N=lfN(),c=mk(N,N),g=c.getContext('2d'),R=lfRng(seed),k=N/1024,tips=[];g.lineCap='round';
+  const br=(x,y,a,len,d,w)=>{const x2=x+Math.cos(a)*len,y2=y+Math.sin(a)*len;if(Math.hypot(x2-N/2,y2-N/2)>N*.43)return;g.strokeStyle=`rgb(${92+R()*20|0},${78+R()*16|0},${62+R()*14|0})`;g.lineWidth=w*k;g.beginPath();g.moveTo(x,y);g.lineTo(x2,y2);g.stroke();tips.push([x2,y2,a,d]);
+      if(d<twigs.depth){const nf=d===0?3:2;for(let i=0;i<nf;i++)br(x2,y2,a+(i-(nf-1)/2)*twigs.fork+(R()-.5)*.5,len*(.62+R()*.25),d+1,w*.68)}};
+  for(let i=0;i<3;i++)tips.push([N/2+(R()-.5)*120*k,N/2+(R()-.5)*120*k,R()*6.3,1]);   /* and a few shoots towards you in the middle */
+  for(let i=0;i<twigs.n;i++){const a=i/twigs.n*6.283+(R()-.5)*.5;br(N/2+Math.cos(a)*14*k,N/2+Math.sin(a)*14*k,a,twigs.len*k*(.8+R()*.4),0,twigs.w)}
+  for(let i=tips.length-1;i>0;i--){const j=(R()*(i+1))|0;[tips[i],tips[j]]=[tips[j],tips[i]]}
+  for(const pass of [.5,1])for(const[x,y,a,d]of tips)fn(g,x,y,a,d,R,k,pass);   /* the shaded leaves underneath first, then the lit ones over them */
+  return LFT[key]=texA(c,8)}
+function oakTex(){return lfSpray('tammi',11,{n:7,len:150,depth:2,fork:.75,w:7},(g,x,y,a,d,R,k,pass)=>{const n=pass<1?3:d===0?3:5+((R()*3)|0);   /* a rosette of leaves at each shoot tip, a few along the older wood */
+    for(let i=0;i<n;i++){const b=a+(i/n-.5)*5+(R()-.5)*.6,L=(62+R()*30)*k*(pass<1?1.05:1);g.save();g.translate(x+(R()-.5)*10*k,y+(R()-.5)*10*k);g.rotate(b+1.5708);lfOak(g,L,R,pass);g.restore()}})}
+function rowanTex(){return lfSpray('pihlaja',23,{n:6,len:170,depth:1,fork:.9,w:6},(g,x,y,a,d,R,k,pass)=>{const n=pass<1?2:3+((R()*2)|0);   /* whole feather leaves fanning from each shoot */
+    for(let i=0;i<n;i++){const b=a+(i/Math.max(1,n-1)-.5)*3.6+(R()-.5)*.5,L=(118+R()*40)*k;g.save();g.translate(x,y);g.rotate(b+1.5708);lfRowan(g,L,R,pass);g.restore()}})}
+/* birch: the hanging strands of its own cards (twice as tall as wide), leaves alternate on long stalks down each strand */
 let BIRCHT=null;
-function birchTex(){if(BIRCHT)return BIRCHT;const W=256,H=512,c=mk(W,H),g=c.getContext('2d');let s=7;const R=()=>((s=(s*16807)%2147483647)/2147483647);
-  for(let k=0;k<8;k++){const x=18+k*(W-36)/7+(R()-.5)*14,len=H*(.55+.45*R()),sway=(R()-.5)*.5,pts=[];g.strokeStyle='rgb(112,92,74)';g.lineWidth=2;g.beginPath();g.moveTo(x,0);
-    for(let y=0;y<=len;y+=11){const xx=x+Math.sin(y*.013+k*1.7)*8+sway*y*.1;pts.push([xx,y]);g.lineTo(xx,y)}g.stroke();
-    pts.forEach(([px,py],i)=>{for(const sd of [-1,1]){if(R()<.15)continue;const l=14+R()*8,a=sd*(.45+R()*.6),lx=px+Math.sin(a)*l*.95,ly=py+Math.cos(a)*l*.5+4,L=212+R()*40;
-      g.strokeStyle='rgb(120,110,80)';g.lineWidth=1;g.beginPath();g.moveTo(px,py);g.lineTo(lx,ly-l*.4);g.stroke();
-      g.fillStyle=`rgb(${L-24-R()*14|0},${L-6|0},${L-56-R()*22|0})`;g.beginPath();g.moveTo(lx,ly-l*.45);g.quadraticCurveTo(lx+l*.62,ly-l*.05,lx+sd*1.5,ly+l*.62);g.quadraticCurveTo(lx-l*.62,ly-l*.05,lx,ly-l*.45);g.fill()}})}
+function birchTex(){if(BIRCHT)return BIRCHT;const W=lfN()/2,H=W*2,c=mk(W,H),g=c.getContext('2d'),R=lfRng(7),k=W/512;g.lineCap='round';const L0=[];
+  for(let s=0;s<9;s++){const x=(30+s*(512-60)/8+(R()-.5)*26)*k,len=H*(.55+.45*R()),sway=(R()-.5)*.5,pts=[];g.strokeStyle='rgb(112,92,74)';g.lineWidth=3*k;g.beginPath();g.moveTo(x,0);
+    for(let y=0;y<=len;y+=20*k){const xx=x+Math.sin(y/k*.0065+s*1.7)*16*k+sway*y*.1;pts.push([xx,y]);g.lineTo(xx,y)}g.stroke();
+    pts.forEach(([px,py])=>{for(const sd of [-1,1]){if(R()<.12)continue;L0.push([px,py,sd,R()])}})}
+  for(const pass of [.5,1])for(const[px,py,sd,q]of L0){if((q<.4)!==(pass<1))continue;const st=(16+R()*12)*k,a=sd*(.5+R()*.7),bx=px+Math.sin(a)*st,by=py+Math.cos(a)*st*.6+3*k,L=(34+R()*14)*k;
+    g.strokeStyle='rgba(150,140,90,.9)';g.lineWidth=1.3*k;g.beginPath();g.moveTo(px,py);g.lineTo(bx,by);g.stroke();g.save();g.translate(bx,by);g.rotate(3.1416+sd*(.15+R()*.55));lfBirch(g,L,R,pass);g.restore()}   /* the leaves hang tip down, turned a little out */
   return BIRCHT=texA(c,8)}
+/*@LEAFTEX END*/
 function birchCrown(){const V=(x,y,z)=>new THREE.Vector3(x,y,z);let s=Math.round(TVO/1.27)*977+131;const R=()=>((s=(s*16807+7)%2147483647)/2147483647),rr=(a,b)=>a+R()*(b-a);
   const H=TRH*(1+TVO*.03),wood=[],limbs=[],P=[],N=[],U=[],C=[],ax=y=>{const c=TRC(Math.min(y,H));return V(c[0],y,c[1])};
   const seg=(a,b,r0,r1,sd,main)=>{const d=new THREE.Vector3().subVectors(b,a),L=d.length();if(L<.05)return;const g=new THREE.CylinderGeometry(r1,r0,L,sd,1,true);g.translate(0,L/2,0);g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0,1,0),d.normalize()));g.translate(a.x,a.y,a.z);wood.push(g);if(main)limbs.push(g)};
@@ -4224,7 +4276,7 @@ const TREEDEF=[
    for(const[t,nn]of [[.3,3],[.6,4],[.88,4]]){const y=top-.9-(top-.9-3)*t,r=wide*Math.sin(Math.PI*Math.min(1,.2+t*.64));
      for(let q=0;q<nn;q++){if(R()<skip)continue;const a=q/nn*6.28+t*9+rr(-.3,.3),d=r*rr(.55,.78)*(1+lop*Math.cos(a));L.push([Math.cos(a)*d,y+rr(-.4,.4),Math.sin(a)*d,rr(1.3,1.8),rr(1.1,1.5)])}}
    return clumps(L,Math.round(52*Math.min(1,11/L.length)),false,true)},leaf:'#355c2c',r:.18},   /* bird cherry */
- {k:'tammi',trunk:{h:9.5,r0:.62,r1:.2,bend:.4},crown:()=>{
+ {k:'tammi',cardTex:()=>oakTex(),trunk:{h:9.5,r0:.62,r1:.2,bend:.4},crown:()=>{
    /* oak from the winter photos (refs/tammi.json): a short stout trunk for a quarter to a third of the height, then several heavy limbs spreading
       and rising to a broad dome about as wide as the tree is high, the outside a dense shell of twigs. Variants: broad dome, taller dome,
       lopsided, old and open with gaps, dense. */
@@ -4234,7 +4286,7 @@ const TREEDEF=[
      for(let q=0;q<nn;q++){if(R()<skip)continue;const a=q/nn*6.28+t*7+rr(-.3,.3),d=r*rr(.6,.78)*(1+lop*Math.cos(a));L.push([Math.cos(a)*d,y+rr(-.7,.7),Math.sin(a)*d,rr(2.5,3.3),rr(1.9,2.5)])}}
    return clumps(L,Math.round(48*Math.min(1,15/L.length)),false,true,2.1)},leaf:'#3d5a2c',r:.6},   /* oak: thick limbs, dark green */
  {k:'jalava',trunk:{h:7,r0:.42,r1:.28,bend:.2,limbs:4,reach:2.6},crown:()=>clumps([[0,13.2,0,4.8,3.2],[3,11,1.5,2.6,2],[-3,11.2,-1.3,2.6,2]],60),leaf:'#3a5d30',r:.42},
- {k:'pihlaja',trunk:{h:3.4,r0:.17,r1:.07,bend:.25},crown:()=>{
+ {k:'pihlaja',cardTex:()=>rowanTex(),trunk:{h:3.4,r0:.17,r1:.07,bend:.25},crown:()=>{
    /* rowan from the photos (refs/pihlaja.json): a small tree that forks low, its branches rising in a vase to a rounded or oval crown nearly as wide
       as high, down to 2-3 m from the ground; feathery leaves hanging. Variants: round, tall oval, wide and low, lopsided (shore wind), open. */
    let sd=Math.round(TVO/1.27)*389+7;const R=()=>((sd=(sd*16807+7)%2147483647)/2147483647),rr=(a,b)=>a+R()*(b-a),v=Math.round(TVO/1.27)%5,
@@ -4349,10 +4401,10 @@ function buildTreeMeshes(){const leafT=texA(leafCanvasL()),needT=texA(needleCanv
       if(S.photoHi){const yc=S.trunk.h*S.split,lo=[],hi=[];for(let i=0;i<p.count;i+=3){const y=(p.getY(i)+p.getY(i+1)+p.getY(i+2))/3;(y<yc?lo:hi).push(i)}
         const sub=L=>{const g=new THREE.BufferGeometry();for(const nm of ['position','normal','uv','color']){const A=tg.attributes[nm],sz=A.itemSize,o=new Float32Array(L.length*3*sz);L.forEach((i,j)=>{for(let q=0;q<3;q++)for(let e=0;e<sz;e++)o[(j*3+q)*sz+e]=A.array[(i+q)*sz+e]});g.setAttribute(nm,new THREE.BufferAttribute(o,sz))}return g};
         tr2=mkI(sub(hi),M({map:ph(S.photoHi,8),vertexColors:true,roughness:.8}),NEARN);tg=sub(lo)}}   /* pine: grey plated bark below, thin orange bark above */
-    else bm=S.dead?M({map:tex(bark('kuusi')),color:lin('#d8d3c8'),roughness:.85}):M({map:tex(bark(S.k)),roughness:.95});const tr=mkI(tg,bm,NEARN);const SE=treeSeason(S),lc=lin(SE.leaf);let cards=null,core=null;
+    else bm=S.dead?M({map:tex(bark('kuusi')),color:lin('#d8d3c8'),roughness:.85}):M({map:tex(bark(S.k)),roughness:.95,envMapIntensity:S.k==='tammi'?.25:1});   /* the oak's trunk mirrored the sky and read blue-grey */const tr=mkI(tg,bm,NEARN);const SE=treeSeason(S),lc=lin(SE.leaf);let cards=null,core=null;
     if(S.spruce){const st=spruceTree(S.spruce[0]*(.92+v*.045),S.spruce[1],v);CR=st;if(!v)S.env=st.env;core=mkI(st.core,M({vertexColors:true,roughness:.95,color:lc.clone().multiplyScalar(1.05)}),NEARN);cards=mkI(st.cards,M({map:spruceTex(),alphaTest:.42,vertexColors:true,roughness:1,envMapIntensity:.45,color:new THREE.Color(.95,.86,.7),emissive:lc.clone().multiplyScalar(.14)}),NEARN);wood=mkI(st.wood,bm,NEARN);wood.castShadow=true}
     else{const c=S.crown();CR=c;if(c.wood){wood=mkI(c.wood,bm,NEARN);wood.castShadow=true}const lum=.2126*lc.r+.7152*lc.g+.0722*lc.b,lift=.85*Math.pow(.39/Math.max(.02,lum),.6);   /* the dark-leaved species (alder, oak, elm, pine) came out nearly black under the game's tone mapping: lift them, keeping birch and aspen the lightest */
-    cards=mkI(c.cards,M({map:SE.bare?twigTex(S.k):S.cardTex?S.cardTex():S.needles?needT:leafT,alphaTest:SE.bare?.3:.5,vertexColors:true,roughness:.9,color:lc.clone().multiplyScalar(SE.bare?1:SE.own?1.5:lift)}),NEARN);core=mkI(SE.bare?c.core.clone().scale(.001,.001,.001):c.core,M({map:S.needles?null:leafT,alphaTest:S.needles?0:.5,side:S.needles?THREE.FrontSide:THREE.DoubleSide,vertexColors:true,roughness:1,color:lc.clone().multiplyScalar(lift*(S.needles?.7:.85)),emissive:lc.clone().multiplyScalar(lift*.05)}),NEARN)}   /* broadleaves: the core is a shell of leaves too (the leaf texture cut out of it), not a solid: where it showed between the leaf cards, most of all from below, it was a black lump */
+    cards=mkI(c.cards,M({map:SE.bare?twigTex(S.k):S.cardTex?S.cardTex():S.needles?needT:leafT,alphaTest:SE.bare?.3:.5,vertexColors:true,roughness:.9,color:lc.clone().multiplyScalar(SE.bare?1:SE.own?1.5:lift)}),NEARN);core=mkI(SE.bare?c.core.clone().scale(.001,.001,.001):c.core,M({map:S.needles?null:S.cardTex&&S.k!=='koivu'?S.cardTex():leafT,alphaTest:S.needles?0:.5,side:S.needles?THREE.FrontSide:THREE.DoubleSide,vertexColors:true,roughness:1,color:lc.clone().multiplyScalar(lift*(S.needles?.7:.85)),emissive:lc.clone().multiplyScalar(lift*.05)}),NEARN)}   /* broadleaves: the core is a shell of leaves too (the leaf texture cut out of it), not a solid: where it showed between the leaf cards, most of all from below, it was a black lump */
     /* far version: the solid crown core swelled out to the crown's full size, no leaf cards; it stands in beyond the near band */
     /* far version (beyond the near band): a whole tree in ~100 triangles, a 6-sided trunk that runs up into a low-poly crown of the real crown's
        size and colour, so no crown ever floats; one instanced mesh per species, no shadow (the sun's shadow box only covers the near band) */

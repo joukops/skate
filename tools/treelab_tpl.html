@@ -135,7 +135,8 @@ else if(Q.glb){/* a ready-made model next to ours, both at the same height */
 else{const k=Q.sp||'kuusi',v=+(Q.v||0),sp=TSP[vi(k,v)];
   if(Q.far==='1')putFar(TSP[vi(k,0)],0,0);else if(Q.far==='2'){put(sp,-7,0);putFar(TSP[vi(k,0)],7,0)}else if(Q.far==='3'){put(sp,-12,0);putMid(TSP[vi(k,0)],0,0);putFar(TSP[vi(k,0)],12,0)}else if(Q.mid){putMid(TSP[vi(k,0)],0,0)}else if(Q.row){for(let i=0;i<TNV;i++)put(TSP[vi(k,i)],(i-(TNV-1)/2)*11,0)}else put(sp,0,0);
   let t=0;for(const m of [sp.tr,sp.tr2,sp.wood,sp.cards,sp.core])if(m)t+=tris(m.geometry);{const m=TSP[vi(k,0)].mid;info=`${k} v${v}: near ${Math.round(t)} · mid ${Math.round(tris(m.wood.geometry)+(m.cards?tris(m.cards.geometry):0))} · far ${Math.round(tris(TSP[vi(k,0)].far.geometry))} triangles`};
-  camera.position.set(0,+(Q.h||6),+(Q.d||30))}
+  camera.position.set(+(Q.cx||0),+(Q.h||6),+(Q.d||30))}
+if(Q.fov){camera.fov=+Q.fov;camera.updateProjectionMatrix()}   /* a long lens for leaf and bark close-ups */
 done();if(Q.nocore)for(const sp of TSP)sp.core.visible=false;if(Q.white)for(const sp of TSP)if(sp.cards){sp.cards.material.color.set(Q.white);if(Q.nomap)sp.cards.material.map=null;sp.cards.material.needsUpdate=true}
 lbl.textContent=lbl.textContent||info;
 if(LBL.length){const pl=document.createElement('div');document.body.appendChild(pl);const place=()=>{pl.innerHTML='';for(const[k,x]of LBL){const v=new THREE.Vector3(x,-.5,0).project(camera),e=document.createElement('div');e.style.cssText=`position:fixed;left:${(v.x+1)/2*innerWidth}px;top:${(1-v.y)/2*innerHeight+8}px;transform:translateX(-50%);text-align:center;font:700 15px system-ui;color:#123;line-height:1.15;white-space:nowrap`;e.innerHTML=`${NAMES[k][0]}<br><span style="font-weight:500;font-size:13px">${NAMES[k][1]}</span>`;pl.appendChild(e)}};setTimeout(()=>{place();ctl.addEventListener('change',place)},50);addEventListener('resize',()=>setTimeout(place,50))}

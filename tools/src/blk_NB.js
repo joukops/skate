@@ -104,6 +104,10 @@ function nbSpec(key){const S=NB[key];if(!S||S.ok)return S;S.ok=true;const N=S.ne
   S.pose={neutral:N,alert:P(.0,.05*u,.05,{puff:-.25}),fast:P(.05*u,-.03*u,-.04,S.swim?{flat:.8}:{}),relax:P(-.03*u,-.05*u,-.06,{puff:.6}),sleep1:P(-.03,-.05*u,-.1,{puff:.7,yaw:1.5}),sleep2:P(-.05*u,-.07*u,-.25,{puff:1,yaw:2.85}),...(S.poses||{})};
   S.extra={down:P(.07*u,-.12*u,-.75),up:P(-.02,.03,.4),...(S.extras||{})};
   if(!S.seg)S.seg=[.05*L,.032*L,Math.max(.0012,.012*L),.018*L];S.nb=true;S.side=S.side||{};S.addons=(A,sex)=>nbAddons(S,A,sex);S.paint={M:null};S.draw={};return S}
+/* drawn plumage on an older one-skin bird (blk_OS.js): its ribs, postures and legs stay; the paint and the folded wing are replaced.
+   Data: nbspecs.O through tools/lab/nb.py */
+function nbOver(S,d){const q={...d};Object.assign(S,q);S.nb=true;S.pre=null;S.TW=S.TH=1024;S.addons=(A,sex)=>nbAddons(S,A,sex);S.c=undefined;return S}
+const NBO=(k,d)=>{if(typeof SKB!=='undefined'&&SKB[k]&&!self.__OLDPAINT)nbOver(SKB[k],d)};
 /* legs: the old builder's jointed legs, scaled and tinted, on their own */
 function nbLegs(o){const R=BSPEC.robin({raw:true}),k=o.tars/.026,q=R.legs,K=a=>a.map(r=>r.map(v=>v*k)),t=o.toe/.016;R.body=K(R.body);R.head=K(R.head);R.neck=R.neck.map(v=>v*k);const g0=R.bill.gape;R.bill={...R.bill,x0:R.bill.x0*k,len:R.bill.len*k,rictus:R.bill.rictus*k,gape:x=>g0(x)*k};R.eye={...R.eye,x:R.eye.x*k,y:R.eye.y*k,r:R.eye.r*k};R.wing={...R.wing,top:K(R.wing.top),bot:K(R.wing.bot)};R.tail={...R.tail,at:R.tail.at.map(v=>v*k)};R.under={...R.under,s:R.under.s.map(v=>v*k),p:R.under.p.map(v=>v*k)};
   R.k=.3*k;R.lo=.75;R.hlo=.2;R.noWings=true;R.jointed=true;R.legs={...q,x:0,z:o.z,tars:o.tars,tib:o.tib||o.tars*.35,r0:o.r,r1:o.r*1.15,col:o.col,tr:o.r*.72,claw:(o.claw||.2)*o.toe,clawCol:o.clawCol||[.05,.04,.035],toes:o.toes||[[.42,o.toe*.8],[0,o.toe],[.42,o.toe*.76],[0,o.toe*(o.hind??.7)]],web:o.web,thigh:o.thigh?{r0:o.r*3.4,r1:o.r*1.5,h:o.thH||o.tars*.45,col:o.thigh}:undefined};
@@ -149,7 +153,7 @@ const NBL={
   piefly:{w:{park:.5,woods:.8},mo:[4,7],n:[1,1],at:'tree',sit:.95,shy:3,voice:[.03,.02,0],gait:{hop:[.07,.14,.1,.022],n:[1,3],pause:[2,7],peck:.2}},
   grswoo:{w:{park:.4,woods:1},n:[1,1],at:'trunk',shy:3.5,voice:[.07,.05,0]},
   jay:{w:{woods:.7,park:.4},n:[1,2],at:'lawn',sit:.45,shy:5,voice:[.09,.06,0],gait:{hop:[.26,.2,.1,.06],n:[1,4],pause:[1,5],peck:.5}}};
-const NBB={t:4,grp:[],max:0,seen:{}};CROWS.nb=NBB;
+const NBB={t:4,grp:[],max:0,seen:{}};if(typeof CROWS!=='undefined')CROWS.nb=NBB;
 if(typeof BTYPES!=='undefined')for(const k in NBL){const L=NBL[k];BTYPES[k]={nb:true,want:[0,0,0],make:()=>nbMake(k,{}),place:c=>nbPlace(c),voice:L.voice,shy:L.shy};if(L.gait)CGAIT[k]=L.gait}
 const nbR=r=>r[0]+Math.random()*(r[1]-r[0]);
 function nbPlace(c){const L=NBL[c.type],g=c.lead&&!c.lead.off&&c.lead!==c?c.lead:null;c.perch=null;c.trunk=null;c.float=false;c.hop=null;c.st='swim';c.lodS=c.lodL=c.lodH=undefined;c.gk=null;if(c.branch)c.branch.visible=false;for(const l of c.m.legs)l.visible=true;

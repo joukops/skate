@@ -32,6 +32,26 @@ def js(v):
     return '[' + ','.join(js(q) for q in v) + ']'
 
 
+def side(S, m4):
+    """the plumage's drawing steps, their points turned from photo pixels to 1e-4 m"""
+    name = S['photo']
+    def op(q):
+        q = list(q); C = lambda v: col(name, [v[1:]])[0] if isinstance(v, (list, tuple)) and v and v[0] == '@' else v
+        q = [C(v) for v in q]
+        if q[0] == 'p': q[3] = m4(q[3])
+        elif q[0] == 'l': q[3] = m4(q[3])
+        elif q[0] == 'c': q[2], q[3] = m4(q[2:4])
+        elif q[0] == 'f': q[1] = m4(q[1])
+        return q
+    sd = {}
+    for q, v in S['side'].items():
+        if q == 'ang': sd[q] = [[a[0], *[m4([a[1], 0])[0], m4([a[2], 0])[0]], *a[3:]] for a in v]
+        elif q == 'angs': sd[q] = {sx_: [[a[0], *[m4([a[1], 0])[0], m4([a[2], 0])[0]], *a[3:]] for a in v2] for sx_, v2 in v.items()}
+        elif q == 'round': sd[q] = [{**a, 'x0': m4([a['x0'], 0])[0], 'x1': m4([a['x1'], 0])[0]} for a in v]
+        else: sd[q] = [op(z) for z in v]
+    return sd
+
+
 def build(key, S):
     name = S['photo']; F = os.path.join(T, name + '_fit.json'); pts = dict(S['pts']); args = [sys.executable, os.path.join(H, 'trace.py'), 'fit', name, '--len', str(S['len']), '--pts']
     P = lambda s: ';'.join('%g,%g' % (s[i], s[i + 1]) for i in range(0, len(s), 2))
@@ -67,24 +87,51 @@ def build(key, S):
     # the side picture's frame
     c2 = np.cos(N['ph']); xs = [q for r in body for q in (r[0], r[2])] + [N['hx'] + h[0] * c - h[1] * s for h in head]; yy = ys + [N['hy'] + h[0] * s + h[1] * c for h in head] + [N['hy'] + h[2] * s + h[3] * c for h in head]
     W, Hh = 1400, 1024; mg = .02 * L; k = min(W / (max(xs) - min(xs) + 2 * mg), Hh / (max(yy) - min(yy) + 2 * mg)); o['sd'] = {'x0': round(min(xs) - mg, 4), 'y0': round(min(yy) - mg, 4), 'k': round(k, 1)}
-    def op(q):
-        q = list(q); C = lambda v: col(name, [v[1:]])[0] if isinstance(v, (list, tuple)) and v and v[0] == '@' else v
-        q = [C(v) for v in q]
-        if q[0] == 'p': q[3] = m4(q[3])
-        elif q[0] == 'l': q[3] = m4(q[3])
-        elif q[0] == 'c': q[2], q[3] = m4(q[2:4])
-        elif q[0] == 'f': q[1] = m4(q[1])
-        return q
-    sd = {}
-    for q, v in S['side'].items():
-        if q == 'ang': sd[q] = [[a[0], *[m4([a[1], 0])[0], m4([a[2], 0])[0]], *a[3:]] for a in v]
-        elif q == 'angs': sd[q] = {sx_: [[a[0], *[m4([a[1], 0])[0], m4([a[2], 0])[0]], *a[3:]] for a in v2] for sx_, v2 in v.items()}
-        elif q == 'round': sd[q] = [{**a, 'x0': m4([a['x0'], 0])[0], 'x1': m4([a['x1'], 0])[0]} for a in v]
-        else: sd[q] = [op(z) for z in v]
-    o['side'] = sd
+    o['side'] = side(S, m4)
     if 'legs' in S:
         l = dict(S['legs']); hx, hy = m4(l.pop('hip')); fx_, fy = m4(l.pop('foot')); o['legs'] = {'hx': hx * 1e-4, 'gy': round(-fy * 1e-4, 4), **l}
     return 'NB.%s=%s;' % (key, js(o)), r.stdout.strip().split('\n')[-1]
+
+
+SKB = None
+def skb():
+    """the one-skin birds of blk_OS.js and blk_EI.js-free: ribs, neutral posture and eye of every SKB entry, read by running the file's tables in node"""
+    global SKB
+    if SKB is None:
+        js_ = open(os.path.join(H, '..', 'src', 'blk_OS.js')).read() + "\n;console.log(JSON.stringify(Object.fromEntries(Object.entries(SKB).map(([k,S])=>[k,{body:S.body,head:S.head,fan:S.fan,N:S.pose.neutral,eye:S.eye.M||S.eye,len:S.len}]))))"
+        r = subprocess.run(['node', '-e', 'const window=globalThis,self=globalThis;const THREE={};' + js_], capture_output=True, text=True)
+        if r.returncode: print(r.stderr[-800:]); raise SystemExit(1)
+        SKB = json.loads(r.stdout.strip().split('\n')[-1])
+    return SKB
+
+
+def over(key, S):
+    """drawn plumage for an older one-skin bird (SKB in blk_OS.js): its shape, postures and legs stay, only the paint and the wing sheet are new.
+    The entry's points are pixels of the photo; named landmarks (tail, N0, C0, N1, C1, crown, eye, bill, br, t3, b3) tie the photo to the model,
+    a thin-plate spline between them carries every other point over."""
+    from scipy.interpolate import RBFInterpolator
+    B = skb()[S.get('ribs', key)]; N = B['N']; c, s = np.cos(N['ph']), np.sin(N['ph']); hd = lambda u, v: (N['hx'] + u * c - v * s, N['hy'] + u * s + v * c); b, h = B['body'], B['head']; P = S['pts']; L = []
+    T = [(r[0], r[1]) for r in b]; D = [(r[2], r[3]) for r in b]; top = [hd(r[0], r[1]) for r in h]
+    M = dict(tail=(b[0][0], (b[0][1] + b[0][3]) / 2), N0=T[-1], C0=D[-1], N1=hd(*h[0][:2]), C1=hd(*h[0][2:4]), crown=max(top, key=lambda q: q[1]), eye=hd(*B['eye'][:2]), bill=hd((h[-1][0] + h[-1][2]) / 2, (h[-1][1] + h[-1][3]) / 2), br=max(D, key=lambda q: q[0]))
+    for k, m in M.items():
+        if k in P: L.append((*P[k], *m))
+    for nm, line in (('t3', T), ('b3', D)):       # the back and belly lines at 1/4, 1/2 and 3/4 of the way from the tail to N0 (pixels: y only)
+        if nm in P:
+            xs = [q[0] for q in line[:B['fan'] + 2]]; ys_ = [q[1] for q in line[:B['fan'] + 2]]
+            for f, y in zip((.25, .5, .75), P[nm]):
+                if y is not None: x = b[0][0] + (T[-1][0] - b[0][0]) * f; L.append((P['tail'][0] + (P['N0'][0] - P['tail'][0]) * f, y, x, float(np.interp(x, xs, ys_))))
+    for q in S.get('ties', []): L.append(tuple(q))
+    A = np.array(L, float); mu, sg = A[:, :2].mean(0), np.ptp(A[:, 0]); F = RBFInterpolator((A[:, :2] - mu) / sg, A[:, 2:], kernel='thin_plate_spline', smoothing=S.get('smooth', 2e-4)); res = np.abs(F((A[:, :2] - mu) / sg) - A[:, 2:]).max()
+    m4 = lambda p: [round(float(v) * 1e4) for v in F((np.array(p, float).reshape(-1, 2) - mu) / sg).ravel()]
+    sc = np.hypot(A[:, 2].max() - A[:, 2].min(), 0) / np.ptp(A[:, 0]); o = {}; allx = [q[0] for q in T + D + top + [hd(r[2], r[3]) for r in h]]; ally = [q[1] for q in T + D + top + [hd(r[2], r[3]) for r in h]]; Ln = max(allx) - min(allx)
+    if 'wing' in S:
+        w = S['wing']; o['wing'] = {'top': m4(w['top']), 'bot': m4(w['bot']), **({'th': w['th']} if 'th' in w else {})}
+        A = np.array(o['wing']['top'] + o['wing']['bot'], float).reshape(-1, 2) * 1e-4; mn = A.min(0) - .02 * Ln; mx = A.max(0) + .02 * Ln; o['wb'] = [round(float(v), 4) for v in (*mn, *(mx - mn))]
+    if 'rib' in S: o['rib'] = [{**q, 'p': m4(q['p'])} for q in S['rib']]
+    q = S['bill']; o['bl'] = {'top': m4(q['top']), 'low': m4(q['low']), 'gape': m4(q['gape']), 'tip': m4(q.get('tip', P['bill']))}
+    mg = .02 * Ln; o['sd'] = {'x0': round(min(allx) - mg, 4), 'y0': round(min(ally) - mg, 4), 'k': round(min(1400 / (Ln + 2 * mg), 1024 / (max(ally) - min(ally) + 2 * mg)), 1)}
+    o['side'] = side(S, m4); o.update(S.get('set', {}))
+    return 'NBO("%s",%s);' % (key, js(o)), 'mm/px %.3f, worst landmark %.1f mm' % (sc * 1e3, res * 1e3)
 
 
 if __name__ == '__main__':
@@ -97,8 +144,9 @@ if __name__ == '__main__':
         import nbspecs; old = {}
         if os.path.exists(OUT):
             for l in open(OUT):
-                m = re.match(r'NB\.(\w+)=', l)
-                if m: old[m.group(1)] = l.strip()
-        for k in (a[1:] or list(nbspecs.S)):
-            old[k], msg = build(k, nbspecs.S[k]); print(k, msg)
-        open(OUT, 'w').write('/* GENERATED by tools/lab/nb.py from tools/lab/nbspecs.py: do not edit by hand */\n' + '\n'.join(old[k] for k in nbspecs.S if k in old) + '\n')
+                m = re.match(r'NB\.(\w+)=|NBO\("(\w+)"', l)
+                if m: old[m.group(1) or m.group(2)] = l.strip()
+        ALL = {**nbspecs.S, **nbspecs.O}
+        for k in (a[1:] or list(ALL)):
+            old[k], msg = (over if k in nbspecs.O else build)(k, ALL[k]); print(k, msg)
+        open(OUT, 'w').write('/* GENERATED by tools/lab/nb.py from tools/lab/nbspecs.py: do not edit by hand */\n' + '\n'.join(old[k] for k in ALL if k in old) + '\n')

@@ -527,9 +527,9 @@ SKB.bhgul=skGull({mantle:[.37,.39,.43],land:{hip:[.036,.002],gy:.0574,old:()=>BS
    Body ribs traced from a side-on standing bird (refs/cormor.json, photo 316781251) turned level: the neutral posture is the SWIMMING one
    (back level, neck up, bill tilted up); `stand` is the photo's own carriage with the neck drawn into an S on the shoulders, for the bird
    pitched upright on a rock (skCorm turns the body about the hip). The head is hand-built from the measures of a stretched head (in the
-   photo the neck's bend hides its rear): long, flat-crowned, with a hooked bill. ---- */
+   photo the neck's bend hides its rear), its size against the body from photos 217366189 and 409191639: long, flat-crowned, with a hooked bill. ---- */
 SKB.cormor={k:{M:1},fan:10,NN:8,seg:[.03,.02,.006,.016],land:{hip:[.11,.035],gy:.08,old:()=>BSPEC.cormor({})},
-  neck:{r:.025,w:.024,p0:2.2,p1:2.6,n0:[.1,1],n1:[.3,.95],t0:.7,t1:.6},
+  neck:{r:.0275,w:.0265,p0:2.2,p1:2.6,n0:[.1,1],n1:[.3,.95],t0:.7,t1:.6},
   body:[
     [-.1661,.1425,-.1661,.1385,.028,.47,2.2,2.2],
     [-.111,.1337,-.111,.1044,.04,.47,2.2,2.2],
@@ -548,24 +548,24 @@ SKB.cormor={k:{M:1},fan:10,NN:8,seg:[.03,.02,.006,.016],land:{hip:[.11,.035],gy:
     [.3637,.2358,.4515,.1634,.0498,.47,2.2,2.2],
     [.3683,.2368,.4618,.1941,.0431,.47,2.2,2.2]],
   head:[
-    [0,.012,.045,0,.017,.45,2,2.1],
-    [.002,.026,.0455,.0003,.019,.45,2,2.1],
-    [.01,.037,.046,.0006,.02,.45,2,2.1],
-    [.022,.043,.0465,.0008,.02,.45,2,2.1],
-    [.036,.046,.047,.001,.0195,.45,2,2.1],
-    [.05,.046,.0475,.001,.018,.45,2,2.1],
-    [.064,.044,.064,.002,.015,.45,2,2.1],
-    [.076,.0385,.076,.009,.0105,.45,2,2.1],
-    [.09,.034,.09,.0125,.007,.45,2,2.1],
-    [.105,.0305,.105,.0135,.006,.45,2,2.1],
-    [.12,.0275,.12,.014,.0052,.45,2,2.1],
-    [.133,.0255,.133,.0142,.0045,.45,2,2.1],
-    [.143,.0215,.142,.012,.0038,.45,2,2.1],
-    [.148,.0095,.148,.0065,.002,.45,2,2.1]],
+    [0,.0193,.0659,0,.025,.45,2,2.1],
+    [.0029,.0416,.0666,.0005,.0279,.45,2,2.1],
+    [.0146,.0593,.0673,.0009,.0294,.45,2,2.1],
+    [.0322,.0688,.068,.0013,.0294,.45,2,2.1],
+    [.0527,.0737,.0688,.0016,.0287,.45,2,2.1],
+    [.0732,.0737,.0696,.0016,.0264,.45,2,2.1],
+    [.0937,.0704,.0937,.0032,.022,.45,2,2.1],
+    [.1094,.0616,.1094,.0144,.0155,.45,2,2.1],
+    [.1245,.0544,.1245,.02,.0103,.45,2,2.1],
+    [.1406,.0488,.1406,.0216,.0088,.45,2,2.1],
+    [.1567,.044,.1567,.0224,.0077,.45,2,2.1],
+    [.1707,.0408,.1707,.0227,.0067,.45,2,2.1],
+    [.1814,.0345,.1803,.0193,.0055,.45,2,2.1],
+    [.1868,.0152,.1868,.0104,.0029,.45,2,2.1]],
   pose:{neutral:{hx:.43,hy:.4,ph:.42},alert:{hx:.435,hy:.44,ph:.38,thick:.9,puff:-.2},fast:{hx:.56,hy:.3,ph:.1,n0:[.8,.6]},relax:{hx:.41,hy:.36,ph:.36,thick:1.1,puff:.4,n0:[-.2,1]},
     stand:{hx:.495,hy:.33,ph:-.5,n0:[.25,1],t0:1.5,t1:1.2,thick:1.15},
     sleep1:{hx:.37,hy:.31,ph:.05,thick:1.12,n0:[-.45,.9],yaw:2.1},sleep2:{hx:.3,hy:.27,ph:.05,thick:1.15,n0:[-.7,.7],yaw:2.9}},
-  eye:{M:[.066,.0345,.0034,'#12503e',.45]},
+  eye:{M:[.0966,.0552,.0043,'#12503e',.45]},
   addons(A,sex){},
   paint:{
     M(q,G){const{x,y,a,hu,hv,ri}=q,K=[.013,.015,.017],W=[.74,.74,.7];let c=eMix(K,[.02,.026,.024],skN(q,.2,.05,2)*.6),rough=.6;
@@ -1192,5 +1192,5 @@ SKB.redsha=skGull({sc:.8,mantle:[.13,.11,.085],prim:[.055,.045,.037],extra:{down
   SKB.comter=mk('comter',1,{old:()=>BSPEC.comter({}),bill:t=>eMix([.6,.07,.03],[.03,.02,.02],eSm(.68,.8,t))});
   /* Caspian tern: the bill is a heavy red dagger, about twice as deep and wide at the base as the common tern's */
   const HC=H.map((r,i)=>{if(i<=6)return r;const my=(r[1]+r[3])/2,k=1.6-.3*(i-7)/Math.max(1,H.length-8),x0=H[6][0],X=x=>x0+(x-x0)*1.3;return[X(r[0]),my+(r[1]-my)*(k-.2),X(r[2]),my+(r[3]-my)*(k-.45),r[4]*1.4,r[5],r[6],r[7]]});
-  SKB.caster=mk('caster',1,{H:HC,tip:.134,old:()=>caspSpec({}),bill:t=>eMix([.66,.1,.04],eMix([.05,.03,.03],[.5,.42,.3],eSm(.92,.97,t)),eSm(.72,.8,t))});}
+  SKB.caster=mk('caster',1,{H:HC,tip:.134,old:()=>{const S=caspSpec({}),k=1.5;S.legs={...S.legs,tars:S.legs.tars*k,r0:S.legs.r0*k,r1:S.legs.r1*k,...(S.legs.toes?{toes:S.legs.toes.map(t=>[t[0],t[1]*k,...t.slice(2)])}:{})};return S},bill:t=>eMix([.66,.1,.04],eMix([.05,.03,.03],[.5,.42,.3],eSm(.92,.97,t)),eSm(.72,.8,t))});}
 /* end comter */

@@ -209,3 +209,4 @@ date,version,spot,draw_calls,triangles,load_s,backend,errors,note
 2026-12-25,v0.426,kalasatama,1816,7869555,177,webgpu,0,"v0.426 May"
 2026-12-26,v0.428,kalasatama,1633,7312506,127,webgpu,0,"v0.428 leaf textures"
 2026-12-26,v0.428,mustikkamaa,1566,6948876,124,webgpu,0,"v0.428 September berries"
+2026-12-26,v0.431,mustikkamaa,1385,6727192,127,webgpu,0,"v0.43x leaf textures round 2"

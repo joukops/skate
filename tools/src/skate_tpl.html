@@ -4027,14 +4027,15 @@ function keloCrown(){const V=(x,y,z)=>new THREE.Vector3(x,y,z),gs=[],H=13*(1+TVO
 /* pedunculate oak bark after the close-up photos (refs/tammi.json, view "bark"): grey-brown, cut by deep dark furrows into long
    narrow ridges that are themselves cracked across into blocks a few centimetres tall; pale grey lichen on the ridge tops, a little
    moss in the furrows. Tiles sideways and up. */
-function oakBark(){const W=256,H=512,c=mk(W,H),g=c.getContext('2d'),R=lfRng(31);g.fillStyle='#3a2e24';g.fillRect(0,0,W,H);
-  const nc=20,cw=W/nc;for(let i=0;i<nc;i++){let y=-R()*40;const x0=i*cw;while(y<H+40){const h=14+R()*40,w=cw*(.7+R()*.45),x=x0+(cw-w)/2+(R()-.5)*6,l=.7+R()*.42,sk=(R()-.5)*8,n=7;
-      for(const dy of [0,-H,H]){g.fillStyle=`rgb(${150*l|0},${128*l|0},${104*l|0})`;g.beginPath();for(let k=0;k<=n;k++)g.lineTo(x+w+sk*k/n+(R()-.5)*3.5,y+dy+h*k/n);for(let k=n;k>=0;k--)g.lineTo(x+sk*k/n+(R()-.5)*3.5,y+dy+h*k/n);g.closePath();g.fill();   /* a block with ragged sides */
-        g.fillStyle=`rgba(${190*l|0},${172*l|0},${146*l|0},.55)`;g.fillRect(x+w*.2+sk*.5,y+dy+2,w*.28,h-4);   /* the lit crest of the ridge */
-        g.fillStyle='rgba(30,22,16,.4)';g.fillRect(x+w*.72+sk*.5,y+dy+1,w*.22,h-2);
-        for(let k=0;k<3;k++){g.strokeStyle='rgba(40,30,22,.5)';g.lineWidth=.8;const yy=y+dy+R()*h;g.beginPath();g.moveTo(x+R()*w*.5,yy);g.lineTo(x+w*(.5+R()*.5),yy+(R()-.5)*4);g.stroke()}}   /* fine cross cracks */
-      y+=h+1+R()*3}}
-  for(let i=0;i<700;i++){const x=R()*W,y=R()*H,r=.6+R()*1.8,q=R();g.fillStyle=q<.6?`rgba(205,205,190,${.2+R()*.3})`:q<.9?`rgba(30,22,16,${.2+R()*.3})`:'rgba(100,120,60,.45)';g.beginPath();g.ellipse(x,y,r,r*(1+R()*1.5),0,0,7);g.fill()}
+function oakBark(){const W=256,H=512,c=mk(W,H),g=c.getContext('2d'),R=lfRng(31);g.fillStyle='#8a7862';g.fillRect(0,0,W,H);g.lineCap='round';g.lineJoin='round';
+  for(let i=0;i<2600;i++){const x=R()*W,y=R()*H,l=.6+R()*.75;g.fillStyle=`rgba(${150*l|0},${130*l|0},${106*l|0},.5)`;g.fillRect(x,y,1.5+R()*3,6+R()*22)}   /* the ridges' own grain: short streaks up and down */
+  /* furrows: dark wandering cracks of uneven length that fork and run into each other, so the ridges between them interlock instead of
+     standing in rows like planks; a pale lip on one side of each */
+  const fur=(x,y,len,w,d)=>{const pts=[[x,y]];let xx=x,yy=y,dx=(R()-.5)*1.5;while(yy<y+len){dx=dx*.7+(R()-.5)*3.2;xx+=dx;yy+=7+R()*9;pts.push([xx,yy]);if(d<2&&R()<.07)fur(xx,yy,len*(.3+R()*.4),w*.75,d+1)}
+    for(const ox of [0,-W,W])for(const oy of [0,-H])for(const[col,lw,sh]of [['rgba(206,190,164,.55)',w+2.2,-1.3],['rgba(34,25,18,.95)',w,0]]){g.strokeStyle=col;g.lineWidth=lw*(.7+R()*.5);g.beginPath();pts.forEach(([px,py],k)=>k?g.lineTo(px+ox+sh,py+oy):g.moveTo(px+ox+sh,py+oy));g.stroke()}};
+  for(let i=0;i<46;i++)fur(R()*W,R()*H,50+R()*190,1.6+R()*3.6,0);
+  for(let i=0;i<150;i++){const x=R()*W,y=R()*H;g.strokeStyle='rgba(40,30,22,.55)';g.lineWidth=.8+R();g.beginPath();g.moveTo(x,y);g.lineTo(x+5+R()*12,y+(R()-.5)*5);g.stroke()}   /* short cross cracks */
+  for(let i=0;i<500;i++){const x=R()*W,y=R()*H,r=.6+R()*1.8,q=R();g.fillStyle=q<.8?`rgba(205,205,190,${.2+R()*.3})`:'rgba(100,120,60,.45)';g.beginPath();g.ellipse(x,y,r,r*(1+R()*1.5),0,0,7);g.fill()}
   return c}
 function bark(kind){if(kind==='tammi')return oakBark();const c=mk(128,256),g=c.getContext('2d'),W=128,H=256;const base={manty:'#5e5248',kuusi:'#5a5048',koivu:'#ecebe4',leppa:'#5d5c57',paju:'#6d675d',haapa:'#9aa08e',tuomi:'#4a403a',tammi:'#746c60',jalava:'#5f574d',pihlaja:'#8a877f',poppeli:'#8c8a80'}[kind];
   g.fillStyle=base;g.fillRect(0,0,W,H);speckle(g,W,H,1600,.08,.08);
@@ -4122,10 +4123,27 @@ function lfSpray(key,seed,twigs,fn){if(LFT[key])return LFT[key];const N=lfN(),c=
   for(let i=tips.length-1;i>0;i--){const j=(R()*(i+1))|0;[tips[i],tips[j]]=[tips[j],tips[i]]}
   for(const pass of [.5,1])for(const[x,y,a,d]of tips)fn(g,x,y,a,d,R,k,pass);   /* the shaded leaves underneath first, then the lit ones over them */
   return LFT[key]=texA(c,8)}
-function oakTex(){return lfSpray('tammi',11,{n:7,len:150,depth:2,fork:.75,w:7},(g,x,y,a,d,R,k,pass)=>{const n=pass<1?3:d===0?3:5+((R()*3)|0);   /* a rosette of leaves at each shoot tip, a few along the older wood */
-    for(let i=0;i<n;i++){const b=a+(i/n-.5)*5+(R()-.5)*.6,L=(62+R()*30)*k*(pass<1?1.05:1);g.save();g.translate(x+(R()-.5)*10*k,y+(R()-.5)*10*k);g.rotate(b+1.5708);lfOak(g,L,R,pass);g.restore()}})}
+function oakTex(){return lfSpray('tammi',11,{n:6,len:165,depth:2,fork:.8,w:7},(g,x,y,a,d,R,k,pass)=>{const n=pass<1?(d===2?2:0):d===0?2:4+((R()*2)|0);   /* a rosette of leaves at each shoot tip, a few along the older wood; sparse enough that sky shows between the sprays (the first version was a solid dark mass) */
+    for(let i=0;i<n;i++){const b=a+(i/n-.5)*5+(R()-.5)*.6,L=(78+R()*34)*k*(pass<1?1.05:1);g.save();g.translate(x+(R()-.5)*10*k,y+(R()-.5)*10*k);g.rotate(b+1.5708);lfOak(g,L,R,pass);g.restore()}})}
 function rowanTex(){return lfSpray('pihlaja',23,{n:6,len:170,depth:1,fork:.9,w:6},(g,x,y,a,d,R,k,pass)=>{const n=pass<1?2:3+((R()*2)|0);   /* whole feather leaves fanning from each shoot */
     for(let i=0;i<n;i++){const b=a+(i/Math.max(1,n-1)-.5)*3.6+(R()-.5)*.5,L=(118+R()*40)*k;g.save();g.translate(x,y);g.rotate(b+1.5708);lfRowan(g,L,R,pass);g.restore()}})}
+/* aspen: nearly round, a few blunt wavy teeth, three pale veins from the base, on a long flat stalk */
+function lfAspen(g,L,R,dim){const tw=.95+R()*.15,w=t=>.52*tw*Math.pow(Math.sin(Math.PI*Math.pow(t,.8)),.5)*(1+(t>.12&&t<.96?.07*Math.sin(t*34):0))*(t>.93?(1-t)/.07*.5+.5:1);
+  g.fillStyle=lfFill(R,dim,R()<.3);lfPath(g,L,w,w,48);g.fill();g.strokeStyle='rgba(228,238,180,.6)';g.lineWidth=Math.max(.7,L*.024);for(const a of [0,-.6,.6]){g.beginPath();g.moveTo(0,-L*.04);g.lineTo(Math.sin(a)*L*.62,-L*.04-Math.cos(a)*L*(a?.6:.9));g.stroke()}}
+/* black alder: round to egg-shaped with the broad end out, the tip blunt or notched, many straight parallel side veins, finely toothed */
+function lfAlder(g,L,R,dim){const tw=.9+R()*.2,w=t=>(t>.94?.3*tw*(1-(t-.94)/.06*.75):.42*tw*Math.pow(Math.sin(Math.PI*Math.pow(Math.min(t,.94)/.94*.86,1.25)),.55))*(1+(t>.2?.04*((t*16)%1):0));
+  g.fillStyle=lfFill(R,dim,R()<.1);lfPath(g,L,w,w,48);g.fill();g.strokeStyle='rgba(222,236,172,.6)';g.lineWidth=Math.max(.7,L*.024);g.beginPath();g.moveTo(0,0);g.lineTo(0,-L*.92);g.stroke();
+  g.lineWidth=Math.max(.5,L*.014);g.strokeStyle='rgba(214,230,165,.5)';for(let k=0;k<7;k++){const t=.1+k*.11;for(const sd of [-1,1]){g.beginPath();g.moveTo(0,-t*L);g.lineTo(sd*w(t+.12)*L*.92,-(t+.14)*L);g.stroke()}}}
+/* goat willow: a broad oval with a short twisted point, wrinkled; the underside grey-felted, so many leaves show pale */
+function lfWillow(g,L,R,dim){const tw=.85+R()*.3,w=t=>.3*tw*Math.pow(Math.sin(Math.PI*Math.pow(t,.9)),.7)*(1+.03*Math.sin(t*40));const un=R()<.15;
+  g.fillStyle=un?(l=>`rgb(${218*l|0},${228*l|0},${212*l|0})`)((.7+R()*.3)*dim):lfFill(R,dim);lfPath(g,L,w,w,40);g.fill();g.strokeStyle=un?'rgba(240,244,225,.7)':'rgba(222,236,172,.55)';g.lineWidth=Math.max(.7,L*.026);g.beginPath();g.moveTo(0,0);g.lineTo(0,-L*.94);g.stroke();
+  g.lineWidth=Math.max(.5,L*.012);for(let k=0;k<6;k++){const t=.12+k*.13;for(const sd of [-1,1]){g.beginPath();g.moveTo(0,-t*L);g.quadraticCurveTo(sd*w(t+.1)*L*.6,-(t+.08)*L,sd*w(t+.16)*L*.9,-(t+.2)*L);g.stroke()}}}
+/* leaves on stalks round a shoot tip: n of them, each on a stalk st long */
+function lfStalked(leaf,nLit,nSh,Lmin,Lvar,st,spread){return(g,x,y,a,d,R,k,pass)=>{const n=pass<1?nSh:nLit+((R()*2)|0);for(let i=0;i<n;i++){const b=a+(i/Math.max(1,n-1)-.5)*spread+(R()-.5)*.7,L=(Lmin+R()*Lvar)*k,s0=st*k*(.7+R()*.6),bx=x+Math.cos(b)*s0,by=y+Math.sin(b)*s0;
+    if(st){g.strokeStyle='rgba(165,160,100,.9)';g.lineWidth=1.6*k;g.beginPath();g.moveTo(x,y);g.lineTo(bx,by);g.stroke()}g.save();g.translate(bx,by);g.rotate(b+1.5708+(R()-.5)*.8);leaf(g,L,R,pass);g.restore()}}}
+function aspenTex(){return lfSpray('haapa',41,{n:7,len:150,depth:2,fork:.8,w:5},lfStalked(lfAspen,3,1,50,20,34,4.6))}
+function alderTex(){return lfSpray('leppa',53,{n:7,len:150,depth:2,fork:.8,w:6},lfStalked(lfAlder,3,1,62,26,14,4.2))}
+function willowTex(){return lfSpray('paju',67,{n:7,len:155,depth:2,fork:.7,w:5},lfStalked(lfWillow,4,1,70,30,8,3.6))}
 /* birch: the hanging strands of its own cards (twice as tall as wide), leaves alternate on long stalks down each strand */
 let BIRCHT=null;
 function birchTex(){if(BIRCHT)return BIRCHT;const W=lfN()/2,H=W*2,c=mk(W,H),g=c.getContext('2d'),R=lfRng(7),k=W/512;g.lineCap='round';const L0=[];
@@ -4241,7 +4259,7 @@ const TREEDEF=[
    return clumps(L,Math.round(150*Math.min(1,10/L.length)),'flat')},leaf:'#66735f',needles:true,photo:'manty',photoHi:'manty_hi',split:.5,r:.32},
  {k:'kuusi',trunk:{h:7,r0:.34,r1:.2},spruce:[21,5.4],leaf:'#46523a',photo:'kuusi',r:.34},
  {k:'koivu',trunk:{h:19,r0:.22,r1:.04,bend:.3},crown:()=>birchCrown(),cardTex:()=>birchTex(),leaf:'#7f8c70',midKeep:6,midSc:2.7,midScY:1.25,photo:'koivu',r:.24},   /* silver birch: a tall, narrow, airy crown down to about 40% of the height, twigs hanging */
- {k:'leppa',trunk:{h:17.5,r0:.27,r1:.05,bend:.12},crown:()=>{
+ {k:'leppa',cardTex:()=>alderTex(),trunk:{h:17.5,r0:.27,r1:.05,bend:.12},crown:()=>{
    /* black alder from the winter photos (refs/leppa.json), where the branching shows: one straight stem right up to the tip, and all along it from
       about a quarter of the height many side branches, nearly level, long low down and short at the top: a cone to an egg, 0.5-0.7 as wide as high.
       Variants: broad egg, slim cone, lopsided, open with gaps, dense. */
@@ -4250,7 +4268,7 @@ const TREEDEF=[
    for(let i=0;i<tiers;i++){const t=(i+.5)/tiers,y=top-1-(top-1-y0)*t,prof=Math.sin(Math.PI*Math.min(1,.12+t*.72))*(t>.9?.85:1),r=wide*prof,n=Math.max(3,Math.round(1.4+r*.7));
      for(let k=0;k<n;k++){if(R()<skip)continue;const a=k/n*6.28+i*2.4+rr(-.35,.35),q=r*rr(.5,.72)*(1+lop*Math.cos(a)),rx=Math.max(1.3,r*rr(.58,.76));L.push([Math.cos(a)*q,y+rr(-.5,.5),Math.sin(a)*q,rx,rr(1.3,1.75)])}}
    return clumps(L,Math.round(66*Math.min(1,16/L.length)),false,true)},leaf:'#3a5e33',photo:'leppa',r:.27},   /* alder: dark green */
- {k:'paju',trunk:{h:4.2,r0:.13,r1:.06,multi:4,lean:.22},crown:()=>{
+ {k:'paju',cardTex:()=>willowTex(),trunk:{h:4.2,r0:.13,r1:.06,multi:4,lean:.22},crown:()=>{
    /* goat willow from the winter and spring photos (refs/paju.json): several stems from the ground, branches rising and spreading to a rounded,
       twiggy crown about as wide as high, 5-9 m, leafy almost to the ground. Variants: round, tall, wide and low, lopsided, open. */
    let sd=Math.round(TVO/1.27)*277+41;const R=()=>((sd=(sd*16807+7)%2147483647)/2147483647),rr=(a,b)=>a+R()*(b-a),v=Math.round(TVO/1.27)%5,
@@ -4258,7 +4276,7 @@ const TREEDEF=[
    for(const[t,nn]of [[.3,4],[.6,5],[.88,5]]){const y=top-.9-(top-.9-2.6)*t,r=wide*Math.sin(Math.PI*Math.min(1,.2+t*.62));
      for(let q=0;q<nn;q++){if(R()<skip)continue;const a=q/nn*6.28+t*9+rr(-.3,.3),d=r*rr(.55,.75)*(1+lop*Math.cos(a));L.push([Math.cos(a)*d,y+rr(-.4,.4),Math.sin(a)*d,rr(1.4,1.9),rr(1.1,1.5)])}}
    return clumps(L,Math.round(52*Math.min(1,13/L.length)),false,true)},leaf:'#7d9466',r:.2},   /* goat willow: grey-green */
- {k:'haapa',trunk:{h:18.5,r0:.26,r1:.06,bend:.12},crown:()=>{
+ {k:'haapa',cardTex:()=>aspenTex(),trunk:{h:18.5,r0:.26,r1:.06,bend:.12},crown:()=>{
    /* aspen from the winter photos (refs/haapa.json): a tall straight pale stem, bare for 40-55 % of the height; the crown sits in the upper half, an
       open, round-topped oval 0.35-0.5 as wide as the tree is high, widest above its middle, thinning downward to a few short lower branches.
       Variants: oval, slim, broad round head, lopsided (stand edge), open. */

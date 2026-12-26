@@ -355,6 +355,14 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
   colours, so `waterMake('eidF')` swaps her feather material for a clone whose map has six irregular wavy dark bars a tile drawn
   over the feather texture (`WATER.barM`, one more material, no more triangles); body vertex colour is plain warm brown; the folded
   wing panel is finer (48x12) with soft dark-centre / buff-fringe bars (`W2.eidFPanel`); head darker, lobes thinner and greyer.
+- 2026-12-26 (v0.431): Drawn leaves, round two (Jouko: yes to fixing the oak, then aspen, alder, willow, conifer barks). Oak spray
+  thinned (4-5 larger leaves a shoot tip, few shaded ones) and oakBark() redrawn as wandering, forking furrows with a pale lip over
+  streaked ridges (the block rows read as planks). New lfAspen (round, blunt teeth, three veins, long stalk), lfAlder (broad end out,
+  notched tip, parallel veins), lfWillow (goat willow: broad oval, 15 % pale undersides); lfStalked() sets leaves on stalks round a
+  shoot; aspenTex/alderTex/willowTex via `cardTex`. Pine and spruce bark are already photos (data/tex): left alone. Triangles
+  unchanged. Bench (banner-aware): May Mustikkamaa 6.73M, 0 errors. Known: the oak crown is still dense up close; that is the number
+  of cards in the crown, not the picture. Sheet: species-lab/leaves_bark_round2.jpg. Still on the generic leaf: elm, poplar, bird
+  cherry, bushes.
 - 2026-12-26 (v0.429): Leaves and bark drawn per species (Jouko: use the birds' drawn-feather idea on the trees), first three:
   birch, oak, rowan. skate_tpl.html between /*@LEAFTEX*/ marks: lfBirch/lfOak/lfRowan draw ONE leaf from its half-width profile
   (after refs/<key>.json "leaf" close-ups), lfSpray() sets them on forking twigs for a round crown card (oakTex, rowanTex), birchTex

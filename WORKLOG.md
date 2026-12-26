@@ -355,6 +355,10 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
   colours, so `waterMake('eidF')` swaps her feather material for a clone whose map has six irregular wavy dark bars a tile drawn
   over the feather texture (`WATER.barM`, one more material, no more triangles); body vertex colour is plain warm brown; the folded
   wing panel is finer (48x12) with soft dark-centre / buff-fringe bars (`W2.eidFPanel`); head darker, lobes thinner and greyer.
+- 2026-12-26 (v0.432): Oak crown opened up (it read as a dense dark mass up close). clumps() takes a 6th argument `open`: leaf cards
+  only at the outer twig ends (not along the inner branch), tighter bunches (spread .6, was 1.2), more twigs a clump, inner leaf shell
+  .28 of the clump (was .42); the oak uses it with 42 cards a unit (was 48). Triangles as before (v0 5924). Bench (banner-aware):
+  Kalasatama 7.88M, 0 errors. The lab views are mostly of the shaded side, so the crown still looks dark there; judge it in game.
 - 2026-12-26 (v0.431): Drawn leaves, round two (Jouko: yes to fixing the oak, then aspen, alder, willow, conifer barks). Oak spray
   thinned (4-5 larger leaves a shoot tip, few shaded ones) and oakBark() redrawn as wandering, forking furrows with a pale lip over
   streaked ridges (the block rows read as planks). New lfAspen (round, blunt teeth, three veins, long stalk), lfAlder (broad end out,

@@ -173,6 +173,11 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
 ---
 
 ## 3. Done recently (newest first)
+- 2026-12-26: **Cormorant and Caspian tern redone** (owner: "head size is too small compared to body"; "beak is too large compared to body"; "generally larger than kalatiira").
+  Cormorant: `SKB.cormor` head table about 1.45x longer and 1.6x deeper in the skull, bill about 1.1x, neck a little thicker, eye, face paint (`O['cormor']`) and the carried fish moved
+  with it; measured on photos 217366189 and 409191639 (head with bill = .30 of the standing height). The flying cormorant is still the old model. Caspian tern: traced from
+  its own photo 146371567 (`R['caster']`), exposed bill 7 cm and about 2 cm deep. Size: the standing bird was enlarged 1.58x on top of its real size (0.79 m long); now .52 m
+  beside the common tern's .36 m. The flying one (common tern's build enlarged in `caspMake`) is .51 m long, 1.38 m across the wings, with a slimmer, shorter bill.
 - 2026-12-26: **27 older birds redone with drawn plumage** (owner: the older birds looked too simple beside the 21 new ones; sparrow, great tit, robin,
   wheatear and blackbird had ball heads badly joined to the body). `tools/lab/nbspecs.py` now has three tables: `S` = whole birds made by `nbMake`
   (new here: houspa, gretit, robin, blackb, magpie, jackda, each traced from its own photo), `R` = older land birds and the goldeneye traced again, written as
@@ -180,7 +185,7 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
   comsan rinplo redsha wheate hoocro rocpig goldeneye), `O` = new plumage on an unchanged shape, `NBO` (goosan tufduc grebe swan cormor). The eider keeps its approved
   shape and got finer feather edges (`eidFeathersM`). Common swift and barn swallow are only seen flying and keep their old models. Spec extras: `tilt` / `lift` (the eye
   lies in the slope of the skin), `pr` (how far the head sinks at rest: small when the photo already shows a hunched bird). Lesser black-backed gull = herring gull's
-  shape, Caspian tern = common tern's with its own bill: own photos still to do. Old for all: birds in the air and far away.
+  shape: own photos still to do (the Caspian tern has got its own since). Old for all: birds in the air and far away.
   `self.__OLDBIRDS=1` / `__OLDPAINT=1` in the lab show the old looks where they still exist.
 - 2026-12-25: **from 29 to 50 bird species.** 21 new ones: mallard, teal, coot, red-breasted merganser, barnacle / Canada / greylag goose, grey
   heron, white wagtail, wood pigeon, starling, fieldfare, redwing, blue tit, chaffinch, greenfinch, goldfinch, bullfinch, pied flycatcher,

@@ -59,7 +59,7 @@ Map bounding box (same in the template, osm.mjs, city.mjs, tiles.mjs, ortho.mjs)
   (shared with the owner's lajintunnistus app); `DIGITRANSIT_API_KEY` will come later.
 - Owner's working rules: build, commit and push after each item; README play line shows only
   `Play: https://joukops.github.io/skate/ (v0.NNN)` (build.py writes it); keep this WORKLOG updated with every push.
-- Birds: no new bird models; refine the existing ones only. Feet of birds and every object must never sink into the ground.
+- Birds: 50 species since 2026-12-25 (the owner asked for them; the old "no new bird models" rule is off). Feet of birds and every object must never sink into the ground.
 - Shadows option 2 (separate static and moving-object shadow maps): owner chose it 2026-12-19 (built in v0.342, SUNS). Moving things must always cast shadows.
 - Animations (owner's rule 2026-12-20): before making or redoing ANY animation (walking, flying, swimming, riding, people, vehicles),
   look for video of the real thing and design from it (frame-by-frame stills plus measured numbers from studies). Wikimedia Commons
@@ -173,6 +173,22 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
 ---
 
 ## 3. Done recently (newest first)
+- 2026-12-25: **from 29 to 50 bird species.** 21 new ones: mallard, teal, coot, red-breasted merganser, barnacle / Canada / greylag goose, grey
+  heron, white wagtail, wood pigeon, starling, fieldfare, redwing, blue tit, chaffinch, greenfinch, goldfinch, bullfinch, pied flycatcher,
+  great spotted woodpecker, jay. Model: `blk_NB.js` (//@NB) + generated data `blk_ND.js` (//@ND, from `tools/lab/nbspecs.py` by
+  `tools/lab/nb.py`, never by hand): one skin with posture morphs as in blk_OS.js, but the plumage is drawn as shapes and single feathers on a
+  side-view canvas and laid on the skin, and the folded wing is its own thin sheet. Photos: `fetch.py` screens every photo for sharpness,
+  exposure, size, blur, captive birds and birds hidden behind twigs before it may shape a model (refs/README.md).
+  In the game: `NBL` / `nbCast` = a rolling cast. At most 14 (Ultra), 9 (high) or 5 (fast) of these birds are about at a time, chosen by habitat
+  (ambProbe: water, shore, park, woods, city) and month (migrants away in winter), in real group sizes; a group left behind makes room for another
+  species. They sit in CROWS.list, so walking, calls, binoculars and quiz are shared. Swimmers: `nbSwim` (tip-up, dive, rest); wagtail pumps its
+  tail; woodpecker climbs, taps and drums on real trunks. Geese graze head down almost
+  without a break and herons stand still for long (both from video). They do not fly yet: a disturbed one hops or paddles away.
+  Sleeping and grazing postures: `poses` / `extras` in nbspecs.py. The headless WebGPU page runs slowly, so force the cast in tests: `__BIRDS.nb.t=0`.
+  Cost, measured in the headless WebGPU Ultra page at the start with 15 of them about: median frame 1,589 -> 1,658 draws, 4.49 -> 4.62 M
+  triangles; the heavy frames (with shadows and reflection) up to 2,820 -> 3,056 draws. 1,280 frames without errors, 18 species seen.
+  Bug fixed on the way: city gulls had no jaw / tail handles, so `crowsUpdate` threw at the first gull and `try{}catch{}` hid it: every city bird
+  after it in the list stood still. The error is now reported once.
 - 2026-12-25: 3D stereo fixes from the owner's tablet screenshots (v0.393). (1) Water reflections showed the other eye's part of the
   world: the mirror camera is the eye camera reflected (x flipped), so the eye's off-axis skew (projectionMatrix element 8) must be
   negated for the mirror render; done around ub(frame) in the reflection patch. (2) The right eye cut the rider off at the divider: in

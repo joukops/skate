@@ -53,7 +53,7 @@ function skHeadPt(S,p,P,out){const N=S.pose.neutral,c0=Math.cos(N.ph),s0=Math.si
    its texture block. A.strip(n,path,rect): a feather, path(t) -> [k,a,h,half width]. */
 function skAddons(S,Q,pos,uv,idx,base,sex,hd){if(!S.addons)return 0;const o=[0,0,0],W=S.TW,H=S.TH,P=[],UV=[],I=[],HF=[];
   const quad=(ni,nj,b)=>{for(let i=0;i<ni;i++)for(let j=0;j<nj;j++){const a=b+i*(nj+1)+j,c=a+nj+1;I.push(a,c,a+1,a+1,c,c+1)}};
-  const A={onHead:0,grid(NI,NJ,fn,rc){const b=P.length/3;for(let i=0;i<=NI;i++)for(let j=0;j<=NJ;j++){const f=i/NI,v=j/NJ,q=fn(f,v);eidAt(Q,q[0],q[1],q[2],o);P.push(o[0],o[1],o[2]);HF.push(A.onHead);UV.push((rc[0]+2+(rc[2]-4)*f)/W,1-(rc[1]+2+(rc[3]-4)*v)/H)}quad(NI,NJ,b)},
+  const A={onHead:0,S0:{pos:S._p0,Q,n:Q.rings.length,iN:S._iN},sheet(NI,NJ,fn,rc){const b=P.length/3;for(let i=0;i<=NI;i++)for(let j=0;j<=NJ;j++){const q=fn(i/NI,j/NJ);P.push(q[0],q[1],q[2]);HF.push(A.onHead);UV.push((rc[0]+rc[2]*q[3])/W,1-(rc[1]+rc[3]*q[4])/H)}quad(NI,NJ,b)},grid(NI,NJ,fn,rc){const b=P.length/3;for(let i=0;i<=NI;i++)for(let j=0;j<=NJ;j++){const f=i/NI,v=j/NJ,q=fn(f,v);eidAt(Q,q[0],q[1],q[2],o);P.push(o[0],o[1],o[2]);HF.push(A.onHead);UV.push((rc[0]+2+(rc[2]-4)*f)/W,1-(rc[1]+2+(rc[3]-4)*v)/H)}quad(NI,NJ,b)},
     strip(n,path,rc){const b=P.length/3,C=[];for(let i=0;i<=n;i++){const t=i/n,q=path(t);eidAt(Q,q[0],q[1],q[2],o);C.push([o[0],o[1],o[2],q[3],q[0],q[1],q[2]])}
       for(let i=0;i<=n;i++){const c=C[i],a=C[Math.max(0,i-1)],d=C[Math.min(n,i+1)],tx=d[0]-a[0],ty=d[1]-a[1],tz=d[2]-a[2],s1=eidAt(Q,c[4],c[5]+.05,c[6],[0,0,0]);let bx=s1[0]-c[0],by=s1[1]-c[1],bz=s1[2]-c[2];
         const tl=tx*tx+ty*ty+tz*tz||1,dp=(bx*tx+by*ty+bz*tz)/tl;bx-=tx*dp;by-=ty*dp;bz-=tz*dp;const bl=Math.hypot(bx,by,bz)||1,w=c[3]/bl,up=eidAt(Q,c[4],c[5],c[6]+.0018,[0,0,0]);
@@ -71,7 +71,7 @@ function skGeo(S,sex){skInit(S);if(S.c.geo[sex])return S.c.geo[sex];const NS=S.N
   const E=(S.eye[sex]||S.eye.M||S.eye),nv0=n*M,eyeP=[],c0=Math.cos(N.ph),s0=Math.sin(N.ph),ex=N.hx+E[0]*c0-E[1]*s0,ey=N.hy+E[0]*s0+E[1]*c0;let ez=0;{let bd=1e9;for(let i=0;i<n;i++)for(let j=1;j<NS;j++){const q=(i*M+j)*3,d=Math.hypot(S0.pos[q]-ex,S0.pos[q+1]-ey);if(d<bd){bd=d;ez=S0.pos[q+2]}}}
   for(const sd of [1,-1]){const b=eyeP.length/3+nv0,A=12,B=5,r=E[2];for(let i=0;i<=B;i++)for(let j=0;j<=A;j++){const th=Math.PI*.5*i/B,ph=2*Math.PI*j/A,rr=Math.sin(th)*r;eyeP.push(ex+Math.cos(ph)*rr,ey+Math.sin(ph)*rr,sd*(ez-r*.22+Math.cos(th)*r*.62));uv.push((900+16*Math.cos(ph)*Math.sin(th))/TW,1-(540+16*Math.sin(ph)*Math.sin(th))/TH)}
     for(let i=0;i<B;i++)for(let j=0;j<A;j++){const a=b+i*(A+1)+j,c=a+A+1;if(sd>0)idx.push(a,c,a+1,a+1,c,c+1);else idx.push(a,a+1,c,a+1,c+1,c)}}
-  const addP=[],addH=[];skAddons(S,S0.Q,addP,uv,idx,nv0+eyeP.length/3,sex,addH);
+  const addP=[],addH=[];S._p0=S0.pos;S._iN=S0.iN;skAddons(S,S0.Q,addP,uv,idx,nv0+eyeP.length/3,sex,addH);
   const full=(Sk,P)=>{const a=new Float32Array(nv0*3+eyeP.length+addP.length),o=[0,0,0];a.set(Sk.pos);for(let i=0;i<eyeP.length;i+=3){skHeadPt(S,[eyeP[i],eyeP[i+1],eyeP[i+2]],P,o);a[nv0*3+i]=o[0];a[nv0*3+i+1]=o[1];a[nv0*3+i+2]=o[2]}const b0=nv0*3+eyeP.length;a.set(addP,b0);for(let i=0;i<addH.length;i++)if(addH[i]){skHeadPt(S,[addP[i*3],addP[i*3+1],addP[i*3+2]],P,o);a[b0+i*3]=o[0];a[b0+i*3+1]=o[1];a[b0+i*3+2]=o[2]}return a};
   const g=new THREE.BufferGeometry(),P0=full(S0,N);g.setAttribute('position',new THREE.BufferAttribute(P0,3));g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(uv),2));g.setIndex(idx);g.computeVertexNormals();
   const N0=g.attributes.normal.array.slice(),mp=[],mn=[],tmp=new THREE.BufferGeometry();tmp.setIndex(idx);
@@ -79,7 +79,7 @@ function skGeo(S,sex){skInit(S);if(S.c.geo[sex])return S.c.geo[sex];const NS=S.N
     for(let i=0;i<a.length;i++){dp[i]=a[i]-P0[i];dn[i]=nn[i]-N0[i]}mp.push(new THREE.BufferAttribute(dp,3));mn.push(new THREE.BufferAttribute(dn,3))}
   g.computeBoundingBox();const bb0=g.boundingBox.clone();g.morphAttributes.position=mp;g.morphAttributes.normal=mn;g.morphTargetsRelative=true;g.boundingBox=bb0;g.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,S.len*.15,0),S.len*1.1);
   return S.c.geo[sex]={g,S0,U,n,NS,M,names:S.morph.map(m=>m[0])}}
-function skTex(S,sex){if(S.c.tex[sex])return S.c.tex[sex];const G=skGeo(S,sex),W=S.TW,H=S.TH,NS=G.NS,M=G.M,P=G.S0.pos,n=G.n;
+function skTex(S,sex){if(S.nb)return nbTex(S,sex);if(S.c.tex[sex])return S.c.tex[sex];const G=skGeo(S,sex),W=S.TW,H=S.TH,NS=G.NS,M=G.M,P=G.S0.pos,n=G.n;
   const cv=document.createElement('canvas'),cr=document.createElement('canvas');cv.width=cr.width=W;cv.height=cr.height=H;const g=cv.getContext('2d'),gr=cr.getContext('2d');
   g.fillStyle='#777';g.fillRect(0,0,W,H);gr.fillStyle='#0c0';gr.fillRect(0,0,W,H);
   const im=g.createImageData(W,512),ir=gr.createImageData(W,512),D=im.data,E=ir.data,N=S.pose.neutral,c0=Math.cos(N.ph),s0=Math.sin(N.ph),paint=S.paint[sex]||S.paint.M,GI={iN:0,iH:0,S};
@@ -452,7 +452,7 @@ function skStatic(S,sex,p){const m=skModel(S,sex);m.pose(p||{});const g0=m.mesh.
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(Nn,3));g.setAttribute('uv',g0.attributes.uv.clone());g.setIndex(g0.index.clone());g.scale(m.k,m.k,m.k);return g}
 /* the same with the old birdModel's interface, for the city birds: g, legs (old, rigged), bodyG (the skin), headG (a handle: turning it turns
    the head through the yaw morphs), spec. The bird looks about on its own: the head moves in looks held still between */
-function skCity(key,o){const m=skLand(key,o),S=m.S,N=S.pose.neutral,hg=new THREE.Group(),hx=N.hx*m.k;hg.position.set(hx,N.hy*m.k,0);m.skin.add(hg);m.headG=hg;m.bodyG=m.skin;m.spec={k:m.k,pitchUp:0};
+function skCity(key,o){const m=skLand(key,o),S=m.S,N=S.pose.neutral,hg=new THREE.Group(),hx=N.hx*m.k;hg.position.set(hx,N.hy*m.k,0);m.skin.add(hg);m.headG=hg;m.bodyG=m.skin;m.spec={k:m.k,pitchUp:0};m.tailG=new THREE.Group();m.jaw=new THREE.Group();m.jaw.userData.mouth=m.jaw;   /* crowAnim turns a jaw and a tail: without these handles it threw on the first gull and every city bird after it stood still (v0.400-0.425) */
   const E={yw:0,ty:0,nt:1+Math.random()*3,re:.25+Math.random()*.45,t:performance.now()};
   if(!self.__LINT)m.mesh.onBeforeRender=()=>{const now=performance.now(),dt=Math.min(.1,(now-E.t)/1000);if(dt<.004)return;E.t=now;
     if((E.nt-=dt)<=0){E.nt=1.2+Math.random()*4.5;const r=Math.random();E.ty=r<.35?0:(Math.random()<.5?-1:1)*(r<.75?.3+Math.random()*.3:.7+Math.random()*.45)}

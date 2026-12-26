@@ -113,8 +113,32 @@ def usable(key, season, kind, p):
     return report.subject_mask(os.path.join(CACHE, key, season, '%d.jpg' % p['id']), kind) is not None
 
 
+# ---------- quality screening (Jouko 2026-12-25: only good photos may shape a model) ----------
+QP = ['a sharp, well lit wildlife photo of a bird in full side view', 'a blurry, out of focus or grainy photo of a bird', 'a photo of a bird partly hidden behind branches, leaves or grass',
+      'a photo of a bird seen from the front or from behind', 'a dark silhouette of a bird against a bright sky', 'a photo of a stuffed, dead or caged bird', 'a drawing, a screenshot or a photo of a camera display']
+
+
+def laplace_sharp(g, m=None):
+    """fine detail inside the subject, relative to its own contrast (a soft or upscaled photo scores low at the same exposure)"""
+    from scipy import ndimage
+    L = ndimage.laplace(ndimage.gaussian_filter(g, .7)); w = m if m is not None and m.sum() > 200 else np.ones(g.shape, bool)
+    if m is not None and m.sum() > 200: w = ndimage.binary_erosion(m, iterations=2); w = w if w.sum() > 200 else m
+    return float(L[w].std() / (g[w].std() + 12))
+
+
+def screen(path, mask=None):
+    """quality of one photo: q in 0..1 and the reason when it must not be used. Sharpness on the bird itself, its size in pixels, exposure
+    (clipped highlights, crushed shadows), and how CLIP reads the picture (clear side view against blur, cover, silhouette, captive)."""
+    im = Image.open(path).convert('RGB'); g = np.asarray(im.convert('L'), np.float32); m = mask if mask is not None else None; w = m if m is not None else np.ones(g.shape, bool)
+    sh = laplace_sharp(g, m); px = float(np.sqrt(w.sum())); v = g[w]; clip = float((v > 251).mean()); crush = float((v < 6).mean()); pr = models.zero_shot(models.embed_images([models.pad_square(im)]), QP)[0]
+    q = min(1, sh / .30) * .4 + min(1, px / 170) * .25 + float(pr[0]) * .35 - min(.3, clip * 2) - min(.2, max(0, crush - .35))
+    why = 'soft' if sh < .09 else 'small' if m is not None and px < 70 else 'overexposed' if clip > .14 else 'silhouette' if pr[4] > .45 else 'captive' if pr[5] + pr[6] > .5 else 'hidden' if pr[2] > .6 else 'blurry' if pr[1] > .8 else None
+    if m is not None and why is None and q < .3: why = 'low quality'
+    return round(max(0, q), 3), why
+
+
 def build(s, only=None, n=None, pool=None):
-    key = s['key']; kind = s['kind']; pool = pool or (1600 if kind in ('tree', 'shrub') else 500); n = n or SP['per_season']; mf = os.path.join(REFS, key + '.json')
+    key = s['key']; kind = s['kind']; pool = pool or (1600 if kind in ('tree', 'shrub') else 420); n = n or SP['per_season']; mf = os.path.join(REFS, key + '.json')
     M = json.load(open(mf)) if os.path.exists(mf) else {'key': key, 'sci': s['sci'], 'seasons': {}}
     M['taxon'] = tid = M.get('taxon') or taxon(s); M['source'] = 'iNaturalist research-grade observations, Creative Commons photos; reference only, not shipped'
     for season in s['seasons']:
@@ -126,21 +150,39 @@ def build(s, only=None, n=None, pool=None):
         report.POSE = pose
         if pose != VIEWS[kind][0][0]:
             for p in C: p['_w'] = p['_pv'][pose]
-        whole = sorted([p for p in C if p['view'] == pose or p['_w'] > .15], key=lambda p: -p['_w'])[:240]; P = []; nw = int(n * .6)
+        whole = sorted([p for p in C if p['view'] == pose or p['_w'] > .15], key=lambda p: -p['_w'])[:240 if kind != 'bird' else 150]; P = []; nw = int(n * .6); rej = collections.Counter()
         for i in range(0, len(whole), 16):   # whole-subject photos: the best-looking first, kept only when the cut-out works
             for p in download(key, season, whole[i:i + 16]):
-                if len(P) < nw and usable(key, season, kind, p): p['usable'] = True; P.append(p)
-            if len(P) >= nw: break
-        got = {p['id'] for p in P}; rest = choose(kind, [p for p in C if p['view'] not in (pose, 'other') and p['id'] not in got], n - len(P)); P += download(key, season, rest)
+                if kind != 'bird':
+                    if len(P) < nw and usable(key, season, kind, p): p['usable'] = True; P.append(p)
+                    continue
+                f = os.path.join(CACHE, key, season, '%d.jpg' % p['id']); why = screen(f)[1]   # cheap look first: no cut-out for a photo that fails already
+                if why: rej[why] += 1; continue
+                m = report.subject_mask(f, kind)
+                if m is None: rej['no clean cut-out'] += 1; continue
+                p['q'], why = screen(f, m)
+                if why: rej[why] += 1; continue
+                p['usable'] = True; P.append(p)
+            if len(P) >= (nw if kind != 'bird' else int(nw * 1.35)): break   # birds: a third more than needed, then the best by quality
+        if kind == 'bird': P = sorted(P, key=lambda p: -p['q'])[:nw]
+        got = {p['id'] for p in P}; rest = choose(kind, [p for p in C if p['view'] not in ((pose, 'other') if kind != 'bird' else ('other', 'nest', 'chick')) and p['id'] not in got], (n - len(P)) * (2 if kind == 'bird' else 1)); rest = download(key, season, rest)
+        if kind == 'bird':   # the close-ups are screened too
+            ok = []
+            for p in rest:
+                p['q'], why = screen(os.path.join(CACHE, key, season, '%d.jpg' % p['id']))
+                if why in ('soft', 'blurry', 'captive', 'silhouette'): rej[why] += 1
+                else: ok.append(p)
+            rest = ok[:n - len(P)]; M.setdefault('screened', {})[season] = dict(rej)
+        P += rest
         for p in P: p.pop('_w', None); p.pop('_pv', None)
-        P.sort(key=lambda p: (not p.get('usable'), p['view'], -p['view_p']))
+        P.sort(key=lambda p: (not p.get('usable'), -p.get('q', 0), p['view'], -p['view_p']))
         keep = {'%d.jpg' % p['id'] for p in P} | {'%d.mask.png' % p['id'] for p in P}; d = os.path.join(CACHE, key, season)
         for f in os.listdir(d):
             if f not in keep and os.path.isfile(os.path.join(d, f)): os.remove(os.path.join(d, f))
         shutil.rmtree(tmp, ignore_errors=True)
         M['seasons'][season] = P
         print('%s %s: %d photos from a pool of %d (%d usable whole views; %s)' % (key, season, len(P), len(C), sum(1 for p in P if p.get('usable')),
-              ', '.join('%s %d' % kv for kv in collections.Counter(p['view'] for p in P).most_common())), flush=True)
+              ', '.join('%s %d' % kv for kv in collections.Counter(p['view'] for p in P).most_common()) + ('; screened out: ' + ', '.join('%s %d' % kv for kv in rej.most_common()) if rej else '')), flush=True)
         json.dump(M, open(mf, 'w'), ensure_ascii=False, indent=1)
     return M
 

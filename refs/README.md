@@ -14,6 +14,22 @@ Every plant and bird in the game is built and checked the same way: photos, mode
 Photos are iNaturalist research-grade observations under Creative Commons licences, nearest places first (Finland, then the
 Nordic and Baltic countries, then northern Europe). They are reference only and never shipped. Credits are in each manifest.
 
+## Photo screening (2026-12-25, owner: only good photos may shape a model)
+`fetch.py` scores every bird photo before it is used: sharpness of the bird itself (Laplacian on the cut-out), size in pixels, over-exposure, and
+CLIP prompts for blurry, hidden behind twigs or grass, silhouette, captive or stuffed, screenshot. Rejected photos never reach the manifest; the
+counts are kept in `screened`, the quality in `q` (best first). A model is traced from ONE truly side-on photo; the other ~20-35 whole views
+of the contact sheet settle colours, proportions and postures.
+
+## Drawn birds (blk_NB.js)
+```
+python3 tools/lab/nb.py view KEY spring INDEX [--flip]   # large photo with a grid: read the key points off it
+# write or change the entry in tools/lab/nbspecs.py
+python3 tools/lab/nb.py build KEY && python3 tools/treelab.py
+node tools/lab/nbshot.js KEY KEY:F && python3 tools/lab/nbsheet.py /tmp/lab/s.jpg KEY KEY:F   # photo beside side, front, back and head views
+```
+Tail half widths (`bw`) must grow evenly over ribs 0 to 6, or the tail gets a step. Give `tp` (back line) by hand when grass or wing tips are in the
+outline. Check the front view of the face: side-view colours are stretched there.
+
 ## One round for a species
 ```
 python3 tools/lab/fetch.py koivu                 # photos for every season (first time only; ~10 min a season for trees)

@@ -893,6 +893,325 @@
     "pose": "fly",
     "el": -65
    }
+  },
+  {
+   "key": "mallar",
+   "kind": "bird",
+   "fi": "sinisorsa",
+   "en": "mallard",
+   "sci": "Anas platyrhynchos",
+   "seasons": [
+    "spring",
+    "summer"
+   ],
+   "lab": {
+    "mode": "bird",
+    "make": "nbMake(\"mallar\",i)",
+    "pose": "swim"
+   }
+  },
+  {
+   "key": "teal",
+   "kind": "bird",
+   "fi": "tavi",
+   "en": "Eurasian teal",
+   "sci": "Anas crecca",
+   "seasons": [
+    "spring",
+    "summer"
+   ],
+   "lab": {
+    "mode": "bird",
+    "make": "nbMake(\"teal\",i)",
+    "pose": "swim"
+   }
+  },
+  {
+   "key": "coot",
+   "kind": "bird",
+   "fi": "nokikana",
+   "en": "Eurasian coot",
+   "sci": "Fulica atra",
+   "seasons": [
+    "spring",
+    "summer"
+   ],
+   "lab": {
+    "mode": "bird",
+    "make": "nbMake(\"coot\",i)",
+    "pose": "swim"
+   }
+  },
+  {
+   "key": "rebmer",
+   "kind": "bird",
+   "fi": "tukkakoskelo",
+   "en": "red-breasted merganser",
+   "sci": "Mergus serrator",
+   "seasons": [
+    "spring",
+    "summer"
+   ],
+   "lab": {
+    "mode": "bird",
+    "make": "nbMake(\"rebmer\",i)",
+    "pose": "swim"
+   }
+  },
+  {
+   "key": "bargoo",
+   "kind": "bird",
+   "fi": "valkoposkihanhi",
+   "en": "barnacle goose",
+   "sci": "Branta leucopsis",
+   "seasons": [
+    "spring",
+    "summer"
+   ],
+   "lab": {
+    "mode": "bird",
+    "make": "nbMake(\"bargoo\",i)"
+   }
+  },
+  {
+   "key": "cangoo",
+   "kind": "bird",
+   "fi": "kanadanhanhi",
+   "en": "Canada goose",
+   "sci": "Branta canadensis",
+   "seasons": [
+    "spring",
+    "summer"
+   ],
+   "lab": {
+    "mode": "bird",
+    "make": "nbMake(\"cangoo\",i)"
+   }
+  },
+  {
+   "key": "gragoo",
+   "kind": "bird",
+   "fi": "merihanhi",
+   "en": "greylag goose",
+   "sci": "Anser anser",
+   "seasons": [
+    "spring",
+    "summer"
+   ],
+   "lab": {
+    "mode": "bird",
+    "make": "nbMake(\"gragoo\",i)"
+   }
+  },
+  {
+   "key": "greher",
+   "kind": "bird",
+   "fi": "harmaahaikara",
+   "en": "grey heron",
+   "sci": "Ardea cinerea",
+   "seasons": [
+    "spring",
+    "summer"
+   ],
+   "lab": {
+    "mode": "bird",
+    "make": "nbMake(\"greher\",i)"
+   }
+  },
+  {
+   "key": "whiwag",
+   "kind": "bird",
+   "fi": "västäräkki",
+   "en": "white wagtail",
+   "sci": "Motacilla alba",
+   "seasons": [
+    "spring",
+    "summer"
+   ],
+   "lab": {
+    "mode": "bird",
+    "make": "nbMake(\"whiwag\",i)"
+   }
+  },
+  {
+   "key": "woopig",
+   "kind": "bird",
+   "fi": "sepelkyyhky",
+   "en": "common wood pigeon",
+   "sci": "Columba palumbus",
+   "seasons": [
+    "spring",
+    "summer"
+   ],
+   "lab": {
+    "mode": "bird",
+    "make": "nbMake(\"woopig\",i)"
+   }
+  },
+  {
+   "key": "starli",
+   "kind": "bird",
+   "fi": "kottarainen",
+   "en": "common starling",
+   "sci": "Sturnus vulgaris",
+   "seasons": [
+    "spring",
+    "summer"
+   ],
+   "lab": {
+    "mode": "bird",
+    "make": "nbMake(\"starli\",i)"
+   }
+  },
+  {
+   "key": "fieldf",
+   "kind": "bird",
+   "fi": "räkättirastas",
+   "en": "fieldfare",
+   "sci": "Turdus pilaris",
+   "seasons": [
+    "spring",
+    "summer"
+   ],
+   "lab": {
+    "mode": "bird",
+    "make": "nbMake(\"fieldf\",i)"
+   }
+  },
+  {
+   "key": "redwin",
+   "kind": "bird",
+   "fi": "punakylkirastas",
+   "en": "redwing",
+   "sci": "Turdus iliacus",
+   "seasons": [
+    "spring",
+    "summer"
+   ],
+   "lab": {
+    "mode": "bird",
+    "make": "nbMake(\"redwin\",i)"
+   }
+  },
+  {
+   "key": "blutit",
+   "kind": "bird",
+   "fi": "sinitiainen",
+   "en": "blue tit",
+   "sci": "Cyanistes caeruleus",
+   "seasons": [
+    "spring",
+    "summer"
+   ],
+   "lab": {
+    "mode": "bird",
+    "make": "nbMake(\"blutit\",i)"
+   }
+  },
+  {
+   "key": "chaffi",
+   "kind": "bird",
+   "fi": "peippo",
+   "en": "common chaffinch",
+   "sci": "Fringilla coelebs",
+   "seasons": [
+    "spring",
+    "summer"
+   ],
+   "lab": {
+    "mode": "bird",
+    "make": "nbMake(\"chaffi\",i)"
+   }
+  },
+  {
+   "key": "grefin",
+   "kind": "bird",
+   "fi": "viherpeippo",
+   "en": "European greenfinch",
+   "sci": "Chloris chloris",
+   "seasons": [
+    "spring",
+    "summer"
+   ],
+   "lab": {
+    "mode": "bird",
+    "make": "nbMake(\"grefin\",i)"
+   }
+  },
+  {
+   "key": "goldfi",
+   "kind": "bird",
+   "fi": "tikli",
+   "en": "European goldfinch",
+   "sci": "Carduelis carduelis",
+   "seasons": [
+    "spring",
+    "summer"
+   ],
+   "lab": {
+    "mode": "bird",
+    "make": "nbMake(\"goldfi\",i)"
+   }
+  },
+  {
+   "key": "bullfi",
+   "kind": "bird",
+   "fi": "punatulkku",
+   "en": "Eurasian bullfinch",
+   "sci": "Pyrrhula pyrrhula",
+   "seasons": [
+    "spring",
+    "summer"
+   ],
+   "lab": {
+    "mode": "bird",
+    "make": "nbMake(\"bullfi\",i)"
+   }
+  },
+  {
+   "key": "piefly",
+   "kind": "bird",
+   "fi": "kirjosieppo",
+   "en": "European pied flycatcher",
+   "sci": "Ficedula hypoleuca",
+   "seasons": [
+    "spring",
+    "summer"
+   ],
+   "lab": {
+    "mode": "bird",
+    "make": "nbMake(\"piefly\",i)"
+   }
+  },
+  {
+   "key": "grswoo",
+   "kind": "bird",
+   "fi": "käpytikka",
+   "en": "great spotted woodpecker",
+   "sci": "Dendrocopos major",
+   "seasons": [
+    "spring",
+    "summer"
+   ],
+   "lab": {
+    "mode": "bird",
+    "make": "nbMake(\"grswoo\",i)"
+   }
+  },
+  {
+   "key": "jay",
+   "kind": "bird",
+   "fi": "närhi",
+   "en": "Eurasian jay",
+   "sci": "Garrulus glandarius",
+   "seasons": [
+    "spring",
+    "summer"
+   ],
+   "lab": {
+    "mode": "bird",
+    "make": "nbMake(\"jay\",i)"
+   }
   }
  ]
 }

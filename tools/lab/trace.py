@@ -64,7 +64,7 @@ def resample(P, fr):
 
 def fit(a):
     from skimage import measure
-    m = np.load(os.path.join(T, a.name + '.npy')); K = {}
+    m = np.load(os.path.join(T, a.name + '.npy')); K = {}; TH = min(.004, .011 * a.len)   # thinnest rib: 4 mm, less on a small bird
     for s in a.pts:
         k, v = s.split('='); K[k] = [[float(q) for q in w.split(',')] for w in v.split(';')] if ';' in v else [float(q) for q in v.split(',')]
     a._src = None
@@ -78,12 +78,18 @@ def fit(a):
         i, j = near(p), near(q); A = C[i:j + 1] if i <= j else np.r_[C[i:], C[:j + 1]]; B = (C[j:i + 1] if j <= i else np.r_[C[j:], C[:i + 1]])[::-1]
         if over is None: return A if len(A) <= len(B) else B
         return A if (A[:, 1].mean() < B[:, 1].mean()) == over else B
+    def poly0(p, Q, q):   # tp = the back line by hand, from the tail to N0 (wing tips, curls or cover spoil the cut-out there)
+        from scipy.interpolate import PchipInterpolator
+        Q = np.array([p] + (Q if isinstance(Q[0], list) else [Q]) + [q], float); d = np.r_[0, np.cumsum(np.hypot(*np.diff(Q, axis=0).T))]; u = np.linspace(0, d[-1], 200); return np.stack([PchipInterpolator(d, Q[:, 0])(u), PchipInterpolator(d, Q[:, 1])(u)], 1)
     sc = a.len / np.hypot(K['bill'][0] - K['tail'][0], K['bill'][1] - K['tail'][1]); wl = K['wl'][0] if 'wl' in K else None
     sg = max(1.2, .004 / sc)
-    top = smooth(path(K['tail'], K['N0'], None), sg)   # the short way: over the back; bot = path(K['tail'], K['C0'], False)
+    top = smooth(poly0(K['tail'], K['tp'], K['N0']) if 'tp' in K else path(K['tail'], K['N0'], None), sg)   # the short way: over the back; bot = path(K['tail'], K['C0'], False)
     if 'br' in K:   # swimming, breast front given (bow wave or reflection in the cut-out): hull template up to it, then a bulging arc to C0
         t = np.linspace(0, 1, 60); L = K['br'][0] - K['tail'][0]; D = a.draft * L; wl = K['br'][1]
         hull = np.stack([K['tail'][0] + t * L, wl + D * np.sin(np.pi * t ** .8) ** .7 * (1 - .25 * t ** 6)], 1); hull[0, 1] = K['tail'][1]
+        if 'bt' in K:   # the underside of a tail held clear of the water, by hand, down to where the bird meets the water
+            Q = np.array([K['tail']] + (K['bt'] if isinstance(K['bt'][0], list) else [K['bt']]), float); u = np.clip((hull[:, 0] - Q[-1, 0]) / (L - Q[-1, 0] + K['tail'][0]), 0, 1)
+            hull[:, 1] = np.where(hull[:, 0] < Q[-1, 0], np.interp(hull[:, 0], Q[:, 0], Q[:, 1]), np.maximum(Q[-1, 1], wl) * 0 + Q[-1, 1] + (wl + D * np.sin(np.pi * np.clip(u, 0, 1) ** .7) ** .7 * (1 - .25 * u ** 6) - Q[-1, 1]) * np.clip(u * 5, 0, 1))
         p0, p1 = np.array(K['br']), np.array(K['C0']); d = p1 - p0; nrm = np.array([-d[1], d[0]]); nrm = nrm if nrm[0] > 0 else -nrm
         t = np.linspace(0, 1, 30)[:, None]; arc = p0 + d * t + nrm * a.bulge * np.sin(np.pi * t ** .8)
         bot = np.r_[hull[:-1], arc]
@@ -104,13 +110,13 @@ def fit(a):
     cols = np.interp(np.linspace(0, 1, a.nb) ** 1.0, [0, .04, .1, 1], [tw[0, 0] + .001, tw[0, 0] + (xf - tw[0, 0]) * .03, tw[0, 0] + (xf - tw[0, 0]) * .1, xf])
     for x in cols:
         it = np.argmax(tw[:, 0] >= x); ib = np.argmax(bw[:, 0] >= x); ty, by = tw[it, 1], bw[ib, 1]
-        if ty - by < .004: mid = (ty + by) / 2; ty, by = mid + .002, mid - .002
+        if ty - by < TH: mid = (ty + by) / 2; ty, by = mid + TH / 2, mid - TH / 2
         R.append([x, ty, x, by])
     it = np.argmax(tw[:, 0] >= xf); ib = np.argmax(bw[:, 0] >= xf); ft = resample(tw[it:], np.linspace(0, 1, a.nf + 1)[1:]); fb = resample(bw[ib:], np.linspace(0, 1, a.nf + 1)[1:])
     for tt, bb in zip(ft, fb): R.append([tt[0], tt[1], bb[0], bb[1]])
     R = np.array(R); hd = np.hypot(R[:, 0] - R[:, 2], R[:, 1] - R[:, 3]) / 2; n = len(R)
     wk = np.interp(np.arange(n), [0, 1, 3, n - a.nf - 1, n - 1], [.5, .75, 1, 1, a.wneck / max(a.wb, 1e-6) if a.wneck else .8])
-    body = [[*r, max(.004, h * a.wb * k), .47, 2.2, 2.2 + (.6 * np.sin(np.pi * min(1, max(0, (i - (n - a.nf - 2)) / (a.nf + 1)))) if a.wb > 1.15 else 0)] for i, (r, h, k) in enumerate(zip(R, hd, wk))]
+    body = [[*r, max(TH, h * a.wb * k), .47, 2.2, 2.2 + (.6 * np.sin(np.pi * min(1, max(0, (i - (n - a.nf - 2)) / (a.nf + 1)))) if a.wb > 1.15 else 0)] for i, (r, h, k) in enumerate(zip(R, hd, wk))]
     # head
     ht = smooth(path(K['N1'], K['bill'], None), max(1, sg * .6)); hb = smooth(path(K['C1'], K['bill'], None), max(1, sg * .6))
     def poly(Q):   # a hand-given outline (px): densify and round it
@@ -126,18 +132,18 @@ def fit(a):
     for i, p in enumerate(HA):
         u = bu0 + (max(us, bu0 + .004) - bu0) * (i / max(i1, 1)) ** 1.3 if i < i1 else max(p[0], bu0 + .004)
         HB.append([min(u, B[-1, 0]), float(np.interp(u, bs, B[:, 1]))])
-    HB = np.array(HB); HB[-1] = HA[-1] - [0, .0025]
+    HB = np.array(HB); HB[-1] = HA[-1] - [0, min(.0025, .018 * HL)]
     bu, w0, w1 = a.bill; head = []
     for i, (p, q) in enumerate(zip(HA, HB)):
         u = (p[0] + q[0]) / 2 / HL; h = np.hypot(p[0] - q[0], p[1] - q[1]) / 2; w = h * a.wh
         if u > bu - .12: f = min(1, (u - (bu - .12)) / .12); w = w * (1 - f) + (w0 + (w1 - w0) * min(1, max(0, (u - bu) / (1 - bu)))) * f
         w = min(w, a.hwmax)
         if i == len(HA) - 1: w = min(w, w1 * .5)
-        head.append([p[0], p[1], q[0], q[1], max(.0012, w), .45, 2, 2.1])
+        head.append([p[0], p[1], q[0], q[1], max(min(.0012, .008 * HL), w), .45, 2, 2.1])
     hx = o[0] * c - o[1] * s; hy = o[0] * s + o[1] * c
     f4 = lambda v: ('%.4f' % v).replace('0.', '.').rstrip('0').rstrip('.') if abs(v) >= .00005 else '0'
     js = lambda Rr: '[\n' + ',\n'.join('  [' + ','.join(f4(v) for v in r) + ']' for r in Rr) + ']'
-    out = {'body': body, 'head': [list(map(float, r)) for r in head], 'neutral': {'hx': float(hx), 'hy': float(hy), 'ph': float(ph)}, 'HL': float(HL), 'scale': sc}
+    out = {'body': body, 'head': [list(map(float, r)) for r in head], 'neutral': {'hx': float(hx), 'hy': float(hy), 'ph': float(ph)}, 'HL': float(HL), 'scale': sc, 'base': float(base)}
     json.dump(out, open(os.path.join(T, a.name + '_fit.json'), 'w'))
     print('body:' + js(body)); print('head:' + js(head)); print('neutral: hx:%s,hy:%s,ph:%s   head length %.4f  m/px %.5f' % (f4(hx), f4(hy), f4(ph), HL, sc))
     for k, v in K.items():   # extra points named @something: print where they are on the bird (eye, edges of colour patches)

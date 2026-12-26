@@ -77,7 +77,7 @@ def build(key, S):
     e = S['eye']; eu, ev = hd(e['at']); er = e.get('r', 0) * sc
     L = S['len']; ys = [q for r in body for q in (r[1], r[3])]; o = {'L': L, 'k': S.get('k', {'M': 1}), 'fan': len(body) - 7 if S.get('nf', 6) == 6 else S['fan'], 'NN': S.get('NN', 4), 'body': [[round(v, 4) for v in r] for r in body], 'head': [[round(v, 4) for v in r] for r in head],
          'neutral': {k: round(v, 4) for k, v in N.items()}, 'eye': {'M': [eu, ev, er, e.get('col', '#0b0705'), e.get('pupil', 1)]}}
-    for q in ('neck', 'swim', 'poses', 'extras', 'pu', 'res', 'seg', 'puffV', 'uw', 'land'):
+    for q in ('neck', 'swim', 'poses', 'extras', 'pu', 'res', 'seg', 'puffV', 'uw', 'land', 'tilt', 'lift', 'pr'):
         if q in S: o[q] = S[q]
     if 'wing' in S:
         w = S['wing']; o['wing'] = {'top': m4(w['top']), 'bot': m4(w['bot']), **({'th': w['th']} if 'th' in w else {})}
@@ -89,7 +89,7 @@ def build(key, S):
     W, Hh = 1400, 1024; mg = .02 * L; k = min(W / (max(xs) - min(xs) + 2 * mg), Hh / (max(yy) - min(yy) + 2 * mg)); o['sd'] = {'x0': round(min(xs) - mg, 4), 'y0': round(min(yy) - mg, 4), 'k': round(k, 1)}
     o['side'] = side(S, m4)
     if 'legs' in S:
-        l = dict(S['legs']); hx, hy = m4(l.pop('hip')); fx_, fy = m4(l.pop('foot')); o['legs'] = {'hx': hx * 1e-4, 'gy': round(-fy * 1e-4, 4), **l}
+        l = dict(S['legs']); hx, hy = m4(l.pop('hip')); fx_, fy = m4(l.pop('foot')); o['legs'] = {'hx': hx * 1e-4, 'hy': hy * 1e-4, 'gy': round(-fy * 1e-4, 4), **l}
     return 'NB.%s=%s;' % (key, js(o)), r.stdout.strip().split('\n')[-1]
 
 
@@ -110,7 +110,7 @@ def over(key, S):
     The entry's points are pixels of the photo; named landmarks (tail, N0, C0, N1, C1, crown, eye, bill, br, t3, b3) tie the photo to the model,
     a thin-plate spline between them carries every other point over."""
     from scipy.interpolate import RBFInterpolator
-    B = skb()[S.get('ribs', key)]; N = B['N']; c, s = np.cos(N['ph']), np.sin(N['ph']); hd = lambda u, v: (N['hx'] + u * c - v * s, N['hy'] + u * s + v * c); b, h = B['body'], B['head']; P = S['pts']; L = []
+    B = skb()[S.get('ribs', key)]; N = B['N']; c, s = np.cos(N['ph']), np.sin(N['ph']); hd = lambda u, v: (N['hx'] + u * c - v * s, N['hy'] + u * s + v * c); b, h = B['body'], B['head']; P = S.get('pts', {}); L = []
     T = [(r[0], r[1]) for r in b]; D = [(r[2], r[3]) for r in b]; top = [hd(r[0], r[1]) for r in h]
     M = dict(tail=(b[0][0], (b[0][1] + b[0][3]) / 2), N0=T[-1], C0=D[-1], N1=hd(*h[0][:2]), C1=hd(*h[0][2:4]), crown=max(top, key=lambda q: q[1]), eye=hd(*B['eye'][:2]), bill=hd((h[-1][0] + h[-1][2]) / 2, (h[-1][1] + h[-1][3]) / 2), br=max(D, key=lambda q: q[0]))
     for k, m in M.items():
@@ -120,7 +120,10 @@ def over(key, S):
             xs = [q[0] for q in line[:B['fan'] + 2]]; ys_ = [q[1] for q in line[:B['fan'] + 2]]
             for f, y in zip((.25, .5, .75), P[nm]):
                 if y is not None: x = b[0][0] + (T[-1][0] - b[0][0]) * f; L.append((P['tail'][0] + (P['N0'][0] - P['tail'][0]) * f, y, x, float(np.interp(x, xs, ys_))))
+    if 'wt' in S:                                 # the water line in the photo (model height 0) under the body
+        for f in (.2, .5, .8): L.append((P['tail'][0] + (P['br'][0] - P['tail'][0]) * f, S['wt'], M['tail'][0] + (M['br'][0] - M['tail'][0]) * f, 0))
     for q in S.get('ties', []): L.append(tuple(q))
+    if S.get('mm'): L = [(m[0] * 1e3, -m[1] * 1e3, *m) for m in M.values()]     # points given straight in the model's millimetres (x forward, y DOWN)
     A = np.array(L, float); mu, sg = A[:, :2].mean(0), np.ptp(A[:, 0]); F = RBFInterpolator((A[:, :2] - mu) / sg, A[:, 2:], kernel='thin_plate_spline', smoothing=S.get('smooth', 2e-4)); res = np.abs(F((A[:, :2] - mu) / sg) - A[:, 2:]).max()
     m4 = lambda p: [round(float(v) * 1e4) for v in F((np.array(p, float).reshape(-1, 2) - mu) / sg).ravel()]
     sc = np.hypot(A[:, 2].max() - A[:, 2].min(), 0) / np.ptp(A[:, 0]); o = {}; allx = [q[0] for q in T + D + top + [hd(r[2], r[3]) for r in h]]; ally = [q[1] for q in T + D + top + [hd(r[2], r[3]) for r in h]]; Ln = max(allx) - min(allx)
@@ -128,7 +131,7 @@ def over(key, S):
         w = S['wing']; o['wing'] = {'top': m4(w['top']), 'bot': m4(w['bot']), **({'th': w['th']} if 'th' in w else {})}
         A = np.array(o['wing']['top'] + o['wing']['bot'], float).reshape(-1, 2) * 1e-4; mn = A.min(0) - .02 * Ln; mx = A.max(0) + .02 * Ln; o['wb'] = [round(float(v), 4) for v in (*mn, *(mx - mn))]
     if 'rib' in S: o['rib'] = [{**q, 'p': m4(q['p'])} for q in S['rib']]
-    q = S['bill']; o['bl'] = {'top': m4(q['top']), 'low': m4(q['low']), 'gape': m4(q['gape']), 'tip': m4(q.get('tip', P['bill']))}
+    q = S['bill']; o['bl'] = {'top': m4(q['top']), 'low': m4(q['low']), 'gape': m4(q['gape']), 'tip': m4(q['tip'] if 'tip' in q else P['bill'])}
     mg = .02 * Ln; o['sd'] = {'x0': round(min(allx) - mg, 4), 'y0': round(min(ally) - mg, 4), 'k': round(min(1400 / (Ln + 2 * mg), 1024 / (max(ally) - min(ally) + 2 * mg)), 1)}
     o['side'] = side(S, m4); o.update(S.get('set', {}))
     return 'NBO("%s",%s);' % (key, js(o)), 'mm/px %.3f, worst landmark %.1f mm' % (sc * 1e3, res * 1e3)
@@ -144,9 +147,10 @@ if __name__ == '__main__':
         import nbspecs; old = {}
         if os.path.exists(OUT):
             for l in open(OUT):
-                m = re.match(r'NB\.(\w+)=|NBO\("(\w+)"', l)
+                m = re.match(r'NB\.(\w+)=|NB[OR]\("(\w+)"', l)
                 if m: old[m.group(1) or m.group(2)] = l.strip()
-        ALL = {**nbspecs.S, **nbspecs.O}
+        ALL = {**nbspecs.S, **nbspecs.O, **nbspecs.R}
         for k in (a[1:] or list(ALL)):
             old[k], msg = (over if k in nbspecs.O else build)(k, ALL[k]); print(k, msg)
+            if k in nbspecs.R: old[k] = 'NBR("%s",%s);' % (k, old[k].split('=', 1)[1][:-1])
         open(OUT, 'w').write('/* GENERATED by tools/lab/nb.py from tools/lab/nbspecs.py: do not edit by hand */\n' + '\n'.join(old[k] for k in ALL if k in old) + '\n')

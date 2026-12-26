@@ -27,6 +27,8 @@ python3 tools/lab/nb.py view KEY spring INDEX [--flip]   # large photo with a gr
 python3 tools/lab/nb.py build KEY && python3 tools/treelab.py
 node tools/lab/nbshot.js KEY KEY:F && python3 tools/lab/nbsheet.py /tmp/lab/s.jpg KEY KEY:F   # photo beside side, front, back and head views
 ```
+nbspecs.py: `S` whole birds, `R` older birds traced again (keep the game's legs), `O` plumage only, on an old shape. Extend colour polygons well past the back's
+outline, or the spine stays bare; keep long streaks away from the spine and the breast front, where they smear into boxes and rosettes.
 Tail half widths (`bw`) must grow evenly over ribs 0 to 6, or the tail gets a step. Give `tp` (back line) by hand when grass or wing tips are in the
 outline. Check the front view of the face: side-view colours are stretched there.
 

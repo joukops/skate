@@ -42,7 +42,7 @@ python3 tools/build.py && node tools/bench/bench.js --note "what changed" # in-g
 `report.py` explains each number at the top of the file. `tools/lab/out/<key>/report.jpg` shows photos, renders and numbers.
 
 ## Bird poster
-`node tools/lab/poster.js` renders every bird from the side, at 45 degrees, and at 45 degrees from 45 degrees above (about 14 s a bird with three running at once: `poster.js OUTDIR KEY,KEY`);
+`node tools/lab/poster.js` renders every bird from the side, at 45 degrees, and at 45 degrees from 45 degrees above (about 14 s a bird with three running at once: `poster.js OUTDIR KEY,KEY:F`, `:F` = the female; without keys the 14 clearly different females come along);
 `python3 tools/lab/poster.py OUT` lays them out as an A1 poster, OUT.jpg and OUT.pdf. New birds in `species.json` join by themselves.
 
 ## Birds: shape rules the builder applies, and what to look at (2026-12-20)

@@ -35,7 +35,7 @@ const lin=h=>new THREE.Color(h).convertSRGBToLinear();
 const T=()=>0,isWater=()=>false,MONTH=()=>Q.month?(+Q.month-1)%12:4;
 //@TREES
 /* birds: the game's own bird code (template bird block + blk_CO.js), with stand-ins for the game state it mentions */
-const lerp=(a,b,t)=>a+(b-a)*t;const SEA=0,quality='ultra',COLONY={c:[0,0],r:40},BINO={on:false},Pl={x:0,y:0,z:0},state='lab';let TER=null,WMASK=null,STONES=[],cur={wave:1},AC=null,SND=null,SNDON=false,BIRD={},camera0=null;
+const lerp=(a,b,t)=>a+(b-a)*t;const SEA=0,CROWS={list:[],t:0},quality='ultra',COLONY={c:[0,0],r:40},BINO={on:false},Pl={x:0,y:0,z:0},state='lab';let TER=null,WMASK=null,STONES=[],cur={wave:1},AC=null,SND=null,SNDON=false,BIRD={},camera0=null;
 //@BIRDS
 const SPECIES=/*@SPECIES*/[];
 buildTreeMeshes();window.LAB={spruceTex,bark,needleCanvas,leafCanvas,counts:()=>TSP.filter((s,i)=>i%TNV==0).map(sp=>[sp.S.k,...[sp.tr,sp.tr2,sp.wood,sp.cards,sp.core,sp.mid&&sp.mid.cards,sp.mid&&sp.mid.tr].map(m=>m?Math.round(tris(m.geometry)):0)].join(" ")).join("\n")};

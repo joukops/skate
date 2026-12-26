@@ -573,7 +573,7 @@ function buildPlantMeshes(){if(PLS.built)return;PLS.built=true;const S=PLS.seaso
   for(const L of PLS.near)for(const o of L)delete o.md}
 
 /* birds: the game's own bird code (template bird block + blk_CO.js), with stand-ins for the game state it mentions */
-const lerp=(a,b,t)=>a+(b-a)*t;const SEA=0,quality='ultra',COLONY={c:[0,0],r:40},BINO={on:false},Pl={x:0,y:0,z:0},state='lab';let TER=null,WMASK=null,STONES=[],cur={wave:1},AC=null,SND=null,SNDON=false,BIRD={},camera0=null;
+const lerp=(a,b,t)=>a+(b-a)*t;const SEA=0,CROWS={list:[],t:0},quality='ultra',COLONY={c:[0,0],r:40},BINO={on:false},Pl={x:0,y:0,z:0},state='lab';let TER=null,WMASK=null,STONES=[],cur={wave:1},AC=null,SND=null,SNDON=false,BIRD={},camera0=null;
 const CROW={mats:null};
 function crowMats(){if(CROW.mats)return CROW.mats;const S=256;
   const cv=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);return c};

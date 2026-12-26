@@ -47,6 +47,11 @@ python3 tools/build.py && node tools/bench/bench.js --note "what changed" # in-g
 `node tools/lab/poster.js` renders every bird from the side, at 45 degrees, and at 45 degrees from 45 degrees above (about 14 s a bird with three running at once: `poster.js OUTDIR KEY,KEY:F`, `:F` = the female; without keys the 14 clearly different females come along);
 `python3 tools/lab/poster.py OUT` lays them out as an A1 poster, OUT.jpg and OUT.pdf. New birds in `species.json` join by themselves.
 
+### Interactive version
+`node tools/lab/birdpage_export.js SITE/birds [KEY,KEY]` writes every bird (males, females, the eider duckling) as a frozen model, about 5 s each;
+`python3 tools/lab/birdpage.py SITE v0.NNN` writes SITE/index.html from `tools/lab/birdpage.html`. The page draws with the game's renderer
+(WebGPU, WebGL 2 as fallback) and keeps one comment per species in its own store: notes/<key> = {text, species, model, at}.
+
 ## Birds: shape rules the builder applies, and what to look at (2026-12-20)
 Jouko reviewed all 29 birds four times and judged shape first. Nearly every remark was one of six mistakes that many
 birds shared, so `birdModel` now prevents them and the lab shows them:

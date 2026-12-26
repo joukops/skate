@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Birds of Skate Helsinki</title>
+<meta name="claude:search" content="Interactive poster of the 50 bird species in the Skate Helsinki game. Turn each 3D bird model by dragging, compare males and females, and write comments on each species. Birds are grouped under tabs on a pale blue-grey ground. Also: bird model viewer, 3D bird gallery, model review page.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,600;0,700;1,400&display=swap">
+<style>
+:root{color-scheme:light;--bg:#bccace;--ink:#14262e;--soft:#3a5059;--line:#93a8af;--field:#dfe7e9;--dark:#14262e;--red:#a3281c}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+header,main{max-width:1500px;margin:auto;padding-inline:clamp(16px,3vw,40px)}
+header{padding-block:28px 18px}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;letter-spacing:-.03em;margin:0 0 10px;text-wrap:balance}
+header p{margin:0;max-width:62ch}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:3;background:var(--dark)}
+nav div{display:flex;overflow-x:auto;max-width:1500px;margin:auto;padding-inline:clamp(6px,2vw,30px);scrollbar-width:none}
+nav a{flex:none;color:#c8d5d9;text-decoration:none;padding:14px 12px;min-height:50px;white-space:nowrap;border-bottom:4px solid transparent}
+nav a[aria-current]{color:#fff;font-weight:600;border-color:#f0b43c}
+nav a small{font-size:13px;margin-left:6px;color:#f0b43c}
+a:focus-visible,button:focus-visible,textarea:focus-visible,canvas:focus-visible{outline:3px solid #0b5fa5;outline-offset:2px}
+main{padding-block:10px 60px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));column-gap:40px;grid-auto-flow:dense}
+article{padding-block:26px 22px;border-bottom:1px solid var(--line);display:flex;flex-direction:column}
+article.three,article.two{grid-column:span 2}
+@media(max-width:960px){article.three,article.two{grid-column:auto}}
+h2{margin:0;font-size:24px;line-height:1.15;letter-spacing:-.01em}
+.names{margin:2px 0 0;color:var(--soft)}.names i{margin-left:8px}
+.figs{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:12px;margin-top:8px}
+@media(max-width:700px){.figs{grid-template-columns:repeat(min(var(--n),2),minmax(0,1fr))}.figs.one{grid-template-columns:1fr}}
+figure{margin:0;position:relative}
+figure canvas{display:block;width:100%;aspect-ratio:4/3;touch-action:none;cursor:grab;border-radius:6px}
+figure canvas:active{cursor:grabbing}
+figcaption{text-align:center;font-size:15px;color:var(--soft);min-height:24px}
+.wait{position:absolute;inset:0 0 24px;display:grid;place-items:center;font-size:15px;color:var(--soft);pointer-events:none;text-align:center}
+.views{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border:1px solid var(--soft);border-radius:6px;background:transparent;color:var(--ink);cursor:pointer}
+button:hover{background:#cfdadd}
+label{font-weight:600;font-size:15px}
+textarea{display:block;width:100%;min-height:84px;margin-top:6px;padding:10px 12px;font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:6px;resize:vertical}
+textarea::placeholder{color:#546a73}
+.st{min-height:22px;font-size:14px;color:var(--soft);margin:4px 0 0}.st.bad{color:var(--red);font-weight:600}
+#note{margin-top:12px;font-weight:600;color:var(--red)}
+dialog{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:var(--bg);color:var(--ink)}
+dialog[open]{display:flex;flex-direction:column}
+dialog canvas{flex:1;width:100%;min-height:0;touch-action:none;cursor:grab}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 16px}
+.bar h2{margin-right:auto}.bar button[aria-pressed=true]{background:var(--dark);color:#fff}
+</style></head><body>
+<header><h1>Birds of Skate Helsinki</h1>
+<p id="intro">50 species as they look in the game (__VER__), with females where they differ and the eider's duckling. Drag a bird to turn it, pinch to zoom, or tap Enlarge to look closely. Comments save by themselves.</p>
+<p id="note" hidden></p></header>
+<nav aria-label="Bird groups"><div id="tabs"></div></nav>
+<main id="list"></main>
+<dialog id="big" aria-labelledby="bigname"><div class="bar"><h2 id="bigname"></h2><span id="bigsex" class="bar" style="padding:0"></span><span id="bigviews" class="bar" style="padding:0"></span><button id="close">Close</button></div><canvas id="bigc" tabindex="0"></canvas></dialog>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.webgpu.min.js"}}</script>
+<script type="module">
+/* ---- data: written by tools/lab/birdpage.py from refs/species.json; s = models there are (M adult or male, F female, D duckling) ---- */
+const VER='__VER__',B=/*@BIRDS*/{};
+const GROUPS=[['swans-geese-ducks','Swans, geese, ducks','swan cangoo gragoo bargoo mallar teal tufduc goldeneye eider goosan rebmer'],
+ ['other-water-birds','Other water birds','grebe coot cormor greher'],
+ ['gulls-terns','Gulls and terns','bhgul comgul hergul lbbgul gbbgul comter caster'],
+ ['shorebirds','Shorebirds','oyster redsha comsan rinplo'],
+ ['crows-pigeons','Crows, pigeons, woodpecker','hoocro jackda magpie jay rocpig woopig grswoo'],
+ ['thrushes-chats','Thrushes, chats, wagtail','blackb fieldf redwin starli robin wheate piefly whiwag'],
+ ['tits-finches','Tits, sparrow, finches','gretit blutit houspa chaffi grefin goldfi bullfi'],
+ ['swift-swallow','Swift and swallow','comswi barswa']].map(([id,name,k])=>({id,name,keys:k.split(' ')}));
+const VIEWS={'Side':[0,4],'45°':[45,12],'45° from above':[45,45],'Front':[90,6]};
+const $=i=>document.getElementById(i),el=(t,p={},...c)=>{const e=Object.assign(document.createElement(t),p);e.append(...c);return e};
+const say=t=>{$('note').textContent=t;$('note').hidden=!t};
+
+/* ================= comments: one document per species in the page's store, notes/<key> = {text, species, model, at} ================= */
+const LS={get:k=>{try{return localStorage.getItem('bird-draft-'+k)}catch{return null}},set:(k,v)=>{try{v==null?localStorage.removeItem('bird-draft-'+k):localStorage.setItem('bird-draft-'+k,v)}catch{}}};
+const N={};for(const k in B){const d=LS.get(k);N[k]={text:d??'',saved:null,dirty:d!=null,busy:false,t:0,msg:'',bad:false}}
+let db=null,dbState='wait';
+const area=k=>$('c-'+k),show=k=>{const s=$('s-'+k);if(s){s.textContent=N[k].msg;s.classList.toggle('bad',N[k].bad)}};
+const status=(k,m,bad=false)=>{N[k].msg=m;N[k].bad=bad;show(k)};
+function counts(){for(const g of GROUPS){const n=g.keys.filter(k=>N[k].text.trim()).length,s=$('n-'+g.id);if(s){s.textContent=n||'';s.title=n?n+' with comments':''}}}
+function edit(k,v){const n=N[k];n.text=v;n.dirty=true;LS.set(k,v);counts();status(k,dbState==='off'?'Kept on this device only':'Saving…',dbState==='off');clearTimeout(n.t);n.t=setTimeout(()=>save(k),700)}
+async function save(k){const n=N[k];clearTimeout(n.t);if(!n.dirty||n.busy||!db||n.saved===null)return;const text=n.text;n.busy=true;let again=0;
+  try{await db.doc('notes/'+k).set({text,species:B[k].en,model:VER,at:new Date().toISOString()});n.saved=text;if(n.text===text){n.dirty=false;LS.set(k,null);status(k,text?'Saved':'Comment removed')}else again=50}
+  catch(e){const dead=/revoked|not_granted|disabled|removed|invalid|quota/.test(e&&e.code);status(k,dead?'Could not be saved. The text is kept on this device.':'Not saved yet, trying again…',true);again=dead?0:6000}
+  n.busy=false;if(again)n.t=setTimeout(()=>save(k),again)}
+const flush=()=>{for(const k in N)if(N[k].dirty)save(k)};
+addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
+async function openDb(){const off=()=>{if(dbState==='on')return;dbState='off';say('Comments can’t be saved from here right now. Open this page on claude.ai while signed in. What you write is kept on this device.')};
+  try{db=self.claude?await claude.use('db'):null}catch{db=null}
+  if(!db)return off();
+  const slow=setTimeout(()=>{if(dbState==='wait')say('Saved comments are taking a while to load…')},10000);
+  db.collection('notes').onSnapshot(s=>{if(s.metadata.fromCache&&dbState!=='on')return;const first=dbState!=='on';if(first){dbState='on';clearTimeout(slow);say('')}
+    const seen={};for(const d of s.docs)seen[d.id]=String(d.data().text??'');
+    for(const k in N){const n=N[k],v=seen[k]??'';if(n.saved===v&&!first)continue;n.saved=v;if(n.dirty||n.busy)continue;n.text=v;const a=area(k);if(a&&a!==document.activeElement)a.value=v;else if(a&&a.value!==v&&!n.dirty)a.value=v;if(v)status(k,'Saved')}
+    counts();if(first)flush()},
+    ()=>{clearTimeout(slow);db=null;dbState='wait';off()})}
+
+/* ================= birds: one renderer draws whichever bird has changed and copies the picture to that bird's own canvas ================= */
+let T,R,scene,cam,sun,stage,gpuBad=false,cap=0;const cards=[],dirty=new Set();let raf=0,gen=0;
+async function start3D(){T=await import('three');
+  R=new T.WebGPURenderer({antialias:true});await R.init();R.setPixelRatio(1);
+  R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=.56;
+  /* the light of the game's sunny weather, as in the species lab (tools/treelab_tpl.html) */
+  scene=new T.Scene();cam=new T.PerspectiveCamera(12,4/3,.1,100);sun=new T.DirectionalLight('#fff3e0',8.6);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun,sun.target);
+  const lin=h=>new T.Color(h).convertSRGBToLinear();scene.add(new T.HemisphereLight(lin('#cfe2ff'),lin('#6b7a45'),.32));
+  const es=new T.Scene(),g=new T.SphereGeometry(100,32,16),c=[],p=g.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i)/100,k=Math.max(0,y);if(y>0)c.push(.35+.2*(1-k),.5+.2*(1-k),.85);else c.push(.16,.17,.11)}
+  g.setAttribute('color',new T.Float32BufferAttribute(c,3));es.add(new T.Mesh(g,new T.MeshBasicMaterial({vertexColors:true,side:T.BackSide})));
+  scene.environment=new T.PMREMGenerator(R).fromScene(es,0,.1,1000).texture;scene.environmentIntensity=2.2;
+  /* the page's own colour behind the bird (a see-through picture gets bright edges): find the light value that the tone curve turns into it */
+  const goal=[0xbc,0xca,0xce].map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4}),aces=([r,g,b])=>{const k=.56/.6;r*=k;g*=k;b*=k;const f=v=>(v*(v+.0245786)-.000090537)/(v*(.983729*v+.432951)+.238081),X=f(.59719*r+.35458*g+.04823*b),Y=f(.076*r+.90834*g+.01566*b),Z=f(.0284*r+.13383*g+.83777*b);
+    return[1.60475*X-.53108*Y-.07367*Z,-.10208*X+1.10813*Y-.00605*Z,-.00327*X-.07276*Y+1.07602*Z]};
+  let bg=[...goal];for(let i=0;i<300;i++){const o=aces(bg);bg=bg.map((v,j)=>v*(goal[j]/o[j])**.7)}scene.background=new T.Color().setRGB(...bg);
+  const sc=el('canvas',{width:128,height:128}),x=sc.getContext('2d'),gr=x.createRadialGradient(64,64,4,64,64,64);gr.addColorStop(0,'rgba(20,38,46,.42)');gr.addColorStop(1,'rgba(20,38,46,0)');x.fillStyle=gr;x.fillRect(0,0,128,128);
+  stage={shade:new T.MeshBasicMaterial({map:new T.CanvasTexture(sc),transparent:true,depthWrite:false,toneMapped:false}),water:new T.MeshBasicMaterial({color:'#7f9eab',transparent:true,opacity:.62,depthWrite:false,side:T.DoubleSide,toneMapped:false})};
+  window.__GPU=R.backend.isWebGPUBackend?'webgpu':'webgl2'}
+const bytes=s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u.buffer};
+async function build(d){const tex=await Promise.all(d.tex.map(async t=>{const im=new Image();im.src=t.src;await im.decode();const x=new T.Texture(im);if(t.srgb)x.colorSpace=T.SRGBColorSpace;x.repeat.fromArray(t.rep);x.offset.fromArray(t.off);[x.wrapS,x.wrapT]=t.wrap;x.flipY=t.flipY;x.anisotropy=8;x.needsUpdate=true;return x}));
+  const g=new T.Group(),trash=[...tex];for(const m of d.ms){const q=new T.BufferGeometry(),a=m.mat;q.setAttribute('position',new T.BufferAttribute(new Float32Array(bytes(m.p)),3));q.setAttribute('normal',new T.BufferAttribute(Float32Array.from(new Int16Array(bytes(m.n)),v=>v/32767),3));
+    if(m.uv)q.setAttribute('uv',new T.BufferAttribute(new Float32Array(bytes(m.uv)),2));if(m.c)q.setAttribute('color',new T.BufferAttribute(new Float32Array(bytes(m.c)),m.cn));q.setIndex(new T.BufferAttribute(m.wide?new Uint32Array(bytes(m.i)):new Uint16Array(bytes(m.i)),1));
+    const mt=new T.MeshStandardMaterial({roughness:a.rough,metalness:a.metal,side:a.side,envMapIntensity:a.env,vertexColors:!!m.c,alphaTest:a.aT,transparent:a.tr,opacity:a.op});mt.color.fromArray(a.color);mt.emissive.fromArray(a.em);
+    for(const k of ['map','normalMap','roughnessMap','bumpMap'])if(a[k]!=null)mt[k]=tex[a[k]];if(a.ns)mt.normalScale.fromArray(a.ns);if(a.bs!=null)mt.bumpScale=a.bs;
+    const o=new T.Mesh(q,mt);o.castShadow=o.receiveShadow=true;o.frustumCulled=false;g.add(o);trash.push(q,mt)}
+  const b=new T.Box3().setFromObject(g),c=b.getCenter(new T.Vector3()),s=b.getSize(new T.Vector3()),R3=Math.hypot(s.x,s.y,s.z)/2;
+  const L=Math.hypot(s.x,s.z)/2;if(d.wl!=null){const w=new T.Mesh(new T.CircleGeometry(L*1.12,64),stage.water);w.scale.set(1,Math.min(1,Math.max(.5,s.z/L*.85)),1);w.rotation.x=-Math.PI/2;w.position.set(c.x,d.wl,c.z);w.renderOrder=2;g.add(w);trash.push(w.geometry)}
+  else if(b.min.y>-.02&&!d.fly){const w=new T.Mesh(new T.PlaneGeometry(1,1),stage.shade);w.scale.set(s.x*.75,Math.max(s.z*2,s.x*.4),1);w.rotation.x=-Math.PI/2;w.position.set(c.x,b.min.y-.0005,c.z);g.add(w);trash.push(w.geometry)}
+  g.visible=false;scene.add(g);return{g,c,s,R3,free(){scene.remove(g);for(const t of trash)t.dispose()}}}
+/* draw model m on canvas cv, seen from az, el (degrees; az 0 = bird's right side to the camera, bill to the right), zoom z */
+function draw(m,cv,v){const k=Math.min(2,devicePixelRatio||1),w=Math.round(cv.clientWidth*k),h=Math.round(cv.clientHeight*k);if(!w||!h)return;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+  if(R.domElement.width!==w||R.domElement.height!==h)R.setSize(w,h,false);
+  const az=v.az*Math.PI/180,e=v.el*Math.PI/180,asp=w/h,r=Math.max(m.R3*1.04/asp,m.s.y*.56,m.R3*.74)/v.z,d=Math.max(r/Math.tan(6*Math.PI/180),m.R3*1.3),c=m.c;
+  cam.fov=2*Math.atan(r/d)*180/Math.PI;cam.aspect=asp;cam.near=Math.max(.01,d-m.R3*3);cam.far=d+m.R3*4;cam.position.set(c.x+Math.sin(az)*Math.cos(e)*d,c.y+Math.sin(e)*d,c.z+Math.cos(az)*Math.cos(e)*d);cam.lookAt(c);cam.updateProjectionMatrix();
+  const q=m.R3;sun.position.set(c.x+q*4*Math.sin(az+.7),c.y+q*6,c.z+q*4*Math.cos(az+.7));sun.target.position.copy(c);Object.assign(sun.shadow.camera,{left:-q*1.3,right:q*1.3,top:q*1.3,bottom:-q*1.3,near:.01,far:q*14});sun.shadow.camera.updateProjectionMatrix();sun.shadow.bias=-.0005*Math.min(1,q/5);
+  m.g.visible=true;R.render(scene,cam);m.g.visible=false;const x=cv.getContext('2d');x.drawImage(R.domElement,0,0)}
+function touch(o){dirty.add(o);if(!raf)raf=requestAnimationFrame(tick)}
+function tick(){raf=0;let n=0;for(const o of dirty){if(n++>=4)break;dirty.delete(o);if(o.m&&(o.cv.isConnected))try{draw(o.m,o.cv,o.v)}catch(e){console.error(e)}}if(dirty.size)raf=requestAnimationFrame(tick)}
+/* turning: one finger or the mouse turns, two fingers zoom, arrow keys turn */
+function handle(cv,view,redraw,wheel){const P=new Map();let d0=0,z0=1;const lim=()=>{const v=view();v.el=Math.max(-85,Math.min(89,v.el));v.z=Math.max(.7,Math.min(8,v.z));redraw()};
+  cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);if(P.size===2){const[a,b]=[...P.values()];d0=Math.hypot(a[0]-b[0],a[1]-b[1]);z0=view().z}});
+  cv.addEventListener('pointermove',e=>{const p=P.get(e.pointerId);if(!p)return;const v=view(),dx=e.clientX-p[0],dy=e.clientY-p[1];P.set(e.pointerId,[e.clientX,e.clientY]);
+    if(P.size===1){const k=200/Math.max(260,Math.min(cv.clientWidth,700))/Math.sqrt(v.z);v.az-=dx*k;v.el+=dy*k}else if(P.size===2){const[a,b]=[...P.values()];v.z=z0*Math.hypot(a[0]-b[0],a[1]-b[1])/(d0||1)}lim()});
+  for(const t of ['pointerup','pointercancel'])cv.addEventListener(t,e=>P.delete(e.pointerId));
+  cv.addEventListener('keydown',e=>{const s={ArrowLeft:[-10,0,1],ArrowRight:[10,0,1],ArrowUp:[0,10,1],ArrowDown:[0,-10,1],'+':[0,0,1.2],'-':[0,0,1/1.2]}[e.key];if(!s)return;e.preventDefault();const v=view();v.az+=s[0];v.el+=s[1];v.z*=s[2];lim()});
+  cv.addEventListener('wheel',e=>{if(!wheel&&!e.ctrlKey)return;e.preventDefault();view().z*=Math.exp(-e.deltaY*.0015);lim()},{passive:false})}
+
+/* ================= the page: one tab of species at a time ================= */
+const SEX=(k,s)=>s==='D'?'Duckling':B[k].s.includes('F')?(s==='M'?'Male':'Female'):'';
+const queue=[];let loading=0;
+function pump(){while(loading<3&&queue.length&&R){const o=queue.shift();if(o.gen!==gen)continue;loading++;
+  (async()=>{try{const r=await fetch('birds/'+o.k+'_'+o.s+'.json');if(!r.ok)throw Error(r.status);const d=await r.json();if(o.gen!==gen)return;d.fly=B[o.k].fly;const m=await build(d);if(o.gen!==gen){m.free();return}o.m=m;o.wait.remove();touch(o)}
+    catch(e){console.error(e);if(o.gen===gen){o.wait.textContent='This bird didn’t load. ';const b=el('button',{textContent:'Try again'});b.style.pointerEvents='auto';b.onclick=()=>{o.wait.textContent='Loading…';queue.push(o);pump()};o.wait.append(b)}}
+    finally{loading--;pump()}})()}}
+const near=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){near.unobserve(e.target);queue.push(e.target.__o);pump()}},{rootMargin:'500px'});
+const sized=new ResizeObserver(es=>{for(const e of es){const o=e.target.__o;if(o.m)touch(o)}});
+function viewButtons(box,view,redraw){box.replaceChildren(...Object.entries(VIEWS).map(([n,[a,e]])=>{const b=el('button',{type:'button',textContent:n});b.onclick=()=>{Object.assign(view(),{az:a,el:e,z:1});redraw()};return b}))}
+function tab(id){const g=GROUPS.find(q=>q.id===id)||GROUPS[0];gen++;flush();for(const o of cards){near.unobserve(o.cv);sized.unobserve(o.cv);if(o.m)o.m.free()}cards.length=0;queue.length=0;dirty.clear();
+  $('tabs').replaceChildren(...GROUPS.map(q=>{const a=el('a',{href:'#'+q.id},q.name,el('small',{id:'n-'+q.id}));if(q===g)a.setAttribute('aria-current','page');return a}));counts();
+  $('list').replaceChildren(...g.keys.map(k=>{const S=B[k],v={az:28,el:10,z:1},mine=[],redraw=()=>mine.forEach(touch);
+    const figs=el('div',{className:'figs'+(S.s.length===1?' one':'')});figs.style.setProperty('--n',S.s.length);
+    for(const s of S.s){const cv=el('canvas',{tabIndex:0});cv.setAttribute('role','img');cv.setAttribute('aria-label',`${S.en} ${SEX(k,s)}: 3D model, drag or use the arrow keys to turn`);const wait=el('div',{className:'wait',textContent:gpuBad?'This browser can’t show 3D models.':'Loading…'}),o={k,s,cv,v,wait,gen,m:null};cv.__o=o;mine.push(o);cards.push(o);handle(cv,()=>v,redraw,false);
+      const f=el('figure',{},cv,wait);if(SEX(k,s))f.append(el('figcaption',{textContent:SEX(k,s)}));figs.append(f);near.observe(cv);sized.observe(cv)}
+    const views=el('div',{className:'views'});viewButtons(views,()=>v,redraw);const en=el('button',{type:'button',textContent:'Enlarge'});en.onclick=()=>enlarge(k,mine);views.append(en);
+    const a=el('textarea',{id:'c-'+k,value:N[k].text,maxLength:20000,placeholder:'Shape, colours, posture…'});a.oninput=()=>edit(k,a.value);a.onblur=()=>save(k);
+    const st=el('p',{id:'s-'+k,className:'st'+(N[k].bad?' bad':''),textContent:N[k].msg});st.setAttribute('role','status');
+    return el('article',{id:'bird-'+k,className:['','two','three'][S.s.length-1]},el('h2',{textContent:S.fi}),el('p',{className:'names'},S.en,el('i',{textContent:S.sci})),figs,views,el('label',{htmlFor:'c-'+k,textContent:'Comments on '+S.fi.toLowerCase()}),a,st)}));
+  const cur=$('tabs').querySelector('[aria-current]'),bx=$('tabs');bx.scrollLeft=cur.offsetLeft-(bx.clientWidth-cur.offsetWidth)/2}
+/* one bird over the whole screen */
+let bigO=null;const bigS={v:null},bigDraw=()=>{if(bigO&&bigO.m)touch({m:bigO.m,cv:$('bigc'),v:bigS.v,big:1});};
+function enlarge(k,mine){const S=B[k];$('bigname').textContent=S.fi;const pick=o=>{bigO=o;for(const b of $('bigsex').children)b.setAttribute('aria-pressed',b.__o===o);bigDraw()};bigS.v={...mine[0].v,z:1};
+  $('bigsex').replaceChildren(...(mine.length>1?mine.map(o=>{const b=el('button',{type:'button',textContent:SEX(k,o.s)});b.__o=o;b.onclick=()=>pick(o);return b}):[]));$('big').showModal();pick(mine.find(o=>o.m)||mine[0])}
+handle($('bigc'),()=>bigS.v,bigDraw,true);viewButtons($('bigviews'),()=>bigS.v,()=>bigDraw());$('close').onclick=()=>$('big').close();$('big').addEventListener('close',()=>{bigO=null});new ResizeObserver(()=>bigDraw()).observe($('bigc'));
+const route=()=>{const id=location.hash.slice(1);tab(id);scrollTo(0,Math.min(scrollY,document.querySelector('nav').offsetTop))};
+addEventListener('hashchange',route);
+const hot=self.claude&&claude.hot;hot?.snapshot?.(()=>({y:scrollY}));
+tab(location.hash.slice(1));hot?.ready?.(d=>{if(d&&d.y)scrollTo(0,d.y)});openDb();
+start3D().then(pump,e=>{console.error(e);gpuBad=true;for(const o of cards)o.wait.textContent='This browser can’t show 3D models.'});
+</script></body></html>

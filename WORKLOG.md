@@ -346,6 +346,18 @@ Owner's test device: **Galaxy Tab S10+**, Chrome, WebGPU, Ultra quality.
   colours, so `waterMake('eidF')` swaps her feather material for a clone whose map has six irregular wavy dark bars a tile drawn
   over the feather texture (`WATER.barM`, one more material, no more triangles); body vertex colour is plain warm brown; the folded
   wing panel is finer (48x12) with soft dark-centre / buff-fringe bars (`W2.eidFPanel`); head darker, lobes thinner and greyer.
+- 2026-12-26 (v0.429): Leaves and bark drawn per species (Jouko: use the birds' drawn-feather idea on the trees), first three:
+  birch, oak, rowan. skate_tpl.html between /*@LEAFTEX*/ marks: lfBirch/lfOak/lfRowan draw ONE leaf from its half-width profile
+  (after refs/<key>.json "leaf" close-ups), lfSpray() sets them on forking twigs for a round crown card (oakTex, rowanTex), birchTex
+  hangs them on strands. 1024 px on Ultra, 512 otherwise; shaded leaves first, lit ones over them. A species adds `cardTex`; the
+  crown's inner leaf shell uses the same picture. Same cards, same alphaTest: triangle counts unchanged (lab: 3080/5916/2840).
+  Oak bark: oakBark() (ridges cracked into blocks, lichen specks), envMapIntensity .25 (the trunk mirrored the sky blue-grey).
+  Rowan berries (blk_PL.js plBerryC): a dome of ~54 berries with highlight and calyx star on forking stalks, mid greys so the sun
+  does not bleach them pink, no sky reflection, slight glow; they show July-November, flowers in May. Lab: `fov=` and `cx=` for a
+  long lens; treelab.py defines CROWS (the lab broke with blk_NB.js). Bench (banner-aware), 0 errors: May Kalasatama 7.31M,
+  September Mustikkamaa 6.95M. Known: the oak crown reads as dense dark masses up close; the berry bunch's two crossed cards shade
+  differently. Sheet: project files species-lab/leaves_bark_before_after.jpg. Next candidates: aspen, alder, willow, elm leaves;
+  pine and spruce bark.
 - 2026-12-25 (v0.426): Raspberry, rugosa rose, shrub willow against their summer photos (refs/vadelma.json 4 whole thickets,
   refs/ruusu.json 21 whole shrubs, refs/pensaspaju.json 0 whole but 12 stand views; summer only). Raspberry: lighter yellow-green
   (#74a03e), leafy from the ground. Rose: BUSHDEF `rose:true`, a rounder mound (rx 1.5, ry .75); roseBits()/roseTex() add small
